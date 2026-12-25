@@ -10,10 +10,10 @@ import {
 import { CountrySearchCombobox } from "@/components/CountrySearchCombobox";
 import { PageHeader } from "@/components/PageHeader";
 import { CountryCard, type CountryCardStat } from "@/components/home/CountryCard";
-import { Banner } from "@/components/editorial/Banner";
 import { ThemedDecorativeImage } from "@/components/ThemedDecorativeImage";
 import { rethrowDatabaseFailure } from "@/lib/platform/cached-render";
 import { Button } from "@/components/editorial/Button";
+import { Notice } from "@/components/editorial/Notice";
 
 function SpotEngraving({
   src,
@@ -120,10 +120,10 @@ export async function HomeGrid() {
       >
         <CountrySearchCombobox placeholder="Find a country" ariaLabel="Search countries and areas" />
         {!catalogAvailable ? (
-          <Banner variant="warn">
+          <Notice tone="warning">
             The country catalog is temporarily unavailable. Civica is not
             treating this as a zero-country atlas.
-          </Banner>
+          </Notice>
         ) : null}
       </PageHeader>
 

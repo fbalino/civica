@@ -10,7 +10,7 @@ import {
   splitByElectionDate,
 } from "@/lib/elections/date-status";
 import { seatCountLabel } from "@/lib/legislatures/seat-attribution";
-import { Banner } from "@/components/editorial/Banner";
+import { Note } from "@/components/editorial/Notice";
 
 export type CompareElectionAvailability =
   /** Qualified elections in date order. */
@@ -48,10 +48,10 @@ export function CompareElections({
 
   return (
     <>
-      <Banner variant="info">
+      <Note>
         Election dates are calendar dates. No time of day or source timezone is
         recorded.
-      </Banner>
+      </Note>
       <div
         className="compare-elections-grid"
         style={{ "--compare-countries": colCount } as CSSProperties}

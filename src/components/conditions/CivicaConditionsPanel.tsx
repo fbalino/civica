@@ -1,8 +1,6 @@
 import Link from "next/link";
 
 import { DataValueState } from "@/components/DataValueState";
-import { Chip } from "@/components/editorial/Pill";
-import { Banner } from "@/components/editorial/Banner";
 import { ValueOriginNote } from "@/components/provenance/ValueOriginNote";
 import {
   conditionsReleasePath,
@@ -11,6 +9,8 @@ import {
 } from "@/lib/conditions/public-release";
 import { conditionsFigure } from "@/lib/conditions/unit-labels";
 import { parseDataValueStatus } from "@/lib/data/value-state";
+import { Tag } from "@/components/editorial/Tag";
+import { Notice, EmptyState } from "@/components/editorial/Notice";
 
 const DIMENSION_LABEL: Record<string, string> = {
   human_development: "Human development",
@@ -83,13 +83,13 @@ function CountryConditionCard({
     <article className="conditions-country-card">
       <div className="conditions-country-card-head">
         <h3>{DIMENSION_LABEL[calculation.dimension]}</h3>
-        <Chip variant={calculation.alignmentStatus === "aligned" ? "sage" : "sand"}>
+        <Tag tone={calculation.alignmentStatus === "aligned" ? "success" : "warning"}>
           {calculation.alignmentStatus === "aligned"
             ? "Aligned inputs"
             : calculation.alignmentStatus === "mixed_year_refused"
               ? "Mixed years refused"
               : "Component unavailable"}
-        </Chip>
+        </Tag>
       </div>
       <ul className="conditions-country-components">
         {calculation.components.map((component) => {
@@ -179,18 +179,14 @@ export function CivicaConditionsPanel({
         </div>
       ) : null}
       {releaseStatus === "unavailable" ? (
-        <Banner variant="warn">
+        <Notice tone="warning">
           Conditions data is temporarily unavailable. Civica is not treating
           this as evidence that this country has no material indicators.
-        </Banner>
+        </Notice>
       ) : release === null ? (
-        <p className="editorial-empty">
-          No versioned Conditions release is available for this country yet.
-        </p>
+        <EmptyState title="No versioned Conditions release is available for this country yet." />
       ) : calculations.length === 0 ? (
-        <p className="editorial-empty">
-          This release has no Conditions calculation for this country.
-        </p>
+        <EmptyState title="This release has no Conditions calculation for this country." />
       ) : (
         <div
           className={`conditions-country-grid${stacked ? " conditions-country-grid--stacked" : ""}`}

@@ -41,14 +41,6 @@
     position: relative;
   }
 
-  .factbook-legislature-empty {
-    font-size: var(--text-12);
-    color: var(--ink-3);
-    text-align: center;
-    padding: var(--s-16) var(--s-4);
-    border: 1px dashed var(--rule-hair);
-  }
-
   svg.factbook-legislature-hemi {
     width: 100%;
     height: auto;
@@ -455,15 +447,6 @@
     margin-top: var(--s-4);
     border: 1px solid var(--rule-hair);
     background: var(--surface-page);
-  }
-
-  .party-browser-empty {
-    margin-top: var(--s-4);
-    border: 1px dashed var(--rule-hair);
-    padding: var(--s-6) var(--s-4);
-    text-align: center;
-    font-size: var(--text-13);
-    color: var(--ink-3);
   }
 
   .party-browser-head {

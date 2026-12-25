@@ -4,11 +4,12 @@ import Link from "next/link";
 
 import { AdminRow } from "@/app/(admin)/AdminRow";
 import { DataTable } from "@/components/editorial/DataTable";
-import { Chip } from "@/components/editorial/Pill";
 import { isAtlasCorrectionSchemaReady } from "@/lib/corrections/schema-readiness";
 import { db } from "@/lib/db";
 import { correctionLog } from "@/lib/db/schema";
 import { formatPublicDate } from "@/lib/i18n/presentation";
+import { Tag, type TagTone } from "@/components/editorial/Tag";
+import { EmptyState } from "@/components/editorial/Notice";
 
 export const metadata: Metadata = {
   title: "Atlas corrections — Civica admin",
@@ -34,13 +35,13 @@ const STATUS_LABELS: Record<Status, string> = {
 
 const STATUS_VARIANTS: Record<
   Status,
-  "neutral" | "accent" | "success" | "warn"
+  TagTone
 > = {
-  open: "warn",
-  in_review: "accent",
+  open: "warning",
+  in_review: "none",
   resolved_corrected: "success",
-  resolved_no_change: "neutral",
-  rejected: "neutral",
+  resolved_no_change: "none",
+  rejected: "none",
 };
 
 function href(status: Status | undefined, page: number): string {
@@ -86,11 +87,12 @@ export default async function AtlasCorrectionsQueue({
     return (
       <>
         <CorrectionsHeader schemaReady={false} />
-        <div className="admin-empty">
-          <strong>Migration pending</strong>
-          Apply the authoritative migration through the release protocol before
+        <EmptyState title="Migration pending">
+          <p>
+            Apply the authoritative migration through the release protocol before
           accepting or triaging Atlas data reports.
-        </div>
+          </p>
+        </EmptyState>
       </>
     );
   }
@@ -202,9 +204,9 @@ export default async function AtlasCorrectionsQueue({
                       </span>
                     </td>
                     <td>
-                      <Chip variant={STATUS_VARIANTS[rowStatus]}>
+                      <Tag tone={STATUS_VARIANTS[rowStatus]}>
                         {STATUS_LABELS[rowStatus]}
-                      </Chip>
+                      </Tag>
                     </td>
                     <td>
                       {formatPublicDate(row.submittedAt, "short")}
@@ -216,10 +218,11 @@ export default async function AtlasCorrectionsQueue({
           </DataTable>
         </div>
       ) : (
-        <div className="admin-empty">
-          <strong>No Atlas reports</strong>
-          No reports match this filter.
-        </div>
+        <EmptyState title="No Atlas reports">
+          <p>
+            No reports match this filter.
+          </p>
+        </EmptyState>
       )}
 
       {total > limit ? (

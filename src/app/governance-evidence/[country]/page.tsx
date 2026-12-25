@@ -3,7 +3,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CountrySearchCombobox } from "@/components/CountrySearchCombobox";
 import { CountryFlag } from "@/components/CountryFlag";
-import { Banner } from "@/components/editorial/Banner";
 import { Breadcrumbs } from "@/components/editorial/Breadcrumbs";
 import { Button } from "@/components/editorial/Button";
 import { GovernanceEvidenceTable } from "@/components/governance-evidence/GovernanceEvidenceTable";
@@ -12,6 +11,7 @@ import { getGovernanceEvidence } from "@/lib/db/queries-governance-evidence";
 import { getJurisdictionRow } from "@/lib/db/queries-jurisdictions";
 import { withOg } from "@/lib/og";
 import { absoluteUrl } from "@/lib/site";
+import { Note } from "@/components/editorial/Notice";
 
 // Served from the page cache. The page belongs to its country's page group,
 // so operations.refresh-pages rebuilds it only when that country's data
@@ -88,12 +88,12 @@ export default async function CountryGovernanceEvidencePage({ params }: Props) {
             .
           </p>
         </div>
-        <Banner variant="info">
+        <Note>
           These sources overlap in constructs and upstream evidence. The
           current 2024 observations were assembled in 2026 from harmonized
           publisher series. They do not show what Civica or each publisher
           reported in 2024.
-        </Banner>
+        </Note>
         <GovernanceEvidenceTable
           countryName={evidence.country.name}
           rows={rows}

@@ -129,12 +129,6 @@
     margin-bottom: var(--s-3);
   }
 
-  .contact-success-eyebrow {
-    font-weight: var(--weight-head);
-    font-size: var(--text-12);
-    color: var(--ink-3);
-  }
-
   .contact-success-title {
     font-size: var(--text-22);
     font-weight: var(--weight-head);

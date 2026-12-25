@@ -30,6 +30,7 @@ import { DataTable } from "@/components/editorial/DataTable";
 import { ResearchVisualizationDisclosure } from "@/components/research/ResearchVisualizationDisclosure";
 import { getCanonicalFactsForJurisdiction } from "@/lib/factbook/reconcile/api";
 import { assessCiCompleteness } from "@/lib/ci/missingness-policy";
+import { EmptyState } from "@/components/editorial/Notice";
 import "./civica-index-panel.css";
 
 /**
@@ -726,9 +727,9 @@ export async function CivicaIndexPanel({ slug, quarter }: CivicaIndexPanelProps)
           </div>
         ) : (
           <div className="cv-card" style={{ marginBottom: "var(--s-6)" }}>
-            <p className="ci-country-empty-copy">
-              Insufficient data for the governance index. Missing: {unavailableDimensionLabels.join(", ")}.
-            </p>
+            <EmptyState title="Insufficient data for the governance index.">
+              <p>Missing: {unavailableDimensionLabels.join(", ")}.</p>
+            </EmptyState>
           </div>
         )}
 
@@ -973,16 +974,17 @@ export async function CivicaIndexPanel({ slug, quarter }: CivicaIndexPanelProps)
             </div>
           ) : (
             <div className="cv-card">
-              <p className="ci-country-empty-copy">
-                No published Pulse events were detected for {jurisdiction.name}{" "}
-                in the current evidence window. This is not evidence that
+              <EmptyState title={`No published Pulse events were detected for ${jurisdiction.name} in the current evidence window.`}>
+                <p>
+                This is not evidence that
                 governance was stable. Entries queued for human review do not
                 appear here. See the{" "}
                 <Link href="/civica-index/pulse-changelog">
                   global Pulse changelog
                 </Link>{" "}
                 for current activity.
-              </p>
+                </p>
+              </EmptyState>
             </div>
           )}
         </section>
@@ -991,9 +993,7 @@ export async function CivicaIndexPanel({ slug, quarter }: CivicaIndexPanelProps)
         dimensions.length === 0 &&
         pulseEvents.length === 0 ? (
           <div className="cv-card">
-            <p className="ci-country-empty-copy">
-              Civica Index data for {jurisdiction.name} has not yet been scored.
-            </p>
+            <EmptyState title={`Civica Index data for ${jurisdiction.name} has not yet been scored.`} />
           </div>
         ) : null}
 

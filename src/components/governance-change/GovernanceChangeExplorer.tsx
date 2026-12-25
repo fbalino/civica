@@ -4,10 +4,8 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMemo } from "react";
 
-import { Banner } from "@/components/editorial/Banner";
 import { Button } from "@/components/editorial/Button";
 import { DataTable } from "@/components/editorial/DataTable";
-import { Chip } from "@/components/editorial/Pill";
 import { SourceDot } from "@/components/SourceDot";
 import { sourceLabel } from "@/lib/data/sources";
 import {
@@ -26,6 +24,8 @@ import {
   type GovernanceChangeSeries,
 } from "@/lib/governance-change/series";
 import { readerReleaseLabel } from "@/lib/indicators/release-label";
+import { Tag } from "@/components/editorial/Tag";
+import { Note, Notice } from "@/components/editorial/Notice";
 import {
   EndpointRange,
   formatNativeDelta,
@@ -64,9 +64,9 @@ function GovernanceChangeWindow({
   const selection = governanceChangeSelection(years, query);
   if (!selection) {
     return (
-      <Banner variant="info">
+      <Note>
         This series has no valid two-endpoint window in the retained archive.
-      </Banner>
+      </Note>
     );
   }
   return (
@@ -199,15 +199,15 @@ function WindowResult({
         <div className="editorial-card-head">
           <div className="editorial-card-head-left">
             <strong>{series.label}</strong>
-            <Chip
-              variant={
-                result.status === "ranked" ? "sage" : "sand"
+            <Tag
+              tone={
+                result.status === "ranked" ? "success" : "warning"
               }
             >
               {result.status === "ranked"
                 ? "Comparable ranking available"
                 : "No ranking"}
-            </Chip>
+            </Tag>
           </div>
           <span>
             <SourceDot
@@ -235,7 +235,7 @@ function WindowResult({
       </div>
 
       {result.status === "no_ranking" ? (
-        <Banner variant="warn">
+        <Notice tone="warning">
           Civica is withholding the movers ordering because{" "}
           {result.reason}. The table remains alphabetical and shows
           only countries with both exact endpoint observations. Ranking
@@ -243,7 +243,7 @@ function WindowResult({
           and{" "}
           {Math.round(GOVERNANCE_CHANGE_MIN_COVERAGE * 100)}% coverage
           of countries with any observation in this source series.
-        </Banner>
+        </Notice>
       ) : null}
 
       <DataTable aria-label={`${series.label} source-native changes`}>
@@ -285,13 +285,13 @@ function WindowResult({
         </tbody>
       </DataTable>
 
-      <Banner variant="info">
+      <Note>
         Missing endpoint years exclude a country from this window; they
         never become zero or “no change.” The adjacent-endpoint range is
         a sensitivity check, not a statistical confidence interval.
         {" "}
         {series.comparabilityNote}
-      </Banner>
+      </Note>
     </>
   );
 }

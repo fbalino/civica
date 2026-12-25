@@ -4,7 +4,6 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { CountryFlag } from "@/components/CountryFlag";
 import { SourceDot } from "@/components/SourceDot";
-import { Banner } from "@/components/editorial/Banner";
 import { CiteAccordion } from "@/components/cite/CiteAccordion";
 import { getTopicLabel } from "@/lib/constitute/topics";
 import { constitutionSectionDomId } from "@/lib/constitution/article-nav";
@@ -12,6 +11,7 @@ import type { TopicExcerptCountry } from "@/lib/db/queries-constitution";
 import { ConstitutionTopicPicker } from "./ConstitutionTopicPicker";
 import type { TopicCategory, TopicLeaf } from "@/lib/constitute/topics";
 import { constitutionReaderPath } from "@/lib/constitution/slugs";
+import { Notice } from "@/components/editorial/Notice";
 
 interface ConstitutionCrossReferencePaneProps {
   categories: TopicCategory[];
@@ -226,12 +226,10 @@ export function ConstitutionCrossReferencePane({
               <div className="skeleton constitution-xref-skeleton" />
             </div>
           ) : loadError ? (
-            <div role="alert">
-              <Banner variant="danger" className="constitution-xref-error">
+            <Notice tone="danger" live="alert">
                 These comparison passages could not be loaded. Try this topic
                 again in a moment.
-              </Banner>
-            </div>
+              </Notice>
           ) : (
             <>
               {slugs.map((slug) => {

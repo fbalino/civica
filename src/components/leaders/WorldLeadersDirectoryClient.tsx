@@ -3,8 +3,6 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 
-import { Banner } from "@/components/editorial/Banner";
-import { Chip } from "@/components/editorial/Pill";
 import {
   SortableDataTable,
   type SortableColumn,
@@ -21,6 +19,8 @@ import {
   formatPublicDate,
 } from "@/lib/i18n/presentation";
 import { TableScroll } from "@/components/editorial/TableScroll";
+import { Tag } from "@/components/editorial/Tag";
+import { Note } from "@/components/editorial/Notice";
 
 /** Every dot references one shared legend of the page's few retrievals. */
 const SOURCE_SCOPE = "leaders";
@@ -117,10 +117,10 @@ export function WorldLeadersDirectoryClient({
           <NameFormLines forms={row.personNameForms} omitValue={row.personName} />
           <div className="editorial-card-pills">
             {row.leadershipCapacity !== "source_not_specified" ? (
-              <Chip variant="sand">{row.leadershipCapacity}</Chip>
+              <Tag>{row.leadershipCapacity}</Tag>
             ) : null}
-            {row.coLeadership ? <Chip variant="blue">co-leadership</Chip> : null}
-            {row.dualOffice ? <Chip variant="sage">dual office</Chip> : null}
+            {row.coLeadership ? <Tag>co-leadership</Tag> : null}
+            {row.dualOffice ? <Tag>dual office</Tag> : null}
           </div>
         </div>
       ),
@@ -252,9 +252,9 @@ export function WorldLeadersDirectoryClient({
           </TableScroll>
         </>
       ) : (
-        <Banner variant="info">
+        <Note>
           No verified current office record matches these filters.
-        </Banner>
+        </Note>
       )}
     </>
   );

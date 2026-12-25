@@ -6,7 +6,6 @@ import { PageHeader } from "@/components/PageHeader";
 import { SourceDot, SourceDotLegend } from "@/components/SourceDot";
 import { InfoTip } from "@/components/editorial/Tooltip";
 import { Button } from "@/components/editorial/Button";
-import { Chip } from "@/components/editorial/Pill";
 import {
   CountrySearchCombobox,
   type CountrySearchOption,
@@ -23,6 +22,8 @@ import type {
   UpcomingElection,
 } from "@/lib/elections/page-model";
 import { seatCountLabel } from "@/lib/legislatures/seat-attribution";
+import { Tag } from "@/components/editorial/Tag";
+import { Note, EmptyState } from "@/components/editorial/Notice";
 
 /** Every dot on the page references one shared provenance legend. */
 const SOURCE_SCOPE = "elections";
@@ -241,7 +242,7 @@ export default function ElectionsClient({
           </span>
         </a>
 
-        <aside className="editorial-banner editorial-banner--info">
+        <Note>
           <strong>Date semantics:</strong> election dates are Gregorian calendar
           dates without a time of day or source time zone. UTC is used only to
           prevent browser date shifts; it does not mean the event occurs at
@@ -249,7 +250,7 @@ export default function ElectionsClient({
           audited these records on {formatDate(coverage.asOf)}; an election
           dated after that whose day has gone by is listed as &ldquo;
           {DATE_PASSED_LABEL}&rdquo;.
-        </aside>
+        </Note>
 
         <div
           className="elections-exports"
@@ -268,10 +269,7 @@ export default function ElectionsClient({
           >
             Export qualified CSV
           </Button>
-          <span className="editorial-empty">
-            Rights-filtered: restricted IPU and IDEA rows and fields are named
-            in the withheld manifest, not silently omitted.
-          </span>
+          <EmptyState title="Rights-filtered: restricted IPU and IDEA rows and fields are named in the withheld manifest, not silently omitted." />
         </div>
 
         {/* Filters */}
@@ -331,7 +329,7 @@ export default function ElectionsClient({
         </p>
 
         {countryFilter && selectedCoverage && (
-          <aside className="editorial-banner">
+          <Note>
             <strong>{countryFilter.name} coverage:</strong>{" "}
             {selectedCoverage.historicalRecords > 0
               ? `${selectedCoverage.historicalRecords} past ${selectedCoverage.historicalRecords === 1 ? "election" : "elections"} on record`
@@ -354,7 +352,7 @@ export default function ElectionsClient({
               !selectedCoverage.hasProjection && (
                 <> No election row in the audited release is qualified for public display.</>
               )}
-          </aside>
+          </Note>
         )}
 
         {filteredDatePassed.length > 0 && (
@@ -368,10 +366,9 @@ export default function ElectionsClient({
                 </span>
               </div>
             </div>
-            <p className="editorial-empty">
-              These recorded dates have gone by. Civica has not yet checked
-              whether each vote took place or recorded its result.
-            </p>
+            <EmptyState title="These recorded dates have gone by.">
+<p>Civica has not yet checked whether each vote took place or recorded its result.</p>
+</EmptyState>
             <div className="index-card-grid">
               {filteredDatePassed.map((row) => (
                 <DatedElectionCard
@@ -415,13 +412,13 @@ export default function ElectionsClient({
           </section>
         )}
         {lapsedEstimates > 0 && !anyFilterActive && (
-          <p className="editorial-empty">
+          <Note>
             {lapsedEstimates}{" "}
             {lapsedEstimates === 1
               ? "term-length estimate is left out because its year has"
               : "term-length estimates are left out because their year has"}{" "}
             ended and Civica has no newer date.
-          </p>
+          </Note>
         )}
         {filteredUpcoming.length === 0 && (
           <section
@@ -432,13 +429,15 @@ export default function ElectionsClient({
                 Dates still ahead and due-date projections
               </h2>
             </div>
-            <p className="editorial-empty">
-              {!available
+            <EmptyState
+              title={
+                !available
                 ? "Election records are temporarily unavailable."
                 : anyFilterActive
                   ? "No future date or term-length projection matches these filters."
-                  : "No future date or term-length projection is on record."}
-            </p>
+                  : "No future date or term-length projection is on record."
+              }
+            />
           </section>
         )}
 
@@ -460,9 +459,7 @@ export default function ElectionsClient({
             </div>
           </div>
 
-          <p className="editorial-empty">
-            Where a card lists seats, the bars compare seats won, not votes.
-          </p>
+          <EmptyState title="Where a card lists seats, the bars compare seats won, not votes." />
 
           <div className="elections-timeline">
             {recentByYear.map(({ year, items }) => (
@@ -481,13 +478,15 @@ export default function ElectionsClient({
             ))}
 
             {recentByYear.length === 0 && (
-              <p className="elections-timeline__empty">
-                {!available
+              <EmptyState
+                title={
+                  !available
                   ? "Election data is temporarily unavailable."
                   : anyFilterActive
                     ? "No past election matches the current filters."
-                    : "No past election is on record."}
-              </p>
+                    : "No past election is on record."
+                }
+              />
             )}
           </div>
         </section>
@@ -637,9 +636,9 @@ function TimelineCard({
             <CountryFlag iso2={country.iso2} size={24} decorative />
             <span className="elections-event__name">{country.name}</span>
           </div>
-          <Chip variant={branch === "legislative" ? "blue" : "accent"}>
+          <Tag tone={branch === "legislative" ? "none" : "none"}>
             {election.type}
-          </Chip>
+          </Tag>
         </div>
 
         <Button
@@ -696,9 +695,7 @@ function TimelineCard({
           {results.length > 0 && <ResultsBar results={results} />}
 
           {!hasCompiledResults && (
-            <p className="editorial-empty">
-              Results have not been compiled for this election.
-            </p>
+            <EmptyState title="Results have not been compiled for this election." />
           )}
 
           {related.map((contest) => (
@@ -711,9 +708,7 @@ function TimelineCard({
               {contest.results.length > 0 ? (
                 <ResultsBar results={contest.results} />
               ) : (
-                <p className="editorial-empty">
-                  Results have not been compiled for this chamber contest.
-                </p>
+                <EmptyState title="Results have not been compiled for this chamber contest." />
               )}
             </div>
           ))}

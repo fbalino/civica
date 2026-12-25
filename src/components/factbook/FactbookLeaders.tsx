@@ -17,8 +17,6 @@ import {
 } from "@/lib/factbook/cabinet-roster-provenance";
 import { titleCaseTitle } from "@/lib/text/title-case";
 import { SourceDot } from "@/components/SourceDot";
-import { Chip } from "@/components/editorial/Pill";
-import { Banner } from "@/components/editorial/Banner";
 import { DataTable } from "@/components/editorial/DataTable";
 import { ResearchVisualizationDisclosure } from "@/components/research/ResearchVisualizationDisclosure";
 import {
@@ -28,6 +26,8 @@ import {
 import { LeaderPortrait } from "@/components/factbook/LeaderPortrait";
 import "./leaders.css";
 import { rethrowDatabaseFailure } from "@/lib/platform/cached-render";
+import { Tag } from "@/components/editorial/Tag";
+import { Notice, Note } from "@/components/editorial/Notice";
 
 /*
  * FactbookLeaders — the Leaders section of the Civica Data tab.
@@ -182,10 +182,10 @@ export async function FactbookLeaders({
   let rows: LeaderRow[];
   if (initialRows === null) {
     return (
-      <Banner variant="warn">
+      <Notice tone="warning">
         Leadership records are temporarily unavailable. Civica is not treating
         this as evidence that {countryName} has no current officeholders.
-      </Banner>
+      </Notice>
     );
   }
   if (initialRows !== undefined) {
@@ -197,21 +197,21 @@ export async function FactbookLeaders({
       // A failed read aborts the cached render (PLT-033).
       rethrowDatabaseFailure(error);
       return (
-        <Banner variant="warn">
+        <Notice tone="warning">
           Leadership records are temporarily unavailable. Civica is not
           treating this as evidence that {countryName} has no current
           officeholders.
-        </Banner>
+        </Notice>
       );
     }
   }
   if (rows.length === 0) {
     return (
-      <Banner variant="info">
+      <Note>
         No source-backed current officeholder records have been compiled for
         {countryName} yet. This is not a claim that the country has no
         government.
-      </Banner>
+      </Note>
     );
   }
 
@@ -494,11 +494,11 @@ export async function FactbookLeaders({
                 />
               </p>
               {rosterStale && (
-                <Banner variant="warn">
+                <Notice tone="warning">
                   The CIA World Leaders roster for {countryName} was last
                   updated {rosterUpdated} (more than a year ago) and may not
                   reflect recent cabinet changes.
-                </Banner>
+                </Notice>
               )}
             </>
           )}
@@ -573,9 +573,9 @@ export async function FactbookLeaders({
       )}
 
       <p className="lead-foot">
-        <Chip variant="neutral" size="sm">
+        <Tag>
           Current officeholders only
-        </Chip>
+        </Tag>
         Heads of state and government, with their term start dates, come from
         Wikidata.
         {roster?.hasRosterRows

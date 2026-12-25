@@ -10,7 +10,6 @@
  */
 
 import Link from "next/link";
-import { Pill } from "@/components/editorial/Pill";
 import { SourceDot } from "@/components/SourceDot";
 import {
   categoryLabel,
@@ -20,6 +19,7 @@ import {
 } from "@/lib/pulse/v2/labels";
 import type { PulseV2ChangelogRow } from "@/lib/db/queries-pulse-v2";
 import { formatPublicDate } from "@/lib/i18n/presentation";
+import { Tag } from "@/components/editorial/Tag";
 
 function formatEventDate(d: string): string {
   return formatPublicDate(d, {
@@ -27,12 +27,6 @@ function formatEventDate(d: string): string {
     month: "short",
     day: "numeric",
   });
-}
-
-function severityVariant(v: number): "danger" | "success" | "warn" {
-  if (v < 0) return "danger";
-  if (v > 0) return "success";
-  return "warn";
 }
 
 /** Strip the "- HEADLINE (Click to expand Image" lead, drop standalone
@@ -96,40 +90,40 @@ export function PulseEventDetailCard({
             <span className="pulse-event-headline">{event.headline}</span>
           </span>
           <span className="editorial-card-pills pulse-event-result-pills">
-            <Pill>{dimensionLabel(event.dimension)}</Pill>
+            <Tag>{dimensionLabel(event.dimension)}</Tag>
             {!unresolved &&
             event.severityTier !== null &&
             event.severityValue !== null ? (
-              <Pill variant={severityVariant(event.severityValue)}>
+              <Tag>
                 {severityTierLabel(event.severityTier)} ·{" "}
                 {signedSeverity(event.severityValue)}
-              </Pill>
+              </Tag>
             ) : null}
-            <Pill
-              variant={
+            <Tag
+              tone={
                 event.classifierAgreement === "all"
                   ? "success"
                   : event.classifierAgreement === "none"
-                    ? "warn"
-                    : "default"
+                    ? "warning"
+                    : "none"
               }
             >
               {agreementLabel}
-            </Pill>
+            </Tag>
             {event.publicationOrigin === "human_rejected" ? (
-              <Pill variant="danger">Human rejected</Pill>
+              <Tag tone="danger">Human rejected</Tag>
             ) : event.publicationOrigin === "legacy_rejected_unverified" ? (
-              <Pill variant="warn">Rejected · origin unverified</Pill>
+              <Tag tone="warning">Rejected · origin unverified</Tag>
             ) : event.publicationOrigin === "legacy_quarantined" ? (
-              <Pill variant="warn">Legacy quarantine · not reviewed</Pill>
+              <Tag tone="warning">Legacy quarantine · not reviewed</Tag>
             ) : event.publicationOrigin === "queued" ? (
-              <Pill variant="warn">Queued for review</Pill>
+              <Tag tone="warning">Queued for review</Tag>
             ) : event.publicationOrigin === "human_edited" ? (
-              <Pill variant="success">Human edited</Pill>
+              <Tag tone="success">Human edited</Tag>
             ) : event.publicationOrigin === "human_approved" ? (
-              <Pill variant="success">Human approved</Pill>
+              <Tag tone="success">Human approved</Tag>
             ) : (
-              <Pill>Auto-published</Pill>
+              <Tag>Auto-published</Tag>
             )}
           </span>
         </summary>
@@ -205,11 +199,11 @@ export function PulseEventDetailCard({
                       {categoryLabel(run.category)}
                     </div>
                     <div className="pulse-event-classifier-pills">
-                      <Pill>{dimensionLabel(run.dimension)}</Pill>
-                      <Pill variant={severityVariant(run.severityValue)}>
+                      <Tag>{dimensionLabel(run.dimension)}</Tag>
+                      <Tag>
                         {severityTierLabel(run.severityTier)} ·{" "}
                         {signedSeverity(run.severityValue)}
-                      </Pill>
+                      </Tag>
                     </div>
                     <div className="pulse-event-rationale">{run.rationale}</div>
                   </div>

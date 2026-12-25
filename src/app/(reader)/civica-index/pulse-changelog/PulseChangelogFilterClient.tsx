@@ -15,6 +15,8 @@ import {
   type PulseChangelogPageQuery,
 } from "./query";
 import { FilterChip } from "@/components/editorial/FilterChip";
+import { Button } from "@/components/editorial/Button";
+import { EmptyState } from "@/components/editorial/Notice";
 
 interface Country {
   slug: string;
@@ -195,11 +197,13 @@ export function PulseChangelogFilterClient({
       </div>
 
       {events.length === 0 && query.page === 1 ? (
-        <p className="editorial-empty">
-          No events match.{" "}
-          <button
-            type="button"
-            onClick={() => {
+        <EmptyState
+          title="No events match these filters."
+          action={
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => {
               navigate({
                 country: undefined,
                 dimension: undefined,
@@ -207,20 +211,11 @@ export function PulseChangelogFilterClient({
                 showReview: false,
               });
             }}
-            style={{
-              background: "none",
-              border: "none",
-              padding: 0,
-              cursor: "pointer",
-              color: "var(--ink-1)",
-              font: "inherit",
-              textDecoration: "underline",
-            }}
-          >
-            Clear all filters
-          </button>
-          .
-        </p>
+            >
+              Clear all filters
+            </Button>
+          }
+        />
       ) : (
         <div style={{ marginBottom: "var(--s-6)" }}>
           {events.map((event) => (

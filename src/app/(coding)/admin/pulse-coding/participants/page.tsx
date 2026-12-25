@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { asc, eq } from "drizzle-orm";
-import { Chip } from "@/components/editorial/Pill";
 import { DataTable } from "@/components/editorial/DataTable";
 import { db } from "@/lib/db";
 import { pulseCodingParticipants, pulseCodingStudies } from "@/lib/db/schema";
 import { getPulseCodingSession } from "@/lib/pulse/v2/coding-session";
+import { Tag } from "@/components/editorial/Tag";
 import { ParticipantIssuer } from "./ParticipantIssuer";
 
 export const metadata: Metadata = {
@@ -64,8 +64,8 @@ export default async function PulseCodingParticipantsPage() {
                   <td className="admin-row-primary">{participant.pseudonym}</td>
                   <td>{participant.studyTitle}</td>
                   <td>{participant.role}</td>
-                  <td><Chip variant={participant.useStatus === "dry_run_not_gold" ? "warn" : "blue"}>{participant.useStatus}</Chip></td>
-                  <td><Chip variant={participant.status === "active" ? "success" : "neutral"}>{participant.status}</Chip></td>
+                  <td><Tag tone={participant.useStatus === "dry_run_not_gold" ? "warning" : "none"}>{participant.useStatus}</Tag></td>
+                  <td><Tag tone={participant.status === "active" ? "success" : "none"}>{participant.status}</Tag></td>
                 </tr>
               ))}
             </tbody>

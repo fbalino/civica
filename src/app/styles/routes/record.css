@@ -86,12 +86,6 @@
     padding: var(--s-12) var(--margin) 120px;
   }
 
-  .record-empty {
-    font-weight: var(--weight-label);
-    font-size: var(--text-14);
-    color: var(--ink-3);
-  }
-
   /* ---- Featured lead story ---- */
   .record-lead {
     display: grid;

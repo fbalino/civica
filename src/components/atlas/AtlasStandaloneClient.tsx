@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { AtlasWorldMap } from "./AtlasWorldMap";
 import { Button } from "@/components/editorial/Button";
-import { Banner } from "@/components/editorial/Banner";
 import { DataTable } from "@/components/editorial/DataTable";
 import { ResearchVisualizationDisclosure } from "@/components/research/ResearchVisualizationDisclosure";
 import { buildNeIdMap } from "./map-geom";
@@ -27,6 +26,7 @@ import {
   parseLayerParam,
   tooltipValueForLayer,
 } from "@/lib/atlas/map-layers";
+import { Notice } from "@/components/editorial/Notice";
 
 export interface AtlasStandaloneClientProps {
   countries: AtlasCountry[];
@@ -214,10 +214,10 @@ export function AtlasStandaloneClient({
       </header>
       {countries.length === 0 ? (
         <div className="editorial-page">
-          <Banner variant="warn">
+          <Notice tone="warning">
             No country records are available for the map right now. This is a
             gap in Civica&apos;s data, not a claim that no countries exist.
-          </Banner>
+          </Notice>
         </div>
       ) : null}
       <div

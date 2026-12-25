@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Banner } from "@/components/editorial/Banner";
 import { MethodologyLayout } from "@/components/editorial/MethodologyLayout";
 import { SmartBreadcrumbs } from "@/components/editorial/SmartBreadcrumbs";
 import { SectionHeader } from "@/components/editorial/SectionHeader";
-import { BetaChip } from "@/components/editorial/BetaChip";
 import { CiteAccordion } from "@/components/cite/CiteAccordion";
 import { getSiteStats, type SiteStats } from "@/lib/content/site-stats";
 import { getFactKey } from "@/lib/factbook/reconcile/fact-keys";
@@ -18,6 +16,8 @@ import {
 import { rethrowDatabaseFailure } from "@/lib/platform/cached-render";
 import { formatPublicNumber } from "@/lib/i18n/presentation";
 import { Button } from "@/components/editorial/Button";
+import { Tag } from "@/components/editorial/Tag";
+import { Notice } from "@/components/editorial/Notice";
 import "@/app/styles/routes/disputes.css";
 
 // Cached for a day; the daily operations.refresh-pages job re-renders it
@@ -163,7 +163,7 @@ export default async function ReconciliationMethodologyPage() {
 
       <h1 className="editorial-page-title">
         Factbook Reconciliation
-        <BetaChip inHeading>{reconciliation.version}</BetaChip>
+        <Tag>{reconciliation.version}</Tag>
       </h1>
       <p className="editorial-page-subtitle">
         How Civica picks one canonical value per country fact when
@@ -178,7 +178,7 @@ export default async function ReconciliationMethodologyPage() {
         <span>Updated {reconciliation.lastUpdated}</span>
       </div>
 
-      <Banner variant="warn">
+      <Notice tone="warning">
         <strong>Methodology in perpetual beta.</strong> Civica is a
         research lab. Methodology decisions ship as version bumps
         (<code>{reconciliation.version}</code> → next-revision → ...)
@@ -193,7 +193,7 @@ export default async function ReconciliationMethodologyPage() {
         the{" "}
         <Link href="#version-policy">version-policy section</Link>{" "}
         below for the full posture.
-      </Banner>
+      </Notice>
 
       <section className="editorial-section" id="what-this-is">
         <SectionHeader

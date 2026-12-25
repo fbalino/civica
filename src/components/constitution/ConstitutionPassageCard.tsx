@@ -1,9 +1,9 @@
 import { CountryFlag } from "@/components/CountryFlag";
 import { SourceDot } from "@/components/SourceDot";
-import { Chip } from "@/components/editorial/Pill";
 import { getTopicLabel } from "@/lib/constitute/topics";
 import type { ConstitutionSearchResult } from "@/lib/constitution/search-contract";
 import { Button } from "@/components/editorial/Button";
+import { Tag } from "@/components/editorial/Tag";
 
 function constitutionYear(result: ConstitutionSearchResult): string | null {
   if (result.constitution.documentNature === "publisher-composite-collection") {
@@ -40,14 +40,14 @@ export function ConstitutionPassageCard({
           </p>
         </div>
         {result.jurisdiction.disputed ? (
-          <Chip variant="sand">Disputed jurisdiction</Chip>
+          <Tag>Disputed jurisdiction</Tag>
         ) : null}
       </header>
 
       {result.passage.topicKeys.length > 0 ? (
         <div className="constitution-search-result__topics" aria-label="Topics">
           {result.passage.topicKeys.slice(0, 4).map((topic) => (
-            <Chip key={topic}>{getTopicLabel(topic)}</Chip>
+            <Tag key={topic}>{getTopicLabel(topic)}</Tag>
           ))}
         </div>
       ) : null}

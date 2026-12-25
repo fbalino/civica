@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { Chip } from "@/components/editorial/Pill";
 import boundaryArtifact from "../../../../../../../data/research/pulse-category-coding-boundaries-v1.json";
 import { getPulseCodingSession } from "@/lib/pulse/v2/coding-session";
 import { getPulseCodingWorkspace, type PulseCodingDraftInput } from "@/lib/pulse/v2/coding-store";
 import { EVENT_CATEGORY_INDEX } from "@/lib/pulse/v2/taxonomy";
+import { Tag } from "@/components/editorial/Tag";
 import { CodingEditor, type CodingBoundary } from "./CodingEditor";
 import { SubmissionSummary } from "./SubmissionSummary";
 import { AdjudicationForm } from "./AdjudicationForm";
@@ -47,12 +47,12 @@ export default async function PulseCodingAssignmentPage({ params }: PageProps) {
           One sampled sovereign-country UTC day. Code zero, one, or several distinct events without inferring a country verdict.
         </p>
         <div className="coding-version-strip">
-          <Chip variant="blue">{workspace.study.codebookVersion}</Chip>
-          <Chip variant="neutral">{workspace.study.ontologyVersion}</Chip>
-          <Chip variant="neutral">Packet {workspace.packet.packetSnapshotSha256.slice(0, 12)}</Chip>
-          <Chip variant={session.useStatus === "dry_run_not_gold" ? "warn" : "blue"}>
+          <Tag>{workspace.study.codebookVersion}</Tag>
+          <Tag>{workspace.study.ontologyVersion}</Tag>
+          <Tag>Packet {workspace.packet.packetSnapshotSha256.slice(0, 12)}</Tag>
+          <Tag tone={session.useStatus === "dry_run_not_gold" ? "warning" : "none"}>
             {session.useStatus === "dry_run_not_gold" ? "Dry run — not gold" : "Evaluation candidate"}
-          </Chip>
+          </Tag>
         </div>
       </header>
       <div className="admin-note">

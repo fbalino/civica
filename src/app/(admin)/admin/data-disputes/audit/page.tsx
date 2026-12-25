@@ -10,7 +10,6 @@
  */
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Chip } from "@/components/editorial/Pill";
 import {
   getAuditTimeline,
   AUDIT_ACTION_FILTER_LABELS,
@@ -19,6 +18,8 @@ import { formatPublicDate } from "@/lib/i18n/presentation";
 import { FilterChip } from "@/components/editorial/FilterChip";
 import { queryHref } from "@/lib/admin/query-href";
 import { Button } from "@/components/editorial/Button";
+import { Tag, type TagTone } from "@/components/editorial/Tag";
+import { EmptyState } from "@/components/editorial/Notice";
 
 export const metadata: Metadata = {
   title: "Disputes audit log — Civica admin",
@@ -39,10 +40,10 @@ const PAGE_SIZE = 100;
 
 function actionVariant(
   action: string
-): "neutral" | "accent" | "warn" {
-  if (action === "auto_resolve_stale") return "neutral";
-  if (action === "reopen") return "warn";
-  return "accent";
+): TagTone {
+  if (action === "auto_resolve_stale") return "none";
+  if (action === "reopen") return "warning";
+  return "none";
 }
 
 export default async function DisputesAuditPage({ searchParams }: PageProps) {
@@ -164,12 +165,13 @@ export default async function DisputesAuditPage({ searchParams }: PageProps) {
       </div>
 
       {rows.length === 0 ? (
-        <div className="admin-empty">
-          <strong>No audit entries</strong>
-          {totalCount === 0
+        <EmptyState title="No audit entries">
+          <p>
+            {totalCount === 0
             ? "The log starts at 2026-05-05 (R.21 wiring); pre-R.21 reviewer decisions live on the dispute rows themselves."
             : "No audit entries match these filters."}
-        </div>
+          </p>
+        </EmptyState>
       ) : (
         <ul className="admin-timeline">
           {rows.map((row) => (
@@ -177,9 +179,9 @@ export default async function DisputesAuditPage({ searchParams }: PageProps) {
               <div className="admin-timeline-meta">
                 <span>{formatPublicDate(row.createdAt, "dateTime")}</span>
                 <span className="admin-timeline-actor">{row.actorId}</span>
-                <Chip variant={actionVariant(row.action)}>
+                <Tag tone={actionVariant(row.action)}>
                   {AUDIT_ACTION_FILTER_LABELS[row.action] ?? row.action}
-                </Chip>
+                </Tag>
               </div>
               <div className="admin-timeline-headline">
                 {row.countryName ?? "—"}

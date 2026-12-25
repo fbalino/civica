@@ -11,6 +11,7 @@ import {
 import type { ResolverOutput } from "@/lib/factbook/reconcile/types";
 import { InfoTip } from "@/components/editorial/Tooltip";
 import { growthMethodologyTooltip } from "@/lib/data/growth-methodology";
+import { EmptyState } from "@/components/editorial/Notice";
 
 /** Growth fact-keys whose reconciled value carries a methodology InfoTip
  *  when the canonical publisher reports on a non-annual basis. */
@@ -574,9 +575,7 @@ export function FactbookSection({
 }: FactbookSectionProps) {
   if (fields.length === 0) {
     return (
-      <div className="factbook-section-empty">
-        No data available for this section.
-      </div>
+      <EmptyState title="No data available for this section." />
     );
   }
 

@@ -25,7 +25,6 @@ import { FactbookBills } from "@/components/factbook/FactbookBills";
 import { FactbookOrganizations } from "@/components/factbook/FactbookOrganizations";
 import { ScoresAndRankings } from "@/components/scores/ScoresAndRankings";
 import { GovernanceEvidenceTable } from "@/components/governance-evidence/GovernanceEvidenceTable";
-import { Banner } from "@/components/editorial/Banner";
 import {
   CivicaDataSections,
   type CivicaDataSectionItem,
@@ -52,6 +51,7 @@ import {
   fallbackWithoutDatabase,
   isCachedRenderFailure,
 } from "@/lib/platform/cached-render";
+import { Notice, Note } from "@/components/editorial/Notice";
 import "@/app/styles/routes/civica-data.css";
 import "@/app/styles/routes/organizations.css";
 import "@/components/conditions/conditions-country.css";
@@ -387,18 +387,18 @@ export default async function CountryCivicaDataTab({
     ),
     "governance-evidence":
       governanceEvidenceResult.status === "unavailable" ? (
-        <Banner variant="warn">
+        <Notice tone="warning">
           Source-native governance observations are temporarily unavailable.
           Civica is not treating this as evidence that {jurisdiction.name} has
           no governance evidence.
-        </Banner>
+        </Notice>
       ) : governanceEvidence && governanceEvidence.rows.length > 0 ? (
         <>
-          <Banner variant="info">
+          <Note>
             These publisher observations remain on their native scales. Civica
             does not average them, rank the country, or treat agreement as
             independent corroboration.
-          </Banner>
+          </Note>
           <GovernanceEvidenceTable
             countryName={jurisdiction.name}
             rows={governanceEvidence.rows}
@@ -406,11 +406,11 @@ export default async function CountryCivicaDataTab({
           <SourcesStrip sources={governanceEvidenceSources} />
         </>
       ) : (
-        <Banner variant="info">
+        <Note>
           No source-native governance observations are currently recorded for
           {jurisdiction.name}. This is a coverage state, not a judgment about
           the country.
-        </Banner>
+        </Note>
       ),
     longitudinal: (
       <CountryTrendSection
@@ -429,11 +429,11 @@ export default async function CountryCivicaDataTab({
     ),
     government:
       govStructureResult.status === "unavailable" ? (
-        <Banner variant="warn">
+        <Notice tone="warning">
           Government-structure records are temporarily unavailable. Civica is
           not treating this as evidence that {jurisdiction.name} has no
           institutions.
-        </Banner>
+        </Notice>
       ) : orgChart ? (
         <>
           <div className="civica-data-gov-structure">
@@ -449,11 +449,11 @@ export default async function CountryCivicaDataTab({
           <SourcesStrip sources={governmentSources} />
         </>
       ) : (
-        <Banner variant="info">
+        <Note>
           No source-backed government-structure records have been compiled for
           {jurisdiction.name} yet. This is not a claim that the country has no
           institutions.
-        </Banner>
+        </Note>
       ),
     legislature: (
       <>

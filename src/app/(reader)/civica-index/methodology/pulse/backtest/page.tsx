@@ -1,13 +1,10 @@
 import { TableScroll } from "@/components/editorial/TableScroll";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Banner } from "@/components/editorial/Banner";
 import { EditorialPage } from "@/components/editorial/EditorialPage";
-import { BetaChip } from "@/components/editorial/BetaChip";
 import { MethodologyLayout } from "@/components/editorial/MethodologyLayout";
 import { CiteAccordion } from "@/components/cite/CiteAccordion";
 import { SmartBreadcrumbs } from "@/components/editorial/SmartBreadcrumbs";
-import { Pill } from "@/components/editorial/Pill";
 import { DataTable } from "@/components/editorial/DataTable";
 import { ResearchVisualizationDisclosure } from "@/components/research/ResearchVisualizationDisclosure";
 import {
@@ -18,6 +15,8 @@ import {
 import { pulse } from "@/lib/content/site-state";
 import { rethrowDatabaseFailure } from "@/lib/platform/cached-render";
 import { formatPublicDate } from "@/lib/i18n/presentation";
+import { Tag, type TagTone } from "@/components/editorial/Tag";
+import { Notice } from "@/components/editorial/Notice";
 
 // Cached for a day; the daily operations.refresh-pages job re-renders it
 // after the day's imports (PLT-033).
@@ -43,10 +42,10 @@ const DIMENSION_LABELS: Record<string, string> = {
 
 const VERDICT_VARIANT: Record<
   string,
-  "default" | "accent" | "success" | "warn" | "danger"
+  TagTone
 > = {
   pass: "success",
-  partial: "warn",
+  partial: "warning",
   fail: "danger",
 };
 
@@ -211,13 +210,13 @@ function CaseSection({ caseRow }: { caseRow: BacktestSnapshotCase }) {
           style={{ display: "inline-flex", gap: "var(--s-2)", flexWrap: "wrap" }}
         >
           {caseRow.latest ? (
-            <Pill variant={VERDICT_VARIANT[caseRow.latest.verdict]}>
+            <Tag tone={VERDICT_VARIANT[caseRow.latest.verdict]}>
               Earlier harness: {VERDICT_LABEL[caseRow.latest.verdict]}
-            </Pill>
+            </Tag>
           ) : (
-            <Pill>Not yet run</Pill>
+            <Tag>Not yet run</Tag>
           )}
-          <Pill>{formatPublicDate(caseRow.eventDate, "short")}</Pill>
+          <Tag>{formatPublicDate(caseRow.eventDate, "short")}</Tag>
         </div>
       </header>
 
@@ -421,7 +420,7 @@ export default async function BacktestReportPage() {
 
       <h1 className="editorial-page-title">
         Pulse backtest report
-        {pulse.status === "beta" ? <BetaChip inHeading /> : null}
+        {pulse.status === "beta" ? <Tag >Beta</Tag> : null}
       </h1>
       <p className="editorial-page-subtitle">
         An internal smoke-test archive over hand-curated historical scenarios.
@@ -429,14 +428,14 @@ export default async function BacktestReportPage() {
         production ensemble is accurate.
       </p>
 
-      <Banner variant="warn">
+      <Notice tone="warning">
         <strong>These are not current-runtime validation results.</strong>{" "}
         The displayed run predates the cross-vendor production ensemble and
         used an earlier single-model architecture. The scenarios are
         hand-curated rather than a representative, independently labelled
         sample. Their pass/partial/fail labels therefore do not establish
         accuracy, expert consensus, or readiness to graduate from Beta.
-      </Banner>
+      </Notice>
 
       <section className="editorial-section" id="summary">
         <h2>Archived diagnostic summary</h2>

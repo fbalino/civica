@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Chip } from "@/components/editorial/Pill";
 import { CountryFlag } from "@/components/CountryFlag";
+import { Tag } from "@/components/editorial/Tag";
 
 export type CountryHoverCardStat = {
   label: string;
@@ -72,8 +72,8 @@ export function CountryHoverCard({
             ) : null}
             {incomeGroup || statusLabel ? (
               <span className="v2-country-card__chips">
-                {statusLabel ? <Chip variant="blue">{statusLabel}</Chip> : null}
-                {incomeGroup ? <Chip variant="sage">{incomeGroup}</Chip> : null}
+                {statusLabel ? <Tag>{statusLabel}</Tag> : null}
+                {incomeGroup ? <Tag>{incomeGroup}</Tag> : null}
               </span>
             ) : null}
           </div>

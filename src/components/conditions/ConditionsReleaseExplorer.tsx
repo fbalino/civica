@@ -2,8 +2,6 @@ import Link from "next/link";
 
 import { DataValueState } from "@/components/DataValueState";
 import { DataTable } from "@/components/editorial/DataTable";
-import { Banner } from "@/components/editorial/Banner";
-import { Chip } from "@/components/editorial/Pill";
 import {
   type ConditionsPublicCalculation,
   type ConditionsPublicComponent,
@@ -16,6 +14,8 @@ import {
   describeDisplayedValueOrigin,
 } from "@/lib/provenance/publisher-attribution";
 import { Breadcrumbs } from "@/components/editorial/Breadcrumbs";
+import { Tag } from "@/components/editorial/Tag";
+import { Note, EmptyState } from "@/components/editorial/Notice";
 
 const DIMENSION_LABEL: Record<string, string> = {
   human_development: "Human development",
@@ -134,9 +134,9 @@ function CalculationRow({ calculation }: { calculation: ConditionsPublicCalculat
       <td>
         <strong>{DIMENSION_LABEL[calculation.dimension]}</strong>
         <br />
-        <Chip variant={calculation.alignmentStatus === "aligned" ? "sage" : "sand"}>
+        <Tag tone={calculation.alignmentStatus === "aligned" ? "success" : "warning"}>
           {ALIGNMENT_LABEL[calculation.alignmentStatus]}
-        </Chip>
+        </Tag>
       </td>
       <td className="num">
         {scoreLabel(calculation)}
@@ -170,11 +170,11 @@ export function ConditionsReleaseExplorer({
         Separate, source-native material indicators. They are not a governance
         score and are never combined into a single country ranking.
       </p>
-      <Banner variant="info">
+      <Note>
         Economic Stability currently shows its underlying source inputs only.
         Civica will not publish a stability composite until its frozen
         longitudinal validation is complete.
-      </Banner>
+      </Note>
       <p className="editorial-tool-dek">
         <Link href="/civica-conditions/methodology">
           Read the Conditions codebook and replication boundary.
@@ -182,9 +182,7 @@ export function ConditionsReleaseExplorer({
       </p>
 
       {release === null ? (
-        <p className="editorial-empty">
-          No versioned Conditions release is currently available.
-        </p>
+        <EmptyState title="No versioned Conditions release is currently available." />
       ) : (
         <>
           <section className="conditions-release-summary" aria-label="Selected Conditions release">

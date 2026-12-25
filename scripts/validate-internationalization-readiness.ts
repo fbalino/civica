@@ -45,7 +45,7 @@ for (const fragment of [
 }
 
 const sourceText = read("src/components/editorial/SourceText.tsx");
-for (const fragment of ['<bdi dir="auto"', "lang={languageTag}", "<Chip"]) {
+for (const fragment of ['<bdi dir="auto"', "lang={languageTag}", "<Tag"]) {
   if (!sourceText.includes(fragment))
     errors.push(`SourceText direction/language disclosure is missing: ${fragment}`);
 }

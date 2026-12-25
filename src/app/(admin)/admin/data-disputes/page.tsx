@@ -16,7 +16,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AdminRow } from "@/app/(admin)/AdminRow";
-import { Chip } from "@/components/editorial/Pill";
 import { DataTable } from "@/components/editorial/DataTable";
 import {
   getDataDisputeQueue,
@@ -35,6 +34,8 @@ import {
 import { formatPublicDate } from "@/lib/i18n/presentation";
 import { FilterChip } from "@/components/editorial/FilterChip";
 import { queryHref } from "@/lib/admin/query-href";
+import { Tag, type TagTone } from "@/components/editorial/Tag";
+import { EmptyState } from "@/components/editorial/Notice";
 
 export const metadata: Metadata = {
   title: "Data disputes queue — Civica admin",
@@ -53,25 +54,25 @@ const KIND_LABELS: Record<string, string> = {
 
 const KIND_VARIANT: Record<
   string,
-  "neutral" | "accent" | "success" | "warn" | "danger"
+  TagTone
 > = {
   material_error: "danger",
-  plausibility_envelope: "warn",
-  group_a_override: "warn",
-  group_c_override: "warn",
-  rank_demoted: "neutral",
-  public_correction: "accent",
-  other: "neutral",
+  plausibility_envelope: "warning",
+  group_a_override: "warning",
+  group_c_override: "warning",
+  rank_demoted: "none",
+  public_correction: "none",
+  other: "none",
 };
 
 const FACT_GROUPS = ["A", "B", "C"] as const;
 
 const SEVERITY_VARIANT: Record<
   SeverityBucket,
-  "neutral" | "accent" | "success" | "warn" | "danger"
+  TagTone
 > = {
-  lo: "neutral",
-  mid: "warn",
+  lo: "none",
+  mid: "warning",
   hi: "danger",
   xhi: "danger",
 };
@@ -99,7 +100,7 @@ interface PageProps {
 }
 
 function severityBadgeVariant(score: SeverityScore) {
-  if (score.bucket == null) return "neutral" as const;
+  if (score.bucket == null) return "none" as const;
   return SEVERITY_VARIANT[score.bucket];
 }
 
@@ -381,12 +382,13 @@ export default async function DataDisputesQueuePage({
       </div>
 
       {groups.length === 0 ? (
-        <div className="admin-empty">
-          <strong>Queue is clear</strong>
-          {totalOpen === 0 && !showResolved
+        <EmptyState title="Queue is clear">
+          <p>
+            {totalOpen === 0 && !showResolved
             ? "Nothing is flagged for human review."
             : "No disputes match these filters."}
-        </div>
+          </p>
+        </EmptyState>
       ) : (
         <div className="admin-table-scroll">
           <DataTable className="admin-table">
@@ -425,33 +427,33 @@ export default async function DataDisputesQueuePage({
                     </td>
                     <td>
                       <span className="admin-cell-chips">
-                        <Chip
-                          variant={KIND_VARIANT[lead.disputeKind] ?? "neutral"}
+                        <Tag
+                          tone={KIND_VARIANT[lead.disputeKind] ?? "none"}
                         >
                           {KIND_LABELS[lead.disputeKind] ?? lead.disputeKind}
-                        </Chip>
-                        {pairs > 1 ? <Chip variant="accent">×{pairs}</Chip> : null}
+                        </Tag>
+                        {pairs > 1 ? <Tag>×{pairs}</Tag> : null}
                         {g.hasReviewerNotes ? (
-                          <Chip variant="accent">note</Chip>
+                          <Tag>note</Tag>
                         ) : null}
                       </span>
                     </td>
                     <td>
                       {lead.severity.severity != null ? (
-                        <Chip variant={severityBadgeVariant(lead.severity)}>
+                        <Tag tone={severityBadgeVariant(lead.severity)}>
                           {formatSeverity(lead.severity)}
-                        </Chip>
+                        </Tag>
                       ) : (
                         <span className="admin-cell-arrow">—</span>
                       )}
                     </td>
                     <td>
                       {lead.status === "open" ? (
-                        <Chip variant="warn">Open</Chip>
+                        <Tag tone="warning">Open</Tag>
                       ) : lead.status === "in_review" ? (
-                        <Chip variant="accent">In review</Chip>
+                        <Tag>In review</Tag>
                       ) : (
-                        <Chip>{lead.status.replaceAll("_", " ")}</Chip>
+                        <Tag>{lead.status.replaceAll("_", " ")}</Tag>
                       )}
                     </td>
                     <td className="num admin-cell-date">

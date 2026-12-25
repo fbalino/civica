@@ -1,0 +1,170 @@
+/*
+ * How Civica shows what it holds: tables, rows of facts, single figures, and
+ * the notes and names beside them.
+ */
+
+/* ── Tag: names what something is; never pressed ────────────────────── */
+.tag {
+  display: inline-block;
+  padding: 0 var(--s-1);
+  border: var(--hair) solid var(--rule-mid);
+  color: var(--ink-1);
+  font-size: var(--text-12);
+  font-weight: var(--weight-label);
+  line-height: var(--lead-text);
+  letter-spacing: normal;
+  vertical-align: middle;
+}
+
+/* A state: a mark and the words, in no frame */
+.tag:is(.tag--success, .tag--warning, .tag--danger) {
+  padding: 0;
+  border-color: transparent;
+}
+
+.tag:is(.tag--success, .tag--warning, .tag--danger)::before {
+  content: "";
+  display: inline-block;
+  width: 0.6em;
+  height: 0.6em;
+  margin-inline-end: var(--s-1);
+  background: var(--tag-mark);
+}
+
+.tag--success {
+  --tag-mark: var(--status-success);
+}
+
+.tag--warning {
+  --tag-mark: var(--status-warning);
+}
+
+.tag--danger {
+  --tag-mark: var(--status-danger);
+}
+
+/* After a heading of any size it stays a label. */
+:is(h1, h2, h3, h4, b, strong) > .tag {
+  margin-inline-start: var(--s-2);
+}
+
+/* ── A value that is not there, or is contested ─────────────────────── */
+.value-state {
+  color: var(--ink-3);
+  font-size: var(--text-13);
+  font-weight: var(--weight-text);
+  line-height: var(--lead-snug);
+}
+
+.value-state::before {
+  content: "";
+  display: inline-block;
+  width: 0.7em;
+  height: 0.7em;
+  margin-inline-end: var(--s-1);
+  border: var(--hair) solid var(--nodata-line);
+  background: repeating-linear-gradient(135deg, var(--nodata-line) 0 1px, transparent 1px 3px);
+}
+
+/* The figure is there and contested: a mark half filled */
+.value-state[data-value-status="disputed"] {
+  color: var(--ink-2);
+}
+
+.value-state[data-value-status="disputed"]::before {
+  border-color: var(--ink-1);
+  border-radius: var(--radius-mark);
+  background: linear-gradient(to right, var(--ink-1) 50%, transparent 50%);
+}
+
+/* ── ValueOriginNote: how a value relates to the publisher beside it ── */
+.value-origin-note {
+  margin-inline-start: var(--s-1);
+  color: var(--ink-3);
+  font-size: var(--text-13);
+  font-weight: var(--weight-text);
+  letter-spacing: normal;
+  white-space: nowrap;
+}
+
+/* ── Notice: the state of this page. Note: an aside to what is above ── */
+.notice {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--s-3);
+  align-items: baseline;
+  max-width: var(--width-text);
+  margin-block: 0 var(--s-6);
+  padding-block: var(--s-3);
+  border-block: var(--hair) solid var(--rule-mid);
+  font-size: var(--text-14);
+  line-height: var(--lead-text);
+}
+
+.notice::before {
+  content: "";
+  width: 0.7em;
+  height: 0.7em;
+  background: var(--notice-mark);
+}
+
+.notice--success {
+  --notice-mark: var(--status-success);
+}
+
+.notice--warning {
+  --notice-mark: var(--status-warning);
+}
+
+.notice--danger {
+  --notice-mark: var(--status-danger);
+}
+
+:is(.notice__words, .note, .empty-state__words) > :is(p, ul, ol) {
+  margin-block: 0;
+}
+
+:is(.notice__words, .note, .empty-state__words) > * + :is(p, ul, ol) {
+  margin-top: var(--s-2);
+}
+
+.notice__title {
+  font-weight: var(--weight-head);
+}
+
+.notice .btn {
+  margin-top: var(--s-2);
+}
+
+.note {
+  max-width: var(--width-text);
+  margin-block: 0 var(--s-6);
+  color: var(--ink-2);
+  font-size: var(--text-14);
+  line-height: var(--lead-text);
+}
+
+.note strong {
+  color: var(--ink-1);
+}
+
+/* ── Nothing to show ────────────────────────────────────────────────── */
+.empty-state {
+  max-width: var(--width-text);
+  padding-block: var(--s-6);
+  border-block: var(--hair) solid var(--rule-hair);
+  color: var(--ink-2);
+  font-size: var(--text-14);
+  line-height: var(--lead-text);
+}
+
+.empty-state__title {
+  margin: 0 0 var(--s-1);
+  color: var(--ink-1);
+  font-size: var(--text-16);
+  font-weight: var(--weight-label);
+}
+
+.empty-state .btn {
+  margin-top: var(--s-4);
+}

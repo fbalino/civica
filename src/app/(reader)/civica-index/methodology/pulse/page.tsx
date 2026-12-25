@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Banner } from "@/components/editorial/Banner";
 import { EditorialPage } from "@/components/editorial/EditorialPage";
 import { MethodologyLayout } from "@/components/editorial/MethodologyLayout";
 import { SmartBreadcrumbs } from "@/components/editorial/SmartBreadcrumbs";
-import { BetaChip } from "@/components/editorial/BetaChip";
 import { CiteAccordion } from "@/components/cite/CiteAccordion";
 import { MarkdownContent } from "@/components/content/MarkdownContent";
 import { pulse, disputeSla } from "@/lib/content/site-state";
@@ -19,6 +17,8 @@ import {
 } from "@/lib/pulse/v2/source-coverage";
 import { rethrowDatabaseFailure } from "@/lib/platform/cached-render";
 import { publisherLink } from "@/lib/rights/publisher-links";
+import { Tag } from "@/components/editorial/Tag";
+import { Notice } from "@/components/editorial/Notice";
 
 // Cached for a day; the daily operations.refresh-pages job re-renders it
 // after the day's imports (PLT-033).
@@ -245,7 +245,7 @@ export default async function PulseMethodologyPage() {
 
         <h1 className="editorial-page-title">
           Pulse methodology
-          {pulse.status === "beta" ? <BetaChip inHeading /> : null}
+          {pulse.status === "beta" ? <Tag >Beta</Tag> : null}
         </h1>
         <p className="editorial-page-subtitle">
           An experimental ledger of governance-relevant events, model-assisted
@@ -257,14 +257,14 @@ export default async function PulseMethodologyPage() {
           run rather than a live or continuous governance measure.
         </p>
 
-        <Banner variant="warn">
+        <Notice tone="warning">
           <strong>This is an experimental system.</strong> Pulse classifications
           and numeric effects have not completed independent review and should
           not be treated as established measurements. The current production
           ensemble has not completed representative evaluation or independent
           review. The published historical smoke test predates the current
           classifier and is not a graduation result.
-        </Banner>
+        </Notice>
 
         {/* Markdown body — content/methodology-pulse.md is the prose
             source of truth for sections 1–15. Wrapped in

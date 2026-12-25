@@ -91,6 +91,16 @@ export function PlotDot({ x, y = 50, yNarrow, r = 5, rNarrow, color = CHART_NEUT
   );
 }
 
+/** A value nobody has measured yet, such as a forecast. Never the shape of a measurement. */
+export function PlotDiamond({ x, y = 50, r = 6, color = CHART_NEUTRAL, mark, at, hollow = false }: Omit<PlotDotProps, "yNarrow" | "rNarrow">) {
+  const style = { "--chart-mark": color, ...order(at) } as CSSProperties;
+  return (
+    <svg x={pct(x)} y={pct(y)} overflow="visible">
+      <path className={hollow ? "chart-dot chart-dot--hollow" : "chart-dot"} d={`M0 ${-r}L${r} 0L0 ${r}L${-r} 0Z`} style={style} data-mark={mark} />
+    </svg>
+  );
+}
+
 export interface PlotBarProps extends MarkProps {
   /** Two edges. A bar for an amount starts at the scale's zero, and grows from `x0`. */
   x0: number;

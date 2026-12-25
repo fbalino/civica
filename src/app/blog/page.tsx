@@ -4,6 +4,7 @@ import { getAllPosts, resolvePostCover } from "@/lib/blog";
 import { BlogCover } from "@/components/blog/BlogCover";
 import { withOg } from "@/lib/og";
 import { formatPublicDate } from "@/lib/i18n/presentation";
+import { EmptyState } from "@/components/editorial/Notice";
 import "@/app/styles/routes/record.css";
 
 const SITE_URL = "https://civicaatlas.org";
@@ -72,7 +73,9 @@ export default function BlogIndex() {
           </p>
         </header>
         <div className="record-main">
-          <p className="record-empty">No dispatches yet. Check back soon.</p>
+          <EmptyState title="No dispatches yet.">
+<p>Check back soon.</p>
+</EmptyState>
         </div>
       </div>
     );

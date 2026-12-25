@@ -1,4 +1,5 @@
 import { absenceFromRoster, countryMemberships } from "@/lib/organizations/roster";
+import { EmptyState } from "@/components/editorial/Notice";
 import { CompareColumnHeader } from "./CompareColumnHeader";
 
 const ABSENCE_LABEL: Record<ReturnType<typeof absenceFromRoster>, string> = {
@@ -152,9 +153,7 @@ export function CompareInternational({
 
   if (orgIndex.size === 0) {
     return (
-      <div className="compare-international-empty">
-        International membership data not available for the selected countries.
-      </div>
+      <EmptyState title="International membership data not available for the selected countries." />
     );
   }
 

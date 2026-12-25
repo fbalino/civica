@@ -16,11 +16,12 @@ import { AdminRow } from "@/app/(admin)/AdminRow";
 import { db } from "@/lib/db";
 import { contactSubmissions } from "@/lib/db/schema";
 import { desc, eq, sql } from "drizzle-orm";
-import { Chip } from "@/components/editorial/Pill";
 import { DataTable } from "@/components/editorial/DataTable";
 import { formatPublicDate } from "@/lib/i18n/presentation";
 import { FilterChip } from "@/components/editorial/FilterChip";
 import { queryHref } from "@/lib/admin/query-href";
+import { Tag, type TagTone } from "@/components/editorial/Tag";
+import { EmptyState } from "@/components/editorial/Notice";
 
 export const metadata: Metadata = {
   title: "Messages — Civica admin",
@@ -36,10 +37,10 @@ const STATUS_LABELS: Record<Status, string> = {
   archived: "Archived",
 };
 
-const STATUS_VARIANT: Record<Status, "neutral" | "accent" | "success"> = {
-  new: "accent",
+const STATUS_VARIANT: Record<Status, TagTone> = {
+  new: "none",
   read: "success",
-  archived: "neutral",
+  archived: "none",
 };
 
 interface PageProps {
@@ -115,12 +116,13 @@ export default async function MessagesQueuePage({ searchParams }: PageProps) {
       </div>
 
       {rows.length === 0 ? (
-        <div className="admin-empty">
-          <strong>No messages</strong>
-          {totalMatching === 0 && !status
+        <EmptyState title="No messages">
+          <p>
+            {totalMatching === 0 && !status
             ? "No one has sent a message yet."
             : "No messages match this filter."}
-        </div>
+          </p>
+        </EmptyState>
       ) : (
         <div className="admin-table-scroll">
           <DataTable className="admin-table">
@@ -152,9 +154,9 @@ export default async function MessagesQueuePage({ searchParams }: PageProps) {
                       </Link>
                     </td>
                     <td>
-                      <Chip variant={STATUS_VARIANT[msgStatus]}>
+                      <Tag tone={STATUS_VARIANT[msgStatus]}>
                         {STATUS_LABELS[msgStatus]}
-                      </Chip>
+                      </Tag>
                     </td>
                     <td className="num admin-cell-date">
                       {formatPublicDate(msg.createdAt, "short")}

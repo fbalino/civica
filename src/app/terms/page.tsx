@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Banner } from "@/components/editorial/Banner";
 import { EditorialPage } from "@/components/editorial/EditorialPage";
 import {
   ReaderSidebar,
@@ -9,6 +8,7 @@ import {
 import { SmartBreadcrumbs } from "@/components/editorial/SmartBreadcrumbs";
 import { SectionHeader } from "@/components/editorial/SectionHeader";
 import { withOg } from "@/lib/og";
+import { Note } from "@/components/editorial/Notice";
 
 export const metadata: Metadata = {
   title: "Terms of Use",
@@ -52,11 +52,11 @@ export default function TermsPage() {
         </p>
 
         <section className="editorial-section">
-          <Banner variant="info">
+          <Note>
             This is a plain-language summary of how the site is meant to be
             used, not exhaustive legal boilerplate. Where a data source imposes
             its own terms, those terms govern that data.
-          </Banner>
+          </Note>
         </section>
 
         <section id="use" className="editorial-section">

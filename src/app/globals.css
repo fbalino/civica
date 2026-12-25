@@ -20,3 +20,4 @@
 @import "./styles/primitives.css" layer(primitives);
 @import "./styles/controls.css" layer(primitives);
 @import "./styles/floating.css" layer(primitives);
+@import "./styles/data.css" layer(primitives);

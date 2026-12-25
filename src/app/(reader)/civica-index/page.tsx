@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Banner } from "@/components/editorial/Banner";
 import { Button } from "@/components/editorial/Button";
 import { MethodologyLayout } from "@/components/editorial/MethodologyLayout";
 import { SmartBreadcrumbs } from "@/components/editorial/SmartBreadcrumbs";
 import { INDEX_DISPOSITION } from "@/lib/ci/index-disposition";
+import { Note } from "@/components/editorial/Notice";
 import "@/app/styles/routes/index-methodology.css";
 
 export const metadata: Metadata = {
@@ -50,11 +50,11 @@ export default function CivicaIndexStatusPage() {
       <section id="disposition" className="editorial-section">
         <h2>Current public disposition</h2>
         <p>{INDEX_DISPOSITION.publicProduct.claim}</p>
-        <Banner variant="info">
+        <Note>
           The dashboard reports established sources separately. Agreement
           between rows is not independent corroboration, and Civica does not
           turn the rows into a country-quality verdict.
-        </Banner>
+        </Note>
         <Button href={INDEX_DISPOSITION.publicProduct.route}>
           Open the Governance Evidence Dashboard
         </Button>

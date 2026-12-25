@@ -3,7 +3,6 @@ import { eq } from "drizzle-orm";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { Chip } from "@/components/editorial/Pill";
 import { isAtlasCorrectionSchemaReady } from "@/lib/corrections/schema-readiness";
 import { db } from "@/lib/db";
 import {
@@ -12,6 +11,7 @@ import {
 } from "@/lib/db/schema";
 import { formatPublicDate } from "@/lib/i18n/presentation";
 import { Button } from "@/components/editorial/Button";
+import { Tag } from "@/components/editorial/Tag";
 import "@/app/styles/routes/corrections.css";
 
 export const metadata: Metadata = {
@@ -67,7 +67,7 @@ export default async function AtlasCorrectionDetail({
           {report.entityType} · {report.entityId} · {report.fieldPath}
         </p>
         <p className="admin-meta">
-          <Chip>{report.status}</Chip>
+          <Tag>{report.status}</Tag>
           <span className="admin-meta-sep">·</span>
           <span>
             Received{" "}

@@ -17,11 +17,12 @@ import { AdminRow } from "@/app/(admin)/AdminRow";
 import { db } from "@/lib/db";
 import { advisoryApplications } from "@/lib/db/schema";
 import { desc, eq, sql } from "drizzle-orm";
-import { Chip } from "@/components/editorial/Pill";
 import { DataTable } from "@/components/editorial/DataTable";
 import { formatPublicDate } from "@/lib/i18n/presentation";
 import { FilterChip } from "@/components/editorial/FilterChip";
 import { queryHref } from "@/lib/admin/query-href";
+import { Tag, type TagTone } from "@/components/editorial/Tag";
+import { EmptyState } from "@/components/editorial/Notice";
 
 export const metadata: Metadata = {
   title: "Advisory applications — Civica admin",
@@ -38,12 +39,12 @@ const STATUS_LABELS: Record<Status, string> = {
   archived: "Archived",
 };
 
-const STATUS_VARIANT: Record<Status, "neutral" | "accent" | "success" | "warn"> =
+const STATUS_VARIANT: Record<Status, TagTone> =
   {
-    new: "accent",
-    reviewed: "warn",
+    new: "none",
+    reviewed: "warning",
     contacted: "success",
-    archived: "neutral",
+    archived: "none",
   };
 
 interface PageProps {
@@ -124,12 +125,13 @@ export default async function AdvisoryApplicationsQueuePage({
       </div>
 
       {rows.length === 0 ? (
-        <div className="admin-empty">
-          <strong>No applications</strong>
-          {totalMatching === 0 && !status
+        <EmptyState title="No applications">
+          <p>
+            {totalMatching === 0 && !status
             ? "No one has applied to the advisory board yet."
             : "No applications match this filter."}
-        </div>
+          </p>
+        </EmptyState>
       ) : (
         <div className="admin-table-scroll">
           <DataTable className="admin-table">
@@ -162,12 +164,12 @@ export default async function AdvisoryApplicationsQueuePage({
                       </Link>
                     </td>
                     <td>
-                      <Chip>{app.expertiseArea}</Chip>
+                      <Tag>{app.expertiseArea}</Tag>
                     </td>
                     <td>
-                      <Chip variant={STATUS_VARIANT[appStatus]}>
+                      <Tag tone={STATUS_VARIANT[appStatus]}>
                         {STATUS_LABELS[appStatus]}
-                      </Chip>
+                      </Tag>
                     </td>
                     <td className="num admin-cell-date">
                       {formatPublicDate(app.createdAt, "short")}

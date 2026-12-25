@@ -15,6 +15,7 @@ import {
 } from "@/lib/indicators/history-catalog";
 import { sourceLabel } from "@/lib/data/sources";
 import { readerReleaseLabel } from "@/lib/indicators/release-label";
+import { EmptyState } from "@/components/editorial/Notice";
 
 export interface CompareIndicatorHistoryCountry {
   slug: string;
@@ -58,10 +59,9 @@ export function CompareIndicatorHistory({
   );
   if (options.length === 0) {
     return (
-      <div className="editorial-empty">
-        No selected country has two or more observations in a shared
-        longitudinal series. This is a coverage gap, not evidence of no change.
-      </div>
+      <EmptyState title="No selected country has two or more observations in a shared longitudinal series.">
+<p>This is a coverage gap, not evidence of no change.</p>
+</EmptyState>
     );
   }
 

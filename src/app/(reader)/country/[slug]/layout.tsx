@@ -22,7 +22,6 @@ import {
 import { FactbookHeaderStrip } from "@/components/factbook/FactbookHeaderStrip";
 import { CivicaAIDrawer } from "@/components/factbook/CivicaAIDrawer";
 import { CountryTabBar } from "@/components/country/CountryTabBar";
-import { BetaChip } from "@/components/editorial/BetaChip";
 import type { LightboxImage } from "@/components/factbook/FactbookLightbox";
 import { getCanonicalFactsForJurisdiction } from "@/lib/factbook/reconcile/api";
 import { db } from "@/lib/db";
@@ -36,6 +35,7 @@ import {
   territoryHeroPhoto,
 } from "@/lib/data/country-hero-photos";
 import { fallbackWithoutDatabase, rethrowDatabaseFailure } from "@/lib/platform/cached-render";
+import { Tag } from "@/components/editorial/Tag";
 import "@/app/styles/routes/country.css";
 
 function galleryCaption(p: { caption: string; license?: string }): string {
@@ -275,7 +275,7 @@ export default async function CountryLayout({
                 {reconciliation.status === "beta" ? (
                   <>
                     {" "}
-                    <BetaChip />
+                    <Tag >Beta</Tag>
                   </>
                 ) : null}
                 ).

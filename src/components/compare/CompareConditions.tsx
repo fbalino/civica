@@ -1,11 +1,11 @@
 import Link from "next/link";
 
-import { Banner } from "@/components/editorial/Banner";
 import { CivicaConditionsPanel } from "@/components/conditions/CivicaConditionsPanel";
 import {
   conditionsReleasePath,
   type ConditionsReleaseSlice,
 } from "@/lib/conditions/public-release";
+import { Note, Notice, EmptyState } from "@/components/editorial/Notice";
 
 import { CompareColumnHeader } from "./CompareColumnHeader";
 
@@ -40,20 +40,18 @@ export function CompareConditions({
   if (!release) {
     return (
       <>
-        <Banner variant="info">
+        <Note>
           Values here will be source-native components from one Conditions
           release. Reference years can differ across countries or conditions;
           Civica will not normalize, rank, or combine them here.
-        </Banner>
+        </Note>
         {releaseUnavailable ? (
-          <Banner variant="warn">
+          <Notice tone="warning">
             Conditions comparison is temporarily unavailable. A data outage
             does not mean that no versioned release exists.
-          </Banner>
+          </Notice>
         ) : (
-          <p className="editorial-empty">
-            No versioned Conditions release is currently available for comparison.
-          </p>
+          <EmptyState title="No versioned Conditions release is currently available for comparison." />
         )}
       </>
     );
@@ -61,11 +59,11 @@ export function CompareConditions({
 
   return (
     <>
-      <Banner variant="info">
+      <Note>
         Values below are source-native components from one Conditions release.
         Reference years can differ across countries or conditions; Civica does
         not normalize, rank, or combine them here.
-      </Banner>
+      </Note>
       <p className="editorial-tool-dek">
         Release {release.release.releaseId} · {release.release.methodologyVersion}
         {" · "}

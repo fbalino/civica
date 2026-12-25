@@ -95,23 +95,6 @@
   }
 }
 
-/* ValueOriginNote — how a displayed value relates to the publisher named
-   beside it (publisher-attribution/v1). Chip + InfoTip; tokens only. The
-   marker keeps interface type whatever the value's size (a display-size
-   Conditions position or a table cell), so the em-sized InfoTip stays small;
-   it stays on one line with its trigger, and the value beside it may wrap. */
-.value-origin-note {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--s-half);
-  margin-inline-start: var(--s-1);
-  vertical-align: middle;
-  white-space: nowrap;
-  font-size: var(--text-14);
-  font-weight: var(--weight-text);
-  line-height: var(--lead-head);
-}
-
 /* ── Segmented control: one choice of a few, always visible ─────────── */
 .segmented {
   display: inline-flex;
@@ -419,35 +402,6 @@
   color: var(--ink-1);
 }
 
-/* ── Banner: a note about the page, marked by a line in its state's colour ── */
-.editorial-banner {
-  --banner-line: var(--ink-1);
-  max-width: var(--width-text);
-  margin-bottom: var(--s-8);
-  padding: var(--s-3) 0;
-  border-top: var(--stroke) solid var(--banner-line);
-  border-bottom: var(--hair) solid var(--rule-hair);
-  color: var(--ink-1);
-  font-size: var(--text-14);
-  line-height: var(--lead-text);
-}
-
-.editorial-banner--warn {
-  --banner-line: var(--status-warning);
-}
-
-.editorial-banner--success {
-  --banner-line: var(--status-success);
-}
-
-.editorial-banner--danger {
-  --banner-line: var(--status-danger);
-}
-
-.editorial-banner--info {
-  --banner-line: var(--status-info);
-}
-
 /* Lightweight table styling for in-section data */
 .editorial-section table,
 .editorial-data-table {
@@ -555,10 +509,6 @@
 .sortable-data-table tbody td:not(:last-child) {
   max-width: min(40ch, 60vw);
   overflow-wrap: break-word;
-}
-
-.sortable-data-table tbody td:not(:last-child) .ui-chip {
-  white-space: normal;
 }
 
 .sortable-data-table__caption {
@@ -775,71 +725,6 @@ legend.editorial-filter-label {
   color: var(--on-accent);
 }
 
-/* ── Chip component (`<Chip>` / legacy `<Pill>`, editorial/Pill.tsx) ──
-   The canonical tinted chip. Tone modifiers: neutral (default hairline +
-   page tint) and sage / sand / rose / blue / accent (color-mix wash of the
-   status hue on the page background, same-hue 32% border, primary text).
-   `--md` is the larger size; the default is the small chip. Layout modifiers
-   (`--heading-inline`, `--header-tag`) replace one-off inline styles. */
-.ui-chip {
-  letter-spacing: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--s-half);
-  padding: var(--s-half) var(--s-2);
-  border: var(--hair) solid var(--rule-mid);
-  color: var(--ink-1);
-  font-size: var(--text-12);
-  font-weight: var(--weight-label);
-  line-height: var(--lead-snug);
-  white-space: nowrap;
-  transition:
-    background var(--duration-quick) var(--ease-out),
-    border-color var(--duration-quick) var(--ease-out),
-    color var(--duration-quick) var(--ease-out);
-}
-
-.ui-chip--md {
-  padding: var(--s-1) var(--s-3);
-  font-size: var(--text-13);
-}
-
-/* A tone is a small mark before the words, never a coloured field behind
-   them. Neutral, blue, and accent chips carry none: they only name. */
-.ui-chip--sage {
-  --ui-chip-mark: var(--status-success);
-}
-
-.ui-chip--sand {
-  --ui-chip-mark: var(--status-warning);
-}
-
-.ui-chip--rose {
-  --ui-chip-mark: var(--status-danger);
-}
-
-:is(.ui-chip--sage, .ui-chip--sand, .ui-chip--rose)::before {
-  content: "";
-  flex: none;
-  width: 0.5em;
-  height: 0.5em;
-  margin-inline-end: var(--s-half);
-  background: var(--ui-chip-mark);
-}
-
-/* Inline with a heading (the old `.editorial-beta-tag` placement). */
-.ui-chip--heading-inline {
-  margin-left: var(--s-2);
-  vertical-align: middle;
-}
-
-/* Beta tag beside the country-header facts. */
-.ui-chip--header-tag {
-  margin-left: var(--s-half);
-  align-self: center;
-  line-height: 1;
-}
-
 /* Country/select submit form inside an editorial filter row */
 .editorial-filter-form {
   display: inline-flex;
@@ -950,21 +835,6 @@ legend.editorial-filter-label {
   color: var(--ink-3);
   margin: 0 0 var(--s-2);
   display: block;
-}
-
-/* ── Empty state ────────────────────────────────────────────────── */
-.editorial-empty {
-  margin: var(--s-4) 0 var(--s-6);
-  font-size: var(--text-16);
-  color: var(--ink-2);
-  line-height: var(--lead-small);
-}
-
-.editorial-empty a {
-  color: var(--ink-1);
-  text-decoration: underline;
-  text-decoration-color: var(--rule-mid);
-  text-underline-offset: var(--s-half);
 }
 
 .atlas-change-history__event .editorial-data-table {

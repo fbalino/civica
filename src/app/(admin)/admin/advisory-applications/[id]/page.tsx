@@ -12,10 +12,10 @@ import { notFound } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { advisoryApplications } from "@/lib/db/schema";
-import { Chip } from "@/components/editorial/Pill";
 import { advisoryApplicationRetentionDeadline } from "@/lib/research/advisory-application";
 import { formatPublicDate } from "@/lib/i18n/presentation";
 import { Button } from "@/components/editorial/Button";
+import { Tag, type TagTone } from "@/components/editorial/Tag";
 
 export const metadata: Metadata = {
   title: "Application detail — Civica admin",
@@ -32,12 +32,12 @@ const STATUS_LABELS: Record<Status, string> = {
   archived: "Archived",
 };
 
-const STATUS_VARIANT: Record<Status, "neutral" | "accent" | "success" | "warn"> =
+const STATUS_VARIANT: Record<Status, TagTone> =
   {
-    new: "accent",
-    reviewed: "warn",
+    new: "none",
+    reviewed: "warning",
     contacted: "success",
-    archived: "neutral",
+    archived: "none",
   };
 
 interface PageProps {
@@ -82,10 +82,10 @@ export default async function AdvisoryApplicationDetailPage({
           {app.role} · {app.institution}
         </p>
         <p className="admin-meta">
-          <Chip variant={STATUS_VARIANT[appStatus]}>
+          <Tag tone={STATUS_VARIANT[appStatus]}>
             {STATUS_LABELS[appStatus]}
-          </Chip>
-          <Chip>{app.expertiseArea}</Chip>
+          </Tag>
+          <Tag>{app.expertiseArea}</Tag>
           <span className="admin-meta-sep">·</span>
           <span>Received {formatPublicDate(app.createdAt, "short")}</span>
           <span className="admin-meta-sep">·</span>

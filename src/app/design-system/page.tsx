@@ -1,15 +1,9 @@
 import Link from "next/link";
 import { FactbookLegislatureChart } from "@/components/factbook/FactbookLegislatureChart";
 import { SectionHeader } from "@/components/editorial/SectionHeader";
-import { Banner } from "@/components/editorial/Banner";
 import { Button } from "@/components/editorial/Button";
-import { Pill } from "@/components/editorial/Pill";
-import { StatusDot } from "@/components/editorial/StatusDot";
-import { ScorePosition } from "@/components/editorial/ScorePosition";
 import { SourceDot, SourceDotLegend } from "@/components/SourceDot";
 import { TableScroll } from "@/components/editorial/TableScroll";
-import { ValueOriginNote } from "@/components/provenance/ValueOriginNote";
-import { shapeFreedomHouseScoreRow } from "@/lib/ci/publisher-scores";
 import { DataValueState } from "@/components/DataValueState";
 import { CountrySearchCombobox } from "@/components/CountrySearchCombobox";
 import { PageHeader } from "@/components/PageHeader";
@@ -26,6 +20,7 @@ import { SearchField } from "@/components/editorial/SearchField";
 import { SourceText } from "@/components/editorial/SourceText";
 import { FieldLabel } from "@/components/editorial/FieldLabel";
 import { FilterChip } from "@/components/editorial/FilterChip";
+import { Note, Notice } from "@/components/editorial/Notice";
 import "@/app/styles/routes/design-system.css";
 import "@/app/styles/routes/factbook.css";
 import "@/components/factbook/legislature.css";
@@ -162,62 +157,6 @@ export default function DesignSystemPage() {
           <h2>Components</h2>
           <div className="ds-comp-grid">
             <div className="ds-comp">
-              <h4>Loading placeholder</h4>
-              <p className="ds-component-note">
-                Stands in for content that a control on the page has just
-                requested. Never the first view of a page: its server HTML is
-                complete.
-              </p>
-              <div className="skeleton ds-skeleton" aria-hidden="true" />
-            </div>
-            <div className="ds-comp">
-              <h4>Chips</h4>
-              <div className="ds-row">
-                <Pill>Neutral</Pill>
-                <Pill variant="sage">High income</Pill>
-                <Pill variant="sand">Beta</Pill>
-                <Pill variant="rose">Fragile</Pill>
-                <Pill variant="blue">EU Member</Pill>
-                <Pill variant="accent">Accent</Pill>
-              </div>
-              <div className="ds-row">
-                <Pill size="md">Neutral md</Pill>
-                <Pill size="md" variant="sage">High income</Pill>
-                <Pill size="md" variant="accent">Accent md</Pill>
-              </div>
-            </div>
-
-            <div className="ds-comp ds-comp--wide">
-              <h4>Data availability states</h4>
-              <div className="ds-row">
-                <DataValueState status="observed">42</DataValueState>
-                <DataValueState
-                  status="missing"
-                  reason="Expected import row is absent."
-                />
-                <DataValueState
-                  status="unknown"
-                  reason="Publisher reports unknown."
-                />
-                <DataValueState
-                  status="not_applicable"
-                  reason="Indicator does not apply."
-                />
-                <DataValueState
-                  status="not_observed"
-                  reason="No observation for this period."
-                />
-                <DataValueState status="disputed" reason="Sources conflict.">
-                  42
-                </DataValueState>
-                <DataValueState
-                  status="withheld"
-                  reason="Release rights are restricted."
-                />
-              </div>
-            </div>
-
-            <div className="ds-comp">
               <h4>Filter chips</h4>
               <div className="ds-row">
                 <FilterChip active href="/design-system">All</FilterChip>
@@ -352,114 +291,6 @@ export default function DesignSystemPage() {
               </TableScroll>
             </div>
 
-            <div className="ds-comp ds-comp--wide" id="value-origin-note">
-              <h4>Value origin note</h4>
-              <p className="ds-component-note">
-                How a displayed value relates to the publisher named beside it
-                (<code>publisher-attribution/v1</code>). A Civica calculation
-                gets the &ldquo;Civica calculation&rdquo; chip and its formula; a
-                category produced by the publisher&apos;s own published rule
-                gets the rule note; the publisher&apos;s own figure (0.769
-                below) gets nothing.
-              </p>
-              <div
-                className="ds-row"
-                style={{
-                  alignItems: "center",
-                  fontSize: "var(--text-14)",
-                  color: "var(--ink-2)",
-                }}
-              >
-                <span>
-                  92 / 100
-                  <ValueOriginNote
-                    origin={{
-                      kind: "civica_calculation",
-                      transformationId: "conditions-hdi-fixed-bound/v2",
-                    }}
-                  />
-                </span>
-                <span>
-                  {shapeFreedomHouseScoreRow(2).scoreFormatted}
-                  <ValueOriginNote origin={shapeFreedomHouseScoreRow(2).valueOrigin} />
-                </span>
-                <span>
-                  0.769
-                  <ValueOriginNote origin={{ kind: "publisher_published" }} />
-                </span>
-              </div>
-            </div>
-
-            <div className="ds-comp">
-              <h4>StatusDot</h4>
-              <div
-                className="ds-row"
-                style={{
-                  fontSize: "var(--text-14)",
-                  color: "var(--ink-2)",
-                }}
-              >
-                <span>
-                  <StatusDot state="active" /> Active
-                </span>
-                <span>
-                  <StatusDot state="idle" /> Idle
-                </span>
-                <span>
-                  <StatusDot state="warn" /> Warn
-                </span>
-                <span>
-                  <StatusDot state="down" /> Down
-                </span>
-              </div>
-            </div>
-
-            
-
-            <div className="ds-comp">
-              <h4>Neutral research score</h4>
-              <div className="ds-card">
-                <div className="nm">Denmark</div>
-                <div className="meta">Parliamentary · Europe · 5.9M</div>
-                <div className="foot">
-                  <span
-                    style={{
-                      fontSize: "var(--text-12)",
-                      color: "var(--ink-3)",
-                    }}
-                  >
-                    Civica Index, research beta
-                  </span>
-                  <span className="ds-score">71</span>
-                </div>
-                <ScorePosition
-                  value={71}
-                  lower={66}
-                  upper={76}
-                  label="Example Civica Index estimate"
-                  compact
-                />
-              </div>
-            </div>
-
-            <div className="ds-comp ds-comp--wide">
-              <h4>Banners</h4>
-              <div style={{ display: "grid", gap: "var(--s-2)" }}>
-                <Banner variant="info">
-                  Methodology in active development.
-                </Banner>
-                <Banner variant="success">
-                  All sources synced this quarter.
-                </Banner>
-                <Banner variant="warn">
-                  Pulse is experimental — check the last completed computation.
-                </Banner>
-                <Banner variant="danger">
-                  This figure failed reconciliation.
-                </Banner>
-              </div>
-            </div>
-
             <div className="ds-comp ds-comp--wide" id="analytics-consent">
               <h4>Analytics consent bar</h4>
               <p className="ds-component-note">
@@ -497,49 +328,49 @@ export default function DesignSystemPage() {
               <p className="ds-component-note">
                 A fulfilled empty result, an unavailable query, partial data,
                 freshness, disputes, and missing provenance each keep their own
-                reader meaning. These examples reuse the canonical Banner,
+                reader meaning. These examples reuse the canonical Notice, Note,
                 DataValueState, and SourceDot primitives.
               </p>
               <div style={{ display: "grid", gap: "var(--s-2)" }}>
                 <div data-atlas-surface-state="loading" aria-busy="true">
-                  <Banner variant="info">
+                  <Note>
                     Loading current source records…
-                  </Banner>
+                  </Note>
                 </div>
                 <div data-atlas-surface-state="empty">
-                  <Banner variant="info">
+                  <Note>
                     No source-backed records are currently compiled. This is a
                     coverage state, not a claim that the underlying institution
                     or activity does not exist.
-                  </Banner>
+                  </Note>
                 </div>
                 <div data-atlas-surface-state="error">
-                  <Banner variant="warn">
+                  <Notice tone="warning">
                     Source records are temporarily unavailable. Civica keeps
                     the module visible rather than presenting an outage as an
                     empty result.
-                  </Banner>
+                  </Notice>
                 </div>
                 <div data-atlas-surface-state="partial">
-                  <Banner variant="warn">
+                  <Notice tone="warning">
                     Some source records are available; the unavailable input is
                     identified rather than omitted from the interpretation.
-                  </Banner>
+                  </Notice>
                 </div>
                 <div data-atlas-surface-state="stale">
-                  <Banner variant="info">
+                  <Note>
                     Frozen source vintage <SourceDot source="cia_factbook" retrievedAt="2026-01-23" />
-                  </Banner>
+                  </Note>
                 </div>
                 <div data-atlas-surface-state="disputed">
-                  <Banner variant="warn">
+                  <Notice tone="warning">
                     Reported value <DataValueState status="disputed" reason="Source records conflict." />
-                  </Banner>
+                  </Notice>
                 </div>
                 <div data-atlas-surface-state="no-source">
-                  <Banner variant="warn">
+                  <Notice tone="warning">
                     Provenance <DataValueState status="unknown" reason="No usable source metadata is available." />
-                  </Banner>
+                  </Notice>
                 </div>
               </div>
             </div>

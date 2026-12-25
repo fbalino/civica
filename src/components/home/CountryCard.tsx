@@ -1,8 +1,8 @@
-import { Chip } from "@/components/editorial/Pill";
 import { CountryFlag } from "@/components/CountryFlag";
 import { ThemedDecorativeImage } from "@/components/ThemedDecorativeImage";
 import { countryHeroArtUrls } from "@/lib/data/country-hero-art";
 import { Button } from "@/components/editorial/Button";
+import { Tag } from "@/components/editorial/Tag";
 
 /*
  * CountryCard (component spec v1 §7) — the recurring rich country data
@@ -76,7 +76,7 @@ export function CountryCard({
             ) : null}
             {incomeGroup ? (
               <span className="country-card-chip">
-                <Chip>{incomeGroup}</Chip>
+                <Tag>{incomeGroup}</Tag>
               </span>
             ) : null}
           </div>

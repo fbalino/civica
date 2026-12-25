@@ -1,20 +1,4 @@
 @layer routes {
-  /* Correction and data-issue report forms. */
-  .corr-explainer {
-    padding: var(--s-4) var(--s-6);
-    margin-bottom: var(--s-12);
-    font-size: var(--text-14);
-    line-height: var(--lead-text);
-  }
-
-  .corr-explainer strong {
-    color: var(--ink-1);
-    font-weight: var(--weight-label);
-  }
-
-  .corr-explainer ul { margin: var(--s-2) 0 0 var(--s-4); padding: 0; }
-
-  .corr-explainer li { margin-bottom: var(--s-1); }
 
   .corr-form {
     display: flex;

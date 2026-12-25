@@ -8,7 +8,7 @@ import {
 } from "@/lib/data/glossary";
 import { SectionNav } from "@/components/SectionNav";
 import { PageHeader } from "@/components/PageHeader";
-import { Chip } from "@/components/editorial/Pill";
+import { Tag } from "@/components/editorial/Tag";
 import "@/app/styles/routes/glossary.css";
 
 const TITLE = "Glossary of Governance Terms";
@@ -84,7 +84,7 @@ export default function GlossaryPage() {
                     <h3>
                       {term.term}
                       {term.tag ? (
-                        <Chip className="ui-chip--heading-inline">{term.tag}</Chip>
+                        <Tag>{term.tag}</Tag>
                       ) : null}
                     </h3>
                     <p>{term.definition}</p>

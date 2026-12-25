@@ -11,7 +11,6 @@ import {
   formatNumber,
 } from "@/components/compare/CompareOverview";
 import { GovernanceEvidenceTable } from "@/components/governance-evidence/GovernanceEvidenceTable";
-import { Banner } from "@/components/editorial/Banner";
 import { CompareChambers } from "@/components/compare/CompareChambers";
 import { CompareElections } from "@/components/compare/CompareElections";
 import { CompareInternational } from "@/components/compare/CompareInternational";
@@ -38,6 +37,7 @@ import {
   type Comparison,
   type ComparedCountry,
 } from "@/lib/compare/load-comparison";
+import { Notice, Note, EmptyState } from "@/components/editorial/Notice";
 
 // Request-live: the compared countries are an open-ended query.
 const SECTIONS = [
@@ -185,38 +185,31 @@ export default async function ComparePage({
         </section>
 
         {countriesResult.status === "unavailable" ? (
-          <Banner variant="warn">
+          <Notice tone="warning">
             The country catalog is temporarily unavailable. This does not mean
             that Civica has no country records.
-          </Banner>
+          </Notice>
         ) : null}
 
         {hasInvalidSelection && countriesResult.status === "available" ? (
-          <Banner variant="warn">
+          <Notice tone="warning">
             One or more requested country records are no longer available for
             comparison. Choose two listed countries to continue.
-          </Banner>
+          </Notice>
         ) : null}
 
         {validSlugs.length === 0 && (
-          <div className="compare-empty">
-            <p className="compare-empty-title">
-              Choose two or three countries above to begin comparing.
-            </p>
-            <p className="compare-empty-sub">
+          <EmptyState title="Choose two or three countries above to begin comparing.">
+            <p>
               You&apos;ll see an overview, source-native governance evidence,
               parliamentary chambers side-by-side, recent elections, and
               international memberships.
             </p>
-          </div>
+          </EmptyState>
         )}
 
         {validSlugs.length === 1 && (
-          <div className="compare-empty">
-            <p className="compare-empty-title">
-              Pick one more country to start the comparison.
-            </p>
-          </div>
+          <EmptyState title="Pick one more country to start the comparison." />
         )}
 
         {comparison ? (
@@ -285,9 +278,9 @@ function ComparisonSections({
       <SectionNav label="Compare sections" items={SECTIONS} />
 
       {unavailableSections.length > 0 ? (
-        <Banner variant="warn">
+        <Notice tone="warning">
           Some comparison data is temporarily unavailable: {unavailableSections.join(", ")}. This does not mean the selected countries have no records in those sections.
-        </Banner>
+        </Notice>
       ) : null}
 
       <section id="overview" className="compare-section">
@@ -312,16 +305,14 @@ function ComparisonSections({
         <h2 className="compare-section-heading">
           What established sources report.
         </h2>
-        <Banner variant="info">
+        <Note>
           Each source keeps its native scale. Civica does not average the
           rows or turn them into a country-quality ranking.
-        </Banner>
+        </Note>
         {governanceEvidence.length === 0 ? (
-          <div className="editorial-empty">
-            No source-native governance observations are currently
-            compiled for the selected countries. This is a coverage gap,
-            not a country-quality finding.
-          </div>
+          <EmptyState title="No source-native governance observations are currently compiled for the selected countries.">
+<p>This is a coverage gap, not a country-quality finding.</p>
+</EmptyState>
         ) : governanceEvidence.flatMap((evidence) =>
           evidence
             ? [
@@ -344,17 +335,17 @@ function ComparisonSections({
         <h2 className="compare-section-heading">
           How the same published measure changes over time.
         </h2>
-        <Banner variant="info">
+        <Note>
           Choose one source-native indicator, then toggle countries or the
           time range. The chart uses one visual 0–100 axis while hover and
           downloads retain the publisher&apos;s original units.
-        </Banner>
+        </Note>
         {comparison.indicatorHistories.status === "unavailable" ? (
-          <Banner variant="warn">
+          <Notice tone="warning">
             Longitudinal comparison is temporarily unavailable. A data
             outage does not mean that the selected countries have no
             history.
-          </Banner>
+          </Notice>
         ) : (
           <CompareIndicatorHistory
             countries={columns.map(({ jurisdiction, seriesColor, index }) => ({

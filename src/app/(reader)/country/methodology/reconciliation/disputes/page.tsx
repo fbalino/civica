@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Banner } from "@/components/editorial/Banner";
 import { EditorialPage } from "@/components/editorial/EditorialPage";
 import { SmartBreadcrumbs } from "@/components/editorial/SmartBreadcrumbs";
-import { BetaChip } from "@/components/editorial/BetaChip";
 import { CiteAccordion } from "@/components/cite/CiteAccordion";
 import { FACTBOOK_RECONCILIATION_META } from "@/lib/factbook/reconcile/api";
 import {
@@ -22,6 +20,8 @@ import {
   requireBoundedPublicDisputePage,
 } from "./query";
 import { reportDegradedRead } from "@/lib/platform/degraded-read";
+import { Tag } from "@/components/editorial/Tag";
+import { Notice } from "@/components/editorial/Notice";
 import "@/app/styles/routes/disputes.css";
 
 export const revalidate = 0;
@@ -95,7 +95,7 @@ export default async function PublicDisputesPage({
 
       <h1 className="editorial-page-title">
         Data disputes
-        {reconciliation.status === "beta" ? <BetaChip inHeading /> : null}
+        {reconciliation.status === "beta" ? <Tag >Beta</Tag> : null}
       </h1>
       <p className="editorial-page-subtitle">
         Public read-only log of conflicts the resolver flagged across the
@@ -106,7 +106,7 @@ export default async function PublicDisputesPage({
         redacted on this surface.
       </p>
 
-      <Banner variant="warn">
+      <Notice tone="warning">
         These disputes are part of the reconciliation methodology under
         active revision. The resolver, source allowlist, and
         material-error thresholds may change in future methodology
@@ -116,7 +116,7 @@ export default async function PublicDisputesPage({
           full reconciliation methodology
         </Link>{" "}
         for context.
-      </Banner>
+      </Notice>
 
       <DisputesFilterClient
         groups={groups}

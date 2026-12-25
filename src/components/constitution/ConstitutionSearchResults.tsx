@@ -1,9 +1,9 @@
-import { Banner } from "@/components/editorial/Banner";
 import type {
   ConstitutionSearchErrorResponse,
   ConstitutionSearchResponse,
 } from "@/lib/constitution/search-contract";
 import { Button } from "@/components/editorial/Button";
+import { Notice } from "@/components/editorial/Notice";
 import { ConstitutionPassageCard } from "./ConstitutionPassageCard";
 
 interface ConstitutionSearchResultsProps {
@@ -17,11 +17,9 @@ export function ConstitutionSearchResults({
 }: ConstitutionSearchResultsProps) {
   if (error) {
     return (
-      <div role="alert">
-        <Banner variant="danger">
+      <Notice tone="danger" live="alert">
           <strong>Constitution search is unavailable.</strong> {error.message}
-        </Banner>
-      </div>
+        </Notice>
     );
   }
 

@@ -53,7 +53,7 @@ test("country-reader route modules preserve an outage separately from empty data
   assert.match(constitution, /Temporarily unavailable/);
   for (const component of [leaders, bills, organizations, rankings]) {
     assert.match(component, /temporarily unavailable/);
-    assert.match(component, /Banner variant="warn"/);
+    assert.match(component, /Notice tone="warning"/);
   }
   assert.match(parties, /captureAtlasSurfaceQuery\(\s*async \(\) => buildPartyBrowserModel\(await getPartiesForBrowser\(\)\)/);
   assert.match(parties, /partyBrowserResult\.status === "unavailable"/);

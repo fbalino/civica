@@ -10,8 +10,6 @@
  */
 
 import Link from "next/link";
-import { Banner } from "@/components/editorial/Banner";
-import { Pill } from "@/components/editorial/Pill";
 import { Tooltip } from "@/components/editorial/Tooltip";
 import type {
   PulseV2ForCountry,
@@ -21,6 +19,8 @@ import type { PulseDimension } from "@/lib/pulse/v2/types";
 import { SCORE_WINDOW_DAYS } from "@/lib/pulse/v2/taxonomy";
 import { CURRENT_PULSE_NUMERIC_PUBLICATION_POLICY } from "@/lib/pulse/v2/public-numeric-policy";
 import { pulse } from "@/lib/content/site-state";
+import { Tag } from "@/components/editorial/Tag";
+import { Notice } from "@/components/editorial/Notice";
 import "./PulseDimensionalDeltas.css";
 
 const DIMENSION_LABELS: Record<PulseDimension, string> = {
@@ -297,7 +297,7 @@ export function PulseDimensionalDeltas({ data }: Props) {
           >
             Civica Pulse
           </span>
-          {pulse.status === "beta" ? <Pill variant="warn">Beta</Pill> : null}
+          {pulse.status === "beta" ? <Tag>Beta</Tag> : null}
           <span
             style={{
               fontWeight: "var(--weight-label)",
@@ -322,7 +322,7 @@ export function PulseDimensionalDeltas({ data }: Props) {
         </Link>
       </header>
 
-      <Banner variant="warn">
+      <Notice tone="warning">
         <strong>{CURRENT_PULSE_NUMERIC_PUBLICATION_POLICY.label}</strong>
         {" · method "}
         <code>{CURRENT_PULSE_NUMERIC_PUBLICATION_POLICY.methodVersion}</code>.
@@ -333,7 +333,7 @@ export function PulseDimensionalDeltas({ data }: Props) {
           known limitations
         </Link>
         .
-      </Banner>
+      </Notice>
 
       {totalEvents === 0 ? (
         <p

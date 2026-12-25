@@ -3,7 +3,6 @@ import { db } from "@/lib/db";
 import { bills, governmentBodies } from "@/lib/db/schema";
 import { getBillsForJurisdiction } from "@/lib/db/queries-bills";
 import { SourceDot, SourceDotLegend } from "@/components/SourceDot";
-import { Banner } from "@/components/editorial/Banner";
 import {
   BILLS_SOURCE_LABELS,
   BILLS_STAGE_LABELS,
@@ -13,6 +12,7 @@ import {
 } from "@/lib/bills/coverage";
 import { FactbookBillAskButton } from "./FactbookBillAskButton";
 import { rethrowDatabaseFailure } from "@/lib/platform/cached-render";
+import { Notice, Note } from "@/components/editorial/Notice";
 
 /**
  * Factbook · Bills (ATL-013)
@@ -56,13 +56,13 @@ export async function FactbookBills({
   if (!isBillsSupportedSlug(countrySlug)) {
     return (
       <div className="factbook-bills-list">
-        <Banner variant="warn" className="factbook-bill-coverage-note">
+        <Notice tone="warning">
           {billsCoverageMessage(countryName)} See the{" "}
           <a href="/methodology/source-coverage#bills">
             source coverage report
           </a>{" "}
           for per-jurisdiction freshness and field completeness.
-        </Banner>
+        </Notice>
       </div>
     );
   }
@@ -71,10 +71,10 @@ export async function FactbookBills({
   if (initialResult === null) {
     return (
       <div className="factbook-bills-list">
-        <Banner variant="warn" className="factbook-bill-coverage-note">
+        <Notice tone="warning">
           Bill records are temporarily unavailable. Civica is not treating this
           as evidence that no legislation is being considered in {countryName}.
-        </Banner>
+        </Notice>
       </div>
     );
   }
@@ -88,11 +88,11 @@ export async function FactbookBills({
       rethrowDatabaseFailure(error);
       return (
         <div className="factbook-bills-list">
-          <Banner variant="warn" className="factbook-bill-coverage-note">
+          <Notice tone="warning">
             Bill records are temporarily unavailable. Civica is not treating
             this as evidence that no legislation is being considered in
             {" "}{countryName}.
-          </Banner>
+          </Notice>
         </div>
       );
     }
@@ -100,17 +100,17 @@ export async function FactbookBills({
   if (!result) {
     return (
       <div className="factbook-bills-list">
-        <Banner variant="warn" className="factbook-bill-coverage-note">
+        <Notice tone="warning">
           Bill records are temporarily unavailable. Civica could not resolve
           the country record for this source-backed module.
-        </Banner>
+        </Notice>
       </div>
     );
   }
   if (result.rows.length === 0) {
     return (
       <div className="factbook-bills-list">
-        <Banner variant="warn" className="factbook-bill-coverage-note">
+        <Notice tone="warning">
           {billsSupportedCoverageNote()} No tracked bill records are currently
           available for {countryName}. This may reflect a sync or source-
           availability gap; it is not a claim that no legislation is being
@@ -119,7 +119,7 @@ export async function FactbookBills({
             source coverage report
           </a>{" "}
           for per-jurisdiction freshness and field completeness.
-        </Banner>
+        </Notice>
       </div>
     );
   }
@@ -209,7 +209,7 @@ export async function FactbookBills({
 
   return (
     <div className="factbook-bills-list">
-      <Banner variant="info" className="factbook-bill-coverage-note">
+      <Note>
         {billsSupportedCoverageNote()} Showing the {result.rows.length} most
         recent
         {totalCount != null && totalCount > result.rows.length
@@ -218,7 +218,7 @@ export async function FactbookBills({
         . See the{" "}
         <a href="/methodology/source-coverage#bills">source coverage report</a>{" "}
         for per-jurisdiction freshness.
-      </Banner>
+      </Note>
       {/* Every bill's dot repeats its source's disclosure; describe each
           distinct disclosure once and let the dots reference it. */}
       <SourceDotLegend

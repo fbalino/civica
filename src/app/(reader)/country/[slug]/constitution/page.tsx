@@ -19,6 +19,7 @@ import { constitutionReaderPath } from "@/lib/constitution/slugs";
 import { Button } from "@/components/editorial/Button";
 import "@/app/styles/routes/civica-data.css";
 import "@/app/styles/routes/constitution.css";
+import { EmptyState } from "@/components/editorial/Notice";
 
 // Cached for a day; the daily operations.refresh-pages job re-renders it
 // after the day's imports (PLT-033).
@@ -123,29 +124,29 @@ export default async function CountryConstitutionTab({
             <h2 id="constitution-heading">
               {unavailable ? "Temporarily unavailable" : "Not yet indexed"}
             </h2>
-            <div className="constitution-empty-state">
-              {unavailable ? (
-                <p>
-                  {jurisdiction.name}&rsquo;s constitutional text could not be
-                  loaded right now. Civica is not treating this as evidence
-                  that no indexed text exists. Please try again, or explore
-                  the available country reference information below.
-                </p>
-              ) : (
-                <p>
-                  Civica indexes constitution texts supplied by the Constitute
-                  Project. {jurisdiction.name} is not yet in this index. Its
-                  government, institutions, and governance evidence remain
-                  available elsewhere in the country profile.
-                </p>
-              )}
-              <Button arrow href="/constitution">
+            <EmptyState
+              title={
+                unavailable
+                  ? `${jurisdiction.name}’s constitutional text could not be loaded right now.`
+                  : `${jurisdiction.name} is not yet in the Constitution Explorer.`
+              }
+              action={
+                <div className="actions">
+                  <Button arrow href="/constitution">
                 Open the Constitution Explorer
               </Button>
-              <Button variant="secondary" href={`/country/${slug}`}>
+                  <Button variant="secondary" href={`/country/${slug}`}>
                 View the {jurisdiction.name} factbook
               </Button>
-            </div>
+                </div>
+              }
+            >
+              <p>
+                {unavailable
+                  ? "Civica is not treating this as evidence that no indexed text exists. Please try again, or explore the available country reference information below."
+                  : "Civica indexes constitution texts supplied by the Constitute Project. Government, institutions, and governance evidence remain available elsewhere in the country profile."}
+              </p>
+            </EmptyState>
           </section>
         </div>
       </div>

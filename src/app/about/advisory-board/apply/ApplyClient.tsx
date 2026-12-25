@@ -2,10 +2,9 @@
 
 import { useId, useState } from "react";
 import Link from "next/link";
-import { Banner } from "@/components/editorial/Banner";
 import { Button } from "@/components/editorial/Button";
 import { EditorialPage } from "@/components/editorial/EditorialPage";
-import { StatusDot } from "@/components/editorial/StatusDot";
+import { Tag } from "@/components/editorial/Tag";
 import {
   ADVISORY_APPLICATION_LIMITS,
   ADVISORY_APPLICATION_POLICY,
@@ -15,6 +14,7 @@ import {
   type AdvisoryApplicationInput,
 } from "@/lib/research/advisory-application";
 import { FieldLabel } from "@/components/editorial/FieldLabel";
+import { Notice } from "@/components/editorial/Notice";
 
 type FormState = "idle" | "submitting" | "success" | "error";
 
@@ -34,8 +34,7 @@ function SuccessPanel() {
   return (
     <div className="contact-card" role="status" aria-live="polite">
       <div className="contact-success-head">
-        <StatusDot state="active" label="Application received" />
-        <span className="contact-success-eyebrow">Application received</span>
+        <Tag tone="success">Application received</Tag>
       </div>
       <h2 className="contact-success-title">
         Thanks &mdash; your application is in.
@@ -168,7 +167,7 @@ export default function ApplyClient() {
             </div>
             {Object.keys(errors).length > 0 ? (
               <div role="alert" className="contact-validation-summary">
-                <Banner variant="danger">Review the highlighted fields before submitting.</Banner>
+                <Notice tone="danger">Review the highlighted fields before submitting.</Notice>
               </div>
             ) : null}
             <div className="contact-field contact-row">
@@ -337,7 +336,7 @@ export default function ApplyClient() {
 
             {state === "error" && serverError && (
               <div role="alert" className="contact-alert">
-                <Banner variant="danger">{serverError}</Banner>
+                <Notice tone="danger">{serverError}</Notice>
               </div>
             )}
 

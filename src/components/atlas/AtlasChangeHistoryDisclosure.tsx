@@ -4,13 +4,13 @@ import { useCallback, useEffect, useState } from "react";
 
 import { Button } from "@/components/editorial/Button";
 import { DataTable } from "@/components/editorial/DataTable";
-import { Chip } from "@/components/editorial/Pill";
 import type {
   AtlasChangeKind,
   AtlasEntityChangeHistoryDocument,
   AtlasHistoryEntityType,
 } from "@/lib/atlas/change-history";
 import { formatPublicDate } from "@/lib/i18n/presentation";
+import { Tag, type TagTone } from "@/components/editorial/Tag";
 
 const PAGE_SIZE = 5;
 
@@ -24,13 +24,13 @@ const CHANGE_KIND_LABELS: Record<AtlasChangeKind, string> = {
 
 const CHANGE_KIND_TONES: Record<
   AtlasChangeKind,
-  "blue" | "sand" | "rose" | "accent"
+  TagTone
 > = {
-  routine_refresh: "blue",
-  substantive_revision: "sand",
-  correction: "rose",
-  retraction: "rose",
-  methodology_change: "accent",
+  routine_refresh: "none",
+  substantive_revision: "warning",
+  correction: "danger",
+  retraction: "danger",
+  methodology_change: "none",
 };
 
 export function formatAtlasHistoryField(field: string): string {
@@ -153,9 +153,9 @@ export function AtlasChangeHistoryDisclosure({
           <h4>Release history</h4>
           <p>Recorded changes to this exact source observation.</p>
         </div>
-        <Chip variant="neutral" size="sm">
+        <Tag>
           Public record
-        </Chip>
+        </Tag>
       </div>
 
       {loading ? (
@@ -185,12 +185,11 @@ export function AtlasChangeHistoryDisclosure({
             {document.events.map((event) => (
               <li key={event.id} className="atlas-change-history__event">
                 <div className="atlas-change-history__event-head">
-                  <Chip
-                    variant={CHANGE_KIND_TONES[event.changeKind]}
-                    size="sm"
+                  <Tag
+                    tone={CHANGE_KIND_TONES[event.changeKind]}
                   >
                     {CHANGE_KIND_LABELS[event.changeKind]}
-                  </Chip>
+                  </Tag>
                   <time dateTime={event.recordedAt}>
                     {formatPublicDate(event.recordedAt, "short")}
                   </time>

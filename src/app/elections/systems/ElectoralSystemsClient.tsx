@@ -3,12 +3,12 @@
 import { useId, useRef, useState, type KeyboardEvent } from "react";
 import Link from "next/link";
 import { CountryFlag } from "@/components/CountryFlag";
-import { Chip } from "@/components/editorial/Pill";
 import { Tooltip } from "@/components/editorial/Tooltip";
-import { Banner } from "@/components/editorial/Banner";
 import { SourceDot } from "@/components/SourceDot";
 import type { SystemKey, SystemCountry } from "@/lib/elections/electoral-systems";
 import { Button } from "@/components/editorial/Button";
+import { Tag } from "@/components/editorial/Tag";
+import { Notice } from "@/components/editorial/Notice";
 
 /* Abstract Party A/B/C illustration hues — reuse the government-type palette
    tokens so bars stay theme-safe (no hardcoded party colors, per DESIGN.md). */
@@ -389,9 +389,9 @@ function SystemCard({
         <h2 className="elsys-card-name">{copy.name}</h2>
         <div className="elsys-card-aka">
           {copy.aka.map((a) => (
-            <Chip key={a} variant="neutral">
+            <Tag key={a}>
               {a}
-            </Chip>
+            </Tag>
           ))}
         </div>
       </div>
@@ -526,13 +526,11 @@ export default function ElectoralSystemsClient({
 
   if (!dataAvailable) {
     return (
-      <div role="alert">
-        <Banner variant="warn">
+      <Notice tone="warning" live="alert">
           <strong>Classification data unavailable.</strong>{" "}
           {dataError ??
             "The IPU-backed classification could not be loaded. Try again later."}
-        </Banner>
-      </div>
+        </Notice>
     );
   }
 

@@ -4,7 +4,7 @@ import type {
   OrgMembershipDetail,
 } from "@/lib/db/queries-organizations";
 import { SourceDot } from "@/components/SourceDot";
-import { Banner } from "@/components/editorial/Banner";
+import { Notice, EmptyState } from "@/components/editorial/Notice";
 
 interface FactbookOrganizationsProps {
   countryName: string;
@@ -99,21 +99,22 @@ export function FactbookOrganizations({
 }: FactbookOrganizationsProps) {
   if (data === null) {
     return (
-      <Banner variant="warn">
+      <Notice tone="warning">
         International-organization memberships are temporarily unavailable.
         Civica is not treating this as evidence that {countryName} belongs to
         no organizations.
-      </Banner>
+      </Notice>
     );
   }
   const { memberships, hostsOrgs } = data;
 
   if (memberships.length === 0) {
     return (
-      <p className="org-section-empty">
-        No source-backed international-organization memberships have been
-        compiled for {countryName} yet. This is not a non-membership claim.
-      </p>
+      <EmptyState
+        title={`No source-backed international-organization memberships have been compiled for ${countryName} yet.`}
+      >
+        <p>This is not a non-membership claim.</p>
+      </EmptyState>
     );
   }
 

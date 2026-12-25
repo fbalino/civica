@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Banner } from "@/components/editorial/Banner";
 import { MethodologyLayout } from "@/components/editorial/MethodologyLayout";
 import { SmartBreadcrumbs } from "@/components/editorial/SmartBreadcrumbs";
 import { CiteAccordion } from "@/components/cite/CiteAccordion";
@@ -15,6 +14,7 @@ import { INDEX_DISPOSITION } from "@/lib/ci/index-disposition";
 import { rethrowDatabaseFailure } from "@/lib/platform/cached-render";
 import { formatPublicDate } from "@/lib/i18n/presentation";
 import { TableScroll } from "@/components/editorial/TableScroll";
+import { Notice } from "@/components/editorial/Notice";
 import "@/app/styles/routes/index-methodology.css";
 
 // Cached for a day; the daily operations.refresh-pages job re-renders it
@@ -137,12 +137,12 @@ export default async function MethodologyPage() {
         <span>Independent review pending</span>
       </div>
 
-      <Banner variant="warn">
+      <Notice tone="warning">
         <strong>Research status.</strong> The confirmatory tournament has no
         winner. The composite fails the original-measurement test, and its
         current league-table presentation fails the misuse audit. Qualified
         reader and external-review gates remain pending.
-      </Banner>
+      </Notice>
 
       <p className="meth-abstract">
         {INDEX_DISPOSITION.publicSummary}

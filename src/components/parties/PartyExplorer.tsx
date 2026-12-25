@@ -38,7 +38,6 @@ import {
   SingleSelectMenu,
   type SingleSelectItem,
 } from "@/components/editorial/SingleSelectMenu";
-import { Chip } from "@/components/editorial/Pill";
 import { Button } from "@/components/editorial/Button";
 import { CountryFlag } from "@/components/CountryFlag";
 import { ResearchVisualizationDisclosure } from "@/components/research/ResearchVisualizationDisclosure";
@@ -53,6 +52,8 @@ import {
 import type { RecordedCoalitionStatus } from "@/lib/legislatures/composition";
 import { TableScroll } from "@/components/editorial/TableScroll";
 import { formatPublicDate, formatPublicNumber } from "@/lib/i18n/presentation";
+import { Tag } from "@/components/editorial/Tag";
+import { EmptyState } from "@/components/editorial/Notice";
 
 /** Every dot references one shared legend of the page's few sources. */
 const SOURCE_SCOPE = "parties";
@@ -68,13 +69,13 @@ const PAGE_SIZE = 100;
 
 function CoalitionChip({ status }: { status: RecordedCoalitionStatus }) {
   return status === "in_government" ? (
-    <Chip variant="sage" size="sm">
+    <Tag>
       In government
-    </Chip>
+    </Tag>
   ) : (
-    <Chip variant="neutral" size="sm">
+    <Tag>
       Not recorded
-    </Chip>
+    </Tag>
   );
 }
 
@@ -108,18 +109,15 @@ function IdeologyCell({ party }: { party: BrowserPartyRow }) {
     // Honest gap treatment — never a fabricated position.
     return (
       <span className="parties-cell-ideology">
-        <Chip variant="neutral" size="sm">
+        <Tag>
           Ideology not recorded
-        </Chip>
+        </Tag>
       </span>
     );
   }
-  const { tone, label } = ideologyLabelForEconLR(party.position.economicLR);
   return (
     <span className="parties-cell-ideology">
-      <Chip variant={tone} size="sm">
-        {label}
-      </Chip>
+      <Tag>{ideologyLabelForEconLR(party.position.economicLR)}</Tag>
     </span>
   );
 }
@@ -169,9 +167,9 @@ function PartySourcesCell({ party }: { party: BrowserPartyRow }) {
   if (!party.seatsSource) {
     return (
       <span className="parties-source-stack">
-        <Chip variant="neutral" size="sm">
+        <Tag>
           Composition source not recorded
-        </Chip>
+        </Tag>
         {party.position ? (
           <AttributeSource
             label="Ideology"
@@ -554,10 +552,9 @@ export function PartyExplorer({ model }: { model: PartyBrowserModel }) {
           ) : null}
         </>
       ) : (
-        <p className="editorial-empty">
-          No parties match these filters. Try widening the region or clearing
-          the &ldquo;Has ideology&rdquo; toggle.
-        </p>
+        <EmptyState title="No parties match these filters.">
+<p>Try widening the region or clearing the “Has ideology” toggle.</p>
+</EmptyState>
       )}
     </>
   );

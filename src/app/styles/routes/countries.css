@@ -31,22 +31,6 @@
     margin: var(--s-1) 0 0;
   }
 
-  .factbook-almanac-empty {
-
-    color: var(--ink-3);
-    padding: var(--s-12) 0;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--s-3);
-  }
-
-  .factbook-almanac-empty__title {
-    margin: 0;
-    font-size: var(--text-16);
-    color: var(--ink-1);
-  }
-
   /* Advanced filters: one slim row with a multi-select dropdown per category, a
      live match count, then the active selections as removable chips. */
   .almanac-filters {

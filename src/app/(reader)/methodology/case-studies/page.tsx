@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { Banner } from "@/components/editorial/Banner";
 import { DataTable } from "@/components/editorial/DataTable";
 import { MethodologyLayout } from "@/components/editorial/MethodologyLayout";
-import { Chip } from "@/components/editorial/Pill";
 import type { ReaderSidebarItem } from "@/components/editorial/ReaderSidebar";
 import { SmartBreadcrumbs } from "@/components/editorial/SmartBreadcrumbs";
 import { CiteAccordion } from "@/components/cite/CiteAccordion";
 import { ATLAS_CASE_STUDY_REPORT as report } from "@/lib/atlas/case-studies-runtime";
 import { withOg } from "@/lib/og";
 import { formatPublicNumber } from "@/lib/i18n/presentation";
+import { Tag } from "@/components/editorial/Tag";
+import { Note } from "@/components/editorial/Notice";
 import "@/app/styles/routes/api-docs.css";
 
 export const metadata: Metadata = {
@@ -71,11 +71,11 @@ export default function AtlasCaseStudiesPage() {
           allowlists, ordering, pagination, release hashes, and source-rights
           rows as <code>/api/v1/atlas/query</code>.
         </p>
-        <Banner variant="info">
+        <Note>
           These are release-bound demonstrations, not claims of completeness,
           independent verification, representativeness, or legal status. Read
           each case&apos;s limitations before reusing its result.
-        </Banner>
+        </Note>
         <p>
           Release semantic SHA-256: <code>{report.release.semanticSha256}</code>
           . Case-study semantic SHA-256:{" "}
@@ -89,7 +89,7 @@ export default function AtlasCaseStudiesPage() {
           className="editorial-section"
           key={study.id}
         >
-          <Chip variant="sage">Reproducible case</Chip>
+          <Tag>Reproducible case</Tag>
           <h2>{study.title}</h2>
 
           <h3>Research question</h3>

@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { Pill } from "@/components/editorial/Pill";
 import { SegmentedControl } from "@/components/editorial/SegmentedControl";
 import { SingleSelectMenu } from "@/components/editorial/SingleSelectMenu";
 import type {
@@ -30,6 +29,8 @@ import {
   type PublicDisputesPageQuery,
 } from "./query";
 import { formatPublicDate, formatPublicNumber } from "@/lib/i18n/presentation";
+import { Tag, type TagTone } from "@/components/editorial/Tag";
+import { EmptyState } from "@/components/editorial/Notice";
 
 const KIND_LABELS: Record<string, string> = {
   material_error: "Material error",
@@ -43,34 +44,34 @@ const KIND_LABELS: Record<string, string> = {
 
 const KIND_VARIANT: Record<
   string,
-  "default" | "accent" | "success" | "warn" | "danger"
+  TagTone
 > = {
   material_error: "danger",
-  plausibility_envelope: "warn",
-  group_a_override: "warn",
-  group_c_override: "warn",
-  rank_demoted: "default",
-  public_correction: "accent",
-  other: "default",
+  plausibility_envelope: "warning",
+  group_a_override: "warning",
+  group_c_override: "warning",
+  rank_demoted: "none",
+  public_correction: "none",
+  other: "none",
 };
 
 const SEVERITY_VARIANT: Record<
   SeverityBucket,
-  "default" | "accent" | "success" | "warn" | "danger"
+  TagTone
 > = {
-  lo: "default",
-  mid: "warn",
+  lo: "none",
+  mid: "warning",
   hi: "danger",
   xhi: "danger",
 };
 
 const STATUS_BUCKET_VARIANT: Record<
   PublicDisputeStatusBucket,
-  "default" | "accent" | "success" | "warn" | "danger"
+  TagTone
 > = {
-  open: "warn",
+  open: "warning",
   resolved: "success",
-  auto_resolved: "default",
+  auto_resolved: "none",
 };
 
 const AGE_BUCKETS: AgeBucket[] = ["0-7d", "7-30d", "30-90d", "90d+"];
@@ -130,7 +131,7 @@ function formatFactValue(
 }
 
 function severityBadgeVariant(score: SeverityScore) {
-  if (score.bucket == null) return "default" as const;
+  if (score.bucket == null) return "none" as const;
   return SEVERITY_VARIANT[score.bucket];
 }
 
@@ -408,11 +409,15 @@ export function DisputesFilterClient({
       </p>
 
       {groups.length === 0 ? (
-        <p className="editorial-empty">
-          {totalAll === 0
-            ? "No disputes recorded yet. The resolver runs after each fact-sync; new disputes will appear here as upstream sources disagree."
-            : "No disputes match the current filters. Try widening the filters above."}
-        </p>
+        totalAll === 0 ? (
+          <EmptyState title="No disputes recorded yet.">
+            <p>The resolver runs after each fact-sync; new disputes will appear here as upstream sources disagree.</p>
+          </EmptyState>
+        ) : (
+          <EmptyState title="No disputes match the current filters.">
+            <p>Try widening the filters above.</p>
+          </EmptyState>
+        )
       ) : (
         <div style={{ marginBottom: "var(--s-6)" }}>
           {groups.map((factGroup) => (
@@ -496,19 +501,19 @@ function DisputeGroupCard({
         </div>
         <div className="editorial-card-pills">
           {lead.severity.severity != null ? (
-            <Pill variant={severityBadgeVariant(lead.severity)}>
+            <Tag tone={severityBadgeVariant(lead.severity)}>
               {formatSeverity(lead.severity)}
-            </Pill>
+            </Tag>
           ) : null}
-          <Pill variant={KIND_VARIANT[lead.disputeKind] ?? "default"}>
+          <Tag tone={KIND_VARIANT[lead.disputeKind] ?? "none"}>
             {KIND_LABELS[lead.disputeKind] ?? lead.disputeKind}
-          </Pill>
-          <Pill>{`Group ${factGroup.factGroup}`}</Pill>
-          <Pill variant={STATUS_BUCKET_VARIANT[lead.statusBucket]}>
+          </Tag>
+          <Tag>{`Group ${factGroup.factGroup}`}</Tag>
+          <Tag tone={STATUS_BUCKET_VARIANT[lead.statusBucket]}>
             {PUBLIC_DISPUTE_STATUS_LABELS[lead.statusBucket]}
-          </Pill>
+          </Tag>
           {factGroup.hasReviewerNotes ? (
-            <Pill variant="accent">Reviewer note</Pill>
+            <Tag>Reviewer note</Tag>
           ) : null}
         </div>
       </header>
@@ -558,9 +563,9 @@ function DisputeSubRow({
             {dispute.factA?.sourceId ?? "—"} × {dispute.factB?.sourceId ?? "—"}
           </span>
           <span className="disputes-subrow-meta">
-            <Pill variant={STATUS_BUCKET_VARIANT[dispute.statusBucket]}>
+            <Tag tone={STATUS_BUCKET_VARIANT[dispute.statusBucket]}>
               {PUBLIC_DISPUTE_STATUS_LABELS[dispute.statusBucket]}
-            </Pill>
+            </Tag>
             <span>created {formatDate(dispute.createdAt)}</span>
           </span>
         </div>
@@ -639,13 +644,11 @@ function DisputeSubRow({
         <div className="disputes-audit">
           <div className="disputes-audit-title">Audit history</div>
           {auditState === "loading" || auditState === undefined ? (
-            <p className="disputes-audit-empty">Loading audit history…</p>
+            <EmptyState title="Loading audit history…" />
           ) : auditState.length === 0 ? (
-            <p className="disputes-audit-empty">
-              No audit entries on this dispute. The audit log starts at
-              2026-05-05; pre-R.21 reviewer decisions are recoverable from the
-              resolution metadata above.
-            </p>
+            <EmptyState title="No audit entries on this dispute.">
+<p>The audit log starts at 2026-05-05; pre-R.21 reviewer decisions are recoverable from the resolution metadata above.</p>
+</EmptyState>
           ) : (
             <ul className="disputes-audit-list">
               {auditState.map((row) => (

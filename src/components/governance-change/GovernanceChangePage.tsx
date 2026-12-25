@@ -1,11 +1,11 @@
 import { Suspense } from "react";
 
-import { Banner } from "@/components/editorial/Banner";
 import { EditorialPage } from "@/components/editorial/EditorialPage";
 import { SectionHeader } from "@/components/editorial/SectionHeader";
 import { getGovernanceChangeArchive } from "@/lib/governance-change/query";
 import type { GovernanceChangeSeries } from "@/lib/governance-change/series";
 import { readOrCredentialFreeFallback } from "@/lib/platform/cached-render";
+import { Note, Notice } from "@/components/editorial/Notice";
 import {
   GovernanceChangeDefaultWindow,
   GovernanceChangeExplorer,
@@ -38,14 +38,14 @@ export async function GovernanceChangePage({
           dek="Choose one external indicator and exact start and end years. Civica reports the publisher-native difference and adjacent-year endpoint sensitivity; it does not combine indicators or assign country grades."
         />
 
-        <Banner variant="info">
+        <Note>
           “Increase” and “decrease” refer only to the selected publisher scale
           and its documented orientation. Historical observations come from
           one captured release, so publishers may revise earlier estimates.
           Observation-level uncertainty is shown only when retained; this
           archive currently carries point estimates, not confidence
           intervals.
-        </Banner>
+        </Note>
 
         {archive ? (
           <Suspense
@@ -56,10 +56,10 @@ export async function GovernanceChangePage({
             <GovernanceChangeExplorer series={series} archive={archive} />
           </Suspense>
         ) : (
-          <Banner variant="warn">
+          <Notice tone="warning">
             The longitudinal source archive is temporarily unavailable. This
             outage is not a no-change or no-coverage result.
-          </Banner>
+          </Notice>
         )}
       </section>
     </EditorialPage>

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { Banner } from "@/components/editorial/Banner";
 import { EditorialPage } from "@/components/editorial/EditorialPage";
 import { SectionHeader } from "@/components/editorial/SectionHeader";
 import { getAllJurisdictions } from "@/lib/db/queries-jurisdictions";
@@ -10,6 +9,7 @@ import {
   type ReportableAtlasEntityType,
 } from "@/lib/corrections/data-error-report";
 import { isAtlasCorrectionSchemaReady } from "@/lib/corrections/schema-readiness";
+import { Note, Notice } from "@/components/editorial/Notice";
 import { ReportDataIssueForm } from "./ReportDataIssueForm";
 import "@/app/styles/routes/corrections.css";
 
@@ -79,22 +79,22 @@ export default async function ReportDataIssuePage({
           dek="Identify the entity, field, release, displayed source, and value you believe is wrong. A report opens a review record; it does not silently change released data."
         />
 
-        <Banner variant="info">
+        <Note>
           Reports are rate-limited through a non-reversible request-identity
           digest and a hidden bot trap. An on-screen receipt acknowledges
           intake only. A correction is published only through a versioned
           change linked to the report; “resolved — corrected” cannot be
           recorded without that history.
-        </Banner>
+        </Note>
 
         {!schemaReady ? (
-          <Banner variant="warn">
+          <Notice tone="warning">
             Atlas data-error intake is temporarily unavailable while its
             append-only report schema is being activated. No form is shown and
             no report can be lost. Existing Index and Pulse reports remain
             available in the{" "}
             <Link href="/civica-index/corrections">corrections log</Link>.
-          </Banner>
+          </Notice>
         ) : (
           <ReportDataIssueForm
             countries={countries}

@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CivicaLogo } from "@/components/CivicaLogo";
-import { Banner } from "@/components/editorial/Banner";
 import { Button } from "@/components/editorial/Button";
+import { Notice } from "@/components/editorial/Notice";
 import "@/app/styles/routes/admin.css";
 
 export const revalidate = 0;
@@ -42,9 +42,9 @@ export default async function PulseCodingSignInPage({ searchParams }: PageProps)
             as src/app/admin/sign-in/page.tsx. */}
         {error ? (
           <div role="alert" id="coding-signin-error" tabIndex={-1} autoFocus>
-            <Banner variant="danger" className="admin-signin-error">
+            <Notice tone="danger">
               The access code is invalid, expired, or revoked.
-            </Banner>
+            </Notice>
           </div>
         ) : null}
         <form action="/api/pulse-coding/session" method="post" className="admin-signin-form">

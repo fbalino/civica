@@ -3,9 +3,9 @@ import Link from "next/link";
 import { PageHeader } from "@/components/PageHeader";
 import { CountrySearchCombobox } from "@/components/CountrySearchCombobox";
 import { CountryDirectory } from "@/components/country/CountryDirectory";
-import { Banner } from "@/components/editorial/Banner";
 import { getGovernanceEvidenceCountries } from "@/lib/db/queries-governance-evidence";
 import { readOrCredentialFreeFallback } from "@/lib/platform/cached-render";
+import { Note } from "@/components/editorial/Notice";
 
 /* The landing page of the evidence dashboard: a search, then every country. */
 
@@ -59,11 +59,11 @@ export default async function GovernanceEvidencePage() {
               explicit absence where none is.
             </p>
           </div>
-          <Banner variant="info">
+          <Note>
             These sources overlap in constructs and upstream evidence.
             Agreement between rows is not independent corroboration, and Civica
             does not turn the rows into a country-quality verdict.
-          </Banner>
+          </Note>
         </section>
 
         <section className="editorial-section" aria-labelledby="ge-countries">

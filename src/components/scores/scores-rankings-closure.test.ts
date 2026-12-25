@@ -448,13 +448,13 @@ test("the empty Rankings state prints no number", () => {
   const root = parse(markup);
   const nodes = significantChildren(root);
   assert.equal(nodes.length, 1);
-  const [paragraph] = nodes;
-  assert.ok(isElement(paragraph));
-  assert.equal(paragraph.rawTagName, "p");
-  assert.deepEqual(attributeErrors(paragraph, "the empty state"), []);
+  const [state] = nodes;
+  assert.ok(isElement(state));
+  assert.equal(state.getAttribute("class"), "empty-state");
+  assert.deepEqual(state.querySelectorAll("*").filter((child) => !["p", "div"].includes(child.rawTagName)), []);
   assert.equal(
-    collapse(paragraph.text),
-    "Civica's frozen release holds no V-Dem or Freedom House row for Kosovo. This is a coverage state, not a judgment about the country.",
+    collapse(state.structuredText),
+    "Civica’s frozen release holds no V-Dem or Freedom House row for Kosovo. This is a coverage state, not a judgment about the country.",
   );
-  assert.deepEqual(numericTokens(paragraph.text), []);
+  assert.deepEqual(numericTokens(state.text), []);
 });

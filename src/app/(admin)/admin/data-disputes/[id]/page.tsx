@@ -14,7 +14,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Chip } from "@/components/editorial/Pill";
 import { getDataDispute } from "@/lib/db/queries-data-disputes";
 import { getAuditLogForDispute } from "@/lib/factbook/reconcile/dispute-audit-log";
 import {
@@ -24,6 +23,7 @@ import {
 } from "@/lib/factbook/reconcile/dispute-vocabulary";
 import { formatPublicDate, formatPublicNumber } from "@/lib/i18n/presentation";
 import { Button } from "@/components/editorial/Button";
+import { Tag, type TagTone } from "@/components/editorial/Tag";
 
 export const metadata: Metadata = {
   title: "Dispute detail — Civica admin",
@@ -52,10 +52,10 @@ const STATUS_LABELS: Record<string, string> = {
 
 const SEVERITY_VARIANT: Record<
   SeverityBucket,
-  "neutral" | "accent" | "success" | "warn" | "danger"
+  TagTone
 > = {
-  lo: "neutral",
-  mid: "warn",
+  lo: "none",
+  mid: "warning",
   hi: "danger",
   xhi: "danger",
 };
@@ -92,7 +92,7 @@ function formatFactValue(
 }
 
 function severityBadgeVariant(score: SeverityScore) {
-  if (score.bucket == null) return "neutral" as const;
+  if (score.bucket == null) return "none" as const;
   return SEVERITY_VARIANT[score.bucket];
 }
 
@@ -117,7 +117,7 @@ function FactColumn({
       <p className="admin-eyebrow">Fact {label}</p>
       <div className="admin-fact-value">{formatFactValue(fact)}</div>
       <div className="admin-cell-chips">
-        <Chip>{fact?.sourceId ?? "—"}</Chip>
+        <Tag>{fact?.sourceId ?? "—"}</Tag>
       </div>
       {fact?.asOf || fact?.factYear ? (
         <p className="admin-fact-note">
@@ -158,28 +158,28 @@ export default async function DataDisputeDetailPage({ params }: PageProps) {
             } flagged for review.`}
         </p>
         <p className="admin-meta">
-          <Chip variant={KIND_VARIANTof(dispute.disputeKind)}>
+          <Tag tone={KIND_VARIANTof(dispute.disputeKind)}>
             {KIND_LABELS[dispute.disputeKind] ?? dispute.disputeKind}
-          </Chip>
-          <Chip>{`Group ${dispute.factGroup}`}</Chip>
+          </Tag>
+          <Tag>{`Group ${dispute.factGroup}`}</Tag>
           {dispute.severity.severity != null ? (
-            <Chip variant={severityBadgeVariant(dispute.severity)}>
+            <Tag tone={severityBadgeVariant(dispute.severity)}>
               {formatSeverity(dispute.severity)}
-            </Chip>
+            </Tag>
           ) : null}
-          <Chip
-            variant={
+          <Tag
+            tone={
               isResolved
-                ? "neutral"
+                ? "none"
                 : dispute.status === "in_review"
-                ? "accent"
-                : "warn"
+                ? "none"
+                : "warning"
             }
           >
             {STATUS_LABELS[dispute.status] ?? dispute.status}
-          </Chip>
+          </Tag>
           {dispute.autoResolveEligible ? (
-            <Chip variant="accent">Auto-resolve eligible</Chip>
+            <Tag>Auto-resolve eligible</Tag>
           ) : null}
           <span className="admin-meta-sep">·</span>
           <span>Created {formatPublicDate(dispute.createdAt, "short")}</span>
@@ -393,19 +393,19 @@ export default async function DataDisputeDetailPage({ params }: PageProps) {
 
 const KIND_VARIANT_MAP: Record<
   string,
-  "neutral" | "accent" | "success" | "warn" | "danger"
+  TagTone
 > = {
   material_error: "danger",
-  plausibility_envelope: "warn",
-  group_a_override: "warn",
-  group_c_override: "warn",
-  rank_demoted: "neutral",
-  public_correction: "accent",
-  other: "neutral",
+  plausibility_envelope: "warning",
+  group_a_override: "warning",
+  group_c_override: "warning",
+  rank_demoted: "none",
+  public_correction: "none",
+  other: "none",
 };
 
 function KIND_VARIANTof(
   kind: string
-): "neutral" | "accent" | "success" | "warn" | "danger" {
-  return KIND_VARIANT_MAP[kind] ?? "neutral";
+): TagTone {
+  return KIND_VARIANT_MAP[kind] ?? "none";
 }

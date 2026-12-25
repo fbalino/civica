@@ -9,13 +9,13 @@
  */
 
 import { civicaIndex } from "@/lib/content/site-state";
-import { BetaChip } from "@/components/editorial/BetaChip";
 import { Tooltip } from "@/components/editorial/Tooltip";
 import { ScorePosition } from "@/components/editorial/ScorePosition";
 import {
   V2_DIMENSION_LABELS,
   type CIDimensionV2,
 } from "@/lib/ci/dimensions-v2";
+import { Tag } from "@/components/editorial/Tag";
 
 export interface CIScoreData {
   score: number;
@@ -141,7 +141,7 @@ function ScorePane({
           </span>
           {civicaIndex.status === "beta" ? (
             <Tooltip content="Methodology under active revision. See /civica-index/methodology for details.">
-              <BetaChip aria-label="Beta — methodology under active revision" />
+              <Tag aria-label="Beta — methodology under active revision" >Beta</Tag>
             </Tooltip>
           ) : null}
         </div>

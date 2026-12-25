@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AnalyticsPreference } from "@/components/analytics/AnalyticsPreference";
-import { Banner } from "@/components/editorial/Banner";
 import { DataTable } from "@/components/editorial/DataTable";
 import { EditorialPage } from "@/components/editorial/EditorialPage";
 import {
@@ -18,6 +17,7 @@ import {
   PUBLIC_PRIVACY_DATA_FLOWS,
 } from "@/lib/privacy/data-handling";
 import { ADVISORY_APPLICATION_POLICY } from "@/lib/research/advisory-application";
+import { Note } from "@/components/editorial/Notice";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
@@ -64,11 +64,11 @@ export default function PrivacyPage() {
         </p>
 
         <section className="editorial-section">
-          <Banner variant="info">
+          <Note>
             This is a plain-language summary of how the site works today, not
             formal legal boilerplate. If a specific practice changes, this
             page changes with it.
-          </Banner>
+          </Note>
         </section>
 
         <section id="no-accounts" className="editorial-section">

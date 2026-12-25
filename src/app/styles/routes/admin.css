@@ -360,22 +360,6 @@
   }
 
   /* ── Empty state (editorial-empty register) ───────────────────────────────── */
-  .admin-empty {
-    border: 1px dashed var(--rule-hair);
-    padding: var(--s-12) var(--s-6);
-    text-align: center;
-    font-size: var(--text-16);
-    color: var(--ink-2);
-    margin-bottom: var(--s-6);
-  }
-
-  .admin-empty strong {
-    display: block;
-    font-size: var(--text-18);
-    font-weight: var(--weight-head);
-    color: var(--ink-1);
-    margin-bottom: var(--s-1);
-  }
 
   /* ── Pagination ───────────────────────────────────────────────────────────── */
   .admin-pagination {
@@ -783,10 +767,6 @@
     color: var(--ink-2);
     text-align: center;
     margin: 0 0 var(--s-6);
-  }
-
-  .admin-signin-error {
-    margin-bottom: var(--s-4);
   }
 
   .admin-signin-form {

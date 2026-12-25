@@ -7,7 +7,6 @@ import { SourceDot } from "@/components/SourceDot";
 import { sourceLabel } from "@/lib/data/sources";
 import { readerReleaseLabel } from "@/lib/indicators/release-label";
 import { DataValueState } from "@/components/DataValueState";
-import { Banner } from "@/components/editorial/Banner";
 import { Button } from "@/components/editorial/Button";
 import { DataTable } from "@/components/editorial/DataTable";
 import {
@@ -21,6 +20,7 @@ import {
 } from "./IndicatorTrendChart";
 import type { ReactNode } from "react";
 import { rethrowDatabaseFailure } from "@/lib/platform/cached-render";
+import { Notice, Note, EmptyState } from "@/components/editorial/Notice";
 
 function historySectionShell(children: ReactNode, embedded: boolean) {
   const Wrapper = embedded ? "div" : "section";
@@ -56,11 +56,11 @@ export async function CountryTrendSection({
   let series: IndicatorHistorySeries[];
   if (initialSeries === null) {
     return historySectionShell(
-      <Banner variant="warn">
+      <Notice tone="warning">
         Indicator history is temporarily unavailable. Civica has preserved the
         section so a database outage cannot appear to mean that no history
         exists.
-      </Banner>,
+      </Notice>,
       embedded,
     );
   }
@@ -73,11 +73,11 @@ export async function CountryTrendSection({
       // A failed read aborts the cached render (PLT-033).
       rethrowDatabaseFailure(error);
       return historySectionShell(
-        <Banner variant="warn">
+        <Notice tone="warning">
           Indicator history is temporarily unavailable. Civica has preserved the
           section so a database outage cannot appear to mean that no history
           exists.
-        </Banner>,
+        </Notice>,
         embedded,
       );
     }
@@ -118,10 +118,9 @@ export async function CountryTrendSection({
   );
   if (drawable.length === 0 && availability.length === 0) {
     return historySectionShell(
-      <div className="editorial-empty">
-        No source-native longitudinal observations are recorded for this
-        country. This is an Atlas coverage gap, not evidence of no change.
-      </div>,
+      <EmptyState title="No source-native longitudinal observations are recorded for this country.">
+<p>This is an Atlas coverage gap, not evidence of no change.</p>
+</EmptyState>,
       embedded,
     );
   }
@@ -166,12 +165,12 @@ export async function CountryTrendSection({
         </>
       )}
 
-      <Banner variant="info">
+      <Note>
         The chart rescales each publisher series to a shared visual axis. Hover
         or focus a year for the original value. Historical rows belong to the
         named captured release; they are not reconstructed historical
         as-published vintages.
-      </Banner>
+      </Note>
 
       {chartSeries.length > 0 ? (
         <IndicatorTrendChart series={chartSeries} />

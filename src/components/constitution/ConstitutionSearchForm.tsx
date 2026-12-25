@@ -1,6 +1,6 @@
 import { Search } from "lucide-react";
 import { Button } from "@/components/editorial/Button";
-import { Banner } from "@/components/editorial/Banner";
+import { Notice } from "@/components/editorial/Notice";
 
 interface ConstitutionSearchFormProps {
   defaultQuery?: string;
@@ -96,11 +96,9 @@ export function ConstitutionSearchForm({
         </div>
       ) : null}
       {!filterCatalogAvailable ? (
-        <div role="status">
-          <Banner variant="warn" className="constitution-search-form__catalog-warning">
+        <Notice tone="warning" live="status">
             Filter catalog unavailable; text search still works.
-          </Banner>
-        </div>
+          </Notice>
       ) : null}
       {!compact ? (
         <p className="constitution-search-form__hint">

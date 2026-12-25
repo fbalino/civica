@@ -6,7 +6,6 @@ import { PageHeader } from "@/components/PageHeader";
 import { getPartiesForBrowser } from "@/lib/db/queries-parties";
 import { buildPartyBrowserModel } from "@/lib/parties/browser-model";
 import { PartyExplorer } from "@/components/parties/PartyExplorer";
-import { Banner } from "@/components/editorial/Banner";
 import {
   atlasSurfaceQueryValue,
   captureAtlasSurfaceQuery,
@@ -14,6 +13,7 @@ import {
 
 import { isCachedRenderFailure } from "@/lib/platform/cached-render";
 import { formatPublicNumber } from "@/lib/i18n/presentation";
+import { Notice, EmptyState } from "@/components/editorial/Notice";
 import "@/app/styles/routes/parties.css";
 
 // Cached for a day; the daily operations.refresh-pages job re-renders it
@@ -70,17 +70,16 @@ export default async function PartiesPage() {
 
       <EditorialPage width="full">
       {partyBrowserResult.status === "unavailable" ? (
-        <Banner variant="warn">
+        <Notice tone="warning">
           Party data is temporarily unavailable. Civica is not treating this
           as evidence that no parties, seats, or ideology records exist.
-        </Banner>
+        </Notice>
       ) : model && model.parties.length > 0 ? (
         <PartyExplorer model={model} />
       ) : (
-        <p className="editorial-empty">
-          No source-backed party records are currently compiled. This is a
-          coverage state, not a claim that no parties or legislatures exist.
-        </p>
+        <EmptyState title="No source-backed party records are currently compiled.">
+<p>This is a coverage state, not a claim that no parties or legislatures exist.</p>
+</EmptyState>
       )}
 
       <p className="parties-source-footnote">

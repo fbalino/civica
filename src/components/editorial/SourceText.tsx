@@ -1,4 +1,4 @@
-import { Chip } from "./Pill";
+import { Tag } from "@/components/editorial/Tag";
 
 type SourceTextProps = {
   children: string;
@@ -18,7 +18,7 @@ export function SourceText({
       <bdi dir="auto" lang={languageTag} className="source-text__value">
         {children}
       </bdi>
-      {label ? <Chip variant="neutral">{label}</Chip> : null}
+      {label ? <Tag>{label}</Tag> : null}
     </span>
   );
 }

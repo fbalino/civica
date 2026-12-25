@@ -15,9 +15,9 @@ import { notFound } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { contactSubmissions } from "@/lib/db/schema";
-import { Chip } from "@/components/editorial/Pill";
 import { formatPublicDate } from "@/lib/i18n/presentation";
 import { Button } from "@/components/editorial/Button";
+import { Tag, type TagTone } from "@/components/editorial/Tag";
 
 export const metadata: Metadata = {
   title: "Message detail — Civica admin",
@@ -33,10 +33,10 @@ const STATUS_LABELS: Record<Status, string> = {
   archived: "Archived",
 };
 
-const STATUS_VARIANT: Record<Status, "neutral" | "accent" | "success"> = {
-  new: "accent",
+const STATUS_VARIANT: Record<Status, TagTone> = {
+  new: "none",
   read: "success",
-  archived: "neutral",
+  archived: "none",
 };
 
 interface PageProps {
@@ -73,9 +73,9 @@ export default async function MessageDetailPage({ params }: PageProps) {
           From {msg.name} · <a href={mailtoHref}>{msg.email}</a>
         </p>
         <p className="admin-meta">
-          <Chip variant={STATUS_VARIANT[msgStatus]}>
+          <Tag tone={STATUS_VARIANT[msgStatus]}>
             {STATUS_LABELS[msgStatus]}
-          </Chip>
+          </Tag>
           <span className="admin-meta-sep">·</span>
           <span>Received {formatPublicDate(msg.createdAt, "dateTime")}</span>
         </p>

@@ -2,9 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { jurisdictions } from "@/lib/db/schema";
-import { Banner } from "@/components/editorial/Banner";
 import { EditorialPage } from "@/components/editorial/EditorialPage";
-import { BetaChip } from "@/components/editorial/BetaChip";
 import { PageHeader } from "@/components/PageHeader";
 import {
   getPulseV2Changelog,
@@ -22,6 +20,8 @@ import {
   requireBoundedPulseChangelogPage,
 } from "./query";
 import { reportDegradedRead } from "@/lib/platform/degraded-read";
+import { Tag } from "@/components/editorial/Tag";
+import { Notice } from "@/components/editorial/Notice";
 import "@/app/styles/routes/pulse-changelog.css";
 
 export const revalidate = 0;
@@ -111,7 +111,7 @@ export default async function PulseChangelogPage({
         title={
           <>
             Pulse changelog
-            {pulse.status === "beta" ? <BetaChip inHeading /> : null}
+            {pulse.status === "beta" ? <Tag >Beta</Tag> : null}
           </>
         }
         description={
@@ -123,7 +123,7 @@ export default async function PulseChangelogPage({
       />
 
       <EditorialPage width="full">
-        <Banner variant="warn">
+        <Notice tone="warning">
           The Civica Pulse Beta is an experimental event ledger, not a live or
           continuous measure of governance change. The entries below reflect the
           most recent completed data available to this page. Under the current
@@ -144,7 +144,7 @@ export default async function PulseChangelogPage({
           literal voter count cannot be proven. See the{" "}
           <Link href="/civica-index/methodology/pulse">Pulse methodology</Link>{" "}
           for the full pipeline.
-        </Banner>
+        </Notice>
 
         <PulseChangelogFilterClient
           events={events}

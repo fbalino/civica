@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 
 import leaderRelease from "../../../../data/leaders-directory-release.v1.json";
-import { Banner } from "@/components/editorial/Banner";
 import { EditorialPage } from "@/components/editorial/EditorialPage";
 import { SectionHeader } from "@/components/editorial/SectionHeader";
 import { WorldLeadersDirectoryClient } from "@/components/leaders/WorldLeadersDirectoryClient";
@@ -14,6 +13,7 @@ import {
   type LeaderDirectoryRow,
 } from "@/lib/leaders/directory";
 import { rethrowDatabaseFailure } from "@/lib/platform/cached-render";
+import { Notice, Note } from "@/components/editorial/Notice";
 
 // Cached for a day; the daily operations.refresh-pages job re-renders it
 // after the day's imports (PLT-033).
@@ -59,32 +59,32 @@ export default async function WorldLeadersDirectoryPage() {
           dek="Search and sort source-backed heads of state and heads of government. Missing portraits, dates, or records remain missing; they never imply that a country lacks a leader."
         />
         {!publicationReady ? (
-          <Banner variant="warn">
+          <Notice tone="warning">
             Publication is paused while Civica refreshes the retained
             officeholder source and resolves stale or ambiguous current-term
             records. The directory does not publish the older roster as
             current.
-          </Banner>
+          </Notice>
         ) : !available ? (
-          <Banner variant="warn">
+          <Notice tone="warning">
             Leadership records are temporarily unavailable. Civica is not
             treating this outage as an empty world-leaders directory.
-          </Banner>
+          </Notice>
         ) : rows.length === 0 ? (
-          <Banner variant="info">
+          <Note>
             No source-verified current principal-office records are available.
-          </Banner>
+          </Note>
         ) : (
           <WorldLeadersDirectoryClient rows={rows.map(leaderListRow)} />
         )}
-        <Banner variant="info">
+        <Note>
           <strong>About this directory.</strong> Acting, interim, and caretaker
           labels appear only when the source&apos;s office title says so. Two
           people in the same role are marked as co-leadership; one person in
           both roles is marked as dual office. When the source names several
           current holders that contradict each other, the role is left out.
           Each record shows the date Civica retrieved it from Wikidata.
-        </Banner>
+        </Note>
       </section>
     </EditorialPage>
   );

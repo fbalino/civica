@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Banner } from "@/components/editorial/Banner";
 import { EditorialPage } from "@/components/editorial/EditorialPage";
 import { MethodologyLayout } from "@/components/editorial/MethodologyLayout";
 import { CiteAccordion } from "@/components/cite/CiteAccordion";
 import { SmartBreadcrumbs } from "@/components/editorial/SmartBreadcrumbs";
 import { MarkdownContent } from "@/components/content/MarkdownContent";
 import { peerGrouping, civicaIndex } from "@/lib/content/site-state";
+import { Notice } from "@/components/editorial/Notice";
 
 const REVIEW_STATUS_LABEL: Record<"pending" | "in-review" | "complete", string> = {
   pending: "Pending external review",
@@ -64,7 +64,7 @@ export default function PeerGroupingMethodologyPage() {
           <span>{reviewStatusLabel}</span>
         </div>
 
-        <Banner variant="warn">
+        <Notice tone="warning">
           <strong>{reviewStatusLabel}.</strong>{" "}
           This methodology page is published in {peerGrouping.version} form
           before external comparative-politics review. Material revisions, if
@@ -74,7 +74,7 @@ export default function PeerGroupingMethodologyPage() {
           World, Bjørnskov-Rode / CGV) are externally-attested standards
           published by their respective institutions; Civica is citing them,
           not asserting a novel composite.
-        </Banner>
+        </Notice>
 
         {/* Markdown body — content/methodology-peer-grouping.md is the
             prose source of truth for sections 1–14. Footnotes via GFM

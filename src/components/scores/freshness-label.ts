@@ -10,11 +10,10 @@ export interface ScoreFreshnessInput {
 export interface ScoreFreshnessPresentation {
   label: string;
   ariaLabel: string;
-  variant: "sand" | "sage";
 }
 
 /**
- * Plain-language presentation for a score row's Civica clock. The chip names
+ * Plain-language presentation for a score row's Civica clock. The tag names
  * Civica, so a reader never mistakes the release quarter for a publisher
  * vintage (CLM-020).
  */
@@ -29,7 +28,6 @@ export function scoreFreshnessPresentation(
     return {
       label: `Civica release · ${quarter}`,
       ariaLabel: `Frozen Civica release: ${row.release.vintageLabel} (${row.release.releaseId})`,
-      variant: "sand",
     };
   }
   if (row.release) {
@@ -38,6 +36,5 @@ export function scoreFreshnessPresentation(
   return {
     label: "Current source data",
     ariaLabel: "Current source data, not part of the frozen Index release",
-    variant: "sage",
   };
 }

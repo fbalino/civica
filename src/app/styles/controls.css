@@ -127,6 +127,13 @@
   animation: spin var(--duration-draw) var(--ease-steady) infinite;
 }
 
+/* Several of them in a row */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+}
+
 /* ── Icon button: a square the size of a fingertip ──────────────────── */
 .icon-button {
   display: inline-grid;

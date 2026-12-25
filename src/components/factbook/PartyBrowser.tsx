@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import type { LegislatureParty } from "@/lib/legislatures/chamber-view";
 import { Tooltip } from "@/components/editorial/Tooltip";
 import { comparePublicLabels } from "@/lib/i18n/presentation";
+import { EmptyState } from "@/components/editorial/Notice";
 
 /**
  * Party Browser — the deepened per-party view for the Civica Data → Legislature
@@ -85,9 +86,7 @@ export function PartyBrowser({
 
   if (parties.length === 0) {
     return (
-      <div className="party-browser-empty">
-        Party composition not yet ingested for this chamber.
-      </div>
+      <EmptyState title="Party composition not yet ingested for this chamber." />
     );
   }
 

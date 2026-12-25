@@ -677,12 +677,6 @@
     font-size: var(--text-28);
     font-weight: var(--weight-head);
   }
-  .elections-timeline__empty {
-    padding: calc(var(--s-8) + var(--s-2)) 0;
-    color: var(--ink-2);
-    font-size: var(--text-16);
-    text-align: center;
-  }
 
   .elections-event {
     position: relative;

@@ -11,26 +11,9 @@ import {
 import { createPortal } from "react-dom";
 import { ExternalLink } from "lucide-react";
 
-import { Chip } from "@/components/editorial/Pill";
 import type { JurisdictionStatusPresentation } from "@/lib/jurisdictions/status-presentation";
+import { Tag } from "@/components/editorial/Tag";
 import "./jurisdiction-status.css";
-
-function tone(
-  type: JurisdictionStatusPresentation["type"],
-): "blue" | "sage" | "sand" | "rose" | "neutral" {
-  switch (type) {
-    case "sovereign_state":
-      return "blue";
-    case "associated_state":
-      return "sage";
-    case "dependency_or_territory":
-      return "sand";
-    case "disputed_or_limited_recognition":
-      return "rose";
-    case "aggregate_or_special_area":
-      return "neutral";
-  }
-}
 
 interface PortalPosition {
   top: number;
@@ -180,7 +163,7 @@ export function JurisdictionStatusDisclosure({
         aria-controls={open ? panelId : undefined}
         onClick={() => (open ? close(false) : setOpen(true))}
       >
-        <Chip variant={tone(status.type)}>{status.label}</Chip>
+        <Tag>{status.label}</Tag>
         <span className="jurisdiction-status-disclosure__hint">
           Scope &amp; sources
         </span>

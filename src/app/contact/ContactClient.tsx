@@ -2,11 +2,11 @@
 
 import { useId, useRef, useState } from "react";
 import Link from "next/link";
-import { Banner } from "@/components/editorial/Banner";
 import { Button } from "@/components/editorial/Button";
 import { EditorialPage } from "@/components/editorial/EditorialPage";
-import { StatusDot } from "@/components/editorial/StatusDot";
+import { Tag } from "@/components/editorial/Tag";
 import { FieldLabel } from "@/components/editorial/FieldLabel";
+import { Notice } from "@/components/editorial/Notice";
 
 const SUBJECTS = [
   { value: "Data correction", label: "Data correction" },
@@ -53,8 +53,7 @@ function SuccessPanel({ onReset }: { onReset: () => void }) {
   return (
     <div className="contact-card" role="status" aria-live="polite">
       <div className="contact-success-head">
-        <StatusDot state="active" label="Editors are responding" />
-        <span className="contact-success-eyebrow">Message received</span>
+        <Tag tone="success">Message received</Tag>
       </div>
       <h2 className="contact-success-title">Thanks &mdash; we&rsquo;ve got it.</h2>
       <p className="contact-success-body">
@@ -224,7 +223,7 @@ export default function ContactClient() {
                 tabIndex={-1}
                 ref={summaryRef}
               >
-                <Banner variant="danger">Review the highlighted fields before submitting.</Banner>
+                <Notice tone="danger">Review the highlighted fields before submitting.</Notice>
               </div>
             ) : null}
 
@@ -314,7 +313,7 @@ export default function ContactClient() {
 
             {state === "error" && serverError && (
               <div role="alert" className="contact-alert">
-                <Banner variant="danger">{serverError}</Banner>
+                <Notice tone="danger">{serverError}</Notice>
               </div>
             )}
 

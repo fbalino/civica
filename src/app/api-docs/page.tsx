@@ -2,8 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { MethodologyLayout } from "@/components/editorial/MethodologyLayout";
 import type { ReaderSidebarItem } from "@/components/editorial/ReaderSidebar";
-import { Banner } from "@/components/editorial/Banner";
-import { Chip } from "@/components/editorial/Pill";
 import { withOg } from "@/lib/og";
 import {
   getRouteContract,
@@ -19,6 +17,8 @@ import { ATLAS_CASE_STUDY_REPORT } from "@/lib/atlas/case-studies-runtime";
 import "@/app/styles/routes/api-docs.css";
 import { Breadcrumbs } from "@/components/editorial/Breadcrumbs";
 import { Button } from "@/components/editorial/Button";
+import { Tag } from "@/components/editorial/Tag";
+import { Notice, Note } from "@/components/editorial/Notice";
 
 // Cached for a day; the daily operations.refresh-pages job re-renders it
 // after the day's imports (PLT-033).
@@ -96,7 +96,7 @@ function DeprecationNote({ route }: { route: RouteContract }) {
   const conditional =
     route.deprecation.appliesWhen === "taxonomy-structural-regime";
   return (
-    <Banner variant="warn">
+    <Notice tone="warning">
       <strong>{entry.identifier}</strong> ({entry.kind}) is deprecated,
       sunsetting {route.deprecation.sunsetIso}. Replaced by{" "}
       {entry.replacedBy.join(", ")} — see{" "}
@@ -120,7 +120,7 @@ function DeprecationNote({ route }: { route: RouteContract }) {
           same information.
         </>
       )}
-    </Banner>
+    </Notice>
   );
 }
 
@@ -150,13 +150,13 @@ function EndpointSection({
       <div className="api-endpoint-head">
         <span className={`api-method-badge ${methodModifier}`}>{method}</span>
         <code className="api-endpoint-path">{path}</code>
-        {deprecatedBanner && <Chip variant="warn">Deprecated</Chip>}
+        {deprecatedBanner && <Tag tone="warning">Deprecated</Tag>}
       </div>
 
       <p className="api-endpoint-desc">{description}</p>
 
       {deprecatedBanner && route.deprecation && (
-        <Banner variant="warn">
+        <Notice tone="warning">
           This entire endpoint is deprecated, sunsetting{" "}
           {route.deprecation.sunsetIso}. Use{" "}
           <Link href={route.deprecation.successor}>
@@ -164,7 +164,7 @@ function EndpointSection({
           </Link>{" "}
           instead. Every response carries <code>Deprecation</code>/
           <code>Sunset</code>/<code>Link</code> headers.
-        </Banner>
+        </Notice>
       )}
       <DeprecationNote route={route} />
 
@@ -578,13 +578,13 @@ for row in resp.json()["data"]:
           out-of-range pagination fail before the artifact is read.
         </p>
 
-        <Banner variant="info">
+        <Note>
           The query route is a projection of one immutable release, not a live
           database browser. Use the release and semantic hash in every saved
           analysis, follow <code>meta.nextOffset</code> until{" "}
           <code>meta.hasMore</code> is false, and inspect{" "}
           <code>exclusions</code> before interpreting noncoverage.
-        </Banner>
+        </Note>
 
         <h3 className="api-example-heading">
           Published case-study recipes
@@ -655,13 +655,13 @@ for row in resp.json()["data"]:
           pending terms keep their values out of the download.
         </p>
 
-        <Banner variant="info">
+        <Note>
           Every observation carries its source URL, license, dates, value type,
           lifecycle status, method, selection trace, and dispute state. Rows
           without verified public-export terms are omitted. If the selected
           canonical source is restricted, the fact is withheld instead of
           assigning a different source as canonical.
-        </Banner>
+        </Note>
 
         <EndpointSection
           id="country-export"

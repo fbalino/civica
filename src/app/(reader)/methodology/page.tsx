@@ -6,10 +6,10 @@ import {
   type ReaderSidebarItem,
 } from "@/components/editorial/ReaderSidebar";
 import { SmartBreadcrumbs } from "@/components/editorial/SmartBreadcrumbs";
-import { BetaChip } from "@/components/editorial/BetaChip";
 import { CiteAccordion } from "@/components/cite/CiteAccordion";
 import { MarkdownContent } from "@/components/content/MarkdownContent";
 import { civicaIndex, pulse } from "@/lib/content/site-state";
+import { Tag } from "@/components/editorial/Tag";
 
 export const metadata: Metadata = {
   title: "Methodology — How Civica Builds Its Data",
@@ -250,7 +250,7 @@ export default function MethodologyHubPage() {
                           {entry.title}
                         </h3>
                         {entry.beta && (
-                          <BetaChip />
+                          <Tag >Beta</Tag>
                         )}
                       </div>
                       <p

@@ -1,129 +1,38 @@
 @layer routes {
-  /* === Section headers ===================================================== */
-  .factbook-section {
+  .country-factbook {
     padding-top: var(--s-12);
-    padding-bottom: var(--s-8);
-    border-bottom: 1px solid var(--rule-hair);
   }
 
-  .factbook-section:first-child { padding-top: 0; }
+  .country-factbook > h2 {
+    margin: 0 0 var(--s-6);
+    padding-top: var(--s-4);
+    border-top: var(--stroke) solid var(--ink-1);
+    font-size: var(--text-40);
+    letter-spacing: var(--track-head);
+  }
 
-  .factbook-section-header { margin-bottom: var(--s-6); }
+  .editorial-section > .country-sources {
+    max-width: none;
+    padding: 0;
+    columns: 20rem;
+    column-gap: var(--s-10);
+    list-style: none;
+  }
 
-  .factbook-section-title {
-    font-size: var(--text-28);
-    font-weight: var(--weight-head);
+  .country-sources > li {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--s-4);
     margin: 0;
-    letter-spacing: var(--track-sub);
+    padding-block: var(--s-2);
+    border-bottom: var(--hair) solid var(--rule-hair);
+    font-size: var(--text-14);
+    break-inside: avoid;
   }
 
-  /* Factbook section facts (FactbookSection): subsection groups, their
-     headings, and the label/value rows. */
-  .factbook-group {
-    margin-top: var(--s-8);
-  }
-
-  .factbook-group--nested {
-    margin-top: var(--s-4);
-  }
-
-  .factbook-subsection-title {
-    font-size: var(--text-18);
-    font-weight: var(--weight-head);
-    margin: 0 0 var(--s-2);
-    color: var(--ink-1);
-    letter-spacing: var(--track-sub);
-  }
-
-  .factbook-group--nested > .factbook-subsection-title {
-    font-size: var(--text-16);
-  }
-
-  /* Rows are bare <div><dt/><dd/></div> children of the list: a Factbook tab
-     renders hundreds of them, so the list owns their styling instead of
-     repeating a class on every element. */
-  .factbook-fact-list {
-    margin: 0;
-  }
-
-  .factbook-fact-list > div {
-    padding: calc(var(--s-2) + var(--s-half)) 0;
-    border-bottom: 1px solid var(--rule-hair);
-  }
-
-  .factbook-fact-list dt {
-    font-weight: var(--weight-label);
-    font-size: var(--text-13);
-    color: var(--ink-3);
-    margin-bottom: var(--s-1);
-  }
-
-  .factbook-fact-list dd {
-    font-size: var(--text-16);
-    line-height: var(--lead-text);
-    color: var(--ink-1);
-    margin: 0;
-  }
-
-  .factbook-fact-list dd strong {
-    color: var(--ink-1);
-  }
-
-  .factbook-section-empty {
-    padding: var(--s-8) 0;
-    text-align: center;
-    font-size: var(--text-16);
-    color: var(--ink-3);
-  }
-
-  .factbook-value-source-lock {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--s-half);
-    white-space: nowrap;
-    vertical-align: baseline;
-  }
-
-  .factbook-source-hang {
-    display: inline-block;
-    width: 0;
-    margin-left: var(--s-1);
-    vertical-align: baseline;
-    white-space: nowrap;
-  }
-
-  .factbook-source-hang .source-dot {
-    margin-left: 0;
-  }
-
-  .factbook-source-row {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) max-content;
-    align-items: start;
-    gap: var(--s-2);
-    padding: var(--s-2) 0;
-    border-bottom: 1px solid var(--rule-hair);
-    font-size: var(--text-13);
-  }
-
-  .factbook-source-row--last {
-    border-bottom: 0;
-  }
-
-  .factbook-source-row__name {
-    min-width: 0;
-    color: var(--ink-1);
-    line-height: var(--lead-text);
-  }
-
-  .factbook-source-row__name .source-dot {
-    vertical-align: middle;
-  }
-
-  .factbook-source-row__date {
+  .country-sources > li > span + span {
     color: var(--ink-3);
     font-variant-numeric: tabular-nums;
-    line-height: var(--lead-text);
     white-space: nowrap;
   }
 }

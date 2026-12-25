@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Banner } from "@/components/editorial/Banner";
 import { DataTable } from "@/components/editorial/DataTable";
 import { EditorialPage } from "@/components/editorial/EditorialPage";
 import {
@@ -12,6 +11,7 @@ import rawReport from "@/lib/provenance/fact-coverage.generated.json";
 import type { FactCoverageReport } from "@/lib/provenance/fact-coverage";
 import rawReconciliationAudit from "@/lib/factbook/reconcile/reconciliation-audit.generated.json";
 import type { ReconciliationAuditReport } from "@/lib/factbook/reconcile/reconciliation-audit";
+import { Notice } from "@/components/editorial/Notice";
 
 export const metadata: Metadata = {
   title: "Fact Provenance Coverage — Methodology",
@@ -317,7 +317,7 @@ export default function ProvenanceCoveragePage() {
 
         <section id="limitations" className="editorial-section">
           <h2>Limitations</h2>
-          <Banner variant="warn">{report.independence.limitation}</Banner>
+          <Notice tone="warning">{report.independence.limitation}</Notice>
           <p>
             This report measures database provenance contracts. It does not say
             that every compact UI renderer exposes all of that provenance at

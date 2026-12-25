@@ -245,17 +245,6 @@
 
   .ds-row { display: flex; flex-wrap: wrap; gap: var(--s-2); align-items: center; }
 
-  /* Country card sample */
-  .ds-card { border: 1px solid var(--rule-hair); background: var(--surface-raised); padding: var(--s-4) var(--s-6); }
-
-  .ds-card .nm { font-size: var(--text-22); font-weight: var(--weight-head); }
-
-  .ds-card .meta { font-weight: var(--weight-label); font-size: var(--text-12); color: var(--ink-3); margin-top: var(--s-half); }
-
-  .ds-card .foot { display: flex; align-items: center; justify-content: space-between; margin-top: var(--s-4); }
-
-  .ds-score { font-size: var(--text-28); font-weight: var(--weight-head); line-height: 1; }
-
   .ds-component-note {
     max-width: 58ch;
     margin: 0 0 var(--s-4);

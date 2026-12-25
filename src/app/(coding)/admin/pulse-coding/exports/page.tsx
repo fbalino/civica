@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { pulseCodingStudies } from "@/lib/db/schema";
 import { getPulseCodingSession } from "@/lib/pulse/v2/coding-session";
 import { Button } from "@/components/editorial/Button";
+import { EmptyState } from "@/components/editorial/Notice";
 
 export const metadata: Metadata = {
   title: "Coding exports — Civica admin",
@@ -54,7 +55,7 @@ export default async function PulseCodingExportsPage() {
           </article>
         ))}
         {studies.length === 0 ? (
-          <p className="admin-empty">No terminal coding study is ready to export.</p>
+          <EmptyState title="No terminal coding study is ready to export." />
         ) : null}
       </div>
     </>

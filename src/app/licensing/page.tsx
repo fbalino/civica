@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Banner } from "@/components/editorial/Banner";
 import { DataTable } from "@/components/editorial/DataTable";
 import { EditorialPage } from "@/components/editorial/EditorialPage";
 import { SectionHeader } from "@/components/editorial/SectionHeader";
@@ -19,6 +18,7 @@ import {
   SOURCE_RIGHTS,
 } from "@/lib/rights/manifest";
 import { publisherLink } from "@/lib/rights/publisher-links";
+import { Note } from "@/components/editorial/Notice";
 
 export const metadata: Metadata = {
   title: "Licensing — Data & Code Reuse Terms",
@@ -47,17 +47,17 @@ export default function LicensingPage() {
           governed by their original terms.
         </p>
 
-        <Banner variant="info">
+        <Note>
           This page is a practical reuse guide, not legal advice. Check the
           publisher terms attached to the value. If no terms appear there, find
           the source in the registry below. A citation or public page does not
           by itself grant reuse permission.
-        </Banner>
+        </Note>
 
-        <Banner variant="info">
+        <Note>
           {/* PUBLIC_CLAIM: licensing.rights-manifest */}
           {RELEASE_MANIFEST_STATUS.statement}
-        </Banner>
+        </Note>
       </section>
 
       <section id="rights-manifest" className="editorial-section">

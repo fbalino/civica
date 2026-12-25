@@ -6,12 +6,12 @@ import { advisoryBoardMembers } from "@/lib/db/schema";
 import { EditorialPage } from "@/components/editorial/EditorialPage";
 import { MethodologyLayout } from "@/components/editorial/MethodologyLayout";
 import { SmartBreadcrumbs } from "@/components/editorial/SmartBreadcrumbs";
-import { Banner } from "@/components/editorial/Banner";
 import { Button } from "@/components/editorial/Button";
-import { Chip } from "@/components/editorial/Pill";
 import { advisoryBoard } from "@/lib/content/site-state";
 import { ADVISORY_BOARD_CHARTER } from "@/lib/research/advisory-board-charter";
 import { rethrowDatabaseFailure } from "@/lib/platform/cached-render";
+import { Tag } from "@/components/editorial/Tag";
+import { Notice, EmptyState } from "@/components/editorial/Notice";
 
 // Cached for a day; the daily operations.refresh-pages job re-renders it
 // after the day's imports (PLT-033).
@@ -79,15 +79,15 @@ export default async function AdvisoryBoardPage() {
           Independent advice with a narrow remit, disclosed conflicts, and no implied endorsement.
         </p>
         <div className="editorial-page-meta">
-          <Chip variant="sand">{status}</Chip>
+          <Tag>{status}</Tag>
           <span>{charter.schemaVersion}</span>
           <span>Effective {charter.effectiveOn}</span>
         </div>
 
         {/* PUBLIC_CLAIM: advisory.independent-review-plan */}
-        <Banner variant="warn">
+        <Notice tone="warning">
           <strong>{status}.</strong> An application or invitation is not membership. Recruitment does not mean a board exists, a review has occurred, or any scholar endorses Civica.
-        </Banner>
+        </Notice>
 
         <section className="editorial-section" id="purpose">
           <h2>Purpose and expertise sought</h2>
@@ -151,16 +151,15 @@ export default async function AdvisoryBoardPage() {
         <section className="editorial-section" id="roster">
           <h2>Current roster</h2>
           {members.length === 0 ? (
-            <div className="editorial-empty">
-              <p><strong>No members have been appointed.</strong></p>
+            <EmptyState title="No members have been appointed.">
               <p>Applications are expressions of interest and are not published.</p>
-            </div>
+            </EmptyState>
           ) : (
             members.map((member) => (
               <article className="editorial-card" key={member.id}>
                 <div className="editorial-card-head">
                   <h3 className="editorial-card-headline">{member.name}</h3>
-                  <Chip variant="neutral">{member.affiliation}</Chip>
+                  <Tag>{member.affiliation}</Tag>
                 </div>
                 <p className="editorial-card-desc">{member.expertise}</p>
               </article>

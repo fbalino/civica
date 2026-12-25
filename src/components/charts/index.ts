@@ -12,6 +12,7 @@ export {
   PlotAnchor,
   PlotArea,
   PlotBar,
+  PlotDiamond,
   PlotDot,
   PlotLabel,
   PlotLine } from "./marks";

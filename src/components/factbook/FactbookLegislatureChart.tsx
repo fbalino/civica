@@ -9,6 +9,7 @@ import {
   seatCountLabel,
   UNATTRIBUTED_SEAT_LABEL,
 } from "@/lib/legislatures/seat-attribution";
+import { EmptyState } from "@/components/editorial/Notice";
 import { ChamberComposition } from "./ChamberComposition";
 import { PartyBrowser } from "./PartyBrowser";
 
@@ -308,9 +309,7 @@ export function FactbookLegislatureChart({
             })}
           </svg>
         ) : (
-          <div className="factbook-legislature-empty">
-            Composition data not yet ingested
-          </div>
+          <EmptyState title="Composition data not yet ingested" />
         )}
         {unattributedSeats > 0 && (
           <p className="factbook-legislature-key">

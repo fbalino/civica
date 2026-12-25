@@ -1,20 +1,20 @@
 import type { Metadata } from "next";
-import { Chip } from "@/components/editorial/Pill";
 import { DataTable } from "@/components/editorial/DataTable";
 import { getPulseCodingSession } from "@/lib/pulse/v2/coding-session";
 import { getPulseCodingDashboard } from "@/lib/pulse/v2/coding-store";
 import { Button } from "@/components/editorial/Button";
+import { Tag, type TagTone } from "@/components/editorial/Tag";
 
 export const metadata: Metadata = {
   title: "Independent coding — Civica admin",
   robots: { index: false, follow: false },
 };
 
-function statusVariant(status: string): "neutral" | "blue" | "warn" | "success" {
+function statusVariant(status: string): TagTone {
   if (["locked", "resolved", "closed"].includes(status)) return "success";
-  if (["draft", "active"].includes(status)) return "blue";
-  if (["unresolved", "setup"].includes(status)) return "warn";
-  return "neutral";
+  if (["draft", "active"].includes(status)) return "none";
+  if (["unresolved", "setup"].includes(status)) return "warning";
+  return "none";
 }
 
 export default async function PulseCodingDashboardPage() {
@@ -56,7 +56,7 @@ export default async function PulseCodingDashboardPage() {
                     <span className="admin-row-primary">{study.title}</span>
                     <span className="admin-row-secondary">{study.purpose}</span>
                   </td>
-                  <td><Chip variant={statusVariant(study.status)}>{study.status}</Chip></td>
+                  <td><Tag tone={statusVariant(study.status)}>{study.status}</Tag></td>
                   <td>{study.packets} packets · {study.participants} participants</td>
                   <td>{study.lockedCoderAssignments} locks · {study.comparisons} comparisons</td>
                   <td>{study.adjudicated} adjudicated · {study.unresolved} unresolved</td>
@@ -127,7 +127,7 @@ export default async function PulseCodingDashboardPage() {
                   <span className="admin-row-secondary">{assignment.codebookVersion}</span>
                   <span className="admin-row-secondary">{assignment.ontologyVersion}</span>
                 </td>
-                <td><Chip variant={statusVariant(assignment.status)}>{assignment.status}</Chip></td>
+                <td><Tag tone={statusVariant(assignment.status)}>{assignment.status}</Tag></td>
                 <td>
                   <Button
                     variant="secondary"

@@ -1,6 +1,5 @@
 import Link from "next/link";
 
-import { Banner } from "@/components/editorial/Banner";
 import { DataTable } from "@/components/editorial/DataTable";
 import { DataValueState } from "@/components/DataValueState";
 import type { ResolverOutput } from "@/lib/factbook/reconcile/types";
@@ -13,6 +12,7 @@ import {
 import rawCoverage from "@/lib/provenance/fact-coverage.generated.json";
 import type { FactCoverageReport } from "@/lib/provenance/fact-coverage";
 import { formatPublicDate } from "@/lib/i18n/presentation";
+import { Notice, Note } from "@/components/editorial/Notice";
 
 const coverageReport = rawCoverage as FactCoverageReport;
 const reconciliationAudit = rawAudit as ReconciliationAuditReport;
@@ -152,11 +152,11 @@ export function CountryEvidenceCoverage({
   const coverage = coverageReport.byCountry.find((row) => row.id === slug);
   if (!coverage) {
     return (
-      <Banner variant="warn">
+      <Notice tone="warning">
         The checked evidence-coverage report has no country row for{" "}
         {countryName}. Civica is not substituting a zero or a country-quality
         judgment.
-      </Banner>
+      </Notice>
     );
   }
 
@@ -170,10 +170,10 @@ export function CountryEvidenceCoverage({
 
   return (
     <div className="country-evidence-coverage">
-      <Banner variant="info">
+      <Note>
         This view describes Civica&apos;s evidence for {countryName}. It does
         not grade the country, its government, or its institutions.
-      </Banner>
+      </Note>
       <p className="country-evidence-coverage-dek">
         The counts of held, linked, disputed, and stale facts come from
         Civica&apos;s data check of {snapshotDate}. Agreement and differences

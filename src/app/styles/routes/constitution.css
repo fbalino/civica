@@ -834,12 +834,6 @@
     margin: 0;
   }
 
-  .constitution-xref-error {
-    margin-bottom: 0;
-    font-size: var(--text-13);
-    line-height: var(--lead-text);
-  }
-
   .constitution-xref-excerpt-meta {
     display: flex;
     align-items: center;
@@ -897,21 +891,6 @@
   }
 
   /* ── Empty / edge states ────────────────────────────────────────────── */
-  .constitution-empty-state {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--s-4);
-    padding: var(--s-12) 0;
-    max-width: 560px;
-  }
-
-  .constitution-empty-state p {
-    font-size: var(--text-16);
-    color: var(--ink-2);
-    line-height: var(--lead-text);
-    margin: 0;
-  }
 
   /* ── Landing state ──────────────────────────────────────────────────── */
   .constitution-landing-lede {

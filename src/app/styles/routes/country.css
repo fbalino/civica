@@ -327,10 +327,6 @@
     min-width: 0;
   }
 
-  .factbook-main {
-    min-width: 0;
-  }
-
   /* === Tablet (<= 1200px): drop right rail ================================== */
   @media (max-width: 1200px) {
     .factbook-body {

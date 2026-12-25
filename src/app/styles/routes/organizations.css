@@ -589,12 +589,6 @@
     color: var(--ink-2);
   }
 
-  .org-section-empty {
-    font-size: var(--text-16);
-    color: var(--ink-2);
-    margin: 0;
-  }
-
   @media (max-width: 640px) {
     /* Drop the role chip + year onto their own line so the org name keeps
        full width on narrow screens. */

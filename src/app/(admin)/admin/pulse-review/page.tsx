@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Chip } from "@/components/editorial/Pill";
 import { SourceDot } from "@/components/SourceDot";
 import { DataTable } from "@/components/editorial/DataTable";
 import { AdminRow } from "@/app/(admin)/AdminRow";
@@ -11,6 +10,8 @@ import { loadPulseReviewSlaReport } from "@/lib/pulse/v2/review-sla-store";
 import { formatPublicDate } from "@/lib/i18n/presentation";
 import { FilterChip } from "@/components/editorial/FilterChip";
 import { queryHref } from "@/lib/admin/query-href";
+import { Tag } from "@/components/editorial/Tag";
+import { EmptyState } from "@/components/editorial/Notice";
 
 export const metadata: Metadata = {
   title: "Pulse review queue — Civica admin",
@@ -33,19 +34,6 @@ const SEVERITY_LABELS: Record<string, string> = {
   moderate_neg: "Moderate −",
   severe_neg: "Severe −",
   catastrophic_neg: "Catastrophic −",
-};
-
-const SEVERITY_VARIANT: Record<
-  string,
-  "neutral" | "accent" | "success" | "warn" | "danger"
-> = {
-  low_pos: "success",
-  moderate_pos: "success",
-  high_pos: "success",
-  low_neg: "warn",
-  moderate_neg: "warn",
-  severe_neg: "danger",
-  catastrophic_neg: "danger",
 };
 
 interface PageProps {
@@ -122,17 +110,17 @@ export default async function PulseReviewQueuePage({
           controls, not staffed guarantees or validation claims.
         </p>
         <p className="admin-meta">
-          <Chip
-            variant={
+          <Tag
+            tone={
               sla.healthState === "incomplete_review_sla"
                 ? "danger"
                 : sla.active
-                  ? "warn"
+                  ? "warning"
                   : "success"
             }
           >
             {sla.healthState.replaceAll("_", " ")}
-          </Chip>
+          </Tag>
           <span>{sla.active} active</span>
           <span className="admin-meta-sep">·</span>
           <span>{sla.escalationDue} escalated</span>
@@ -160,17 +148,17 @@ export default async function PulseReviewQueuePage({
               {sla.byPriority.map((priority) => (
                 <tr key={priority.priority}>
                   <td>
-                    <Chip
-                      variant={
+                    <Tag
+                      tone={
                         priority.priority === "critical"
                           ? "danger"
                           : priority.priority === "urgent"
-                            ? "warn"
-                            : "neutral"
+                            ? "warning"
+                            : "none"
                       }
                     >
                       {priority.priority}
-                    </Chip>
+                    </Tag>
                   </td>
                   <td>{priority.open}</td>
                   <td>{priority.escalationDue}</td>
@@ -222,17 +210,17 @@ export default async function PulseReviewQueuePage({
                 <tr key={feed.feedId}>
                   <td>
                     <span className="admin-row-primary">{feed.feedId}</span>
-                    <Chip
-                      variant={
+                    <Tag
+                      tone={
                         feed.state === "operating"
                           ? "success"
                           : feed.state === "degraded"
-                            ? "warn"
-                            : "neutral"
+                            ? "warning"
+                            : "none"
                       }
                     >
                       {feed.state}
-                    </Chip>
+                    </Tag>
                   </td>
                   <td>
                     {formatTimestamp(feed.retrieval.latestAttemptAt)}
@@ -321,14 +309,15 @@ export default async function PulseReviewQueuePage({
       </div>
 
       {rows.length === 0 ? (
-        <div className="admin-empty">
-          <strong>Nothing to review</strong>
-          {totalPending === 0
+        <EmptyState title="Nothing to review">
+          <p>
+            {totalPending === 0
             ? sla.legacyQuarantined > 0
               ? "The active queue is empty. Pre-contract items remain retained in the separate legacy quarantine and are not counted as reviewed."
               : "The active queue is empty."
             : "No events match these filters."}
-        </div>
+          </p>
+        </EmptyState>
       ) : (
         <div className="admin-table-scroll">
           <DataTable className="admin-table">
@@ -367,16 +356,13 @@ export default async function PulseReviewQueuePage({
                     </Link>
                   </td>
                   <td>
-                    <Chip>
+                    <Tag>
                       {DIMENSION_LABELS[event.dimension] ?? event.dimension}
-                    </Chip>
+                    </Tag>
                   </td>
                   <td>
                     <span className="admin-cell-chips">
-                      <Chip
-                        variant={
-                          SEVERITY_VARIANT[event.severityTier] ?? "neutral"
-                        }
+                      <Tag
                       >
                         {SEVERITY_LABELS[event.severityTier] ??
                           event.severityTier}{" "}
@@ -384,33 +370,33 @@ export default async function PulseReviewQueuePage({
                         {event.severityValue > 0
                           ? `+${event.severityValue}`
                           : event.severityValue}
-                      </Chip>
+                      </Tag>
                       {event.pressFreedomScoreAtClassification != null ? (
-                        <Chip variant="warn">Legacy unversioned context</Chip>
+                        <Tag tone="warning">Legacy unversioned context</Tag>
                       ) : null}
                     </span>
                   </td>
                   <td>
                     {event.classifierAgreement === "all" ? (
-                      <Chip variant="success">3/3 agree</Chip>
+                      <Tag tone="success">3/3 agree</Tag>
                     ) : event.classifierAgreement === "two_of_three" ? (
-                      <Chip>2/3 agree</Chip>
+                      <Tag>2/3 agree</Tag>
                     ) : (
-                      <Chip variant="warn">No consensus</Chip>
+                      <Tag tone="warning">No consensus</Tag>
                     )}
                   </td>
                   <td className="num admin-cell-date">
-                    <Chip
-                      variant={
+                    <Tag
+                      tone={
                         event.complianceState.startsWith("breached")
                           ? "danger"
                           : event.complianceState === "escalation_due"
-                            ? "warn"
-                            : "neutral"
+                            ? "warning"
+                            : "none"
                       }
                     >
                       {event.priority}
-                    </Chip>
+                    </Tag>
                     <span className="admin-row-secondary">
                       {formatAge(event.queuedAt, sla.generatedAt)} old · due{" "}
                       {formatPublicDate(event.dueAt, "short")}

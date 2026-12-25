@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Banner } from "@/components/editorial/Banner";
 import { DataTable } from "@/components/editorial/DataTable";
 import { EditorialPage } from "@/components/editorial/EditorialPage";
-import { Chip } from "@/components/editorial/Pill";
 import {
   ReaderSidebar,
   type ReaderSidebarItem,
@@ -11,6 +9,8 @@ import {
 import { SmartBreadcrumbs } from "@/components/editorial/SmartBreadcrumbs";
 import rawReport from "@/lib/provenance/domain-coverage.generated.json";
 import type { DomainCoverageReport } from "@/lib/provenance/domain-coverage";
+import { Tag } from "@/components/editorial/Tag";
+import { Notice } from "@/components/editorial/Notice";
 
 export const metadata: Metadata = {
   title: "Source Coverage by Domain — Methodology",
@@ -82,11 +82,11 @@ export default function SourceCoveragePage() {
                     <Link href={`#${domain.id}`}>{domain.label}</Link>
                   </td>
                   <td>
-                    <Chip
-                      variant={domain.status === "current" ? "sage" : "sand"}
+                    <Tag
+                      tone={domain.status === "current" ? "success" : "warning"}
                     >
                       {domain.status === "current" ? "Current" : "Attention"}
-                    </Chip>
+                    </Tag>
                   </td>
                   <td className="num">{number.format(domain.recordCount)}</td>
                   <td className="num">
@@ -116,13 +116,13 @@ export default function SourceCoveragePage() {
               jurisdictions have at least one record.
             </p>
             {domain.alerts.length > 0 && (
-              <Banner variant="warn">
+              <Notice tone="warning">
                 <strong>
                   {domain.alerts.length} threshold alert
                   {domain.alerts.length === 1 ? "" : "s"}.
                 </strong>{" "}
                 {domain.alerts.map((alert) => alert.message).join(" ")}
-              </Banner>
+              </Notice>
             )}
             <p>
               Release readiness: {domain.releaseReadiness.replaceAll("_", " ")}.

@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Banner } from "@/components/editorial/Banner";
-import { Chip } from "@/components/editorial/Pill";
 import { EditorialPage } from "@/components/editorial/EditorialPage";
 import { MethodologyLayout } from "@/components/editorial/MethodologyLayout";
 import { SectionHeader } from "@/components/editorial/SectionHeader";
@@ -10,6 +8,8 @@ import { civicaIndex, replicationPackage } from "@/lib/content/site-state";
 import type { ReplicationComponentStatus } from "@/lib/content/site-state";
 import { Breadcrumbs } from "@/components/editorial/Breadcrumbs";
 import { TableScroll } from "@/components/editorial/TableScroll";
+import { Tag, type TagTone } from "@/components/editorial/Tag";
+import { Note } from "@/components/editorial/Notice";
 
 export const metadata: Metadata = {
   title: "Civica Index Replication Status",
@@ -32,12 +32,12 @@ const PAGE_STATUS_LABEL: Record<typeof replicationPackage.pageStatus, string> = 
 
 const PAGE_STATUS_VARIANT: Record<
   typeof replicationPackage.pageStatus,
-  "sand" | "sage"
+  TagTone
 > = {
-  "unpublished-pre-g2": "sand",
-  "tournament-package-available": "sage",
-  "review-packet-available": "sage",
-  published: "sage",
+  "unpublished-pre-g2": "warning",
+  "tournament-package-available": "success",
+  "review-packet-available": "success",
+  published: "success",
 };
 
 const COMPONENT_STATUS_LABEL: Record<ReplicationComponentStatus, string> = {
@@ -49,12 +49,12 @@ const COMPONENT_STATUS_LABEL: Record<ReplicationComponentStatus, string> = {
 
 const COMPONENT_STATUS_VARIANT: Record<
   ReplicationComponentStatus,
-  "sage" | "blue" | "neutral" | "sand"
+  TagTone
 > = {
-  available: "sage",
-  "in-progress": "blue",
-  planned: "neutral",
-  deferred: "sand",
+  available: "success",
+  "in-progress": "none",
+  planned: "none",
+  deferred: "warning",
 };
 
 export default function ReplicationPage() {
@@ -65,12 +65,11 @@ export default function ReplicationPage() {
 
         <h1 className="editorial-page-title">Replication status</h1>
         <p className="editorial-page-subtitle">
-          <Chip
-            variant={PAGE_STATUS_VARIANT[replicationPackage.pageStatus]}
-            size="sm"
+          <Tag
+            tone={PAGE_STATUS_VARIANT[replicationPackage.pageStatus]}
           >
             {PAGE_STATUS_LABEL[replicationPackage.pageStatus]}
-          </Chip>{" "}
+          </Tag>{" "}
           Tracking what the frozen selected-product review packet contains and
           what still requires independent review.
         </p>
@@ -84,12 +83,12 @@ export default function ReplicationPage() {
         </p>
 
         {/* PUBLIC_CLAIM: replication.package-status */}
-        <Banner variant="info">
+        <Note>
           The repository contains a reproducible Governance Evidence review
           packet. Exact source observations are not redistributed where
           publisher rights do not permit it, and no external reviewer has
           endorsed the selected product or the rejected composite candidates.
-        </Banner>
+        </Note>
 
         <section id="component-status" className="editorial-section">
           <SectionHeader
@@ -116,9 +115,9 @@ export default function ReplicationPage() {
                       )}
                     </td>
                     <td>
-                      <Chip variant={COMPONENT_STATUS_VARIANT[c.status]} size="sm">
+                      <Tag tone={COMPONENT_STATUS_VARIANT[c.status]}>
                         {COMPONENT_STATUS_LABEL[c.status]}
-                      </Chip>
+                      </Tag>
                     </td>
                     <td>{c.whatRemains}</td>
                   </tr>

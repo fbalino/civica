@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Chip } from "@/components/editorial/Pill";
 import { DataTable } from "@/components/editorial/DataTable";
 import { SourceDot } from "@/components/SourceDot";
 import {
@@ -21,6 +20,7 @@ import {
 import { ensurePulseSummary } from "@/lib/pulse/v2/summarize";
 import { formatPublicDate } from "@/lib/i18n/presentation";
 import { Button } from "@/components/editorial/Button";
+import { Tag } from "@/components/editorial/Tag";
 
 export const metadata: Metadata = {
   title: "Review event — Civica admin",
@@ -93,13 +93,6 @@ export default async function PulseReviewDetailPage({ params }: PageProps) {
   );
   const unresolved = event.category === "none";
 
-  const severityVariant: "danger" | "success" | "warn" =
-    event.severityValue < 0
-      ? "danger"
-      : event.severityValue > 0
-        ? "success"
-        : "warn";
-
   return (
     <>
       <nav className="admin-breadcrumbs">
@@ -128,23 +121,23 @@ export default async function PulseReviewDetailPage({ params }: PageProps) {
           <span>Published: {event.published ? "yes" : "no"}</span>
         </p>
         <div className="admin-cell-chips">
-          <Chip>{dimensionLabel(event.dimension)}</Chip>
-          <Chip variant={severityVariant}>
+          <Tag>{dimensionLabel(event.dimension)}</Tag>
+          <Tag>
             {severityTierLabel(event.severityTier)} ·{" "}
             {signedSeverity(event.severityValue)}
-          </Chip>
+          </Tag>
           {event.classifierAgreement === "all" ? (
-            <Chip variant="success">Classifier 3/3 agree</Chip>
+            <Tag tone="success">Classifier 3/3 agree</Tag>
           ) : event.classifierAgreement === "two_of_three" ? (
-            <Chip>Classifier 2/3 agree</Chip>
+            <Tag>Classifier 2/3 agree</Tag>
           ) : (
-            <Chip variant="warn">Classifier no consensus</Chip>
+            <Tag tone="warning">Classifier no consensus</Tag>
           )}
-          <Chip>
+          <Tag>
             Confidence {(event.corroborationConfidence ?? 0).toFixed(2)}
-          </Chip>
+          </Tag>
           {event.pressFreedomScoreAtClassification != null ? (
-            <Chip variant="warn">Legacy unversioned context retained</Chip>
+            <Tag tone="warning">Legacy unversioned context retained</Tag>
           ) : null}
         </div>
       </header>
@@ -184,13 +177,13 @@ export default async function PulseReviewDetailPage({ params }: PageProps) {
             <li key={i} className="admin-source-item">
               <SourceDot source={src.sourceId} retrievedAt={null} />
               <strong>{src.sourceName}</strong>
-              <Chip
-                variant={
-                  src.sourceType === "specialist" ? "success" : "neutral"
+              <Tag
+                tone={
+                  src.sourceType === "specialist" ? "success" : "none"
                 }
               >
                 {src.sourceType}
-              </Chip>
+              </Tag>
               {src.sourceUrl ? (
                 <a
                   href={src.sourceUrl}
@@ -224,19 +217,12 @@ export default async function PulseReviewDetailPage({ params }: PageProps) {
                 {categoryLabel(run.category)}
               </div>
               <div className="admin-run-chips">
-                <Chip>{dimensionLabel(run.dimension)}</Chip>
-                <Chip
-                  variant={
-                    run.severityValue < 0
-                      ? "danger"
-                      : run.severityValue > 0
-                        ? "success"
-                        : "warn"
-                  }
+                <Tag>{dimensionLabel(run.dimension)}</Tag>
+                <Tag
                 >
                   {severityTierLabel(run.severityTier)} ·{" "}
                   {signedSeverity(run.severityValue)}
-                </Chip>
+                </Tag>
               </div>
               {run.rationale &&
               run.rationale !== "subscription-agent classification" ? (

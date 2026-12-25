@@ -2,10 +2,10 @@ import { safeInternalPathOr } from "@/lib/admin/safe-redirect";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { CivicaLogo } from "@/components/CivicaLogo";
-import { Banner } from "@/components/editorial/Banner";
 import { getAdminSession } from "@/lib/admin/session";
 import { isGoogleSignInConfigured } from "@/lib/admin/google-oauth";
 import { Button } from "@/components/editorial/Button";
+import { Notice } from "@/components/editorial/Notice";
 import "@/app/styles/routes/admin.css";
 
 export const revalidate = 0;
@@ -75,18 +75,18 @@ export default async function AdminSignInPage({ searchParams }: PageProps) {
             document. */}
         {error ? (
           <div role="alert" id="signin-error" tabIndex={-1} autoFocus>
-            <Banner variant="danger" className="admin-signin-error">
+            <Notice tone="danger">
               That username or password did not match. Check your credentials
               and try again.
-            </Banner>
+            </Notice>
           </div>
         ) : null}
 
         {googleError ? (
           <div role="alert" id="signin-google-error" tabIndex={-1} autoFocus>
-            <Banner variant="danger" className="admin-signin-error">
+            <Notice tone="danger">
               That Google account isn&rsquo;t authorized for admin access.
-            </Banner>
+            </Notice>
           </div>
         ) : null}
 

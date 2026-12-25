@@ -81,9 +81,7 @@ test("each SourceDot names the manifest retrieval time and the publisher edition
 
 test("an empty result is a named coverage state", () => {
   const markup = render([]);
-  assert.match(markup, /class="editorial-empty"/);
-  assert.match(
-    markup,
-    /Civica's frozen release holds no V-Dem or Freedom House row for Uruguay\. This is a coverage state, not a judgment about the country\./,
-  );
+  assert.match(markup, /class="empty-state"/);
+  assert.match(markup, /Civica’s frozen release holds no V-Dem or Freedom House row for Uruguay\./);
+  assert.match(markup, /This is a coverage state, not a judgment about the country\./);
 });

@@ -1,7 +1,6 @@
 import { getLegislatureForJurisdiction } from "@/lib/factbook/legislature";
 import { getLegislatureContext } from "@/lib/db/queries-legislature";
 import { SourceDot } from "@/components/SourceDot";
-import { Banner } from "@/components/editorial/Banner";
 import { DataTable } from "@/components/editorial/DataTable";
 import { ResearchVisualizationDisclosure } from "@/components/research/ResearchVisualizationDisclosure";
 import { seatShareBase } from "@/lib/legislatures/composition";
@@ -14,6 +13,7 @@ import { ChamberSource, chamberSourceLabel } from "./ChamberSource";
 import { FactbookLegislatureChart } from "./FactbookLegislatureChart";
 import "./legislature.css";
 import { rethrowDatabaseFailure } from "@/lib/platform/cached-render";
+import { Note, Notice } from "@/components/editorial/Notice";
 
 export interface FactbookLegislatureProps {
   jurisdictionId: string;
@@ -173,28 +173,28 @@ export async function FactbookLegislature({
 
   return (
     <div className="factbook-legislature">
-      <Banner variant="info">
+      <Note>
         Election dates are calendar dates. No time of day or source timezone is
         recorded.
-      </Banner>
+      </Note>
       {compositionUnavailable ? (
-        <Banner variant="warn">
+        <Notice tone="warning">
           Chamber composition is temporarily unavailable.
-        </Banner>
+        </Notice>
       ) : !data ? (
-        <Banner variant="info">
+        <Note>
           No chamber composition is available for {countryName}.
-        </Banner>
+        </Note>
       ) : null}
       {electionContextUnavailable ? (
-        <Banner variant="warn">
+        <Notice tone="warning">
           Qualified election context is temporarily unavailable.
-        </Banner>
+        </Notice>
       ) : !facts?.lastElectionYear ? (
-        <Banner variant="info">
+        <Note>
           No qualified legislative election record is available in this audited
           release.
-        </Banner>
+        </Note>
       ) : null}
       {/* Key-facts strip — composition + how the legislature is elected. */}
       {keyFactCells.length > 0 && (

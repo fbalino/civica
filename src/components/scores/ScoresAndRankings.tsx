@@ -20,8 +20,6 @@
  * result.
  */
 
-import { Chip } from "@/components/editorial/Pill";
-import { Banner } from "@/components/editorial/Banner";
 import { DataTable } from "@/components/editorial/DataTable";
 import { SourceDot } from "@/components/SourceDot";
 import { ValueOriginNote } from "@/components/provenance/ValueOriginNote";
@@ -32,6 +30,8 @@ import {
   databaseFailureAbortsRender,
   rethrowDatabaseFailure,
 } from "@/lib/platform/cached-render";
+import { Tag } from "@/components/editorial/Tag";
+import { Notice, EmptyState } from "@/components/editorial/Notice";
 
 export interface ScoresAndRankingsProps {
   /** UUID jurisdictionId or slug. */
@@ -50,10 +50,10 @@ export async function ScoresAndRankings({
 }: ScoresAndRankingsProps) {
   if (prefetched === null) {
     return (
-      <Banner variant="warn">
+      <Notice tone="warning">
         Source-native score records are temporarily unavailable. Civica is not
         treating this as evidence that {countryName} has no published measures.
-      </Banner>
+      </Notice>
     );
   }
   let rows: ScoreRow[];
@@ -68,11 +68,11 @@ export async function ScoresAndRankings({
       // A failed read aborts the cached render (PLT-033).
       rethrowDatabaseFailure(error);
       return (
-        <Banner variant="warn">
+        <Notice tone="warning">
           Source-native score records are temporarily unavailable. Civica is
           not treating this as evidence that {countryName} has no published
           measures.
-        </Banner>
+        </Notice>
       );
     }
   }
@@ -90,11 +90,9 @@ export function ScoresAndRankingsView({
 }) {
   if (rows.length === 0) {
     return (
-      <p className="editorial-empty">
-        Civica&apos;s frozen release holds no V-Dem or Freedom House row for{" "}
-        {countryName}. This is a coverage state, not a judgment about the
-        country.
-      </p>
+      <EmptyState title={`Civica’s frozen release holds no V-Dem or Freedom House row for ${countryName}.`}>
+        <p>This is a coverage state, not a judgment about the country.</p>
+      </EmptyState>
     );
   }
 
@@ -119,13 +117,11 @@ export function ScoresAndRankingsView({
             <tr key={row.id}>
               <th scope="row">
                 {row.label}{" "}
-                <Chip
-                  variant={freshness.variant}
-                  size="sm"
+                <Tag
                   aria-label={freshness.ariaLabel}
                 >
                   {freshness.label}
-                </Chip>
+                </Tag>
               </th>
               <td>
                 {row.scoreFormatted}

@@ -18,7 +18,6 @@ import { type MapPath, MAP_W, MAP_H } from "./map-geom";
 import { CountryFlag } from "@/components/CountryFlag";
 import { CountryHoverCard } from "@/components/v2/CountryHoverCard";
 import { Button } from "@/components/editorial/Button";
-import { Chip } from "@/components/editorial/Pill";
 import { SegmentedControl } from "@/components/editorial/SegmentedControl";
 import { Tooltip } from "@/components/editorial/Tooltip";
 import { SourceDot } from "@/components/SourceDot";
@@ -41,6 +40,7 @@ import {
   legendFor,
   tooltipValueForLayer,
 } from "@/lib/atlas/map-layers";
+import { Tag } from "@/components/editorial/Tag";
 
 /* ----------------------------------------------------------------
  * Choropleth layer switcher (Wave 6)
@@ -677,7 +677,7 @@ export const AtlasWorldMap = forwardRef<AtlasWorldMapHandle, AtlasWorldMapProps>
                 ? countries.find((c) => c.id === pinnedId)
                 : null;
               return (
-                <Chip key={i} variant={pinnedCountry ? "accent" : "neutral"}>
+                <Tag key={i}>
                   <span>{pinnedCountry?.name || "—"}</span>
                   {pinnedCountry && (
                     <button
@@ -689,7 +689,7 @@ export const AtlasWorldMap = forwardRef<AtlasWorldMapHandle, AtlasWorldMapProps>
                       &times;
                     </button>
                   )}
-                </Chip>
+                </Tag>
               );
             })}
             <Button

@@ -4,12 +4,12 @@ import { getRankingsMatrix } from "@/lib/db/queries-rankings";
 import { RankingsMatrix } from "./RankingsMatrix";
 import { withOg } from "@/lib/og";
 import { PageHeader } from "@/components/PageHeader";
-import { Banner } from "@/components/editorial/Banner";
 import {
   atlasSurfaceQueryValue,
   captureAtlasSurfaceQuery,
 } from "@/lib/atlas/surface-query-state";
 import { isCachedRenderFailure } from "@/lib/platform/cached-render";
+import { Note, Notice, EmptyState } from "@/components/editorial/Notice";
 import "@/app/styles/routes/rankings.css";
 
 // Cached for a day; the daily operations.refresh-pages job re-renders it
@@ -59,7 +59,7 @@ export default async function RankingsPage() {
 
       <div className="editorial-page">
         {/* PROVENANCE_COVERAGE: rankings.metric-cell */}
-        <Banner variant="info">
+        <Note>
           Each column orders countries by one named source, shown under its
           header — ranking is only meaningful within a single publisher&rsquo;s
           methodology, so this table never mixes publishers inside a column
@@ -73,22 +73,20 @@ export default async function RankingsPage() {
           </Link>{" "}
           explains how this table compares with compact surfaces that do not
           yet provide the same linkage.
-        </Banner>
+        </Note>
         {rankingsResult.status === "unavailable" ? (
-          <Banner variant="warn">
+          <Notice tone="warning">
             Ranking data is temporarily unavailable. Civica is not treating
             this as evidence that no source-reported reference measures exist.
-          </Banner>
+          </Notice>
         ) : rows.length > 0 ? (
           <section>
             <RankingsMatrix rows={rows} />
           </section>
         ) : (
-          <p className="editorial-empty">
-            No source-reported ranking rows are currently compiled. This is a
-            coverage state, not a claim that the underlying measures do not
-            exist.
-          </p>
+          <EmptyState title="No source-reported ranking rows are currently compiled.">
+<p>This is a coverage state, not a claim that the underlying measures do not exist.</p>
+</EmptyState>
         )}
       </div>
     </>

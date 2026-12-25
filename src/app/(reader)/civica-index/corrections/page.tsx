@@ -5,11 +5,11 @@ import { correctionLog, jurisdictions } from "@/lib/db/schema";
 import { eq, desc } from "drizzle-orm";
 import { CorrectionsForm } from "./CorrectionsForm";
 import { EditorialPage } from "@/components/editorial/EditorialPage";
-import { Banner } from "@/components/editorial/Banner";
-import { Chip, type ChipVariant } from "@/components/editorial/Pill";
 import { disputeSla } from "@/lib/content/site-state";
 import { formatPublicDate } from "@/lib/i18n/presentation";
 import { reportDegradedRead } from "@/lib/platform/degraded-read";
+import { Tag, type TagTone } from "@/components/editorial/Tag";
+import { Note, EmptyState } from "@/components/editorial/Notice";
 import "@/app/styles/routes/corrections.css";
 
 export const revalidate = 0;
@@ -32,12 +32,12 @@ const CATEGORY_LABELS: Record<string, string> = {
   other: "Other",
 };
 
-const STATUS_META: Record<string, { label: string; variant: ChipVariant }> = {
-  open: { label: "Open", variant: "sand" },
-  in_review: { label: "In review", variant: "accent" },
-  resolved_corrected: { label: "Resolved — corrected", variant: "sage" },
-  resolved_no_change: { label: "Resolved — no change", variant: "neutral" },
-  rejected: { label: "Rejected", variant: "rose" },
+const STATUS_META: Record<string, { label: string; variant: TagTone }> = {
+  open: { label: "Open", variant: "warning" },
+  in_review: { label: "In review", variant: "none" },
+  resolved_corrected: { label: "Resolved — corrected", variant: "success" },
+  resolved_no_change: { label: "Resolved — no change", variant: "none" },
+  rejected: { label: "Rejected", variant: "danger" },
 };
 
 function truncate(str: string, n: number) {
@@ -138,7 +138,7 @@ export default async function CorrectionsPage({ searchParams }: PageProps) {
         appear in the log below; privacy-requested submissions do not.
       </p>
 
-      <Banner variant="info" className="corr-explainer">
+      <Note>
         <strong>What corrections are for:</strong>
         <ul>
           <li><strong>CI data errors</strong> — a source value was ingested incorrectly, or the underlying dataset has been revised.</li>
@@ -155,7 +155,7 @@ export default async function CorrectionsPage({ searchParams }: PageProps) {
           the entity, field, release, source, and published value are retained
           separately.
         </p>
-      </Banner>
+      </Note>
 
       {/* Submission form */}
       <section className="editorial-section">
@@ -174,13 +174,15 @@ export default async function CorrectionsPage({ searchParams }: PageProps) {
         </p>
 
         {logRows.length === 0 ? (
-          <div className="editorial-empty">No public corrections yet. Be the first.</div>
+          <EmptyState title="No public corrections yet.">
+<p>Be the first.</p>
+</EmptyState>
         ) : (
           <>
             {logRows.map((row) => {
               const statusMeta = STATUS_META[row.status] ?? {
                 label: row.status,
-                variant: "neutral" as ChipVariant,
+                variant: "neutral" as TagTone,
               };
               return (
                 <div key={row.id} className="corr-log-row">
@@ -188,7 +190,7 @@ export default async function CorrectionsPage({ searchParams }: PageProps) {
                     <span>{formatDate(row.submittedAt)}</span>
                     <span>{CATEGORY_LABELS[row.category] ?? row.category}</span>
                     {row.countryName && <span>{row.countryName}</span>}
-                    <Chip variant={statusMeta.variant}>{statusMeta.label}</Chip>
+                    <Tag tone={statusMeta.variant}>{statusMeta.label}</Tag>
                   </div>
                   <p className="corr-log-desc">{truncate(row.description, 200)}</p>
                   {row.disposition && (

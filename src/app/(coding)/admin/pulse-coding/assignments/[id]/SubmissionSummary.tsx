@@ -1,5 +1,5 @@
-import { Chip } from "@/components/editorial/Pill";
 import type { PulseCodingSubmissionEnvelope } from "@/lib/pulse/v2/coding-workspace";
+import { Tag } from "@/components/editorial/Tag";
 
 export function SubmissionSummary({ submission, label }: { submission: PulseCodingSubmissionEnvelope; label: string }) {
   return (
@@ -9,7 +9,7 @@ export function SubmissionSummary({ submission, label }: { submission: PulseCodi
           <p className="admin-eyebrow">{label}</p>
           <h2 className="admin-section-title">{submission.coderId}</h2>
         </div>
-        <Chip variant="success">Locked</Chip>
+        <Tag tone="success">Locked</Tag>
       </div>
       <dl className="admin-kv">
         <dt>Outcome</dt><dd>{submission.answer.packetOutcome.replaceAll("_", " ")}</dd>
@@ -24,7 +24,7 @@ export function SubmissionSummary({ submission, label }: { submission: PulseCodi
           <p className="admin-fact-note">{event.eventDate} · {event.retrievalStatus.replaceAll("_", " ")}</p>
           {event.annotation.labels.map((assertion) => (
             <div className="coding-summary-label" key={`${event.eventId}-${assertion.facetId}`}>
-              <Chip variant="blue">{assertion.categoryId.replaceAll("_", " ")}</Chip>
+              <Tag>{assertion.categoryId.replaceAll("_", " ")}</Tag>
               <span>{assertion.effectDirection} · {assertion.severity}</span>
               <p>{assertion.rationale}</p>
             </div>
