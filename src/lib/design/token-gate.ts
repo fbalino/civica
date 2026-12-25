@@ -52,8 +52,10 @@ export const KEPT_TOKENS: Readonly<Record<string, string>> = {};
 /** The one stylesheet that defines keyframes. */
 const KEYFRAMES_STYLESHEET = "src/app/styles/motion.css";
 
-/** Places where listing a token is documentation, not use. */
-const CATALOGUE_FILES = [/^src\/app\/design-system\//, /^src\/lib\/design\//];
+/** The gates themselves, whose rules spell out token names. */
+const CATALOGUE_FILES = [/^src\/lib\/design\//];
+/** Showing a token here is documentation: it must exist, but this does not keep it alive. */
+const REFERENCE = /^src\/app\/(?:design-system\/|styles\/routes\/design-system\.css$)/;
 
 /** Files whose raw colours are data for something CSS cannot reach. */
 const RAW_COLOR_EXEMPT = [
@@ -484,7 +486,7 @@ function checkSource(file: string, text: string, names: Names, findings: TokenFi
       // use, but only a file that reads properties by name can break one.
       if (/^--[\w-]+$/.test(literal) && !isCatalogue && !ts.isPropertyAssignment(node.parent)) {
         if (readsByName) noteUse(names, literal, file, lineOf(node));
-        else names.mentioned.add(literal);
+        else if (!REFERENCE.test(file)) names.mentioned.add(literal);
       }
       if (COLOR_LITERAL.test(literal) && !/^#[\w-]*$/.test(literal.replace(/^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i, "hex"))) {
         report("raw-color", node, literal);
@@ -521,7 +523,7 @@ function checkTokens(model: TokenModel, names: Names, findings: TokenFinding[]):
     for (const { file, line } of uses) findings.push({ rule: "undefined-token", file, line, sample: `var(${name})` });
   }
   for (const [name, { file, line }] of names.defined) {
-    if (!file.endsWith(".css") || names.used.has(name) || names.mentioned.has(name) || name in KEPT_TOKENS) continue;
+    if (!file.endsWith(".css") || names.used.get(name)?.some((use) => !REFERENCE.test(use.file)) || names.mentioned.has(name) || name in KEPT_TOKENS) continue;
     findings.push({ rule: "unread-token", file, line, sample: name });
   }
   for (const { name, file, line } of names.keyframes.used) {

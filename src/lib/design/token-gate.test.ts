@@ -216,6 +216,12 @@ test("listing a token on /design-system does not count as using it", () => {
   const css = `${TOKENS}\n:root { --text-13: 13px; }`;
   const page = 'const tokens = ["--text-13"];';
   assert.deepEqual(rulesFor({ [TOKEN_STYLESHEET]: css, "src/app/design-system/page.tsx": page }), ["unread-token"]);
+  const example = 'const show = <PlotDot color="var(--text-13)" />;';
+  assert.deepEqual(rulesFor({ [TOKEN_STYLESHEET]: css, "src/app/design-system/registry/a.tsx": example }), ["unread-token"]);
+});
+
+test("an example on /design-system may not name a token that does not exist", () => {
+  assert.deepEqual(rulesFor({ "src/app/design-system/registry/a.tsx": 'const show = <PlotDot color="var(--marc)" />;' }), ["undefined-token"]);
 });
 
 test("var() fallbacks are checked like any other value", () => {
