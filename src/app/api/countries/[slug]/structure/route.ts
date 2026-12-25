@@ -55,12 +55,10 @@ export async function GET(
         totalSeats: b.totalSeats,
         hierarchyLevel: b.hierarchyLevel,
         parentBodyId: b.parentBodyId ?? null,
-        ...(b.branch === "legislative"
-          ? {
-              partyComposition: publicChamberComposition(compositions.get(b.id))
-                .partyComposition,
-            }
-          : {}),
+        partyComposition:
+          b.branch === "legislative"
+            ? publicChamberComposition(compositions.get(b.id)).partyComposition
+            : null,
       })),
       offices: offices.map((o) => ({
         id: o.id,
