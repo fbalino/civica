@@ -513,30 +513,6 @@
   stroke: var(--color-text-secondary);
 }
 
-/* A chamber from hemicycleLayout, drawn in seat widths and free of text. */
-.chart-chamber {
-  display: block;
-  width: 100%;
-  overflow: visible;
-}
-
-.chart-seat {
-  fill: var(--chart-mark);
-}
-
-/* A seat with no reported party is open; it never borrows a colour. */
-.chart-seat--open {
-  fill: none;
-  stroke: var(--chart-axis);
-  stroke-width: 0.1;
-}
-
-.chart-majority {
-  fill: none;
-  stroke: var(--color-text-primary);
-  stroke-width: 0.12;
-}
-
 .chart-hatch-ground {
   fill: var(--chart-missing);
 }

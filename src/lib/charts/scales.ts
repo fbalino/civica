@@ -149,38 +149,3 @@ export function timeScale(options: TimeScaleOptions): TimeScale {
     },
   });
 }
-
-export interface BandScale extends TickedScale {
-  /** Centre of the category's band. */
-  (key: string): number;
-  /** The band itself, for bars. */
-  band(key: string): { from: number; to: number };
-}
-
-export interface BandScaleOptions {
-  /** Categories in display order. */
-  domain: readonly string[];
-  /** Share of each step left empty between bands, 0 to 1. Default 0.3. */
-  gap?: number;
-  label?: (key: string) => string;
-}
-
-/** Equal bands, first category at the left of an x axis or the top of a y axis. */
-export function bandScale({ domain, gap = 0.3, label = (key) => key }: BandScaleOptions): BandScale {
-  const index = new Map(domain.map((key, i) => [key, i]));
-  if (index.size !== domain.length) throw new RangeError("Band categories must be unique");
-  const step = 100 / Math.max(1, domain.length);
-  const slot = (key: string) => {
-    const i = index.get(key);
-    if (i === undefined) throw new RangeError(`Unknown band category: ${key}`);
-    return i;
-  };
-  const at = (key: string) => round2((slot(key) + 0.5) * step);
-  return Object.assign(at, {
-    ticks: domain.map((key) => ({ at: at(key), label: label(key) })),
-    band(key: string) {
-      const from = slot(key) * step;
-      return { from: round2(from + (step * gap) / 2), to: round2(from + step - (step * gap) / 2) };
-    },
-  });
-}

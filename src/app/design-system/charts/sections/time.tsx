@@ -15,7 +15,7 @@ import {
 import { DataTable } from "@/components/editorial/DataTable";
 import { BILLS_STAGE_LABELS } from "@/lib/bills/coverage";
 import { formatChartValue } from "@/lib/charts";
-import { ruleOfLaw, WGI_RANGE, WgiSource } from "../specimens/data";
+import { ruleOfLaw, WGI_RANGE, WgiSource } from "./data";
 import leaders from "./time-fixtures.json";
 
 /*

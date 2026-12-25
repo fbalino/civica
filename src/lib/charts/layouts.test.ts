@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { areaLayout } from "./area";
 import { beeswarm } from "./beeswarm";
 import { hemicycleLayout } from "./hemicycle";
 import { fittingTicks, placeLabels, spreadLabels, type LabelTarget } from "./labels";
@@ -83,17 +82,6 @@ test("the majority line passes between seats, with one seat fewer than a majorit
 
 test("a chamber without seats is refused", () => {
   assert.throws(() => hemicycleLayout(0), /whole number/);
-});
-
-test("area tiles are proportional, fill the plot and skip zero", () => {
-  const tiles = areaLayout([{ key: "a", value: 60 }, { key: "b", value: 30 }, { key: "c", value: 10 }, { key: "none", value: 0 }], 2);
-  const area = (key: string) => {
-    const tile = tiles.find((candidate) => candidate.key === key);
-    return tile ? ((tile.x1 - tile.x0) * (tile.y1 - tile.y0)) / 100 : 0;
-  };
-  assert.ok(Math.abs(area("a") - 60) < 0.1 && Math.abs(area("b") - 30) < 0.1 && Math.abs(area("c") - 10) < 0.1);
-  assert.equal(tiles.length, 3);
-  assert.throws(() => areaLayout([{ key: "x", value: -1 }]), /zero or more/);
 });
 
 test("crowded end labels move apart, keep their order and stay in the plot", () => {

@@ -18,7 +18,7 @@ import { DataTable } from "@/components/editorial/DataTable";
 import pca from "@/lib/ci/pca-analysis.generated.json";
 import { civicaIndex } from "@/lib/content/site-state";
 import domainCoverage from "@/lib/provenance/domain-coverage.generated.json";
-import { DATA, FactbookSource, ruleOfLaw, WGI_RANGE, WgiSource } from "../specimens/data";
+import { DATA, FactbookSource, ruleOfLaw, WGI_RANGE, WgiSource } from "./data";
 
 const [WGI_LOW, WGI_HIGH] = WGI_RANGE;
 const STATES = { count: 194, name: "sovereign states" };

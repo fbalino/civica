@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { bandScale, linearScale, niceTicks, timeScale } from "./scales";
+import { linearScale, niceTicks, timeScale } from "./scales";
 import { formatChartDate, formatChartValue } from "./format";
 
 const labels = (scale: { ticks: readonly { label: string }[] }) => scale.ticks.map((tick) => tick.label);
@@ -81,14 +81,6 @@ test("dates are never printed more precisely than they were recorded", () => {
   assert.equal(formatChartDate(2026), "2026");
   assert.equal(formatChartDate("2026-08"), "August 2026");
   assert.equal(formatChartDate("2026-08-13"), "Aug 13, 2026");
-});
-
-test("bands divide the axis equally with the gap between them", () => {
-  const scale = bandScale({ domain: ["a", "b"], gap: 0.2 });
-  assert.equal(scale("a"), 25);
-  assert.deepEqual(scale.band("b"), { from: 55, to: 95 });
-  assert.throws(() => scale("c"), /Unknown band/);
-  assert.throws(() => bandScale({ domain: ["a", "a"] }), /unique/);
 });
 
 test("values print with a unit, a sign and grouped digits", () => {

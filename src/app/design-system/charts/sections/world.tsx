@@ -16,7 +16,7 @@ import { CHART_SEQUENTIAL } from "@/lib/charts";
 import { getMembersOfOrg } from "@/lib/data/international-organizations";
 import directory from "@/lib/jurisdictions/directory.generated.json";
 import { ORGANIZATION_MEMBERSHIP_SOURCES } from "@/lib/organizations/membership-release";
-import { CAPTURED, DATA, FactbookSource } from "../specimens/data";
+import { CAPTURED, DATA, FactbookSource } from "./data";
 import excerpt from "./world-fixtures.json";
 
 const COUNTRIES: MapCountry[] = directory.rows.flatMap(({ slug, name, iso3, statusType }) =>

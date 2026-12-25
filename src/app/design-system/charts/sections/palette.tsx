@@ -32,7 +32,7 @@ function Swatches({ title, use, colors }: { title: string; use: string; colors: 
 
 const numbered = (name: string, colors: readonly string[]) => colors.map((color, i) => ({ color, label: `${name} ${i + 1}` }));
 
-export function PaletteSpecimens() {
+export function PaletteSection() {
   return (
     <>
       <Swatches title="Series" use="Used in this order. A ninth series joins “Other”." colors={numbered("Series", CHART_CATEGORICAL)} />

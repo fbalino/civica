@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ChartFigure } from "@/components/charts";
 import { ValueOriginNote } from "@/components/provenance/ValueOriginNote";
 
-export function StateSpecimens() {
+export function StatesSection() {
   return (
     <>
       <ChartFigure

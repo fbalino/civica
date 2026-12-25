@@ -11,23 +11,6 @@
   grid-column: 1 / -1;
 }
 
-.chart-gallery__panels {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
-  gap: var(--space-6) var(--space-5);
-}
-
-.chart-gallery__chamber {
-  max-width: 400px;
-  margin-inline: auto;
-}
-
-.chart-gallery__center {
-  margin: 0;
-  text-align: center;
-  color: var(--color-text-primary);
-}
-
 .chart-gallery .chart-gallery__swatches {
   display: flex;
   flex-wrap: wrap;

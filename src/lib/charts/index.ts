@@ -1,4 +1,3 @@
-export * from "./area";
 export * from "./beeswarm";
 export * from "./dates";
 export * from "./format";
