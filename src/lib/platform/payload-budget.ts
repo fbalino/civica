@@ -39,14 +39,14 @@ export const PAYLOAD_BUDGETS: readonly PayloadBudget[] = [
   { route: "/design-system/distribution", html: 720_000, rsc: 410_000 },
   { route: "/design-system/power", html: 590_000, rsc: 325_000 },
   { route: "/design-system/sources", html: 325_000, rsc: 180_000 },
-  { route: "/elections", html: 1_790_000, rsc: 370_000 },
+  { route: "/elections", html: 1_685_000, rsc: 370_000 },
   // A world map and eight diagrams, each with the table that says what it draws.
   { route: "/elections/systems", html: 575_000, rsc: 290_000 },
   { route: "/civica-conditions", html: 1_110_000, rsc: 640_000 },
   { route: "/civica-conditions/releases/[releaseId]", html: 1_110_000, rsc: 640_000 },
-  { route: "/parties", html: 795_000, rsc: 430_000 },
+  { route: "/parties", html: 745_000, rsc: 430_000 },
   // Every leader twice: as a dot with its table, and in the list readers search.
-  { route: "/leaders", html: 825_000, rsc: 540_000 },
+  { route: "/leaders", html: 785_000, rsc: 515_000 },
   { route: "/civica-index/methodology/pulse/backtest", html: 760_000, rsc: 430_000 },
   { route: "/rankings", html: 720_000, rsc: 220_000 },
   { route: "/api-docs", html: 640_000, rsc: 285_000 },

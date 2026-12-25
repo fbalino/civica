@@ -329,5 +329,15 @@
     .org-find {
       grid-template-columns: minmax(0, 1fr);
     }
+
+    /* One step under the figure that leads the page, as on a wide screen */
+    .politics-section > .editorial-section-header > h2,
+    .politics-section__head > h2 {
+      font-size: var(--text-22);
+    }
+
+    .politics-section--lead > .editorial-section-header > h2 {
+      font-size: var(--text-28);
+    }
   }
 }

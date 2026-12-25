@@ -1024,7 +1024,7 @@ export const PUBLIC_NUMERIC_CLAIMS: readonly PublicNumericClaimRegistration[] =
       "parties.both-sides-of-the-economy",
       "src/components/parties/PartyPositions.tsx",
       "component:parties/PartyPositions",
-      "In ${both.length} of ${several.length} countries, experts placed parties on both the economic left and right",
+      "In ${both.length} of ${several.length} countries, experts placed parties on both sides of the economic midpoint",
       "countries with at least two drawn V-Party positions; the title names no number when there are none",
     ),
     runtimeClaim(

@@ -64,7 +64,10 @@ test.describe("EXP-027 — research visualization equivalents", () => {
 
   test("the membership map carries its table, its limits, and the source's terms", async ({ page, errors }) => {
     await page.goto("/organizations/nato", { waitUntil: "networkidle" });
-    const figure = page.getByRole("figure", { name: /This map is not complete: \d+ of 32 members/ });
+    // The names lead on a partial list, and the map is folded under them.
+    await expect(page.getByRole("heading", { level: 2, name: /^\d+ of 32 members are on record here/ })).toBeVisible();
+    await page.locator("summary", { hasText: "The same list on a map" }).press("Enter");
+    const figure = page.getByRole("figure", { name: "The members on record" });
     await expect(figure).toContainText("A hatched country may be a member too.");
     await expect(figure.getByRole("link", { name: "source-rights policy" })).toHaveAttribute("href", "/licensing#rights-manifest");
     await figure.locator("summary", { hasText: "Show this chart as a table" }).press("Enter");
@@ -75,7 +78,7 @@ test.describe("EXP-027 — research visualization equivalents", () => {
 
   test("the party positions carry every party in a table, with why some are not drawn", async ({ page, errors }) => {
     await page.goto("/parties", { waitUntil: "networkidle" });
-    const figure = page.getByRole("figure", { name: /Where experts placed each country/ });
+    const figure = page.getByRole("figure", { name: /experts placed parties/ });
     await expect(figure).toContainText("cannot be downloaded here");
     await expect(figure.getByRole("link", { name: "source-rights policy" })).toHaveAttribute("href", "/licensing#rights-manifest");
     await figure.locator("summary", { hasText: "Show this chart as a table" }).press("Enter");

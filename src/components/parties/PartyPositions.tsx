@@ -26,7 +26,7 @@ function spread(drawn: Drawn): string {
   const both = several.filter((own) => own.some(({ position }) => position.x < 0) && own.some(({ position }) => position.x > 0));
   return several.length === 0
     ? "Where experts placed the parties with seats"
-    : `In ${both.length} of ${several.length} countries, experts placed parties on both the economic left and right`;
+    : `In ${both.length} of ${several.length} countries, experts placed parties on both sides of the economic midpoint`;
 }
 
 const number = (value: number) => value.toFixed(2).replace("-", "−");
