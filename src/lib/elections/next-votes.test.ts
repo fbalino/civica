@@ -10,7 +10,7 @@ type Rows = Parameters<typeof electionLines>[0];
 const EDITION = "2026-01-23";
 const LAND = { id: "a", name: "Aland" };
 const HOUSES = [{ id: "house", name: "House" }, { id: "senate", name: "Senate" }];
-const vote = (office: FactbookVote["office"], date: string, about: string | null = null): FactbookVote => ({ office, name: { executive: "Presidential", lower: "House", upper: "Senate" }[office] + " election", date, about, how: null, counted: false });
+const vote = (office: FactbookVote["office"], date: string, about: string | null = null): FactbookVote => ({ office, name: { executive: "Presidential", lower: "House", upper: "Senate" }[office] + " election", date, about, how: null, counted: false, whole: false });
 const record = (electionDate: string, electionType: string, temporalClass: string, url: string | null = null) =>
   ({
     election: { id: `${electionType} ${electionDate}`, electionDate, electionType, electionName: `2027 Aland ${electionType} election`, bodyId: electionType === "legislative" ? "house" : null, turnoutPercent: null },

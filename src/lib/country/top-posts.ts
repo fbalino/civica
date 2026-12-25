@@ -33,13 +33,16 @@ export interface LapsedPost {
   until: string;
 }
 
-/** The posts whose term the Factbook gives an end that has gone by. An older record of them names nobody in office. */
-export function lapsedPosts(posts: TopPosts, government: unknown, today: string): LapsedPost[] {
+/** The terms the Factbook gives an end that has gone by, whoever is on record since. */
+export function postsOver(government: unknown, today: string): LapsedPost[] {
   return POSTS.flatMap((type) => {
-    const printed = posts[type] ? null : postOf(government, FIELDS[type]);
+    const printed = postOf(government, FIELDS[type]);
     return printed?.until && printed.until < today ? [{ type, title: printed.title, person: printed.person, until: printed.until }] : [];
   });
 }
+
+/** Those of them with nobody in office on record: an older record of a post names nobody. */
+export const lapsedPosts = (posts: TopPosts, government: unknown, today: string): LapsedPost[] => postsOver(government, today).filter(({ type }) => !posts[type]);
 
 /** "The term of the last captains regent on record, A and B, ended on March 31, 2026." */
 export const lapsedInWords = ({ title, person, until }: LapsedPost): string => `The term of the last ${title.toLowerCase()} on record, ${person}, ended on ${writtenDate(until)}.`;

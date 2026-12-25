@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import { PgDialect } from "drizzle-orm/pg-core";
 
@@ -37,12 +38,8 @@ test("Conditions rows the country panel renders are part of the shared fingerpri
   }
 });
 
-test("an election date passing changes the country fingerprint without a row change", () => {
+test("what depends on the day is read by the pages' own functions, and not counted a second time in SQL", () => {
   const { sql } = new PgDialect().sqlToQuery(countryFingerprintQuery());
-  const part = sql.slice(
-    sql.indexOf("'elections-passed'"),
-    sql.indexOf("'constitution'"),
-  );
-  assert.match(part, /x\.election_date < \(now\(\) AT TIME ZONE 'UTC'\)::date/);
-  assert.match(part, /x\.election_date < date_trunc\('year', now\(\)/);
+  assert.doesNotMatch(sql, /now\(\)|CURRENT_DATE/i);
+  assert.match(readFileSync(new URL("./page-fingerprints.ts", import.meta.url), "utf8"), /profile: `\$\{row\.profile\}:\$\{reading\}`/);
 });

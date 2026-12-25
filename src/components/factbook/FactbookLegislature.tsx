@@ -9,7 +9,7 @@ import { SourceDot } from "@/components/SourceDot";
 import { joinWords } from "@/lib/charts";
 import { whoControls } from "@/lib/country/chamber-answer";
 import { chambersOfLegislature } from "@/lib/country/chambers";
-import { monthOnly, remarkOn, votesInWords, votingDays, whenInWords, type ElectionLine } from "@/lib/country/elections";
+import { type ElectionLine, monthOnly, remarkOn, votesInWords, votingDays, whenInWords, whyNoNext } from "@/lib/country/elections";
 import { getLegislatureContext } from "@/lib/db/queries-legislature";
 import { passedElectionNote } from "@/lib/elections/date-status";
 import { getLegislatureForJurisdiction } from "@/lib/factbook/legislature";
@@ -82,7 +82,7 @@ export async function FactbookLegislature({
     rows.push({ term: "Next election of the legislature", value: dated(facts.nextElections), note: [`${votesInWords(facts.nextElections)}, ${remarkOn(facts.nextElections[0])}`, monthOnly(facts.nextElections)].filter(Boolean).join("; ") });
   } else if (facts?.lastElectionYear && !appointed) {
     rows.push({ term: "Last election", value: <>{facts.lastElectionYear} {dot(context?.electionEvidence)}</>, note: facts.lastElectionName ?? undefined });
-    rows.push({ term: "Next election of the legislature", value: "Not on record", note: "no source date and no estimate from the length of the term" });
+    rows.push({ term: "Next election of the legislature", value: "Not on record", note: whyNoNext(facts.unsettled, facts.passedElections) });
   }
   if (facts?.lastElectionResultsStatus && !appointed) {
     rows.push({

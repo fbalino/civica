@@ -14,7 +14,7 @@ import { reconciliation } from "@/lib/content/site-state";
 import { chambersOfLegislature, sizeGaps } from "@/lib/country/chambers";
 import { writtenDate } from "@/lib/country/dates";
 import { measureSeries } from "@/lib/country/evidence";
-import { chambersOf, englishName, fieldOf, lineOf, partyListAnchor, postOf, presidentialVoteDates, presidentialVotes } from "@/lib/country/factbook-government";
+import { chambersOf, englishName, fieldOf, lineOf, partyListAnchor, postOf, presidentialVoteDates, presidentialVotes, unreadVote } from "@/lib/country/factbook-government";
 import { cabinetOf, postToday, type Holder, type PostToday } from "@/lib/country/leaders";
 import { officialNames } from "@/lib/country/names";
 import { readGovernment } from "@/lib/country/powers";
@@ -205,9 +205,7 @@ export default async function CountryFactbookTab({ params }: { params: Promise<{
       partyList: partyListAnchor(government),
       legislature: legislatureName ? englishName(legislatureName) : null,
       seatsInWords: factbookChambers.length > 0 ? `${factbookChambers.map((chamber) => `${chamber.name}: ${chamberInWords(chamber)}`).join(". ")}.` : null,
-      ahead: elections.ahead,
-      passed: elections.passed,
-      held: elections.held,
+      elections,
     },
     cite,
   );
@@ -248,7 +246,7 @@ export default async function CountryFactbookTab({ params }: { params: Promise<{
       cite,
     ),
     legislatureSection({ name, slug, chambers, seatSources, sizes: sizeGaps(chambers, factbookChambers), sizesBy, partyList: partyListAnchor(government), factbook: factbookChambers, facts: atlasSurfaceQueryValue(contextResult)?.keyFacts ?? null }, cite),
-    electionsSection({ name, appointed: allAppointed ? (factbookChambers[0]?.name ?? null) : null, chambers, votes: presidentialVotes(government), dates: presidentialVoteDates(government), ...elections }, cite),
+    electionsSection({ name, appointed: allAppointed ? (factbookChambers[0]?.name ?? null) : null, chambers, votes: presidentialVotes(government), unread: unreadVote(government), dates: presidentialVoteDates(government), elections }, cite),
     evidenceSection({ name, slug, series, intervalYear: intervals?.year ?? null }, cite),
     historySection({ name, slug, iso3: jurisdiction.iso3, series, background: fieldOf(stored.introduction, "Background"), independence: fieldOf(government, "Independence"), related }, cite),
     differSection({ name, panels: compared }, cite),

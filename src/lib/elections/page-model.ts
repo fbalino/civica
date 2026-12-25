@@ -1,7 +1,7 @@
 import type { ElectionOutlook } from "@/lib/db/queries-election-outlook";
 import type { QualifiedElection } from "@/lib/db/queries-elections";
 import { sourcedPartyColor } from "@/lib/data/party-colors";
-import { isUnconfirmed, monthOnly, remarkOn, votesInWords, votingDays, whenInWords, type CountryElections, type ElectionLine } from "@/lib/country/elections";
+import { APPOINTED, isUnconfirmed, monthOnly, remarkOn, unsettledInWords, votesInWords, votingDays, whenInWords, type CountryElections, type ElectionLine } from "@/lib/country/elections";
 import { hasElectionDatePassed } from "./date-status";
 import { borrowedTurnouts, chamberCode } from "./turnout";
 import {
@@ -23,6 +23,8 @@ export interface ElectionsPageModel {
   datePassed: UpcomingElection[];
   /** Term-length estimates that have gone by: the term is over and no newer vote is on record. */
   termOver: UpcomingElection[];
+  /** What the Factbook leaves open in a country, in sentences: a vote it expected and nobody recorded, or words without a date. */
+  unsettled: { country: number; text: string }[];
   past: PastElection[];
 }
 
@@ -89,6 +91,8 @@ export interface ChamberContest {
   results?: ElectionResult[];
   /** The record holds no result of this vote, and the country's page draws the seats of the chamber it filled. */
   seated?: true;
+  /** Its members were appointed on that date, and nobody voted. */
+  appointed?: true;
 }
 
 /** What a vote has no record of is left out, so that hundreds of rows do not each send a list of nulls. */
@@ -100,6 +104,8 @@ export interface PastElection extends ElectionItem {
   contests?: ChamberContest[];
   /** The turnout stored for this upper chamber is that of the general election, so it is left out. */
   turnoutElsewhere?: true;
+  /** A date on which every body named was appointed. It stands in the list and is no vote. */
+  appointed?: true;
 }
 
 type ElectionInput = Omit<QualifiedElection, "statements">;
@@ -224,8 +230,10 @@ export function buildElectionsPageModel(
 
   /** The latest vote for each chamber, whose seats are the ones of today. */
   const newest = new Map(historical.toSorted((a, b) => (a.election.electionDate ?? "").localeCompare(b.election.electionDate ?? "")).map((row) => [row.election.bodyId, row.election.id]));
+  const appointed = new Set(outlooks.flatMap(({ held }) => held.flatMap(({ id, how }) => (how === APPOINTED ? [id] : []))));
   const contest = (row: ElectionInput): ChamberContest => ({
     id: row.election.id,
+    appointed: appointed.has(row.election.id) || undefined,
     seated: (row.election.bodyId && row.results.every(({ seatsWon }) => seatsWon === null) && seated.has(row.election.bodyId) && newest.get(row.election.bodyId) === row.election.id) || undefined,
     chamber: chamberOf(row),
     system:
@@ -238,10 +246,15 @@ export function buildElectionsPageModel(
     upcoming: everywhere(({ ahead }) => votingDays(ahead)),
     datePassed: everywhere(({ passed }) => votingDays(passed)),
     termOver: everywhere(({ termOver }) => termOver.map((line) => [line])),
+    unsettled: outlooks.flatMap(({ place: { slug, name, iso2, continent }, ...outlook }) => {
+      const text = unsettledInWords(outlook);
+      return text ? [{ country: countries.index({ slug, name, iso2, continent }), text }] : [];
+    }),
     past: historical
       .filter((row) => row.audit.primaryRowId === row.election.id)
       .map((row) => ({
         ...item(row),
+        appointed: [row, ...(relatedByEvent.get(row.election.id) ?? [])].every(({ election }) => appointed.has(election.id)) || undefined,
         turnout:
           row.election.turnoutPercent == null || borrowed.has(row.election.id)
             ? undefined

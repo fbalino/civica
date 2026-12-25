@@ -147,6 +147,10 @@ export interface FactbookChamber {
   mix: string | null;
   term: string | null;
   women: string | null;
+  /** Its members are not all chosen at once: "partial renewal". A term then says nothing about when the next vote is. */
+  inParts: boolean;
+  /** When it was last filled, as printed: "11/20/2025", or a sentence. */
+  lastVote: string | null;
   slot: "lower" | "upper" | "only";
 }
 
@@ -181,7 +185,8 @@ export function englishName(name: string): string {
 export function chambersOf(government: unknown): FactbookChamber[] {
   return CHAMBERS.flatMap(([heading, slot]): FactbookChamber[] => {
     const seats = lineOf(government, heading, "number of seats");
-    const name = lineOf(government, heading, slot === "only" ? "legislature name" : "chamber name");
+    // Libya's one chamber is named as a chamber, and its legislature not at all.
+    const name = (slot === "only" ? lineOf(government, heading, "legislature name") : null) ?? lineOf(government, heading, "chamber name");
     const count = Number(seats?.match(/^[\d,]+/)?.[0].replaceAll(",", ""));
     if (!seats || !name || !(count > 0)) return [];
     const how = seats.match(/^[\d,]+ \((?:all )?(directly elected|indirectly elected|appointed)\)$/)?.[1];
@@ -197,6 +202,8 @@ export function chambersOf(government: unknown): FactbookChamber[] {
         filled: named === "directly elected" ? "directly" : named === "indirectly elected" ? "indirectly" : named === "appointed" ? "by appointment" : null,
         term: lineOf(government, heading, "term in office"),
         women: lineOf(government, heading, "percentage of women in chamber"),
+        inParts: /^partial\b/i.test(lineOf(government, heading, "scope of elections") ?? ""),
+        lastVote: lineOf(government, heading, "most recent election date"),
         slot,
       },
     ];
@@ -231,16 +238,18 @@ const idOf = (name: string) => name.normalize("NFD").replace(/\p{M}/gu, "").toLo
 /** "A (X) 46.2%, B (Y) 28.2%, other 8.7%". Null unless every word of the list is accounted for. */
 function sharesIn(list: string): CandidateShare[] | null {
   const shares: CandidateShare[] = [];
-  const rest = list.replace(/\s*[,;]?\s*([^%()]+?)\s*(?:\(([^)]*)\))?\s*(\d+(?:\.\d+)?)\s?%/gy, (_, name: string, party: string | undefined, share: string) => {
+  const rest = list.replace(/\s*[,;]?\s*([^%()]+?)\s*(?:\(([^)]*)\))?\s*(\d+(?:\.\d+)?)\s?%(?:\s*\(([^)]*)\))?/gy, (_, name: string, before: string | undefined, share: string, after: string | undefined) => {
     const words = name.trim();
-    const nobody = words.match(/^(others?|invalid|neither|blank|none)\b/i)?.[1];
+    // "35 other candidates 29.1%" is a remainder too.
+    const nobody = words.match(/^(?:\d+ )?(others?|invalid|neither|blank|none)\b/i)?.[1];
     const remainder = nobody !== undefined;
     const shown = nobody ? `${nobody.charAt(0).toUpperCase()}${nobody.slice(1).toLowerCase()}` : personInWords(words);
     shares.push({
       id: idOf(nobody ?? words),
       name: shown,
       short: remainder ? shown : familyName(words) || shown,
-      party: party?.trim() || null,
+      // "Ana SAMPLE 23.8% (GL)": now and then the party follows the share. "(2019)" is no party.
+      party: remainder ? null : (before ?? after?.replace(/^\d+$/, ""))?.trim() || null,
       share: Number(share),
       remainder,
     });
@@ -249,39 +258,61 @@ function sharesIn(list: string): CandidateShare[] | null {
   const sum = shares.reduce((total, { share }) => total + share, 0);
   const people = shares.filter(({ remainder }) => !remainder);
   const honest = people.length >= 2 && sum <= 100.5 && new Set(shares.map(({ id }) => id)).size === shares.length && people.every(({ name }) => /\p{L}{2}/u.test(name) && !/\d/.test(name));
-  return honest && /^[\s.,;]*$/.test(rest) ? shares : null;
+  return honest && /^[\s.,;)]*$/.test(rest) ? shares : null;
+}
+
+/** The entries of "2024: … 2020: …", each with its year. One is printed "2025- …". */
+function resultsByYear(government: unknown): { year: number; body: string }[] {
+  const parts = (lineOf(government, "Executive branch", "election results") ?? "").split(/(?:^|\s)((?:19|20)\d\d)(?:\s?:|-(?=\s))\s*/).slice(1);
+  return parts.flatMap((part, i) => (i % 2 === 0 ? [{ year: Number(part), body: (parts[i + 1] ?? "").replace(/;?\s*note\s*[-–:].*$/i, "").trim() }] : []));
+}
+
+/** The shares of one entry, or null when a part of them cannot be placed. */
+function voteIn({ year, body }: { year: number; body: string }): PresidentialVote | null {
+  const [, winner, office] = body.match(/^(.+?) (?:re)?elected (president|governor)\b/) ?? [];
+  if (!winner) return null;
+  const listAfter = (label: RegExp) => {
+    const found = body.match(new RegExp(`[;:] percent(?:age)?(?: of)? (?:the )?(?:popular |valid )?votes?(?: cast)?${label.source} ?- ?(.+?)(?=[;:] percent(?:age)? (?:of|vote)|$)`));
+    if (!found) return null;
+    // What follows a list may be about somebody else's post: "…; on 16 February, Tom EXAMPLE reappointed prime minister".
+    const [list, ...rest] = found[1].split(";");
+    return sharesIn(rest.join().includes("%") ? found[1] : list);
+  };
+  const one = listAfter(/(?: in)? (?:the )?first round/);
+  const two = listAfter(/(?: in)? (?:the )?second round/);
+  const only = listAfter(/(?: in one round)?/);
+  // A runoff without its first round, or the other way round, is half a story: it is left to the text.
+  const known = new Set(one?.map(({ id }) => id));
+  const joined = two?.every(({ id, remainder }) => remainder || known.has(id));
+  const rounds = one && two && joined ? { first: one, runoff: two } : only && !/second round|runoff/.test(body) ? { first: only, runoff: null } : null;
+  if (!rounds) return null;
+  const wanted = idOf(winner);
+  return { year, office, ...rounds, elected: (rounds.runoff ?? rounds.first).find(({ id }) => id === wanted)?.id ?? null };
 }
 
 /**
  * The presidential votes whose shares the Factbook prints in full, newest
  * first. Votes inside a parliament or an electoral college are not among them.
  */
-export function presidentialVotes(government: unknown): PresidentialVote[] {
-  const text = lineOf(government, "Executive branch", "election results");
-  if (!text) return [];
-  const parts = text.split(/(?:^|\s)((?:19|20)\d\d)\s?:\s*/).slice(1);
-  const votes: PresidentialVote[] = [];
-  for (let i = 0; i + 1 < parts.length; i += 2) {
-    const body = parts[i + 1].replace(/;?\s*note\s*[-–:].*$/i, "").trim();
-    const [, winner, office] = body.match(/^(.+?) (?:re)?elected (president|governor)\b/) ?? [];
-    if (!winner) continue;
-    const listAfter = (label: RegExp) => {
-      const found = body.match(new RegExp(`; percent(?:age)? of (?:the )?(?:popular |valid )?votes?(?: cast)?${label.source} ?- ?(.+?)(?=; percent(?:age)? of|$)`));
-      return found ? sharesIn(found[1]) : null;
-    };
-    const one = listAfter(/ in (?:the )?first round/);
-    const two = listAfter(/ in (?:the )?second round/);
-    const only = listAfter(/(?: in one round)?/);
-    // A runoff without its first round, or the other way round, is half a story: it is left to the text.
-    const known = new Set(one?.map(({ id }) => id));
-    const joined = two?.every(({ id, remainder }) => remainder || known.has(id));
-    const rounds = one && two && joined ? { first: one, runoff: two } : only && !/second round|runoff/.test(body) ? { first: only, runoff: null } : null;
-    if (!rounds) continue;
-    const last = rounds.runoff ?? rounds.first;
-    const wanted = idOf(winner);
-    votes.push({ year: Number(parts[i]), office, ...rounds, elected: last.find(({ id }) => id === wanted)?.id ?? null });
-  }
-  return votes.sort((a, b) => b.year - a.year);
+export const presidentialVotes = (government: unknown): PresidentialVote[] =>
+  resultsByYear(government)
+    .flatMap((entry) => voteIn(entry) ?? [])
+    .sort((a, b) => b.year - a.year);
+
+/** An entry about a post that no president or governor holds. */
+const ofAnotherPost = (body: string) => /\belected (?:as )?(?:the )?(?:prime minister|premier|chancellor|taoiseach|chief minister)\b/i.test(body) && !/\belected (?:as )?(?:the )?(?:president|governor)\b/i.test(body);
+
+/**
+ * The newest presidential vote, in the source's words, when its shares could
+ * not be read and those of an older one could. Without it the older vote
+ * would pass for the last.
+ */
+export function unreadVote(government: unknown): { year: number; text: string } | null {
+  const [read] = presidentialVotes(government);
+  const newest = resultsByYear(government)
+    .filter(({ body }) => body && !ofAnotherPost(body))
+    .toSorted((a, b) => b.year - a.year)[0];
+  return read && newest && newest.year > read.year ? { year: newest.year, text: newest.body } : null;
 }
 
 /** The days of the newest vote's rounds, when the source prints them: "27 October 2024, with a runoff on 24 November 2024". */

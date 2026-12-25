@@ -145,8 +145,13 @@ rebuilds only the pages whose data changed.
   Both are stored in one `page_cache_fingerprints` value, half each. Bookkeeping
   columns that no page shows (`updated_at`, `created_at`,
   `fact_cache_refreshed_at`, and similar) are left out; timestamps a page
-  does show stay in. Two read-only statements take about 4 seconds on
+  does show stay in. The two read-only statements take about 4 seconds on
   production.
+- **Dates that pass.** A vote goes from ahead to due, a term of office ends,
+  and a cabinet list turns a year old without a row changing. The profile
+  therefore also holds what the page's own functions say on the day of the run
+  (`src/lib/platform/page-clock.ts`). Anything else on a country page that
+  comes to depend on today's date belongs in that file.
 - **What rebuilds.** When a country's profile differs from the value stored at
   its last successful rebuild, `/country/<slug>`, its `/civica-data` and
   `/constitution` tabs, and `/governance-evidence/<slug>` are regenerated; when

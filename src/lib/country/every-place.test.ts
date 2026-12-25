@@ -11,10 +11,10 @@ import { Almanac } from "@/components/almanac/Almanac";
 import { FACTBOOK_MEMBERSHIPS } from "@/components/factbook/FactbookOrganizations";
 import { layoutGovernment } from "@/components/charts/power/government";
 import { buildAlmanac } from "@/lib/almanac/build";
-import { electionLines, nextElections } from "./elections";
+import { electionOutlook, nextElections, unsettledInWords, voteAfter } from "./elections";
 import { firstClause } from "./dates";
-import { factbookVotes } from "./factbook-elections";
-import { chambersOf, isName, lineOf, partyListAnchor, postOf } from "./factbook-government";
+import { factbookQuotes, factbookVotes } from "./factbook-elections";
+import { chambersOf, isName, lineOf, partyListAnchor, postOf, presidentialVotes, unreadVote } from "./factbook-government";
 import { cabinetOf, lastChange, postToday, type LeaderRow } from "./leaders";
 import { officialNames } from "./names";
 import { governmentFinding, readGovernment } from "./powers";
@@ -38,7 +38,7 @@ const places = Object.entries(PLACES).map(([slug, { type, government, leaders }]
   const premier = postOf(government, "head of government");
   const head = postToday(leaders, "head_of_government", premier, EDITION, TODAY);
   const state = postToday(leaders, "head_of_state", chief, EDITION, TODAY);
-  const elections = electionLines([], { place: slug, today: TODAY, edition: EDITION, factbookChambers: chambersOf(government), factbookHeld: factbookVotes(government, "most recent election date", isOwnState), factbookExpected: factbookVotes(government, "expected date of next election", isOwnState) });
+  const elections = electionOutlook({ place: slug, rows: [], bodies: [], government, isOwnState, today: TODAY, edition: EDITION });
   return { slug, isOwnState, government, leaders, printed: [chief, premier].filter((post) => post !== null), head, state, elections, reading: readGovernment(government, { headOfGovernmentPost: head?.holder.post }) };
 });
 
@@ -90,6 +90,45 @@ test("the next election is the earliest one still to come", () => {
   const next = (slug: string) => places.find((place) => place.slug === slug)?.elections.ahead[0];
   assert.deepEqual([next("india")?.name, next("india")?.date, next("india")?.how], ["Presidential election", "2027-07", "indirect"]);
   assert.equal(next("austria")?.date, "2028");
+});
+
+test("every line on the next vote is dated or quoted, unless it says nothing or its members are appointed", () => {
+  const HEADINGS = { "Executive branch": null, "Legislative branch": "only", "Legislative branch - lower chamber": "lower", "Legislative branch - upper chamber": "upper" } as const;
+  none("expected dates", ({ government, isOwnState }) => {
+    const chambers = chambersOf(government);
+    for (const [heading, slot] of Object.entries(HEADINGS)) {
+      const line = lineOf(government, heading, "expected date of next election");
+      if (!line || /^(?:N\/?A|TBD|unknown|none)$/i.test(line) || (slot && chambers.find((each) => each.slot === slot)?.filled === "by appointment")) continue;
+      const alone = { ...government, ...Object.fromEntries(Object.keys(HEADINGS).filter((each) => each !== heading).map((each) => [each, { ...(government?.[each] as object), "expected date of next election": undefined }])) };
+      if (factbookVotes(alone, "expected date of next election", isOwnState).length + factbookQuotes(alone, isOwnState).length === 0) return `${heading}: ${line}`;
+    }
+  });
+});
+
+test("an expected vote is ahead, due, lapsed, quoted, or answered by a vote of its year or a new holder of the post", () => {
+  const YEAR = /\b20\d\d\b/g;
+  none("expected votes", ({ government, isOwnState, printed, elections: { ahead, passed, lapsed, held } }) =>
+    factbookVotes(government, "expected date of next election", isOwnState).find(({ office, date }) => ![...ahead, ...passed, ...lapsed].some((each) => each.office === office) && !held.some((each) => each.date.slice(0, 4) >= date.slice(0, 4)) && !(office === "executive" && printed.some(({ since }) => since !== null && since >= date)))?.name,
+  );
+  const open = (slug: string) => { const { elections } = places.find((place) => place.slug === slug)!; return unsettledInWords(elections); };
+  assert.match(open("greenland"), /expected the Parliament election in 2025, and no result is on record/);
+  assert.match(open("ukraine"), /not held because Ukraine has been under martial law/);
+  assert.match(open("eritrea"), /presidential election the CIA World Factbook says: “postponed indefinitely”/);
+  // Its own entry dates that vote December 28, 2025.
+  assert.equal(open("burma"), "");
+  none("quotes", ({ elections }) => unsettledInWords(elections).match(YEAR)?.find((year) => year > "2025"));
+});
+
+test("the result that opens the Elections section is the newest the source prints, or the page says which vote came after", () => {
+  none("results", ({ government, elections: { held } }) => {
+    const [vote] = presidentialVotes(government);
+    if (!vote) return false;
+    const shown = unreadVote(government)?.year ?? vote.year;
+    const printed = lineOf(government, "Executive branch", "most recent election date")?.match(/^\d{1,2} [A-Z][a-z]+ (\d{4})$/)?.[1];
+    return printed && Number(printed) > shown && !voteAfter(held, shown) ? `${shown}, dated ${printed}` : false;
+  });
+  const newest = (slug: string) => [unreadVote(PLACES[slug].government)?.year ?? null, presidentialVotes(PLACES[slug].government)[0].year];
+  assert.deepEqual(["argentina", "costa-rica", "peru", "taiwan", "kazakhstan", "cyprus", "venezuela"].map(newest), [[null, 2023], [null, 2022], [null, 2021], [null, 2024], [null, 2022], [2023, 2018], [2024, 2018]]);
 });
 
 test("a body whose members are all appointed has no election to come", () => {

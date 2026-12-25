@@ -7,7 +7,7 @@ import { SourceDot } from "@/components/SourceDot";
 import type { ComparedPlace } from "@/lib/compare/compared";
 import { CONTESTS, latestContests, type ContestKind, type StoredChamber } from "@/lib/compare/contests";
 import type { QualifiedElection } from "@/lib/db/queries-elections";
-import { monthOnly, remarkOn, votesInWords, votingDays, whenInWords, type CountryElections, type ElectionLine } from "@/lib/country/elections";
+import { monthOnly, remarkOn, unsettledInWords, votesInWords, votingDays, whenInWords, type CountryElections, type ElectionLine } from "@/lib/country/elections";
 import { DATE_PASSED_LABEL } from "@/lib/elections/date-status";
 import { borrowedTurnouts } from "@/lib/elections/turnout";
 import { formatPublicDate } from "@/lib/i18n/presentation";
@@ -110,6 +110,7 @@ export function CompareElections({ countries }: CompareElectionsProps) {
       unavailable: false as const,
       ahead: votingDays(outlook.ahead).slice(0, 2),
       passed: votingDays(outlook.passed),
+      unsettled: unsettledInWords(outlook),
       ...latestContests(
         rows.map((row) => (borrowed.has(row.election.id) ? { ...row, election: { ...row.election, turnoutPercent: null } } : row)),
         chambers ?? [],
@@ -133,11 +134,12 @@ export function CompareElections({ countries }: CompareElectionsProps) {
         captionHidden
         narrow="columns"
         rows={[
-          row("next", "Next election", ({ ahead }) =>
-            ahead.length > 0
-              ? ahead.map((day) => <VotingDay key={day[0].id} day={day} />)
-              : <span className="compare-absent">No date and no estimate.</span>,
-          ),
+          row("next", "Next election", ({ ahead, unsettled }) => (
+            <>
+              {ahead.length > 0 ? ahead.map((day) => <VotingDay key={day[0].id} day={day} />) : <span className="compare-absent">No date and no estimate.</span>}
+              {unsettled ? <span className="compare-aside"> {unsettled}</span> : null}
+            </>
+          )),
           ...(known.some(({ passed }) => passed.length > 0)
             ? [
                 row("passed", DATE_PASSED_LABEL, ({ passed }) =>

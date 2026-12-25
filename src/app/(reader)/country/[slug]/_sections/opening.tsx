@@ -8,7 +8,7 @@ import { SourceMark } from "@/components/sources/SourceMark";
 import { SourceLine } from "@/components/sources/SourceNotes";
 import { whoControls } from "@/lib/country/chamber-answer";
 import { datedWords, writtenDate } from "@/lib/country/dates";
-import { APPOINTED, nextElections, thenInWords, votesInWords, type ElectionLine } from "@/lib/country/elections";
+import { APPOINTED, nextElections, thenInWords, unsettledInWords, votesInWords, type CountryElections, type ElectionLine } from "@/lib/country/elections";
 import { lastChange, type Holder, type LeaderSource, type PostToday } from "@/lib/country/leaders";
 import type { SourceNote } from "@/lib/provenance/source-notes";
 import { NOTE_SOURCES, type Cite, type NoteKey, type PublisherKey } from "./notes";
@@ -35,9 +35,7 @@ export interface OpeningInput {
   partyList: string | null;
   /** What the Factbook says of a legislature Civica holds no seats for. */
   seatsInWords: string | null;
-  ahead: readonly ElectionLine[];
-  passed: readonly ElectionLine[];
-  held: readonly ElectionLine[];
+  elections: CountryElections;
 }
 
 function whoGoverns({ head, state, lapsed, authority }: OpeningInput, cite: Cite): Answer {
@@ -129,16 +127,26 @@ const STANDING: Readonly<Partial<Record<ElectionLine["state"], string>>> = {
   estimate: "The year is an estimate from the length of the term.",
 };
 
-function nextElection({ ahead, passed, held, allAppointed, chambers, legislature }: OpeningInput, cite: Cite): Answer {
+function nextElection({ elections: { ahead, passed, held, lapsed, quoted }, allAppointed, chambers, legislature }: OpeningInput, cite: Cite): Answer {
   const question = "Next election";
   const next = nextElections(ahead);
   const gone = passed.length > 0 ? <>{" "}{overdue(passed)}</> : null;
   if (next.length === 0) {
-    const body = legislature ?? chambers[0]?.name;
-    if (allAppointed) return { question, answer: null, absence: "No national election on record", detail: <>The {(body ?? "legislature").replace(/^the /i, "")} is appointed.{gone}<SourceMark notes={cite(...new Set<NoteKey>(["cia", ...electionNotes(passed)]))} /></> };
-    if (gone) return { question, answer: null, absence: "No later date on record", detail: <>{gone}<SourceMark notes={cite(...electionNotes(passed))} /></> };
     const latest = held.filter(({ how }) => how !== APPOINTED).slice(0, 1);
-    return { question, answer: null, absence: latest.length > 0 ? "No later date on record" : "No date on record", detail: latest.length > 0 ? <>The last one: {votesInWords(latest, true)}, {datedWords(latest[0])}.<SourceMark notes={cite(...electionNotes(latest))} /></> : undefined };
+    const unsettled = unsettledInWords({ lapsed, quoted });
+    const known = passed.length + latest.length + lapsed.length > 0;
+    const said = [
+      allAppointed ? `The ${(legislature ?? chambers[0]?.name ?? "legislature").replace(/^the /i, "")} is appointed.` : null,
+      passed.length > 0 ? overdue(passed) : latest.length > 0 ? `The last one on record: ${votesInWords(latest, true)}, ${datedWords(latest[0])}.` : null,
+      unsettled || null,
+    ].filter((sentence) => sentence !== null);
+    const sources = new Set<NoteKey>([...electionNotes(passed.length > 0 ? passed : latest), ...(allAppointed || unsettled ? (["cia"] as const) : [])]);
+    return {
+      question,
+      answer: null,
+      absence: known ? "No later date on record" : allAppointed ? "No national election on record" : "No date on record",
+      detail: said.length > 0 ? <>{said.join(" ")}<SourceMark notes={cite(...sources)} /></> : undefined,
+    };
   }
   const [lead] = next;
   const exact = next.filter(({ date }) => date === lead.date);
@@ -160,10 +168,12 @@ function nextElection({ ahead, passed, held, allAppointed, chambers, legislature
   };
 }
 
-/** Votes whose date has gone by without a result on record. */
+/** Votes whose date has gone by without a result on record. Of a year alone nobody can say that the day has passed. */
 export function overdue(passed: readonly ElectionLine[]): string {
-  const days = [...new Set(passed.map(({ date }) => date))].map((date) => passed.filter((each) => each.date === date));
-  return `Due already, with no result on record: ${days.map((lines) => `${votesInWords(lines, true)}, ${datedWords(lines[0])}`).join("; ")}.`;
+  const byDate = [...Map.groupBy(passed, datedWords)];
+  const gone = byDate.filter(([when]) => !/^\d{4}$/.test(when)).map(([when, lines]) => `${votesInWords(lines, true)}, ${when}`);
+  const inYear = byDate.filter(([when]) => /^\d{4}$/.test(when)).map(([year, lines]) => `Due in ${year}, with no result on record yet: ${votesInWords(lines, true)}.`);
+  return [...(gone.length > 0 ? [`Due already, with no result on record: ${gone.join("; ")}.`] : []), ...inYear].join(" ");
 }
 
 /** Who dated these elections. An estimate is Civica's own sum on a published election. */

@@ -119,6 +119,8 @@
     font-size: var(--text-22);
     letter-spacing: var(--track-sub);
     font-variant-numeric: tabular-nums;
+    /* The count beside it may take two lines. The year never does. */
+    white-space: nowrap;
   }
 
   /* ── Electoral systems ─────────────────────────────────────────────── */
