@@ -30,7 +30,7 @@ function words(government: unknown, term: string, heading: string, field?: strin
 /** Names beyond this many open on request. */
 const FIRST_NAMES = 8;
 
-export function governmentSection({ name, slug, government, reading, isOwnState, posts, cabinet, rosterDate, isRosterOld }: {
+export function governmentSection({ name, slug, government, reading, isOwnState, posts, cabinet, isRoster, rosterDate, isRosterOld }: {
   name: string;
   slug: string;
   government: unknown;
@@ -39,6 +39,8 @@ export function governmentSection({ name, slug, government, reading, isOwnState,
   isOwnState: boolean;
   posts: readonly { role: string; holder: Holder }[];
   cabinet: readonly CabinetPost[];
+  /** Some countries have their ministers from Wikidata and not from the roster. */
+  isRoster: boolean;
   rosterDate: string | null;
   isRosterOld: boolean;
 }, cite: Cite): ReactNode {
@@ -58,6 +60,9 @@ export function governmentSection({ name, slug, government, reading, isOwnState,
     ...words(government, "Courts below", "Judicial branch", "subordinate courts"),
   ];
   const constitution = [...words(government, "Constitution", "Constitution", "history"), ...words(government, "How it is changed", "Constitution", "amendment process")];
+  const note = fieldOf(government, "Executive branch", "note");
+  /** What a map of formal powers cannot show, such as where authority rests in practice. */
+  const remark = note && !/^the president is (?:both )?(?:the )?(?:chief|head) of state\b[^.;]*$/i.test(note) ? capital(note.replace(/\n/g, " ")) : null;
   const people = cabinet.map(({ person, role }) => ({ name: person, role }));
   /** Where the Factbook has no section on the place, the officeholders on record still are. */
   const named = inWords.length > 0 ? [] : posts.map(({ role, holder }) => ({ term: role, value: [holder.person, holder.post].filter(Boolean).join(", ") }));
@@ -83,7 +88,12 @@ export function governmentSection({ name, slug, government, reading, isOwnState,
           bodies={reading.bodies}
           powers={reading.powers}
           source={<SourceLine notes={cite("cia", "wikidata")} />}
-          notes={<p><a href="#government--executive-branch">The Factbook’s full text on the executive</a> is in the Almanac.</p>}
+          notes={
+            <>
+              {remark ? <p>The Factbook adds: {remark}</p> : null}
+              <p><a href="#government--executive-branch">Its full text on the executive</a> is in the Almanac.</p>
+            </>
+          }
         />
       ) : inWords.length > 0 ? (
         <FigureSection
@@ -107,7 +117,7 @@ export function governmentSection({ name, slug, government, reading, isOwnState,
               {isRosterOld ? " The list is more than a year old, so recent changes may be missing." : null}
             </p>
           }
-          source={<SourceLine notes={cite("roster")} />}
+          source={<SourceLine notes={cite(isRoster ? "roster" : "wikidata")} />}
         >
           <NameList people={people.slice(0, FIRST_NAMES)} />
           {people.length > FIRST_NAMES ? (

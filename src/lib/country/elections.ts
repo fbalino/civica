@@ -10,6 +10,8 @@ export interface ElectionLine {
   /** YYYY-MM-DD. For an estimate only the year means anything. */
   date: string;
   turnout: number | null;
+  /** The id of the source that dates it. For an estimate, of the election it was worked out from. */
+  source: string | null;
   state: "held" | "dated" | "passed" | "estimate";
 }
 
@@ -36,6 +38,7 @@ export function electionLines(rows: readonly Row[], place: string, today: string
     name: electionName(row.election, place),
     date: String(row.election.electionDate).slice(0, 10),
     turnout: row.election.turnoutPercent == null ? null : Number(row.election.turnoutPercent),
+    source: row.audit.evidence?.sourceId ?? null,
     state,
   });
   const split = splitByElectionDate(later, ({ election, audit }) => ({ electionDate: election.electionDate, temporalClass: audit.temporalClass }), today);

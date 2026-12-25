@@ -36,7 +36,10 @@ const newestFirst = (a: Holder, b: Holder) => (b.since ?? "").localeCompare(a.si
 type Post = "head_of_government" | "head_of_state";
 
 const inPost = (rows: readonly LeaderRow[], post: Post, isCurrent: boolean): Holder[] =>
-  rows.filter((row) => row.officeType === post && row.isCurrent === isCurrent).map(holderOf).sort(newestFirst);
+  rows
+    // "Swiss Federal Council" is a body and not a person in office.
+    .filter((row) => row.officeType === post && row.isCurrent === isCurrent && !/\b(?:Council|Cabinet|Government|Committee)\b/.test(row.personName))
+    .map(holderOf).sort(newestFirst);
 
 const GENERIC = new Set(["the", "and", "bin", "ibn", "van", "von", "der", "den", "del", "dos", "iii", "president", "prime", "minister", "premier", "chancellor", "king", "queen", "prince", "crown", "monarch", "pope", "emir", "amir", "sultan", "sir", "general", "acting", "interim"]);
 const tokens = (name: string) =>
@@ -44,6 +47,9 @@ const tokens = (name: string) =>
     .normalize("NFD")
     .replace(/\p{M}/gu, "")
     .toLowerCase()
+    // "Abd al-Fattah", "Abdel Fattah" and "Abdelfattah" are one name.
+    .replace(/\babd(?:[- ]?[aeu]l)?[- ]+(?:al[- ])?(?=[a-z])/g, "abd")
+    .replace(/\babd[aeu]l(?=[a-z])/g, "abd")
     .split(/[^a-z]+/)
     .filter((word) => word.length >= 3 && !GENERIC.has(word));
 
@@ -67,12 +73,19 @@ const DAY = 86_400_000;
 /** An older record is not the one before: others are missing between the two. In years. */
 const LONGEST_STAY = 12;
 
+const REGNAL = / [IVX]+$/;
+/** Posts several people hold together: each source names whichever it likes. */
+const SHARED_POST = /^(?:co-|captains|chairperson of the presidency)/i;
+
 /** Whether two sources mean the same person. When it cannot be told, they are taken to, and nothing is claimed. */
 export function samePerson(a: Pick<Holder, "person" | "since">, b: Pick<Holder, "person" | "since">): boolean {
   const [own, other] = [tokens(a.person), tokens(b.person)];
   if (own.length === 0 || other.length === 0) return true;
+  // A father's name inside a name is another person's: only the first name can tell the two apart.
+  if (/\b(?:bin|ibn)\b/i.test(a.person) && /\b(?:bin|ibn)\b/i.test(b.person)) return alike(own[0], other[0]);
   const shared = own.filter((word) => other.some((each) => alike(word, each)));
-  if (shared.length === 0) return false;
+  // A regnal name and a personal one have nothing in common, and may be one person's.
+  if (shared.length === 0) return REGNAL.test(a.person) !== REGNAL.test(b.person);
   if (shared.length === own.length || shared.length >= other.length) return true;
   if (a.since?.length !== 10 || b.since?.length !== 10) return true;
   return Math.abs(Date.parse(a.since) - Date.parse(b.since)) <= 120 * DAY;
@@ -80,41 +93,44 @@ export function samePerson(a: Pick<Holder, "person" | "since">, b: Pick<Holder, 
 
 export type LeaderSource = "wikidata" | "cia";
 
-/** Who holds a post, and what the other source says when it names someone else. */
+/** Who holds a post, and who else is said to. */
 export interface PostToday {
   holder: Holder;
   source: LeaderSource;
   /** Where the first day comes from: the Factbook dates some records that Wikidata leaves undated. */
   datedBy: LeaderSource;
-  /** The other source's holder. Null when both agree, or when only one covers the time. */
+  /** Another person, named by the other source for the same time. Neither is chosen: the page shows both. */
   other: { holder: Holder; source: LeaderSource } | null;
-  /** Two names with the same first day: neither record is newer, so neither is chosen. */
-  tied: boolean;
   /** The last person recorded in the post before, only where the record has one. */
   before: Holder | null;
 }
 
 /**
- * Wikidata's current holder against the one in the Factbook's archived
- * edition. Where they name two people, the one who took office later is shown
- * and the other is named beside it.
+ * Wikidata's current holder beside the one in the Factbook's archived edition.
+ * No rule says which of the two is right about a person in office, so where
+ * they name two people both stand. A record that starts after the edition was
+ * archived is newer, and contradicts nothing.
  */
 export function postToday(rows: readonly LeaderRow[], post: Post, factbook: FactbookPost | null, edition: string): PostToday | null {
   const [record] = inPost(rows, post, true);
   const printed: Holder | null = factbook && { person: factbook.person, post: factbook.title, party: null, since: factbook.since };
-  if (!record) return printed && { holder: printed, source: "cia", datedBy: "cia", other: null, tied: false, before: null };
-  const before = inPost(rows, post, false).find(({ person, since }) => person !== record.person && since !== null && record.since !== null && since < record.since && Number(record.since.slice(0, 4)) - Number(since.slice(0, 4)) <= LONGEST_STAY) ?? null;
-  const own = { holder: record, source: "wikidata" as const, datedBy: "wikidata" as const };
-  if (!printed || samePerson(record, printed)) {
-    const dated = record.since === null && printed?.since ? { ...record, since: printed.since } : record;
-    return { ...own, holder: dated, datedBy: dated === record ? "wikidata" : "cia", other: null, tied: false, before };
+  if (!record) return printed && { holder: printed, source: "cia", datedBy: "cia", other: null, before: null };
+  const before = inPost(rows, post, false).find(({ person, since, post: title }) => person !== record.person && title === record.post && since !== null && record.since !== null && since < record.since && Number(record.since.slice(0, 4)) - Number(since.slice(0, 4)) <= LONGEST_STAY) ?? null;
+  if (printed && !SHARED_POST.test(printed.post) && !samePerson(record, printed) && !(record.since !== null && record.since >= edition)) {
+    return { holder: record, source: "wikidata", datedBy: "wikidata", other: { holder: printed, source: "cia" }, before: null };
   }
-  // A record that starts after the Factbook was archived is newer, not in disagreement.
-  if (record.since !== null && record.since > edition) return { ...own, other: null, tied: false, before };
-  const theirs = { holder: printed, source: "cia" as const, datedBy: "cia" as const };
-  if (record.since !== null && printed.since === record.since) return { ...own, other: theirs, tied: true, before: null };
-  const factbookIsLater = printed.since !== null && (record.since === null || printed.since > record.since);
-  return factbookIsLater ? { ...theirs, other: own, tied: false, before: null } : { ...own, other: theirs, tied: false, before };
+  const dated = record.since === null && printed?.since && !SHARED_POST.test(printed.post) ? printed.since : null;
+  return { holder: dated ? { ...record, since: dated } : record, source: "wikidata", datedBy: dated ? "cia" : "wikidata", other: null, before };
+}
+
+/**
+ * The later of the two highest posts to change hands. Null unless every post
+ * on record has one holder and a date: with one missing, the later cannot be told.
+ */
+export function lastChange(posts: readonly (PostToday | null)[]): PostToday | null {
+  const known = posts.filter((post) => post !== null);
+  if (known.length === 0 || known.some(({ holder, other }) => other !== null || holder.since === null)) return null;
+  return known.reduce((latest, post) => (post.holder.since! > latest.holder.since! ? post : latest));
 }
 
 export interface CabinetPost {

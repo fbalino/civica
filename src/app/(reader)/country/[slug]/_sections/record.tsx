@@ -33,13 +33,15 @@ const FIGURES = [
 export const RECORD_FACT_KEYS: readonly string[] = FIGURES.map(([key]) => key);
 
 const sentenceCase = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
-export function recordSection({ name, iso2, officialNames, status, government, sentence, facts, panels, compared, method, pictures }: {
+export function recordSection({ name, iso2, officialNames, status, government, sentence, people, facts, panels, compared, method, pictures }: {
   name: string;
   iso2: string | null;
   officialNames: readonly { value: string; languageTag: string }[];
   status: JurisdictionStatusPresentation;
   government: unknown;
   sentence: string;
+  /** The population as the sentence prints it. It is a reconciled figure, so it opens its sources. */
+  people: string | null;
   facts: Readonly<Record<string, ResolverOutput>>;
   panels: ReadonlyMap<string, FactSourcePanel>;
   /** Facts with a full comparison further down. */
@@ -93,7 +95,18 @@ export function recordSection({ name, iso2, officialNames, status, government, s
   ];
   return (
     <section className="country-record" aria-label={`${name} in brief`}>
-      <p className="country-record__lead">{sentence}{cited}</p>
+      <p className="country-record__lead">
+        {people && facts.population_total?.canonical ? (
+          <>
+            {sentence.slice(0, sentence.indexOf(people))}
+            <SourceCard source={factSourceRefOf(facts.population_total, "population_total")} label="Population" value={people} href={compared.has("population_total") ? `#${comparisonId("population_total")}` : undefined} />
+            {sentence.slice(sentence.indexOf(people) + people.length)}
+          </>
+        ) : (
+          sentence
+        )}
+        {cited}
+      </p>
       <DefinitionRows columns={2} rows={rows} />
       <div className="country-record__method">
         <SourceLine notes={cite("cia", ...(figures.length > 0 && [...compared].some((key) => RECORD_FACT_KEYS.includes(key) && panels.get(key)?.comparison.differs) ? (["gap"] as const) : []))} />

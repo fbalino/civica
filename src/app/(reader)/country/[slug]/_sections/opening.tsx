@@ -9,11 +9,11 @@ import { chamberColors } from "@/components/charts/power/chamber";
 import { chamberAnswer } from "@/lib/country/chamber-answer";
 import { NO_PARTY_SEATS } from "@/lib/country/chambers";
 import { nextElections, type ElectionLine } from "@/lib/country/elections";
-import type { Holder, LeaderSource, PostToday } from "@/lib/country/leaders";
+import { lastChange, type Holder, type LeaderSource, type PostToday } from "@/lib/country/leaders";
 import { joinWords } from "@/lib/charts";
 import { formatPublicDate } from "@/lib/i18n/presentation";
 import type { SourceNote } from "@/lib/provenance/source-notes";
-import type { Cite, PublisherKey } from "./notes";
+import { NOTE_SOURCES, type Cite, type NoteKey, type PublisherKey } from "./notes";
 
 /** "March 1, 2025", or as much of it as the source gives. */
 export function writtenDate(date: string): string {
@@ -22,7 +22,7 @@ export function writtenDate(date: string): string {
   return formatPublicDate(date, "long");
 }
 
-const NAMES: Readonly<Record<LeaderSource, string>> = { wikidata: "Wikidata", cia: "The CIA World Factbook" };
+const NAMES: Readonly<Record<LeaderSource, string>> = { wikidata: "Wikidata", cia: "the CIA World Factbook" };
 const named = ({ holder, source }: NonNullable<PostToday["other"]>) =>
   `${NAMES[source]} names ${holder.person}${holder.post ? `, ${holder.post}` : ""}${holder.since ? `, since ${writtenDate(holder.since)}` : ""}`;
 
@@ -47,16 +47,18 @@ function whoGoverns({ head, state }: OpeningInput, cite: Cite): Answer {
   const question = "Who governs";
   const post = head ?? state;
   if (!post) return { question, answer: null, absence: "No government on record" };
-  const { holder, source, other, tied } = post;
-  const marks = <SourceMark notes={cite(...sourcesOf(post))} />;
-  const second = state && state !== post && state.holder.person !== holder.person ? state : null;
+  const same = (a: PostToday, b: PostToday) => a.holder.person === b.holder.person;
   // Which of two posts has the power is not for this page to say, so both stand at one size.
-  const also = second
-    ? { answer: second.holder.person, detail: <>{inOffice(second, "Head of state")}{second.other ? ` ${named(second.other)}.${second.tied ? "" : ` ${whyShown(second)}`}` : null}<SourceMark notes={cite(...sourcesOf(second))} /></> }
-    : undefined;
-  if (tied && other) return { question, answer: "Sources differ", detail: <>{named({ holder, source })}. {named(other)}. Neither is the newer record.{marks}</>, also };
+  const second = head && state && !(same(head, state) && !head.other && !state.other) ? state : null;
   const role = !head ? "Head of state" : second || !state ? "Head of government" : "Head of state and head of government";
-  return { question, answer: holder.person, detail: <>{inOffice(post, role)}{other ? ` ${named(other)}. ${whyShown(post)}` : null}{marks}</>, also };
+  return { question, ...told(post, role, cite), also: second ? told(second, "Head of state", cite) : undefined };
+}
+
+/** One post: its holder, or both people the sources name for it. */
+function told(post: PostToday, role: string, cite: Cite): { answer: string; detail: ReactNode } {
+  const marks = <SourceMark notes={cite(...sourcesOf(post))} />;
+  if (post.other) return { answer: "Sources differ", detail: <>{role}: {named(post)}; {named(post.other)}.{marks}</> };
+  return { answer: post.holder.person, detail: <>{inOffice(post, role)}{marks}</> };
 }
 
 /** "Prime Minister, Labour Party. Head of government since July 20, 2026." */
@@ -65,25 +67,20 @@ function inOffice({ holder: { post, party, since } }: PostToday, role: string): 
   return `${title ? `${title}. ` : ""}${role}${since ? ` since ${writtenDate(since)}` : ""}.`;
 }
 
-/** Why this name and not the other one. */
-const whyShown = ({ holder, other }: PostToday) => (holder.since && other?.holder.since ? "The later start is shown." : "The dated record is shown.");
-
 const sourcesOf = ({ source, datedBy, other }: PostToday): LeaderSource[] => [...new Set([source, datedBy, ...(other ? [other.source] : [])])];
 
 function lastTransfer({ head, state }: OpeningInput, cite: Cite): Answer {
   const question = "Last transfer of power";
-  const post = head ?? state;
-  const since = post?.holder.since;
-  if (!post || post.tied || !since) return { question, answer: null, absence: post?.tied ? "Sources differ on the holder" : "No date on record" };
+  const post = lastChange([head, state]);
+  if (!post) return { question, answer: null, absence: head?.other || state?.other ? "Sources differ on who holds office" : "No date on record" };
   const { holder, before, datedBy } = post;
-  const office = holder.post ? ` became ${holder.post}` : " took office";
   return {
     question,
-    answer: writtenDate(since),
+    answer: writtenDate(holder.since!),
     detail: (
       <>
         {holder.person}
-        {office}.{before ? <> {recordBefore(before)}</> : null}
+        {holder.post ? ` became ${holder.post}` : " took office"}.{head && state && head.holder.person !== state.holder.person ? " Of the two highest posts, it was the last to change hands." : null}{before ? <> {recordBefore(before)}</> : null}
         <SourceMark notes={cite(datedBy)} />
       </>
     ),
@@ -127,10 +124,11 @@ function nextElection({ ahead, passed, expects }: OpeningInput, cite: Cite): Ans
   const factbook = expects ? <> For the {expects.office} the Factbook gives {expects.when}.</> : null;
   const gone = passed.length > 0 ? ` ${joinWords(passed.map(({ name, date }) => `${name}, ${writtenDate(date)}`))}: the date has passed and no result is on record yet.` : "";
   if (next.length === 0) {
-    if (!expects) return { question, answer: null, absence: "No date on record", detail: gone ? <>{gone}<SourceMark notes={cite("wikidata")} /></> : undefined };
+    if (!expects) return { question, answer: null, absence: "No date on record", detail: gone ? <>{gone}<SourceMark notes={cite(...electionNotes(passed))} /></> : undefined };
     return { question, answer: expects.when, detail: <>The CIA World Factbook expects it for the {expects.office}. No other source on record gives a date.{gone}<SourceMark notes={cite("cia")} /></> };
   }
   const estimate = next[0].state === "estimate";
+  const keys = electionNotes(next);
   const names = joinWords([...new Set(next.map(({ name }) => name))]);
   return {
     question,
@@ -140,11 +138,16 @@ function nextElection({ ahead, passed, expects }: OpeningInput, cite: Cite): Ans
         {names}. {estimate ? "The year is an estimate from the length of the term." : "The date is on record and may still change."}
         {factbook}
         {gone}
-        <SourceMark notes={cite(estimate ? "ipu" : "wikidata", ...(expects ? (["cia"] as const) : []))} />
+        <SourceMark notes={cite(...keys, ...(expects ? (["cia"] as const) : []))} />
       </>
     ),
   };
 }
+
+/** Who dated these elections. An estimate is Civica's own sum on a published election. */
+export const electionNotes = (lines: readonly ElectionLine[]): NoteKey[] => [
+  ...new Set(lines.flatMap(({ source, state }): NoteKey[] => [...(source === NOTE_SOURCES.ipu ? (["ipu"] as const) : source === NOTE_SOURCES.wikidata ? (["wikidata"] as const) : []), ...(state === "estimate" ? (["term"] as const) : [])])),
+];
 
 /** The four answers, always in the same places. */
 export function openingAnswers(input: OpeningInput, cite: Cite): ReactNode {
@@ -155,6 +158,6 @@ export function openingAnswers(input: OpeningInput, cite: Cite): ReactNode {
 /** The publishers the four answers named, once each. */
 function publishersOf(cite: Cite, { head, state, chambers, seatSources, ahead, expects, seatsInWords }: OpeningInput): SourceNote[] {
   const post = head ?? state;
-  const keys: (PublisherKey | null | undefined)[] = [...(post ? sourcesOf(post) : []), ...(state ? sourcesOf(state) : []), ...(chambers.length > 0 ? seatSources : seatsInWords ? (["cia"] as const) : []), ahead.length > 0 ? (nextElections(ahead)[0].state === "estimate" ? "ipu" : "wikidata") : null, expects ? "cia" : null];
+  const keys: (PublisherKey | null | undefined)[] = [...(post ? sourcesOf(post) : []), ...(state ? sourcesOf(state) : []), ...(chambers.length > 0 ? seatSources : seatsInWords ? (["cia"] as const) : []), ...electionNotes(nextElections(ahead)).filter((key) => key === "ipu" || key === "wikidata"), expects ? "cia" : null];
   return cite(...new Set(keys.filter((key) => key != null)));
 }

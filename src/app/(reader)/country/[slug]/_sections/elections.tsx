@@ -14,7 +14,7 @@ import { partyIdOf } from "@/lib/country/chambers";
 import type { ElectionLine } from "@/lib/country/elections";
 import type { CandidateShare, PresidentialVote } from "@/lib/country/factbook-government";
 import type { Cite } from "./notes";
-import { writtenDate } from "./opening";
+import { electionNotes, writtenDate } from "./opening";
 
 const percent = (share: number) => formatChartValue(share, { digits: 1, unit: "%" });
 const largest = (shares: readonly CandidateShare[]) => shares.filter(({ remainder }) => !remainder).reduce((best, each) => (each.share > best.share ? each : best));
@@ -124,7 +124,7 @@ export function electionsSection({ name, chambers, votes, dates, held, passed, a
         <FigureSection
           title="Dates on record"
           notes={<p>An estimate gives a year, never a day. No date here is an official timetable.</p>}
-          source={<SourceLine notes={cite("ipu", "wikidata", ...(lines.some(({ turnout }) => turnout !== null) ? (["idea"] as const) : []))} />}
+          source={<SourceLine notes={cite(...electionNotes(lines), ...(lines.some(({ turnout }) => turnout !== null) ? (["idea"] as const) : []))} />}
         >
           <DataTable
             caption={`Elections, ${name}`}

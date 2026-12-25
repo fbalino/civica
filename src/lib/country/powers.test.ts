@@ -73,6 +73,7 @@ test("an electoral college has its own box, with the people the source puts in i
 
 test("seats filled in several ways are counted, not rounded up to an elected chamber", () => {
   assert.ok(lines(republic({ seats: "22 (15 directly elected; 7 appointed)" })).includes("voters elects legislature 15 of 22 seats"));
+  assert.match(governmentFinding(readGovernment(republic({ seats: "22 (15 directly elected; 7 appointed)" }))), /^Voters elect the president and part of the National Assembly,/);
   const appointed = republic({ seats: "81 (all appointed)" });
   assert.equal(lines(appointed).some((line) => line.endsWith(" legislature")), false);
   assert.equal(origin(appointed, "legislature"), "All members are appointed");
@@ -82,4 +83,14 @@ test("a hereditary monarchy and a missing section claim nothing more", () => {
   const monarchy = { "Executive branch": { "chief of state": text("King LEO III (since 1 May 2001)"), "head of government": text("Prime Minister Ana SAMPLE (since 2 April 2025)"), "election/appointment process": text("the monarchy is hereditary") } };
   assert.deepEqual([origin(monarchy, "chief"), origin(monarchy, "head"), lines(monarchy)], ["Hereditary", "The source does not say how it is filled", []]);
   assert.deepEqual(readGovernment(undefined), { bodies: [], powers: [], read: [], unread: [] });
+});
+
+test("a parliament with one elected chamber is not called elected", () => {
+  const government = {
+    ...republic({ process: "the monarchy is hereditary" }),
+    "Legislative branch": { "legislature name": text("Parliament") },
+    "Legislative branch - lower chamber": { "chamber name": text("House of Commons"), "number of seats": text("650 (all directly elected)") },
+    "Legislative branch - upper chamber": { "chamber name": text("House of Lords"), "number of seats": text("800 (all appointed)") },
+  };
+  assert.equal(governmentFinding(readGovernment(government)), "Voters elect the House of Commons");
 });

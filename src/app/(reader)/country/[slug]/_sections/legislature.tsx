@@ -31,18 +31,20 @@ function titleOf({ headline, detail, seats, split }: ChamberAnswer, only: string
   if (split && seats.length > 0) return joinWords(seats.map(({ party, name }) => `${party} ${leads(party)} the ${name.replace(/^the /i, "")}`));
   if (seats.length === 0) return where;
   const rest = detail.slice(0, -1);
-  if (rest.startsWith("A majority")) return `${where}${rest.slice("A majority".length)}`;
+  if (/ a majority$/.test(headline)) return `${where}${rest.slice("A majority".length)}`;
   return `${where}: ${rest.charAt(0).toLowerCase()}${rest.slice(1)}`;
 }
 
 /** One chamber in the Factbook's figures: "31 seats, all directly elected". */
 export const chamberInWords = ({ seats, filled, mix }: FactbookChamber) => `${seats.toLocaleString("en-US")} seats${filled ? `, ${FILLED[filled]}` : mix ? `, ${mix}` : ""}`;
 
-export function legislatureSection({ name, slug, chambers, seatSources, partyList, factbook, facts }: {
+export function legislatureSection({ name, slug, chambers, seatSources, unnamed, partyList, factbook, facts }: {
   name: string;
   slug: string;
   chambers: readonly Chamber[];
   seatSources: readonly ("ipu" | "wikidata")[];
+  /** Chambers with party seats of no recorded publisher. */
+  unnamed: readonly string[];
   partyList: string | null;
   factbook: readonly FactbookChamber[];
   facts: LegislatureKeyFacts | null;
@@ -89,7 +91,14 @@ export function legislatureSection({ name, slug, chambers, seatSources, partyLis
         description={about}
         chambers={upper ? [lower, upper] : [lower]}
         source={<SourceLine notes={cite(...seatSources, ...(facts?.turnoutPercent != null ? (["idea"] as const) : []), "cia", "majority")} />}
-        notes={shown.length < chambers.length ? listed : seatSources.length > 0 ? undefined : <p>The record does not name the publisher of these party seats.</p>}
+        notes={
+          unnamed.length > 0 || (listed && shown.length < chambers.length) ? (
+            <>
+              {unnamed.length > 0 ? <p>The record does not name the publisher of the party seats{chambers.length > 1 ? ` in the ${joinWords(unnamed.map((chamber) => chamber.replace(/^the /i, "")))}` : ""}.</p> : null}
+              {shown.length < chambers.length ? listed : null}
+            </>
+          ) : undefined
+        }
       />
     </CountrySection>
   );

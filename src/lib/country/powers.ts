@@ -346,10 +346,16 @@ export function governmentFinding({ bodies, powers }: Pick<GovernmentReading, "b
     const generic = ["chief", "head", "governor"].includes(id) || body.name === "Cabinet";
     return `the ${generic ? body.name.toLowerCase() : body.name.replace(/^the /i, "")}`;
   };
-  const elects = powers.filter(({ by, verb }) => by === "voters" && verb === "elects").map(({ body }) => body);
+  const elects = powers.filter(({ by, verb }) => by === "voters" && verb === "elects").sort((a) => (a.body === "legislature" ? 1 : -1));
+  /** Of a parliament, no more than the part voters elect. */
+  const elected = ({ body, how = "" }: GovernmentPower) => {
+    if (body !== "legislature" || /^(?:both chambers )?directly$/.test(how)) return name(body);
+    const chamber = how.match(/^the (.+) directly$/)?.[1];
+    return chamber && !/ seats/.test(how) ? `the ${chamber}` : `part of ${name(body)}`;
+  };
   const head = powers.find(({ body, verb, by }) => body === "head" && by !== "voters" && verb !== "advises on");
   const parts = [
-    elects.length > 0 ? `voters elect ${[...elects].sort((a) => (a === "legislature" ? 1 : -1)).map(name).join(" and ")}` : null,
+    elects.length > 0 ? `voters elect ${elects.map(elected).join(" and ")}` : null,
     head ? `${name(head.by)} ${head.verb} ${name("head")}` : null,
   ].filter((part) => part !== null);
   if (parts.length > 0) return `${sentence(parts.join(", and "))}`;
