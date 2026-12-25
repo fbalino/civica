@@ -1,7 +1,8 @@
 @layer features {
   .figure-section {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+    /* The same line as a kit figure that stands `beside` its words. */
+    grid-template-columns: calc(25% - var(--s-8)) minmax(0, 1fr);
     gap: var(--s-6) var(--s-8);
     padding-block: var(--s-6) var(--s-10);
     border-top: var(--hair) solid var(--rule-hair);
@@ -52,6 +53,17 @@
     color: var(--ink-3);
     font-size: var(--text-13);
     line-height: var(--lead-small);
+  }
+
+  .figure-section__source > .source-line {
+    margin-top: 0;
+  }
+
+  /* A list of rows already ends in a line. */
+  .figure-section__figure > :is(.definition-rows, .disclosure--row) + .figure-section__source {
+    margin-top: calc(-1 * var(--s-3));
+    padding-top: 0;
+    border-top: 0;
   }
 
   .figure-section[data-wide] {

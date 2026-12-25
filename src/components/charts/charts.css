@@ -97,6 +97,15 @@
     text-wrap: pretty;
   }
 
+  .chart-figure .chart-figure__description > p {
+    margin: 0;
+    font-size: inherit;
+  }
+
+  .chart-figure .chart-figure__description > p + p {
+    margin-top: var(--s-2);
+  }
+
   /* The words to the left, as in FigureSection; everything drawn to the right. */
   @media (min-width: 1201px) {
     .chart-figure[data-beside] {
@@ -115,6 +124,10 @@
 
     .chart-figure[data-beside] > .chart-figure__title {
       font-size: var(--text-22);
+    }
+
+    .chart-figure[data-beside] > .chart-figure__description {
+      margin-top: var(--s-3);
     }
 
     .chart-figure[data-beside] > .chart-figure__description + * {
