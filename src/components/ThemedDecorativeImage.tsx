@@ -36,15 +36,3 @@ export function ThemedDecorativeImage({
     />
   );
 }
-
-export function themedDecorativeImageStyle(
-  src: string,
-  darkSrc: string | null | undefined,
-  style?: CSSProperties,
-): ThemeImageStyle {
-  return {
-    ...style,
-    "--civica-themed-image-light": cssImageUrl(src),
-    "--civica-themed-image-dark": cssImageUrl(darkSrc ?? src),
-  };
-}

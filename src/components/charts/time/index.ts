@@ -5,12 +5,11 @@
 import "@/components/charts";
 import "./time.css";
 
-export { ChangeDumbbell, ChangeSlope, type ChangeFigureProps } from "./Change";
-export type { ChangeItem } from "./differences";
-export { EventSteps, type EventStepsProps } from "./EventSteps";
-export { EventTrajectories, type EventTrajectoriesProps, type TrajectorySample } from "./EventTrajectories";
-export { IndicatorPanels, type IndicatorPanel, type IndicatorPanelsProps, type PanelCountry } from "./IndicatorPanels";
-export { Sparkline, type SparklineProps } from "./Sparkline";
-export { TenureOverview, TenureTimeline, type TenureProps } from "./Tenure";
-export { timeInOffice, type OfficeHolder } from "./holders";
+export { ChangeDumbbell, ChangeSlope } from "./Change";
+export { EventSteps } from "./EventSteps";
+export { EventTrajectories } from "./EventTrajectories";
+export { IndicatorPanels, type IndicatorPanel } from "./IndicatorPanels";
+export { Sparkline } from "./Sparkline";
+export { TenureOverview, TenureTimeline } from "./Tenure";
+export { timeInOffice } from "./holders";
 export type { YearValue } from "./years";

@@ -346,7 +346,7 @@ test("project-memory Atlas redirect guard rejects /factbook and accepts /country
 
 test("design documents may only name tokens, classes, and components that exist", () => {
   const defined = {
-    tokens: new Set(["--s-half", "--ink-1"]),
+    tokens: new Set(["--space-1", "--color-accent"]),
     classes: new Set(["btn", "btn--primary", "btn--text"]),
     components: new Set(["PageHero"]),
   };

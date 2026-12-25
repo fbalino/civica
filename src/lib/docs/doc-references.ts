@@ -271,7 +271,7 @@ export function extractRepoFilePointers(text: string): string[] {
 
 /** What a design document names, or what the code defines. */
 export interface DesignNames {
-  /** `--s-2`; a trailing `*` names a family. */
+  /** `--space-3`; a trailing `*` names a family. */
   tokens: Set<string>;
   /** `btn--primary`, without the dot. */
   classes: Set<string>;

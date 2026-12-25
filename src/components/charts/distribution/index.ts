@@ -6,14 +6,12 @@
 import "@/components/charts";
 import "./distribution.css";
 
-export { AreaCompare, type AreaCompareProps, type AreaRow } from "./AreaCompare";
-export { BarCell, BarList, type BarListProps, type BarRow } from "./BarList";
-export { Beeswarm, type BeeswarmProps } from "./Beeswarm";
-export type { NativeScale } from "./figure";
-export { IntervalRows, MeasureRows, type Estimate, type IntervalRowsProps, type Measure, type MeasureRowsProps } from "./IntervalRows";
-export { exclusionText, partyPositions, type PartyPosition } from "./party-positions";
-export { PartyScatter, type PartyAxis, type PartyScatterProps } from "./PartyScatter";
-export { ScreeChart, type PrincipalComponent, type ScreeChartProps } from "./ScreeChart";
-export { StripDistribution, type Strip, type StripDistributionProps } from "./StripDistribution";
-export type { CountryValue } from "./summary";
-export { WeightsBar, type Weight, type WeightsBarProps } from "./WeightsBar";
+export { AreaCompare } from "./AreaCompare";
+export { BarCell, BarList } from "./BarList";
+export { Beeswarm } from "./Beeswarm";
+export { IntervalRows, MeasureRows, type Measure } from "./IntervalRows";
+export { partyPositions, type PartyPosition } from "./party-positions";
+export { PartyScatter } from "./PartyScatter";
+export { ScreeChart } from "./ScreeChart";
+export { StripDistribution } from "./StripDistribution";
+export { WeightsBar } from "./WeightsBar";
