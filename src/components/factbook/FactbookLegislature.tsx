@@ -91,7 +91,7 @@ export async function FactbookLegislature({
     });
   } else if (facts?.lastElectionYear) {
     rows.push({ term: "Last election", value: <>{facts.lastElectionYear} {dot(context?.electionEvidence)}</>, note: facts.lastElectionName ?? undefined });
-    rows.push({ term: "Next election", value: "Not on record", note: "no source gives a date or the length of a term" });
+    rows.push({ term: "Next election", value: "Not on record", note: "no qualified source date or term-length projection" });
   }
   if (facts?.lastElectionResultsStatus && !appointed) {
     rows.push({
