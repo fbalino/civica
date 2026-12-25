@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Banner } from "@/components/editorial/Banner";
 import { EditorialPage } from "@/components/editorial/EditorialPage";
 import { BetaChip } from "@/components/editorial/BetaChip";
 import { MethodologyLayout } from "@/components/editorial/MethodologyLayout";
@@ -443,14 +444,14 @@ export default async function BacktestReportPage() {
         production ensemble is accurate.
       </p>
 
-      <div className="editorial-warning">
+      <Banner variant="warn">
         <strong>These are not current-runtime validation results.</strong>{" "}
         The displayed run predates the cross-vendor production ensemble and
         used an earlier single-model architecture. The scenarios are
         hand-curated rather than a representative, independently labelled
         sample. Their pass/partial/fail labels therefore do not establish
         accuracy, expert consensus, or readiness to graduate from Beta.
-      </div>
+      </Banner>
 
       <Reveal as="section" className="editorial-section" id="summary" amount={0.3}>
         <h2>Archived diagnostic summary</h2>

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { Banner } from "@/components/editorial/Banner";
 import { EditorialPage } from "@/components/editorial/EditorialPage";
 import { SmartBreadcrumbs } from "@/components/editorial/SmartBreadcrumbs";
 import { BetaChip } from "@/components/editorial/BetaChip";
@@ -102,7 +103,7 @@ export default async function PublicDisputesPage({
         redacted on this surface.
       </p>
 
-      <div className="editorial-warning">
+      <Banner variant="warn">
         These disputes are part of the reconciliation methodology under
         active revision. The resolver, source allowlist, and
         material-error thresholds may change in future methodology
@@ -112,7 +113,7 @@ export default async function PublicDisputesPage({
           full reconciliation methodology
         </Link>{" "}
         for context.
-      </div>
+      </Banner>
 
       <DisputesFilterClient
         groups={groups}

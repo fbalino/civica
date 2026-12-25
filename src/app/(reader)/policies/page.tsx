@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Banner } from "@/components/editorial/Banner";
 import { EditorialPage } from "@/components/editorial/EditorialPage";
 import { MethodologyLayout } from "@/components/editorial/MethodologyLayout";
 import { CiteAccordion } from "@/components/cite/CiteAccordion";
@@ -58,7 +59,7 @@ export default function PoliciesPage() {
           <span>Pulse taxonomy {pulse.taxonomy.version}</span>
         </div>
 
-        <div className="editorial-warning">
+        <Banner variant="warn">
           <strong>Pre-launch, single-maintainer project.</strong> The response
           targets on this page are best-effort, calendar-day targets for a
           single-maintainer research project, not a staffed service-level
@@ -67,7 +68,7 @@ export default function PoliciesPage() {
           the current site-wide notification surface; artifact-specific
           release notes are additional channels only where they exist. See{" "}
           <Link href="#notification">Notification</Link> below.
-        </div>
+        </Banner>
 
         <Reveal as="section" className="editorial-section" amount={0.15}>
           <MarkdownContent

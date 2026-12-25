@@ -346,32 +346,6 @@
    <Chip>. The former .editorial-beta-tag class (and its three siblings in
    civica-index.css / factbook.css) was removed when all call sites migrated. */
 
-/* ── Warning callout (used for Beta disclosures, methodology
- *    caveats, etc. — companion to <Banner variant="warn">) ──────── */
-
-.editorial-warning {
-  background: color-mix(
-    in oklab,
-    var(--color-status-warning) 10%,
-    var(--color-surface-primary) 90%
-  );
-  border: 1px solid var(--color-status-warning);
-  border-radius: var(--radius-md);
-  padding: 14px 18px; /* 14px/18px — no exact tokens */
-  margin-bottom: var(--space-7);
-  font-family: var(--font-body);
-  font-size: var(--text-15);
-  line-height: 1.55;
-  color: var(--color-text-primary);
-}
-.editorial-warning a {
-  color: var(--color-accent);
-  text-decoration: none;
-}
-.editorial-warning a:hover {
-  text-decoration: underline;
-}
-
 /* ── Banner callout primitive ───────────────────────────────────── */
 
 .editorial-banner {

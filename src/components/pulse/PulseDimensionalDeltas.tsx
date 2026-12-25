@@ -10,6 +10,7 @@
  */
 
 import Link from "next/link";
+import { Banner } from "@/components/editorial/Banner";
 import { Pill } from "@/components/editorial/Pill";
 import { Tooltip } from "@/components/editorial/Tooltip";
 import type {
@@ -340,7 +341,7 @@ export function PulseDimensionalDeltas({ data }: Props) {
         </Link>
       </header>
 
-      <p className="editorial-warning">
+      <Banner variant="warn">
         <strong>{CURRENT_PULSE_NUMERIC_PUBLICATION_POLICY.label}</strong>
         {" · method "}
         <code>{CURRENT_PULSE_NUMERIC_PUBLICATION_POLICY.methodVersion}</code>.
@@ -351,7 +352,7 @@ export function PulseDimensionalDeltas({ data }: Props) {
           known limitations
         </Link>
         .
-      </p>
+      </Banner>
 
       {totalEvents === 0 ? (
         <p

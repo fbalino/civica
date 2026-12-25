@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Banner } from "@/components/editorial/Banner";
 import { MethodologyLayout } from "@/components/editorial/MethodologyLayout";
 import { SmartBreadcrumbs } from "@/components/editorial/SmartBreadcrumbs";
 import { CiteAccordion } from "@/components/cite/CiteAccordion";
@@ -143,12 +144,12 @@ export default async function MethodologyPage() {
         <span>Independent review pending</span>
       </div>
 
-      <div className="editorial-warning">
+      <Banner variant="warn">
         <strong>Research status.</strong> The confirmatory tournament has no
         winner. The composite fails the original-measurement test, and its
         current league-table presentation fails the misuse audit. Qualified
         reader and external-review gates remain pending.
-      </div>
+      </Banner>
 
       <p className="meth-abstract">
         {INDEX_DISPOSITION.publicSummary}

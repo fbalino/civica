@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Banner } from "@/components/editorial/Banner";
 import { MethodologyLayout } from "@/components/editorial/MethodologyLayout";
 import { SmartBreadcrumbs } from "@/components/editorial/SmartBreadcrumbs";
 import { SectionHeader } from "@/components/editorial/SectionHeader";
@@ -175,7 +176,7 @@ export default async function ReconciliationMethodologyPage() {
         <span>Updated {reconciliation.lastUpdated}</span>
       </div>
 
-      <div className="editorial-warning">
+      <Banner variant="warn">
         <strong>Methodology in perpetual beta.</strong> Civica is a
         research lab. Methodology decisions ship as version bumps
         (<code>{reconciliation.version}</code> → next-revision → ...)
@@ -190,7 +191,7 @@ export default async function ReconciliationMethodologyPage() {
         the{" "}
         <Link href="#version-policy">version-policy section</Link>{" "}
         below for the full posture.
-      </div>
+      </Banner>
 
       <section className="editorial-section" id="what-this-is">
         <SectionHeader
