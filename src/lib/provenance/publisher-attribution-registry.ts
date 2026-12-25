@@ -503,9 +503,14 @@ export const PROVENANCE_RENDERERS: readonly ProvenanceRenderer[] = [
     note: "Publisher values rounded for display; readers sort the columns and no rank number is printed.",
   },
   {
-    file: "src/components/FactbookSection.tsx",
+    file: "src/components/almanac/Almanac.tsx",
     class: "publisher_values",
-    note: "CIA Factbook values and resolver-selected publisher facts.",
+    note: "Names the CIA World Factbook once for each subject; its values are printed as the Factbook writes them.",
+  },
+  {
+    file: "src/components/almanac/AlmanacFigure.tsx",
+    class: "publisher_values",
+    note: "Resolver-selected publisher figures, each with its publisher and year, above the Factbook's own.",
   },
   {
     file: "src/components/atlas/AtlasWorldMap.tsx",
@@ -592,10 +597,9 @@ export const PROVENANCE_RENDERERS: readonly ProvenanceRenderer[] = [
     note: "Unmounted peer-position graph.",
   },
   {
-    file: "src/components/factbook/FactbookRightRail.tsx",
-    class: "civica_clock_unlabeled",
-    note: "Factbook source list pairs each source with Civica's last sync date without a clock label.",
-    followUp: "F8",
+    file: "src/app/(reader)/country/[slug]/page.tsx",
+    class: "records_only",
+    note: "The publishers behind the page and the day each was last read for this country.",
   },
   {
     file: "src/components/governance-evidence/GovernanceEvidenceTable.tsx",

@@ -29,7 +29,6 @@ test("one page width and one margin line every shell up", () => {
     [chrome, ".site-header__bar"],
     [chrome, ".site-footer__inner"],
     [country, ".masthead"],
-    [country, ".factbook-body"],
     [civicaData, ".civica-data-body"],
   ];
   for (const [css, selector] of onTheGrid) {
@@ -38,14 +37,12 @@ test("one page width and one margin line every shell up", () => {
     assert.match(rule, /padding[^;]*var\(--margin\)/, `${selector} takes the page margin`);
   }
 
-  for (const css of [country, civicaData]) {
-    assert.match(css, /grid-template-columns:\s*var\(--rail\)\s*minmax\(0,\s*1fr\)/, "country tabs share one rail");
-    assert.match(
-      css,
-      /@media \(max-width: 1200px\)[\s\S]*grid-template-columns:\s*var\(--rail-compact\)\s*minmax\(0,\s*1fr\)/,
-      "country tabs share the compact rail",
-    );
-  }
+  assert.match(civicaData, /grid-template-columns:\s*var\(--rail\)\s*minmax\(0,\s*1fr\)/, "the sidebar takes the shared rail");
+  assert.match(
+    civicaData,
+    /@media \(max-width: 1200px\)[\s\S]*grid-template-columns:\s*var\(--rail-compact\)\s*minmax\(0,\s*1fr\)/,
+    "and its compact width on a narrower page",
+  );
 });
 
 test("pages open with PageHeader, and art appears only on a plate", () => {

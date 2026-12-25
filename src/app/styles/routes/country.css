@@ -212,20 +212,7 @@
     }
   }
 
-  /* === Body grid ============================================================ */
-  .factbook-body {
-    display: grid;
-    grid-template-columns:
-      var(--rail)
-      minmax(0, 1fr)
-      var(--context);
-    gap: var(--s-8);
-    max-width: var(--page);
-    margin: 0 auto;
-    padding: var(--s-8) var(--margin);
-    padding-bottom: 120px; /* leave room for the docked Civica AI drawer */
-  }
-
+  /* === What the tabs share ================================================== */
   @media (min-width: 769px) {
     .factbook-sidebar {
       position: sticky;
@@ -295,15 +282,6 @@
     white-space: nowrap;
   }
 
-  .factbook-rail {
-    position: sticky;
-    top: calc(var(--docked-bar-height, 0px) + var(--s-4));
-    align-self: start;
-    display: flex;
-    flex-direction: column;
-    gap: var(--s-8);
-  }
-
   @media (min-width: 769px) {
     .factbook-sticky-country-search {
       display: block;
@@ -327,27 +305,8 @@
     min-width: 0;
   }
 
-  /* === Tablet (<= 1200px): drop right rail ================================== */
-  @media (max-width: 1200px) {
-    .factbook-body {
-      grid-template-columns: var(--rail-compact) minmax(0, 1fr);
-      gap: var(--s-6);
-    }
-    .factbook-rail {
-      display: none;
-    }
-  }
-
   /* === Mobile (<= 768px): single column, no sticky =========================== */
   @media (max-width: 768px) {
-    .factbook-body {
-      grid-template-columns: minmax(0, 1fr);
-      padding: var(--s-4) var(--margin);
-      /* Keeps the last section clear of the floating launcher at rest. */
-      padding-bottom: 120px;
-      gap: var(--s-4);
-    }
-
     .factbook-sticky-country-search {
       display: block;
     }

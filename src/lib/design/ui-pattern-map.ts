@@ -362,7 +362,7 @@ export const UI_PATTERN_MAP: UiPatternFamily[] = [
         classes: [
           "editorial-page",
           "methodology-layout",
-          "factbook-body",
+          "page",
         ],
         note: "Pick a documented layout row (DESIGN.md table); never invent a page width. Multi-section documents use methodology-layout + ReaderSidebar.",
       },

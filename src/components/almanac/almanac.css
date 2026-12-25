@@ -1,0 +1,679 @@
+/* The Factbook as subjects, themes, and rows, with the tools to move around in it. */
+@layer features {
+  :root {
+    --almanac-name: 11rem;
+    --almanac-tools: 4.25rem;
+  }
+
+  .almanac :is(dl, dd, dt, p, h3, h4, h5) {
+    margin: 0;
+  }
+
+  .almanac dd {
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+
+  /* ── Tools ───────────────────────────────────────────────────────── */
+  .almanac-tools {
+    display: none;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2) var(--s-4);
+    margin-bottom: var(--s-4);
+  }
+
+  @media screen and (scripting: enabled) {
+    .almanac-tools {
+      display: flex;
+    }
+  }
+
+  .almanac-tools > .editorial-search-field {
+    flex: 0 1 26rem;
+    min-width: 0;
+  }
+
+  .almanac-tools__subject {
+    display: none;
+  }
+
+  .almanac-tools__steps {
+    display: flex;
+  }
+
+  .almanac-tools__count {
+    color: var(--ink-2);
+    font-size: var(--text-13);
+  }
+
+  /* While a search is on, its tools stay with the reader. */
+  .almanac-tools[data-seeking] {
+    position: sticky;
+    top: var(--docked-bar-height, 0px);
+    z-index: var(--z-rule);
+    padding-block: var(--s-2);
+    border-bottom: var(--hair) solid var(--rule-hair);
+    background: var(--surface-page);
+  }
+
+  html:has(.almanac-tools[data-seeking]) {
+    scroll-padding-top: calc(var(--docked-bar-height, 0px) + var(--almanac-tools) + var(--s-4));
+  }
+
+  .almanac [data-hit] {
+    background: var(--surface-sunken);
+    outline: var(--s-1) solid var(--surface-sunken);
+  }
+
+  .almanac [data-hit="now"] {
+    outline: var(--stroke) solid var(--ink-1);
+    outline-offset: var(--s-1);
+  }
+
+  ::highlight(found) {
+    background: var(--ink-1);
+    color: var(--surface-page);
+  }
+
+  /* ── A subject ───────────────────────────────────────────────────── */
+  .almanac-subject {
+    padding-block: var(--s-4) var(--s-12);
+    border-top: var(--hair) solid var(--ink-1);
+  }
+
+  .almanac-subject > header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 var(--s-4);
+  }
+
+  .almanac-subject > header > h3 {
+    font-size: var(--text-28);
+    letter-spacing: var(--track-head);
+  }
+
+  .almanac-subject > header > p {
+    color: var(--ink-3);
+    font-size: var(--text-13);
+  }
+
+  .almanac-year {
+    color: var(--ink-3);
+    font-size: var(--text-13);
+    font-weight: var(--weight-text);
+    line-height: var(--lead-small);
+  }
+
+  .almanac-by {
+    display: block;
+    color: var(--ink-3);
+    font-size: var(--text-13);
+    line-height: var(--lead-small);
+  }
+
+  .almanac .almanac-note {
+    margin-top: var(--s-1);
+    color: var(--ink-3);
+    font-size: var(--text-13);
+    line-height: var(--lead-small);
+  }
+
+  .almanac-elsewhere {
+    padding-top: var(--s-6);
+    color: var(--ink-2);
+    font-size: var(--text-14);
+  }
+
+  .almanac-missing {
+    max-width: var(--width-text);
+    padding-block: var(--s-4) var(--s-8);
+    border-top: var(--hair) solid var(--ink-1);
+    color: var(--ink-2);
+    font-size: var(--text-14);
+  }
+
+  /* The most telling figures */
+  .almanac-leads {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--s-6) var(--s-8);
+    align-items: start;
+    padding-top: var(--s-6);
+  }
+
+  .almanac-lead > dt {
+    color: var(--ink-2);
+    font-size: var(--text-14);
+    line-height: var(--lead-small);
+  }
+
+  .almanac-lead > dd > div > b {
+    display: block;
+    font-size: var(--text-28);
+    font-weight: var(--weight-head);
+    line-height: var(--lead-head);
+    letter-spacing: var(--track-sub);
+    padding-block: var(--s-half);
+  }
+
+  .almanac-lead > dd > div > b[data-long] {
+    padding-block: var(--s-1);
+    font-size: var(--text-18);
+    line-height: var(--lead-snug);
+  }
+
+  .almanac-mates {
+    margin-top: var(--s-2);
+    font-size: var(--text-14);
+    line-height: var(--lead-small);
+  }
+
+  .almanac-mates :is(dt, dd, dd > div) {
+    display: inline;
+  }
+
+  .almanac-mates dt {
+    padding-inline-end: var(--s-1);
+    color: var(--ink-3);
+  }
+
+  .almanac-features {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-8) var(--s-10);
+    padding-top: var(--s-10);
+  }
+
+  .almanac-features[data-single] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .almanac-feature > dt {
+    margin-bottom: var(--s-1);
+    font-size: var(--text-18);
+    font-weight: var(--weight-head);
+    line-height: var(--lead-snug);
+  }
+
+  .almanac .almanac-ledes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-1) var(--s-6);
+    margin-bottom: var(--s-2);
+    font-size: var(--text-14);
+    line-height: var(--lead-snug);
+  }
+
+  .almanac-ledes b {
+    font-size: var(--text-22);
+    font-weight: var(--weight-head);
+    letter-spacing: var(--track-sub);
+  }
+
+  .almanac .almanac-within {
+    margin-top: var(--s-2);
+    color: var(--ink-2);
+    font-size: var(--text-14);
+  }
+
+  .almanac-within b {
+    color: var(--ink-1);
+    font-weight: var(--weight-label);
+  }
+
+  /* ── A theme ─────────────────────────────────────────────────────── */
+  .almanac-theme {
+    padding-top: var(--s-8);
+  }
+
+  .almanac-theme h4 {
+    padding-bottom: var(--s-2);
+    border-bottom: var(--hair) solid var(--rule-mid);
+    font-size: var(--text-18);
+  }
+
+  .almanac-columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 var(--s-10);
+    align-items: start;
+  }
+
+  .almanac-columns[data-single] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .almanac-row {
+    display: grid;
+    grid-template-columns: var(--almanac-name) minmax(0, 1fr);
+    gap: var(--s-1) var(--s-5);
+    align-items: baseline;
+    padding-block: var(--s-3);
+    border-bottom: var(--hair) solid var(--rule-hair);
+    break-inside: avoid;
+  }
+
+  .almanac-row[data-unnamed] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .almanac-row > dt {
+    color: var(--ink-2);
+    font-size: var(--text-14);
+    line-height: var(--lead-small);
+  }
+
+  .almanac-row > dt > .almanac-year {
+    display: block;
+  }
+
+  .almanac dd > div {
+    white-space: pre-line;
+  }
+
+  .almanac-row > dd {
+    line-height: var(--lead-small);
+  }
+
+  /* The latest value beside its run of years, where both fit. */
+  .almanac-series {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--s-4);
+  }
+
+  .almanac-series > div {
+    flex: 1 1 9.5rem;
+  }
+
+  .almanac-series > .year-run {
+    flex: 1.8 1 15rem;
+    margin-top: 0;
+  }
+
+  .almanac-pair {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--s-5);
+    margin-top: var(--s-1);
+    font-size: var(--text-14);
+  }
+
+  .almanac-pair > div {
+    display: flex;
+    gap: var(--s-2);
+  }
+
+  .almanac-pair dt {
+    color: var(--ink-2);
+  }
+
+  .almanac-pair dd {
+    font-weight: var(--weight-label);
+  }
+
+  .almanac-counts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-1) var(--s-5);
+    padding-bottom: var(--s-2);
+  }
+
+  .almanac-counts > div {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+
+  .almanac-counts dt {
+    color: var(--ink-3);
+    font-size: var(--text-13);
+    line-height: var(--lead-snug);
+  }
+
+  .almanac-set > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    gap: 0 var(--s-3);
+    align-items: baseline;
+    padding-block: var(--s-half) var(--s-1);
+  }
+
+  .almanac-set > div[data-wide] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .almanac-set dt {
+    color: var(--ink-3);
+    font-size: var(--text-14);
+    line-height: var(--lead-small);
+  }
+
+  /* ── Side by side ────────────────────────────────────────────────── */
+  .almanac-wide h5 {
+    padding-top: var(--s-4);
+    color: var(--ink-2);
+    font-size: var(--text-14);
+    font-weight: var(--weight-label);
+  }
+
+  .almanac-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+
+  .almanac-table :is(th, td) {
+    padding: var(--s-2) var(--s-4) var(--s-2) 0;
+    border-bottom: var(--hair) solid var(--rule-hair);
+    text-align: start;
+    vertical-align: baseline;
+    line-height: var(--lead-small);
+    overflow-wrap: anywhere;
+  }
+
+  .almanac-table th {
+    font-size: var(--text-14);
+    font-weight: var(--weight-label);
+  }
+
+  .almanac-table th:first-child {
+    width: calc(var(--almanac-name) + var(--s-5));
+    color: var(--ink-2);
+    font-weight: var(--weight-text);
+  }
+
+  /* ── What opens on request ───────────────────────────────────────── */
+  .long-text__body {
+    max-width: 88ch;
+    white-space: pre-line;
+  }
+
+  :is(.long-text__more, .unfold__button) {
+    display: none;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .long-text__more {
+    padding: var(--s-1) 0;
+    color: var(--ink-2);
+    font-size: var(--text-13);
+    text-decoration: underline;
+    text-decoration-color: var(--rule-mid);
+    text-underline-offset: 0.2em;
+  }
+
+  .long-text__more:hover {
+    color: var(--ink-1);
+    text-decoration-color: currentColor;
+  }
+
+  .unfold__about {
+    display: none;
+    max-width: 100ch;
+    padding-top: var(--s-2);
+    color: var(--ink-3);
+    font-size: var(--text-14);
+    line-height: var(--lead-small);
+  }
+
+  .unfold__button::after {
+    content: "+";
+    font-weight: var(--weight-text);
+    line-height: 1;
+  }
+
+  .unfold[data-open] .unfold__button::after {
+    content: "−";
+  }
+
+  .almanac-theme .unfold__button {
+    gap: var(--s-4);
+    width: 100%;
+    padding: 0;
+  }
+
+  .almanac-theme .unfold__button > .almanac-year {
+    margin-inline-start: auto;
+    letter-spacing: 0;
+  }
+
+  .almanac-theme .unfold__button:hover > span:first-child {
+    text-decoration: underline;
+    text-decoration-color: var(--rule-mid);
+    text-underline-offset: 0.2em;
+  }
+
+  .almanac-wide .unfold {
+    padding-top: var(--s-4);
+  }
+
+  .almanac-wide .unfold h5 {
+    padding: 0;
+    color: var(--ink-1);
+    font-size: var(--text-16);
+  }
+
+  .almanac-wide .unfold__button {
+    justify-content: space-between;
+    padding-block: var(--s-2);
+    border-block: var(--hair) solid var(--rule-hair);
+  }
+
+  @media screen and (scripting: enabled) {
+    .long-text:not([data-open]) > .long-text__body {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      overflow: hidden;
+    }
+
+    .long-text__more {
+      display: block;
+    }
+
+    .unfold[data-when="always"] .unfold__button {
+      display: flex;
+      align-items: baseline;
+    }
+
+    .unfold[data-when="always"]:not([data-open]) > .unfold__about {
+      display: block;
+    }
+
+    .unfold[data-when="always"]:not([data-open]) > .unfold__body {
+      display: none;
+    }
+  }
+
+  /* ── Narrower ────────────────────────────────────────────────────── */
+  @media (max-width: 1200px) {
+    :root {
+      --almanac-name: 8.5rem;
+    }
+
+    .almanac-leads {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 960px) {
+    .almanac-columns,
+    .almanac-features {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 767px) {
+    :root {
+      --almanac-name: 6.75rem;
+    }
+
+    .almanac-tools {
+      position: sticky;
+      top: var(--docked-bar-height, 0px);
+      z-index: var(--z-rule);
+      gap: var(--s-2);
+      margin-bottom: var(--s-6);
+      padding-block: var(--s-2);
+      border-bottom: var(--hair) solid var(--rule-hair);
+      background: var(--surface-page);
+    }
+
+    html:has(.almanac) {
+      scroll-padding-top: calc(var(--docked-bar-height, 0px) + var(--almanac-tools) + var(--s-2));
+    }
+
+    .almanac-tools > .editorial-search-field {
+      flex: 1 1 0;
+    }
+
+    .almanac-tools__subject {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--s-1);
+      max-width: 44%;
+      min-height: 2.75rem;
+      padding-inline: var(--s-3);
+      border: var(--hair) solid var(--rule-mid);
+      background: none;
+      color: inherit;
+      font: inherit;
+      font-size: var(--text-14);
+      font-weight: var(--weight-label);
+    }
+
+    .almanac-tools__subject > span:last-of-type {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .almanac-tools__subject > svg {
+      flex: none;
+      width: var(--s-4);
+    }
+
+    .almanac-tools[data-seeking] > .almanac-tools__subject,
+    .almanac-tools:not([data-seeking]) > .almanac-tools__count {
+      display: none;
+    }
+
+    .almanac-tools__count {
+      flex-basis: 100%;
+    }
+
+    .almanac-leads {
+      gap: var(--s-5) var(--s-4);
+    }
+
+    .almanac-lead > dd > div > b {
+      font-size: var(--text-22);
+    }
+
+    .almanac-row:is([data-kind="set"], [data-kind="series"], [data-kind="composition"], [data-kind="amounts"], [data-kind="access"], [data-kind="ages"], [data-kind="pair"]),
+    .almanac-row:has(.long-text) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* Each field of a table under its own name, the columns beside each other. */
+    .almanac-table,
+    .almanac-table tbody {
+      display: block;
+    }
+
+    .almanac-table thead {
+      display: none;
+    }
+
+    .almanac-table tr {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+      grid-auto-flow: column;
+      gap: var(--s-1) var(--s-4);
+      padding-block: var(--s-3);
+      border-bottom: var(--hair) solid var(--rule-hair);
+    }
+
+    .almanac-table :is(th, td) {
+      padding: 0;
+      border: 0;
+    }
+
+    .almanac-table tr > th:first-child {
+      grid-column: 1 / -1;
+      width: auto;
+    }
+
+    .almanac-table td::before {
+      content: attr(data-column);
+      display: block;
+      color: var(--ink-3);
+      font-size: var(--text-13);
+    }
+  }
+
+  /* A phone opens each subject on its main figures; the rest is one tap away. */
+  @media screen and (scripting: enabled) and (max-width: 767px) {
+    .unfold[data-when="phone"] > .unfold__button {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      min-height: 3rem;
+      margin-top: var(--s-6);
+      padding-inline: var(--s-3);
+      border: var(--hair) solid var(--rule-mid);
+      font-weight: var(--weight-label);
+    }
+
+    .unfold[data-when="phone"]:not([data-open]) > .unfold__body {
+      display: none;
+    }
+  }
+
+  /* ── The subjects in a phone's sheet ─────────────────────────────── */
+  .almanac-subjects,
+  .almanac-subjects ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .almanac-subjects a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 2.75rem;
+    text-decoration: none;
+  }
+
+  .almanac-subjects > li {
+    border-bottom: var(--hair) solid var(--rule-hair);
+    font-size: var(--text-18);
+  }
+
+  .almanac-subjects a[aria-current] {
+    font-weight: var(--weight-head);
+  }
+
+  .almanac-subjects a > span + span {
+    color: var(--ink-3);
+    font-size: var(--text-13);
+    font-weight: var(--weight-text);
+  }
+
+  .almanac-subjects ol {
+    padding: 0 0 var(--s-2) var(--s-4);
+    color: var(--ink-2);
+    font-size: var(--text-16);
+  }
+}

@@ -46,9 +46,8 @@ test("country-reader route modules preserve an outage separately from empty data
   assert.match(home, /catalogAvailable = false/);
   assert.match(home, /zero-country atlas/);
   assert.match(factbook, /sectionsResult\.status === "unavailable"/);
-  assert.match(factbook, /const visibleSections = SECTION_PLAN;/);
-  assert.doesNotMatch(factbook, /SECTION_PLAN\.filter\(/);
-  assert.match(factbook, /No source-backed \{section\.label\.toLowerCase\(\)\} facts/);
+  // Which subjects are missing is worked out in src/lib/almanac/build.ts and tested there.
+  assert.match(read("src/components/almanac/Almanac.tsx"), /The Factbook prints nothing for \{place\} under/);
   assert.match(constitution, /throwOnError: true/);
   assert.match(constitution, /Temporarily unavailable/);
   for (const component of [leaders, bills, organizations, rankings]) {

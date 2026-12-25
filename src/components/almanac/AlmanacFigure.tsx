@@ -1,0 +1,84 @@
+import type { ReactNode } from "react";
+
+import { FactValueDot } from "@/components/factbook/FactValueDot";
+import { InfoTip } from "@/components/editorial/Tooltip";
+import { dated, minus, yearText } from "@/lib/almanac/amount";
+import type { Leaf } from "@/lib/almanac/read";
+import { growthMethodologyTooltip } from "@/lib/data/growth-methodology";
+import { factFormat, factNumber } from "@/lib/factbook/reconcile/fact-format";
+import { factSourceRefOf } from "@/lib/factbook/reconcile/fact-panel-model";
+import { publisherWords } from "@/lib/factbook/reconcile/reader-language";
+import { shownWhen, sourcesDiffer } from "@/lib/factbook/reconcile/source-comparison";
+import type { ResolverOutput } from "@/lib/factbook/reconcile/types";
+
+/** The resolver's outcome for each fact the page may show, by fact key. */
+export type ReconciledFacts = Readonly<Record<string, ResolverOutput>>;
+
+const FACTBOOK = "cia_factbook";
+
+/** Whether two publishers print different figures for the year shown. */
+export const differs = (leaf: Leaf, facts: ReconciledFacts): boolean => {
+  const output = leaf.factKey ? facts[leaf.factKey] : undefined;
+  return output?.canonical != null && sourcesDiffer(output, leaf.factKey);
+};
+
+interface Reconciled {
+  /** True when the figure shown is another publisher's than the Factbook. */
+  byAnother: boolean;
+  /** The figure with its sources. Only when it is another publisher's. */
+  figure: ReactNode;
+  /** What it counts, when the figure does not say. */
+  unit: string | null;
+  /** "World Bank, 2025" */
+  by: string;
+  /** Opens the sources of a value the Factbook itself prints. */
+  sources: ReactNode;
+}
+
+/** The value Civica shows for a fact the Factbook also prints. Null when Civica holds no other record of it. */
+export function reconciledValue(leaf: Leaf, name: string, facts: ReconciledFacts): Reconciled | null {
+  const factKey = leaf.factKey;
+  const output = factKey ? facts[factKey] : undefined;
+  const shown = output?.canonical;
+  if (!factKey || !output || !shown) return null;
+  const number = factNumber({ ...shown, factKey });
+  const sources = <FactValueDot source={factSourceRefOf(output, factKey)} factLabel={name} ariaLabel={`${name}, see sources`} />;
+  if (number === null || shown.sourceId === FACTBOOK) return { byAnother: false, figure: null, unit: null, by: "", sources };
+  const format = factFormat(factKey);
+  const measured = growthMethodologyTooltip(shown.growthMethodology);
+  const when = [shownWhen(output), shown.valueType === "projected" ? "forecast" : null].filter(Boolean).join(" ");
+  return {
+    byAnother: true,
+    figure: (
+      <>
+        {format.value(number)}
+        {sources}
+        {measured ? <InfoTip content={measured} label={`${name}, how this figure is measured`} /> : null}
+      </>
+    ),
+    unit: format.unit,
+    by: [publisherWords(shown.sourceId).name, when].filter(Boolean).join(", "),
+    sources,
+  };
+}
+
+/** What the Factbook prints for the same fact, under the figure Civica shows. */
+export function PrintedByFactbook({ leaf }: { leaf: Leaf }) {
+  const printed = dated(leaf.text);
+  return (
+    <span className="almanac-by">
+      CIA World Factbook: {minus(printed.text)}
+      {printed.year ? `, ${yearText(printed)}` : null}
+    </span>
+  );
+}
+
+/** A reconciled fact the Factbook does not print, beside the row it belongs to. */
+export function AlsoShown({ factKey, label, facts }: { factKey: string; label: string; facts: ReconciledFacts }) {
+  const also = reconciledValue({ id: factKey, field: "", text: "", note: false, factKey }, label, facts);
+  return also?.byAnother ? (
+    <div className="almanac-note">
+      {label}: {also.figure} {also.unit} {also.by}
+    </div>
+  ) : null;
+}

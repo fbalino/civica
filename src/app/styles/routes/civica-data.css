@@ -280,7 +280,7 @@
      grid below.
    */
   .civica-data-body {
-    /* Same geometry as `.factbook-body` in country.css, minus the right rail. The
+    /* Sidebar and content. The
    country tabs share one surface and must not drift apart. */
     display: grid;
     grid-template-columns: var(--rail) minmax(0, 1fr);

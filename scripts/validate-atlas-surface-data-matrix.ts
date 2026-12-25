@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { ALMANAC_PLAN } from "../src/lib/almanac/plan";
 import { existsSync, readFileSync } from "node:fs";
 
 import {
@@ -39,21 +40,14 @@ for (const row of ATLAS_SURFACE_DATA_MATRIX.rows) {
     assert.ok(existsSync(path), `${row.id}: missing test ${path}`);
 }
 
-const factbookPage = readFileSync(
-  "src/app/(reader)/country/[slug]/page.tsx",
-  "utf8",
-);
+const factbookSubjects = new Set(ALMANAC_PLAN.map(({ id }) => id));
 for (const row of ATLAS_SURFACE_DATA_MATRIX.rows.filter(
   ({ id }) =>
     id.startsWith("country.factbook.") &&
     id !== "country.factbook.sources-and-citation",
 )) {
   const id = row.id.split(".").at(-1)!;
-  assert.match(
-    factbookPage,
-    new RegExp(`id:\\s*["']${id}["']`),
-    `${id} is no longer a rendered Factbook section`,
-  );
+  assert.ok(factbookSubjects.has(id), `${id} is no longer a rendered Factbook section`);
 }
 const civicaPage = readFileSync(
   "src/app/(reader)/country/[slug]/civica-data/page.tsx",

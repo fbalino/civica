@@ -1,0 +1,273 @@
+/*
+ * Figures inside rows and cells. Every value is printed, so nothing here is
+ * read by pointing at it.
+ */
+@layer features {
+  :root {
+    --inline-bar: var(--s-2);
+    --inline-whole: var(--s-6);
+    --inline-run: var(--s-10);
+    /* What stays free beside the longest age bar, for its number. */
+    --inline-count: 4.75rem;
+  }
+
+  .year-run,
+  .parts-bar,
+  .amount-bars,
+  .age-bars,
+  .seat-meter {
+    margin-top: var(--s-2);
+    font-size: var(--text-14);
+    line-height: var(--lead-small);
+    font-variant-numeric: tabular-nums;
+  }
+
+  :is(.year-run, .parts-bar, .amount-bars) :is(ul, ol) {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  :is(.year-run, .parts-bar, .amount-bars, .seat-meter) b {
+    color: var(--ink-1);
+    font-weight: var(--weight-label);
+  }
+
+  /* ── Years ─────────────────────────────────────────────────────────── */
+  .year-run__plot {
+    --run-text: calc(var(--text-13) * var(--lead-snug));
+    position: relative;
+    max-width: calc(var(--run-years) * var(--rail) / 3);
+    font-size: var(--text-13);
+    line-height: var(--lead-snug);
+  }
+
+  .year-run ol {
+    display: grid;
+    grid-template-columns: repeat(var(--run-years), minmax(0, 1fr));
+  }
+
+  .year-run li {
+    display: grid;
+    grid-template-rows: auto var(--inline-run) auto;
+    text-align: center;
+    color: var(--ink-3);
+  }
+
+  .year-run b {
+    white-space: nowrap;
+  }
+
+  .year-run .chart-svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .year-run__line {
+    position: absolute;
+    inset: var(--run-text) 0 auto;
+    height: var(--inline-run);
+  }
+
+  /* ── Parts of a whole ──────────────────────────────────────────────── */
+  .parts-bar {
+    container: parts / inline-size;
+  }
+
+  .parts-bar__bar {
+    width: 100%;
+    height: var(--inline-whole);
+    background: var(--nodata);
+  }
+
+  .parts-bar ul {
+    columns: 14rem;
+    column-gap: var(--s-6);
+    margin-top: var(--s-2);
+  }
+
+  .parts-bar li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: var(--s-2);
+    align-items: baseline;
+    padding-block: var(--s-half);
+    break-inside: avoid;
+  }
+
+  .parts-bar__rest {
+    color: var(--ink-3);
+  }
+
+  .parts-bar__rest > .chart-key {
+    background: var(--nodata);
+  }
+
+  /* ── Amounts ───────────────────────────────────────────────────────── */
+  .amount-bars li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(4rem, auto);
+    gap: 0 var(--s-3);
+    align-items: center;
+    padding-block: var(--s-half);
+    color: var(--ink-2);
+  }
+
+  .amount-bars :is(b, small) {
+    text-align: end;
+  }
+
+  .amount-bars small {
+    grid-column: 1 / -1;
+    color: var(--ink-3);
+    font-size: var(--text-13);
+  }
+
+  .amount-bars {
+    container: amount-bars / inline-size;
+  }
+
+  @container amount-bars (min-width: 26rem) {
+    .amount-bars li:has(> small) {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) 4rem 6rem;
+    }
+
+    .amount-bars small {
+      grid-column: auto;
+    }
+  }
+
+  .amount-bars .chart-svg {
+    width: 100%;
+    height: var(--inline-bar);
+  }
+
+  .amount-bars__track {
+    fill: var(--nodata);
+  }
+
+  .amount-bars__zero {
+    stroke: var(--rule-mid);
+  }
+
+  /* ── Ages ──────────────────────────────────────────────────────────── */
+  .age-bars {
+    container: age-bars / inline-size;
+  }
+
+  .age-bars table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+
+  .age-bars :is(th, td) {
+    height: 2.25rem;
+    padding: 0;
+    text-align: start;
+    vertical-align: middle;
+  }
+
+  .age-bars th:first-child {
+    width: 5rem;
+  }
+
+  .age-bars th:last-child {
+    width: 3.75rem;
+  }
+
+  .age-bars tbody th {
+    font-weight: var(--weight-label);
+  }
+
+  .age-bars :is(th, td):last-child {
+    text-align: end;
+  }
+
+  .age-bars thead th {
+    height: auto;
+    color: var(--ink-3);
+    font-size: var(--text-13);
+    font-weight: var(--weight-text);
+  }
+
+  .age-bars thead th:nth-child(2) {
+    padding-inline-end: var(--s-2);
+    text-align: end;
+  }
+
+  .age-bars thead th:nth-child(3) {
+    padding-inline-start: var(--s-2);
+  }
+
+  .age-bars td[data-side] {
+    position: relative;
+    color: var(--ink-2);
+    font-size: var(--text-13);
+  }
+
+  .age-bars__bar {
+    position: absolute;
+    inset-block: var(--s-1);
+    width: calc((100% - var(--inline-count)) * var(--age-share));
+    background: var(--age-women);
+  }
+
+  .age-bars td[data-side="men"] {
+    text-align: end;
+  }
+
+  .age-bars td[data-side="men"] > .age-bars__bar {
+    inset-inline-end: 1px;
+    background: var(--age-men);
+  }
+
+  .age-bars td[data-side="women"] > .age-bars__bar {
+    inset-inline-start: 1px;
+  }
+
+  .age-bars td[data-side="men"] > span:last-child {
+    padding-inline-end: calc((100% - var(--inline-count)) * var(--age-share) + var(--s-2));
+  }
+
+  .age-bars td[data-side="women"] > span:last-child {
+    padding-inline-start: calc((100% - var(--inline-count)) * var(--age-share) + var(--s-2));
+  }
+
+  @container age-bars (max-width: 26rem) {
+    .age-bars table {
+      --inline-count: 4.25rem;
+    }
+
+    .age-bars th:first-child {
+      width: 3.5rem;
+    }
+
+    .age-bars th:last-child {
+      width: 2.75rem;
+    }
+  }
+
+  /* ── Seats ─────────────────────────────────────────────────────────── */
+  .seat-meter__words {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 var(--s-3);
+  }
+
+  .seat-meter__needed {
+    color: var(--ink-3);
+  }
+
+  .seat-meter__bar {
+    width: 100%;
+    height: var(--inline-bar);
+    margin-top: var(--s-1);
+  }
+
+  .seat-meter__line {
+    stroke: var(--ink-1);
+    stroke-width: var(--stroke);
+  }
+}

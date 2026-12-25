@@ -798,7 +798,7 @@ const factbookRows: AtlasSurfaceMatrixRow[] = factbookSections.map(
       id: `country.factbook.${id}`,
       kind: "country_module",
       route: "/country/[slug]",
-      renderer: "src/components/FactbookSection.tsx",
+      renderer: "src/components/almanac/Almanac.tsx",
       dataAccess: [
         { symbol: "getFactbookSections", file: "src/lib/db/queries-factbook.ts" },
         {
@@ -821,11 +821,11 @@ const factbookRows: AtlasSurfaceMatrixRow[] = factbookSections.map(
         "CIA Factbook frozen retrieval 2026-01-23 plus resolver source panels for mapped canonical values.",
       ],
       coverage: [
-        "Every documented Factbook module remains visible. factbookSectionFields selects and orders rendered rows, while missing or structurally empty source content renders a named coverage state.",
+        "Every value of a stored section is in exactly one row (src/lib/almanac/build.ts). A missing or structurally empty section is named as a gap in the source.",
       ],
       states: serverStates({
         empty:
-          "A missing, non-object, or structurally empty section remains visible as a named source-coverage state.",
+          "A missing, non-object, or structurally empty section is named under the Almanac as a gap in the source.",
         error:
           "The Factbook tab preserves a section-table outage as a named temporarily-unavailable state rather than an empty country reference.",
         noSource:
@@ -901,7 +901,7 @@ const countryRows: AtlasSurfaceMatrixRow[] = [
     id: "country.factbook.sources-and-citation",
     kind: "country_module",
     route: "/country/[slug]",
-    renderer: "src/components/factbook/FactbookRightRail.tsx",
+    renderer: "src/app/(reader)/country/[slug]/page.tsx",
     dataAccess: [
       {
         symbol: "getDistinctActiveSourcesForJurisdiction",
