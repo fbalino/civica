@@ -31,12 +31,6 @@ const LINK_TO_ANYWHERE = [
   "src/components/editorial/SegmentedControl.tsx",
 ];
 
-/**
- * Under Index change control, so they change with its next record. Each links
- * a page to the few countries it is about.
- */
-const NOT_YET = ["src/app/compare/page.tsx", "src/app/governance-evidence/[country]/page.tsx"];
-
 const isPrivate = (file: string) => /\/\((admin|coding|coding-auth)\)\//.test(file);
 /** Every opening `<Link …>` tag that says nothing about prefetching. */
 const plainLinks = (source: string) =>
@@ -63,7 +57,7 @@ test("no link in view renders a page that nobody opened", () => {
   const offenders = globSync("src/**/*.tsx")
     .filter((file) => !isPrivate(file) && plainLinks(read(file)).some(leadsOnDemand))
     .sort();
-  assert.deepEqual(offenders, NOT_YET, "use IntentLink, or prefetch={false} in a list of many");
+  assert.deepEqual(offenders, [], "use IntentLink, or prefetch={false} in a list of many");
 });
 
 test("shared parts that link to anywhere do not prefetch what is in view", () => {

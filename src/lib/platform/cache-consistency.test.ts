@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { globSync, readFileSync } from "node:fs";
 import test from "node:test";
 
 import type { RouteInventoryEntry } from "@/lib/api/route-inventory/registry";
@@ -220,4 +221,13 @@ test("seeded live-page allowlist defects fail closed", () => {
       "src/app/about/page.tsx: live page entry needs a note",
     ],
   );
+});
+
+test("no page tells its next editor that the cache lasts a day", () => {
+  // The rule is 30 days as a safety net; pages are rebuilt by a job, a country only when it changed.
+  const wrong = globSync("src/app/**/page.tsx").filter((file) => {
+    const note = /((?:^\/\/.*\n)+)export const revalidate = /m.exec(readFileSync(file, "utf8"))?.[1] ?? "";
+    return /\b(?:a|one|per) day\b|\bdaily\b|24.hour/i.test(note);
+  });
+  assert.deepEqual(wrong, []);
 });
