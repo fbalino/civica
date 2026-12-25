@@ -4,6 +4,7 @@
  *
  *   Dry-run (default):  npx tsx scripts/backfill-cia-vintage.ts --dry-run
  *   Apply:              npx tsx scripts/backfill-cia-vintage.ts --apply
+ *   npm:               npm run backfill:cia-vintage -- --apply
  *
  * ── What this does ──
  * CIA World Factbook stamps a republication / projection year on its

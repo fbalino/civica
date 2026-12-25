@@ -51,7 +51,7 @@ database in `DATABASE_URL`, so preview first where a dry run exists.
 
 | Command | Use it to |
 | --- | --- |
-| `npm run sync:factbook -- <source> --dry-run` | Refresh one country-fact source; `--help` lists the 21 |
+| `npm run sync:factbook -- <source> --dry-run` | Refresh one country-fact source; `--help` lists them |
 | `npm run sync:bills:all` | Refresh bills for the six covered legislatures |
 | `npm run sync:wikidata` | Refresh heads of state and government |
 | `npm run sync:ipu` | Refresh chambers and party seats |
@@ -86,6 +86,6 @@ ended:
 | `sync:bills` | `npm run sync:bills:us` and `npm run sync:bills:uk` |
 | `audit:research-governance` | `npm run audit:validators` |
 | `ingest:conditions:hdi`, `:gpi`, `:economic` | `npm run ingest:conditions:all`; single dimensions could no longer be published |
-| `backfill:cia-vintage`, `backfill:canonical-capitals`, `backfill:growth-methodology`, `backfill:upstream-vintage-labels`, `migrate:rate-limits` | Finished one-time repairs. The scripts stay for the migration record. |
+| `backfill:canonical-capitals`, `backfill:upstream-vintage-labels` | Finished one-time repairs. The scripts stay for the migration record. |
 | `validate:remaining-work-report`, `validate:operations-readiness` | Ended. They compared dated reports with today's checklist and route count. |
 | `validate:rendered-module-ledger` | Ended. The attribution gate now reads the site's real imports; `npm run generate:rendered-module-ledger` still rebuilds the ledger. |

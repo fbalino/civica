@@ -196,7 +196,7 @@ npm run db:push                  # Refuses; db:push is not production history
 npm run seed:sources             # Seed the sources table
 npm run seed:factbook            # Import the CIA Factbook archive
 npm run sync:factbook -- wdi     # One country-fact source; add --dry-run to preview
-npm run sync:factbook -- --help  # The 21 sources and their flags
+npm run sync:factbook -- --help  # Sources and their flags
 npm run pulse:v2:all             # Run the full Pulse pipeline (ingest → cluster → classify → corroborate → score)
 npm run regenerate:readme        # Regenerate README.md from README.template.md
 npm run validate:claims-docs     # Claims-and-documentation CI gate (see below)

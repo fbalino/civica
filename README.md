@@ -5,8 +5,8 @@
   will be overwritten on the next regeneration. Edit the template,
   then run:
       npm run regenerate:readme
-  Template SHA-256: 22b4c78b02b586af60940c56c57785194488e8050f6a1c6481f6df3185268513
-  Generated body SHA-256: 140b509d6cf60eff802cc84acb951194a4a24c5c69398578d40f294b7b774ac0
+  Template SHA-256: a74724a4baaea07369969b21bdd93711e281550dc6c72bcf1ec53fe8c82ef7ed
+  Generated body SHA-256: b1d8956f1833fbfe0d8756fa41e982c767bc0082e127ea978ef0053cb60b4caa
   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 -->
 # Civica Atlas
@@ -194,7 +194,7 @@ npm run db:push                  # Refuses; db:push is not production history
 npm run seed:sources             # Seed the sources table
 npm run seed:factbook            # Import the CIA Factbook archive
 npm run sync:factbook -- wdi     # One country-fact source; add --dry-run to preview
-npm run sync:factbook -- --help  # The 21 sources and their flags
+npm run sync:factbook -- --help  # Sources and their flags
 npm run pulse:v2:all             # Run the full Pulse pipeline (ingest → cluster → classify → corroborate → score)
 npm run regenerate:readme        # Regenerate README.md from README.template.md
 npm run validate:claims-docs     # Claims-and-documentation CI gate (see below)

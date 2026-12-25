@@ -5,6 +5,7 @@
  *
  *   Dry-run (default):  npx tsx scripts/backfill-growth-methodology.ts --dry-run
  *   Apply:              npx tsx scripts/backfill-growth-methodology.ts --apply
+ *   npm:               npm run backfill:growth-methodology -- --apply
  *
  * ── What this does ──
  * Different publishers report GDP growth on different measurement bases,
