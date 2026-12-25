@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { IntentLink } from "@/components/IntentLink";
 import { useId } from "react";
 
 export interface SegmentedOption<T extends string = string> {
@@ -31,9 +31,9 @@ export function SegmentedControl<T extends string>({ ariaLabel, labelShown = fal
       <span className="segmented__set">
         {options.map((option) =>
           hrefFor ? (
-            <Link key={option.value} className="segmented__item" href={hrefFor(option.value)} scroll={false} aria-current={option.value === value || undefined}>
+            <IntentLink key={option.value} className="segmented__item" href={hrefFor(option.value)} scroll={false} aria-current={option.value === value || undefined}>
               {option.label}
-            </Link>
+            </IntentLink>
           ) : (
             <label key={option.value} className="segmented__item">
               <input type="radio" name={name} value={option.value} checked={option.value === value} onChange={() => onChange?.(option.value)} />

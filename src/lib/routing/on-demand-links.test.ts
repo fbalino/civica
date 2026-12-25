@@ -28,6 +28,7 @@ const LINK_TO_ANYWHERE = [
   "src/components/charts/world/MapExplorer.tsx",
   "src/components/charts/world/StateTiles.tsx",
   "src/components/editorial/Button.tsx",
+  "src/components/editorial/SegmentedControl.tsx",
 ];
 
 /**
