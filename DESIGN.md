@@ -109,7 +109,7 @@ The picture behind the name is data, never art:
 | On record | Picture |
 | --- | --- |
 | Seats of the lower or only chamber | One dot a seat, in the colors and order of its `SeatChart` (`headerArt()` in `src/lib/country/header-art.ts`) |
-| Seats vacant, unknown, withheld, or not voted on | Gray (`--band-nodata`). Where gray and color share an arc it is shown end to end, so no crop can hide the gray |
+| Seats vacant, unknown, withheld, or not voted on | Gray (`--band-nodata`). Where a part was voted on, or a tenth of a colored arc is gray, it is shown end to end, so no crop can hide the gray |
 | No number of seats | The country's outline, gray |
 | No shape on the map either | The plain band |
 

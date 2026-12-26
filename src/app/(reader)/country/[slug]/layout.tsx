@@ -72,23 +72,27 @@ export default async function CountryLayout({
   const jurisdiction = await getJurisdictionBySlug(slug);
   if (!jurisdiction) notFound();
 
-  // The masthead's reconciled facts.
-  const headerFacts = await getCanonicalFactsForJurisdiction(jurisdiction.id, [
-    "population_total",
-    "gdp_ppp_usd_billions",
-    "vdem_row",
-    "area_total_km2",
-    "life_expectancy_years",
-  ]).catch(
-    // A failed read aborts the cached render (PLT-033).
-    fallbackWithoutDatabase(
-      () =>
-        ({}) as Record<
-          string,
-          import("@/lib/factbook/reconcile/types").ResolverOutput
-        >,
+  // Read together. The sections and the seats are those the first tab reads, shared per render.
+  const [headerFacts, sections, legislature] = await Promise.all([
+    getCanonicalFactsForJurisdiction(jurisdiction.id, [
+      "population_total",
+      "gdp_ppp_usd_billions",
+      "vdem_row",
+      "area_total_km2",
+      "life_expectancy_years",
+    ]).catch(
+      // A failed read aborts the cached render (PLT-033).
+      fallbackWithoutDatabase(
+        () =>
+          ({}) as Record<
+            string,
+            import("@/lib/factbook/reconcile/types").ResolverOutput
+          >,
+      ),
     ),
-  );
+    getFactbookSections(jurisdiction.id).catch(fallbackWithoutDatabase(() => [])),
+    getLegislatureForJurisdiction(jurisdiction.id).catch(fallbackWithoutDatabase(() => null)),
+  ]);
 
   const regime = headerFacts["vdem_row"];
   // A class is years old by the time it is read, so its year stands beside it.
@@ -101,12 +105,9 @@ export default async function CountryLayout({
     return output && number ? { value: factFormat(key).value(number), source: factSourceRefOf(output, key) } : null;
   };
 
-  // The Factbook tab reads the same sections, once for both.
-  const sections = await getFactbookSections(jurisdiction.id).catch(fallbackWithoutDatabase(() => []));
   const government = sections.find(({ sectionName }) => sectionName === "government")?.sectionData;
   const system = systemInWords(readGovernment(government));
-  // The seats behind the name. The reads are those of the Legislature section, shared per render.
-  const legislature = await getLegislatureForJurisdiction(jurisdiction.id).catch(fallbackWithoutDatabase(() => null));
+  // The seats behind the name.
   const header = headerArt({ legislature, factbook: chambersOf(government), iso3: jurisdiction.iso3 });
 
   const govLabel = governmentInWords(jurisdiction.governmentTypeDetail ?? jurisdiction.governmentType);

@@ -35,7 +35,7 @@
   --text-88: 5.5rem;
   /* A country's name, the largest thing on the site. */
   --text-poster: 15.5rem;
-  --poster-block: 22rem; /* The height a country's name may fill */
+  --poster-block: 28rem; /* The height a country's name may fill */
   --band-dim: 0.5; /* How far the picture is dimmed under the name */
   --band-height: 37rem;
   --band-height-phone: 25rem;

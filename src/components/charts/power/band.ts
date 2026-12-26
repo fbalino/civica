@@ -12,19 +12,24 @@ export type BandArt =
       kind: "seats";
       blocs: readonly BandBloc[];
       /**
-       * Set where color and gray stand in one arc: the arc is then shown from
-       * end to end, so that no crop can hide the gray and make a party look
-       * larger than the record has it.
+       * Set where much of a colored arc is gray: the arc is then shown from end
+       * to end, so that no crop can hide the gray and make a party look larger
+       * than the record has it.
        */
       whole?: true;
     }
   | { kind: "outline"; iso3: string }
   | null;
 
-/** The seats of a band, whole where it has to be. */
-export function seatArt(blocs: readonly BandBloc[]): BandArt {
-  const mixed = blocs.some(({ color }) => color) && blocs.some(({ color }) => !color);
-  return { kind: "seats", blocs, ...(mixed ? { whole: true } : null) };
+/** Gray in a colored arc from which the crop would mislead: a tenth of the seats. A few empty ones do not. */
+const MUCH_GRAY = 0.1;
+
+/** The seats of a band, whole where it has to be. `partial` says that a vote filled only a part. */
+export function seatArt(blocs: readonly BandBloc[], partial = false): BandArt {
+  const count = (list: readonly BandBloc[]) => list.reduce((sum, { seats }) => sum + seats, 0);
+  const gray = count(blocs.filter(({ color }) => !color));
+  const whole = gray > 0 && gray < count(blocs) && (partial || gray >= count(blocs) * MUCH_GRAY);
+  return { kind: "seats", blocs, ...(whole ? { whole: true } : null) };
 }
 
 /**
@@ -39,5 +44,5 @@ export function chamberArt(chambers: readonly Chamber[], id: string): BandArt {
   const colorOf = seatColors(chambers);
   const blocs: BandBloc[] = drawnBlocs(reading).map((bloc) => ({ seats: bloc.seats, color: colorOf(bloc, reading) }));
   if (chamber.total > reading.total) blocs.push({ seats: chamber.total - reading.total });
-  return seatArt(blocs);
+  return seatArt(blocs, chamber.won?.covers === "part");
 }

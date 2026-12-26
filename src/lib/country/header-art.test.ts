@@ -16,6 +16,7 @@ import type { LegislatureChamber } from "@/lib/legislatures/chamber-view";
 import { contrast, readColor, readTokens } from "@/lib/charts/palette-audit";
 import { chambersOfLegislature } from "./chambers";
 import { chambersOf } from "./factbook-government";
+import directory from "@/lib/jurisdictions/directory.generated.json";
 import { headerArt } from "./header-art";
 
 /** All 253 places as they were recorded on December 25, 2026. The file holds the Factbook's government section, and no record of seats. */
@@ -31,10 +32,14 @@ const drawn = (art: BandArt, name = "Ardenia") => {
 test("every one of the 253 places has a header, with a dot for each seat the Factbook counts", () => {
   const entries = Object.entries(PLACES);
   assert.equal(entries.length, 253);
+  const codes = new Map(directory.rows.map(({ slug, iso3 }) => [slug, iso3]));
+  const pictures = { seats: 0, outline: 0, plain: 0 };
   for (const [slug, { government }] of entries) {
     const factbook = chambersOf(government);
     const counted = factbook.find(({ slot }) => slot !== "upper")?.seats ?? 0;
-    const { art, note } = headerArt({ legislature: null, factbook, iso3: null });
+    const { art, note } = headerArt({ legislature: null, factbook, iso3: codes.get(slug) ?? null });
+    pictures[art?.kind ?? "plain"] += 1;
+    assert.equal(art?.kind === "seats", counted > 0, slug);
     const { html, dots } = drawn(art, slug);
     assert.match(html, /<h1\b/, slug);
     assert.equal(seatsIn(art), counted, slug);
@@ -42,6 +47,8 @@ test("every one of the 253 places has a header, with a dot for each seat the Fac
     assert.equal(note === null, counted === 0, slug);
     if (art?.kind === "seats") assert.ok(art.blocs.every(({ color }) => !color), `${slug}: no party is on record, so no color`);
   }
+  // From the Factbook alone; a record of seats only turns outlines and plain bands into seats.
+  assert.deepEqual(pictures, { seats: 221, outline: 9, plain: 23 });
 });
 
 test("without a number of seats the country's outline stands, and without a shape nothing", () => {
@@ -78,6 +85,9 @@ test("seats that are vacant, unknown or withheld are gray, and then the arc is s
   const unknown = art({ parties: [party("Green", 40)], vacant: { seats: 4, words: "4 vacant", majority: null } });
   assert.deepEqual(blocsOf(unknown).map(({ seats, color }) => [seats, Boolean(color)]), [[40, true], [55, false], [4, false]]);
   assert.equal(unknown.art?.kind === "seats" && unknown.art.whole, true);
+  // A few empty seats leave the arc as large as any other.
+  const nearly = art({ parties: [party("Green", 95)] });
+  assert.equal(nearly.art?.kind === "seats" && nearly.art.whole, undefined);
 
   const withheld = art({ withheldReason: "The source lists members, not seats by party." });
   assert.deepEqual(blocsOf(withheld), [{ seats: 99, color: undefined }]);

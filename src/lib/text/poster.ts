@@ -25,7 +25,7 @@ const OVERSHOOT = 10;
 const SIZE_ADJUST = 1.04;
 const TRACKING = -0.055;
 /** The band of a country page is about this many times wider than its tallest name block. */
-const COLUMN_SHAPE = 3.5;
+const COLUMN_SHAPE = 2.6;
 
 /** Width of a line at the headline weight, in em. Accents add no width. */
 export function headlineEms(text: string): number {
