@@ -78,7 +78,8 @@ test("the dots are the chamber's seats in the colors its section draws them in",
   assert.equal(seatsIn(header.art), 99);
   assert.equal(drawn(header.art).dots, 99);
   assert.equal(header.note?.words, "Assembly: 99 seats, one dot each");
-  assert.equal(header.note?.source, "IPU Parline, read June 3, 2026");
+  // The record has a date of reading; the Sources list states it, so this line does not.
+  assert.equal(header.note?.source, "IPU Parline");
 });
 
 test("seats that are vacant, unknown or withheld are gray, and then the arc is shown whole", () => {

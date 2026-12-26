@@ -38,13 +38,13 @@ export function headerArt({ legislature, factbook, iso3 }: { legislature: Legisl
     const vote = seatVoteOf(lower);
     const source = seatSourceOf(lower);
     const won = chamber.won;
-    const read = source?.retrievedAt ? writtenDate(source.retrievedAt.slice(0, 10)) : null;
     const publisher = source ? PUBLISHERS[source.id] : undefined;
     return {
       art,
       note: {
         words: `${dots(chamber.name, total)}${won ? `. In color, the seats ${won.covers === "part" ? "voted on in" : won.covers === "after" ? "as they stood after the vote of" : "won in"} ${writtenDate(won.votedOn.slice(0, 7))}` : ""}`,
-        source: publisher ? [publisher, vote ? `election of ${writtenDate(vote.slice(0, 7))}` : null, read ? `read ${read}` : null].filter(Boolean).join(", ") : "Civica’s record, which names no publisher",
+        // No date of reading: the page's Sources list gives one for each publisher.
+        source: publisher ? [publisher, vote ? `election of ${writtenDate(vote.slice(0, 7))}` : null].filter(Boolean).join(", ") : "Civica’s record, which names no publisher",
       },
     };
   }
