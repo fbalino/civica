@@ -1,5 +1,9 @@
 # Civica overhaul plan (2026-12-25)
 
+> **Status (2026-12-26):** waves 1 to 4 are finished on `feat/swiss-redesign`,
+> not merged and not published. Wave 5 is open. What waits for the owner is in
+> `plan/current-handoff.md`.
+
 Owner request (2026-12-24): major interface improvement with new creative direction, better type and colour, better visualisations wherever a chart exists, better code architecture and CI, and no code or design drift.
 
 Evidence: nine blind audits, each checked by a separate skeptic, plus an independent Gemini Neon review. Raw notes stay outside the repository.

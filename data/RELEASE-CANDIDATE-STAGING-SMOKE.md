@@ -4,6 +4,10 @@
 **Task:** QA-018
 **Current status:** new exact-candidate run pending external authority
 
+> Checked 2026-12-26: the staging asset script this page runs below is no longer
+> in the repository. Only its format is left, in
+> `src/lib/qa/staging-static-assets.ts`. Restore the script before another run.
+
 This protocol specializes `data/DEPLOYMENT-REHEARSAL.md` into the evidence
 required to close QA-018. The canonical run record is
 `data/release-candidate-staging-smoke.v1.json`. A prepared protocol is not a

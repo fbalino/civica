@@ -1,6 +1,6 @@
 # ADR-2026-001: Modernization & Rigor Boundary
 
-- **Status:** Accepted
+- **Status:** Accepted. Superseded in part on 2026-12-25 by APR-D181 (`plan/DECISIONS.md`): decision 3's design direction and painted watercolor pictures no longer apply.
 - **Date:** 2026-12-13
 - **Decision owner:** Fernando Balino
 - **Scope:** Civica build/CI gates, test suite, Factbook waterfall architecture, `/atlas` cartography, editorial UI/motion, hero artwork, and Pulse Mac scheduling
