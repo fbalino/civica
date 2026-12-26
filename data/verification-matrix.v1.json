@@ -1,6 +1,6 @@
 {
   "schemaVersion": "civica-verification-matrix/v1",
-  "semanticHash": "9785822ab178794e8d0db2a85299398be406f077aa627ef704c0062eddcc621e",
+  "semanticHash": "d961456cc7d122b30e1921b7fb6f8748cbf53f09097de61189f88af994138e61",
   "summary": {
     "route": 194,
     "pipeline": 52,
@@ -3921,10 +3921,10 @@
     {
       "id": "pipeline:pulse.v2.classify",
       "kind": "pipeline",
-      "title": "pulse.v2.classify scheduled production pipeline",
+      "title": "pulse.v2.classify manual cron production pipeline",
       "source": "src/lib/pulse/v2/classify.ts",
       "critical": true,
-      "owner": "Scheduled data operations",
+      "owner": "Data ingestion and release operations",
       "fixture": "Registered pulse.v2.classify cron adapter and source-input specification",
       "command": "npm run validate:pipeline-observability && npm run validate:production-adapters",
       "coverage": {
@@ -3967,10 +3967,10 @@
     {
       "id": "pipeline:pulse.v2.cluster",
       "kind": "pipeline",
-      "title": "pulse.v2.cluster scheduled production pipeline",
+      "title": "pulse.v2.cluster manual cron production pipeline",
       "source": "src/lib/pulse/v2/cluster.ts",
       "critical": true,
-      "owner": "Scheduled data operations",
+      "owner": "Data ingestion and release operations",
       "fixture": "Registered pulse.v2.cluster cron adapter and source-input specification",
       "command": "npm run validate:pipeline-observability && npm run validate:production-adapters",
       "coverage": {
