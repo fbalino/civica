@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { PGlite } from "@electric-sql/pglite";
+import { PgDialect } from "drizzle-orm/pg-core";
 import { drizzle } from "drizzle-orm/pglite";
 
 import {
@@ -187,18 +188,26 @@ test("updating an existing row records an update event with the true before valu
 test("a content-identical rerun writes no history event", async () => {
   const { client, database } = await factsDatabase();
   const initialAt = new Date("2026-07-01T00:00:00.000Z");
-  await database.execute(
-    buildCountryFactHistoryStatement({
-      values: { ...baseValues, retrievedAt: initialAt },
-      history: routineHistory,
-    }),
+  const initialStmt = buildCountryFactHistoryStatement({
+    values: { ...baseValues, retrievedAt: initialAt },
+    history: routineHistory,
+  });
+  const compiledParams = new PgDialect().sqlToQuery(initialStmt).params;
+  assert.equal(
+    compiledParams.some((param) => param instanceof Date),
+    false,
+    "raw Date parameters format in host local time on Neon HTTP; pass ISO UTC text instead",
   );
+  assert.ok(compiledParams.includes("2026-07-01T00:00:00.000Z"));
+  await database.execute(initialStmt);
   const firstRow = (
-    await client.query<{ retrieved_at: Date; updated_at: Date }>(
-      "SELECT retrieved_at, updated_at FROM country_facts WHERE id = $1",
+    await client.query<{ retrieved_at: Date; retrieved_at_text: string; updated_at: Date }>(
+      "SELECT retrieved_at, to_char(retrieved_at, 'YYYY-MM-DD HH24:MI:SS') AS retrieved_at_text, updated_at FROM country_facts WHERE id = $1",
       [FACT_ID],
     )
   ).rows[0];
+  // retrieved_at must be written in UTC wall-clock time regardless of host local TZ.
+  assert.equal(firstRow.retrieved_at_text, "2026-07-01 00:00:00");
 
   // Rerun 10 days later (<= 30 days): row must not be rewritten and retrieved_at must not move.
   const tenDaysLater = new Date("2026-07-11T00:00:00.000Z");

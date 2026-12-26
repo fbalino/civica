@@ -9,6 +9,7 @@ import {
   failedBillSourceRequestOutcome,
   finalizeBillSourceMapping,
 } from "../source-outcome";
+import { parseIsoCalendarDate } from "../date";
 import { statusToStage } from "../stage";
 import { fetchPublisher } from "@/lib/net/publisher-fetch";
 
@@ -138,9 +139,8 @@ function structuralStage(b: RawBill): number {
 }
 
 function isoDate(value: string | null | undefined): string | null {
-  if (!value) return null;
-  const date = value.slice(0, 10);
-  return /^(?:19|20)\d{2}-\d{2}-\d{2}$/.test(date) ? date : null;
+  const date = parseIsoCalendarDate(value);
+  return date && /^(?:19|20)/.test(date) ? date : null;
 }
 
 function publicUrl(b: RawBill): string {

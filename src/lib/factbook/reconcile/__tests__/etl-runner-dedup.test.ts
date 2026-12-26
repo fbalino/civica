@@ -474,5 +474,215 @@ test("runFactbookSync re-evaluates disputes on retry when the previous run wrote
   }
 });
 
+test("runFactbookSync recovers pending disputes even when the next run omits that fact and under non-UTC local timezones", async () => {
+  const { client, db } = await createEtlDatabase();
+  try {
+    const inflationDef = getFactKey("inflation_rate")!;
+    const unemploymentDef = getFactKey("unemployment_rate_pct")!;
+    const alpha = { id: "30000000-0000-4000-8000-000000000001", slug: "alpha", iso3: "ALP" };
+    const beta = { id: "30000000-0000-4000-8000-000000000002", slug: "beta", iso3: "BET" };
+
+    let currentNow = new Date("2026-07-01T00:00:00.000Z");
+    let failDisputes = false;
+    const disputeBatches: Array<Array<{ jurisdictionId: string; factKey: string }>> = [];
+
+    const runSubset = async (items: Array<{ j: typeof alpha; def: typeof inflationDef; value: number }>) =>
+      runFactbookSync({
+        sourceId: "world_bank",
+        db,
+        options: {
+          atlasReleaseId: "atlas-test",
+          now: () => currentNow,
+          persistDisputes: (async (
+            _db: unknown,
+            touched: Array<{ jurisdictionId: string; factKey: string }>,
+          ) => {
+            disputeBatches.push(touched);
+            if (failDisputes) throw new Error("dispute failure");
+            return {
+              jurisdictionsScanned: new Set(touched.map((t) => t.jurisdictionId)).size,
+              pairsScanned: touched.length,
+              proposedTotal: 0,
+              inserted: 0,
+              skippedDuplicate: 0,
+              skippedNoFactGroup: 0,
+              errors: [],
+            };
+          }) as never,
+          markSynced: markSourcesSynced,
+        },
+        execute: async (ctx) => {
+          for (const item of items) {
+            const payload = { iso3: item.j.iso3, factKey: item.def.key, value: item.value, year: 2025 };
+            await ctx.writeObservation({
+              jurisdictionId: item.j.id,
+              jurisdictionSlug: item.j.slug,
+              factKey: item.def.key,
+              factKeyDef: item.def,
+              sourceUrl: "https://data.worldbank.org/",
+              upstreamRef: `wb:${item.j.iso3}:${item.def.key}:2025`,
+              upstreamVintageLabel: "WDI 2026",
+              upstreamPayload: payload,
+              hash: payloadHash(payload),
+              referencesPayload: [{ url: "https://data.worldbank.org/" }],
+              numericValue: item.value,
+              factYear: 2025,
+              asOf: "2025-01-01",
+              valueType: "measured",
+            });
+          }
+          return {};
+        },
+      });
+
+    // Baseline clean run at T0 = 2026-07-01T00:00:00Z stamps sources.last_sync_at = 2026-07-01 00:00:00 (UTC).
+    const r0 = await runSubset([{ j: alpha, def: inflationDef, value: 2.0 }]);
+    assert.equal(r0.errors.length, 0);
+
+    // Run A (1 hour later, < 3h Uruguay offset): alpha inflation changes to 3.0, disputes FAIL.
+    currentNow = new Date("2026-07-01T01:00:00.000Z");
+    failDisputes = true;
+    const rA = await runSubset([{ j: alpha, def: inflationDef, value: 3.0 }]);
+    assert.equal(rA.errors.length, 1);
+
+    // Run B (10 minutes later): does NOT include alpha inflation; writes ONLY beta unemployment and succeeds.
+    // Must STILL evaluate alpha inflation's pending dispute before advancing sources.last_sync_at!
+    currentNow = new Date("2026-07-01T01:10:00.000Z");
+    failDisputes = false;
+    const rB = await runSubset([{ j: beta, def: unemploymentDef, value: 5.5 }]);
+    assert.equal(rB.errors.length, 0);
+    const runBPairs = disputeBatches[2]!.map((p) => `${p.jurisdictionId}|${p.factKey}`).sort();
+    assert.deepEqual(
+      runBPairs,
+      [`${alpha.id}|inflation_rate`, `${beta.id}|unemployment_rate_pct`].sort(),
+    );
+  } finally {
+    await client.close();
+  }
+});
+
+test("runFactbookSync retries snapshot lookup after a concurrent insert race and fails the observation if still missing", async () => {
+  const inflationDef = getFactKey("inflation_rate")!;
+  const j = { id: "40000000-0000-4000-8000-000000000001", slug: "gamma", iso3: "GAM" };
+
+  // Case A: CTE returns empty due to MVCC snapshot race, follow-up SELECT returns committed id.
+  let selectCalls = 0;
+  const writtenSnapshots: Array<string | null> = [];
+  const raceDb = {
+    execute: async () => ({ rows: [] }),
+    select: () => ({
+      from: () => ({
+        where: () => ({
+          limit: async () => {
+            selectCalls += 1;
+            return [{ id: "55555555-5555-4555-8555-555555555555" }];
+          },
+        }),
+      }),
+    }),
+  } as never;
+
+  const raceResult = await runFactbookSync({
+    sourceId: "world_bank",
+    db: raceDb,
+    options: {
+      atlasReleaseId: "atlas-test",
+      writeFact: async (_db, write) => {
+        writtenSnapshots.push((write.values.snapshotId as string | null) ?? null);
+      },
+      persistDisputes: (async () => ({
+        jurisdictionsScanned: 1,
+        pairsScanned: 1,
+        proposedTotal: 0,
+        inserted: 0,
+        skippedDuplicate: 0,
+        skippedNoFactGroup: 0,
+        errors: [],
+      })) as never,
+      markSynced: (async () => ["world_bank"]) as never,
+    },
+    execute: async (ctx) => {
+      const payload = { iso3: "GAM", value: 4.2 };
+      const ok = await ctx.writeObservation({
+        jurisdictionId: j.id,
+        jurisdictionSlug: j.slug,
+        factKey: inflationDef.key,
+        factKeyDef: inflationDef,
+        sourceUrl: "https://data.worldbank.org/",
+        upstreamRef: "wb:GAM:inflation_rate:2025",
+        upstreamVintageLabel: "WDI 2026",
+        upstreamPayload: payload,
+        hash: payloadHash(payload),
+        referencesPayload: [{ url: "https://data.worldbank.org/" }],
+        numericValue: 4.2,
+        factYear: 2025,
+        asOf: "2025-01-01",
+      });
+      assert.equal(ok, true);
+      return {};
+    },
+  });
+  assert.equal(raceResult.errors.length, 0);
+  assert.equal(selectCalls, 1);
+  assert.deepEqual(writtenSnapshots, ["55555555-5555-4555-8555-555555555555"]);
+
+  // Case B: both CTE and follow-up SELECT return empty -> observation MUST fail rather than store snapshotId = null.
+  let factWritesOnMissing = 0;
+  const missingDb = {
+    execute: async () => ({ rows: [] }),
+    select: () => ({
+      from: () => ({
+        where: () => ({
+          limit: async () => [],
+        }),
+      }),
+    }),
+  } as never;
+
+  const missingResult = await runFactbookSync({
+    sourceId: "world_bank",
+    db: missingDb,
+    options: {
+      atlasReleaseId: "atlas-test",
+      writeFact: async () => {
+        factWritesOnMissing += 1;
+      },
+      persistDisputes: (async () => ({
+        jurisdictionsScanned: 0,
+        pairsScanned: 0,
+        proposedTotal: 0,
+        inserted: 0,
+        skippedDuplicate: 0,
+        skippedNoFactGroup: 0,
+        errors: [],
+      })) as never,
+      markSynced: (async () => []) as never,
+    },
+    execute: async (ctx) => {
+      const payload = { iso3: "GAM", value: 4.3 };
+      const ok = await ctx.writeObservation({
+        jurisdictionId: j.id,
+        jurisdictionSlug: j.slug,
+        factKey: inflationDef.key,
+        factKeyDef: inflationDef,
+        sourceUrl: "https://data.worldbank.org/",
+        upstreamRef: "wb:GAM:inflation_rate:2025",
+        upstreamVintageLabel: "WDI 2026",
+        upstreamPayload: payload,
+        hash: payloadHash(payload),
+        referencesPayload: [{ url: "https://data.worldbank.org/" }],
+        numericValue: 4.3,
+        factYear: 2025,
+        asOf: "2025-01-01",
+      });
+      assert.equal(ok, false);
+      return {};
+    },
+  });
+  assert.equal(factWritesOnMissing, 0);
+  assert.equal(missingResult.errors.length, 1);
+  assert.match(missingResult.errors[0]!, /snapshot/i);
+});
+
 // Keep schema import referenced cleanly for type parity.
 void countryFacts;

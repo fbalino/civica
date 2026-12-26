@@ -28,6 +28,7 @@ import {
   failedBillSourceRequestOutcome,
   finalizeBillSourceMapping,
 } from "../source-outcome";
+import { parseIsoCalendarDate } from "../date";
 import { statusToStage } from "../stage";
 import { fetchPublisher } from "@/lib/net/publisher-fetch";
 
@@ -204,9 +205,8 @@ export async function fetchDEBillsForSync(opts: {
 
   const drafts = fetched.rows.flatMap((d): BillIngestDraft[] => {
     if (!d.id || !d.titel) return [];
-    const introduced = d.datum?.match(/^(\d{4}-\d{2}-\d{2})/)?.[1] ?? null;
-    const lastAction =
-      d.aktualisiert?.match(/^(\d{4}-\d{2}-\d{2})/)?.[1] ?? introduced;
+    const introduced = parseIsoCalendarDate(d.datum);
+    const lastAction = parseIsoCalendarDate(d.aktualisiert) ?? introduced;
     if (!lastAction) return [];
     const identifier = pickIdentifier(d);
     const formal = d.titel.trim() || identifier;

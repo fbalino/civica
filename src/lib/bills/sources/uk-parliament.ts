@@ -10,6 +10,7 @@ import {
   failedBillSourceRequestOutcome,
   finalizeBillSourceMapping,
 } from "../source-outcome";
+import { parseIsoCalendarDate } from "../date";
 import { statusToStage } from "../stage";
 
 const SOURCE_ID = "uk_parliament";
@@ -28,11 +29,7 @@ interface UKApiResponse {
   items?: unknown;
 }
 
-function isoDate(value: string | null | undefined): string | null {
-  if (!value) return null;
-  const match = value.match(/^(\d{4}-\d{2}-\d{2})/);
-  return match ? match[1] : null;
-}
+const isoDate = parseIsoCalendarDate;
 
 async function fetchRaw(
   take: number,

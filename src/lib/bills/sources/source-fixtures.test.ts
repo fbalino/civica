@@ -7,6 +7,7 @@ import type { BillIngestDraft } from "../types";
 import { BillSourceAggregateError, runBillsSync } from "../sync";
 import { billsCronResponse } from "../cron-response";
 import { billIngestErrors } from "../upsert";
+import { statusToStage } from "../stage";
 import { runWithinPlatformLimit } from "@/lib/net/publisher-fetch";
 import { fetchUSBillsForSync } from "./us-congress";
 import { fetchUKBillsForSync } from "./uk-parliament";
@@ -1027,3 +1028,222 @@ test(
     }
   },
 );
+
+test(
+  "Brazil Câmara refuses mismatched detail ids and all six bill adapters reject impossible calendar dates",
+  { concurrency: false },
+  async () => {
+    const originalFetch = globalThis.fetch;
+    const originalBundestagKey = process.env.BUNDESTAG_API_KEY;
+    process.env.BUNDESTAG_API_KEY = "fixture-key";
+    const db = bodyDb();
+
+    try {
+      // 1. Câmara mismatched detail id (901 returns id 9999) + impossible calendar date (902 has 2026-02-30) + valid (903)
+      globalThis.fetch = async (input) => {
+        const url = String(input);
+        if (url.includes("legis.senado")) {
+          return json({
+            ListaMateriasAtualizadas: {
+              Materias: {
+                Materia: {
+                  IdentificacaoMateria: { CodigoMateria: "910", SiglaSubtipoMateria: "PL", NumeroMateria: "1", AnoMateria: "2026" },
+                  DadosBasicosMateria: { EmentaMateria: "Senado impossible date", DataApresentacao: "2026-02-30" },
+                  AtualizacoesRecentes: { Atualizacao: [{ DataUltimaAtualizacao: "2026-04-31" }] },
+                },
+              },
+            },
+          });
+        }
+        if (url.endsWith("/proposicoes/901")) {
+          return json({
+            dados: {
+              id: 9999,
+              siglaTipo: "PL",
+              numero: 9999,
+              ano: 2026,
+              ementa: "Wrong proposition id",
+              dataApresentacao: "2026-02-06T10:06:26",
+              statusProposicao: { dataHora: "2026-03-18T00:00:00" },
+            },
+          });
+        }
+        if (url.endsWith("/proposicoes/902")) {
+          return json({
+            dados: {
+              id: 902,
+              siglaTipo: "PL",
+              numero: 902,
+              ano: 2026,
+              ementa: "Impossible calendar date",
+              dataApresentacao: "2026-02-10T10:06:26",
+              statusProposicao: { dataHora: "2026-02-30T00:00:00" },
+            },
+          });
+        }
+        if (url.endsWith("/proposicoes/903")) {
+          return json({
+            dados: {
+              id: 903,
+              siglaTipo: "PL",
+              numero: 903,
+              ano: 2026,
+              ementa: "Valid bill",
+              dataApresentacao: "2026-02-06T10:06:26",
+              statusProposicao: {
+                dataHora: "2026-02-28T12:00:00",
+                descricaoSituacao: "Aprovado na Comissão",
+              },
+            },
+          });
+        }
+        return json({
+          dados: [
+            { id: 901, siglaTipo: "PL", numero: 901, ano: 2026, ementa: "Bill 901" },
+            { id: 902, siglaTipo: "PL", numero: 902, ano: 2026, ementa: "Bill 902" },
+            { id: 903, siglaTipo: "PL", numero: 903, ano: 2026, ementa: "Bill 903" },
+          ],
+        });
+      };
+
+      const br = await fetchBRBillsForSync({ jurisdictionId, db, limit: 3 });
+      const camaraDrafts = br.drafts.filter((d) => d.sourceId === "camara_br");
+      assert.equal(camaraDrafts.length, 1);
+      assert.equal(camaraDrafts[0]?.externalId, "cd-903");
+      const camaraOutcome = br.sourceOutcomes.find((o) => o.sourceId === "camara_br");
+      assert.equal(camaraOutcome?.status, "partial");
+      assert.equal(camaraOutcome?.status === "partial" ? camaraOutcome.detailFailures : null, 2);
+      assert.equal(br.drafts.filter((d) => d.sourceId === "senado_br").length, 0);
+
+      // 2. US: impossible calendar date rejected
+      globalThis.fetch = async () =>
+        json({
+          bills: [
+            {
+              congress: 119,
+              type: "HR",
+              number: 50,
+              title: "Impossible US Date",
+              introducedDate: "2026-02-30",
+              latestAction: { text: "Introduced", actionDate: "2026-04-31" },
+            },
+          ],
+        });
+      const us = await fetchUSBillsForSync({ jurisdictionId, limit: 1 });
+      assert.equal(us.drafts.length, 0);
+
+      // 3. UK: impossible calendar date rejected
+      globalThis.fetch = async () =>
+        json({
+          items: [
+            {
+              billId: 550,
+              shortTitle: "Impossible UK Date",
+              lastUpdate: "2026-02-30T12:00:00Z",
+              introducedSittingDate: "2026-02-29",
+            },
+          ],
+        });
+      const uk = await fetchUKBillsForSync({ jurisdictionId, limit: 1 });
+      assert.equal(uk.drafts.length, 0);
+
+      // 4. Canada: impossible calendar date rejected
+      globalThis.fetch = async () =>
+        json([
+          {
+            Id: 650,
+            NumberCode: "C-50",
+            LongTitleEn: "Impossible CA Date",
+            OriginatingChamberOrganizationId: 1,
+            ParliamentNumber: 45,
+            SessionNumber: 1,
+            IsSessionOngoing: true,
+            LatestBillEventDateTime: "2026-02-30T12:00:00Z",
+          },
+        ]);
+      const ca = await fetchCABillsForSync({ jurisdictionId, db, limit: 1 });
+      assert.equal(ca.drafts.length, 0);
+
+      // 5. Germany: impossible calendar date rejected
+      globalThis.fetch = async () =>
+        json({
+          cursor: "done",
+          documents: [
+            {
+              id: "750",
+              titel: "Impossible DE Date",
+              vorgangstyp: "Gesetzgebung",
+              datum: "2026-02-30",
+              aktualisiert: "2026-04-31",
+            },
+          ],
+        });
+      const de = await fetchDEBillsForSync({ jurisdictionId, db, limit: 1 });
+      assert.equal(de.drafts.length, 0);
+
+      // 6. France: impossible AN & Sénat calendar dates rejected
+      const badAnArchive = anFixtureArchive({
+        uid: "DLR5L17N88888",
+        legislature: "17",
+        "@xsi:type": "DossierLegislatif_Type",
+        titreDossier: { titre: "Date impossible", titreChemin: "date_impossible" },
+        procedureParlementaire: { libelle: "Projet de loi" },
+        actesLegislatifs: {
+          acteLegislatif: {
+            dateActe: "2026-02-30",
+            libelleActe: { libelleCourt: "Commission" },
+          },
+        },
+      });
+      globalThis.fetch = async (input) => {
+        const url = String(input);
+        if (url.includes("assemblee-nationale")) return new Response(badAnArchive, { status: 200 });
+        return new Response(
+          'titre;type;date;url;etat;decision;dateDecision;datePromulgation;numeroLoi;themes\n"Date impossible";"Projet";"30/02/2026";"https://www.senat.fr/dossier-legislatif/ppl26-88.html";"Commission";"";"";"";"";"Institutions"',
+          { status: 200 },
+        );
+      };
+      const fr = await fetchFRBillsForSync({ jurisdictionId, db, limit: 1 });
+      assert.equal(fr.drafts.length, 0);
+
+      // 7. Upsert validator rejects impossible calendar dates directly
+      assert.ok(
+        billIngestErrors({
+          jurisdictionId,
+          bodyId: null,
+          sourceId: "camara_br",
+          externalId: "cd-1",
+          title: "PL 1/2026",
+          longTitle: null,
+          summary: null,
+          stage: 1,
+          rawStatus: null,
+          introducedDate: "2026-02-29",
+          lastActionDate: "2026-02-30",
+          lastActionText: null,
+          sponsorName: null,
+          sponsorParty: null,
+          url: "https://www.camara.leg.br/propostas-legislativas/1",
+          textUrl: null,
+          voteYes: null,
+          voteNo: null,
+          voteAbstain: null,
+          raw: {},
+        }).length >= 2,
+      );
+    } finally {
+      globalThis.fetch = originalFetch;
+      if (originalBundestagKey === undefined) delete process.env.BUNDESTAG_API_KEY;
+      else process.env.BUNDESTAG_API_KEY = originalBundestagKey;
+    }
+  },
+);
+
+test("statusToStage keeps Portuguese committee approvals in stage 1 instead of chamber passage", () => {
+  assert.equal(statusToStage("Aprovado na Comissão"), 1);
+  assert.equal(statusToStage("Aprovada na Comissão de Constituição e Justiça"), 1);
+  assert.equal(statusToStage("Parecer aprovado em comissão"), 1);
+  assert.equal(statusToStage("Aprovado no Plenário"), 3);
+  assert.equal(statusToStage("Enviada ao Senado Federal"), 3);
+  assert.equal(statusToStage("Transformado em Norma Jurídica"), 4);
+});

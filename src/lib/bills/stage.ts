@@ -113,21 +113,30 @@ export function statusToStage(status: string | null | undefined): number {
   ) {
     return 4;
   }
+  const isCommitteeScoped =
+    s.includes("comissão") ||
+    s.includes("comissao") ||
+    s.includes("relator") ||
+    s.includes("parecer");
   if (
-    s.includes("aprovad") ||
     s.includes("enviada ao senado") ||
     s.includes("remetida ao senado") ||
     s.includes("enviado ao senado") ||
-    s.includes("remetido ao senado")
+    s.includes("remetido ao senado") ||
+    s.includes("enviada à câmara") ||
+    s.includes("remetida à câmara") ||
+    (s.includes("aprovad") &&
+      !isCommitteeScoped &&
+      !s.includes("requerimento") &&
+      !s.includes("emenda"))
   ) {
     return 3;
   }
-  if (s.includes("pronta para pauta") || s.includes("plenário")) {
+  if (s.includes("pronta para pauta") || s.includes("plenário") || s.includes("plenario")) {
     return 2;
   }
   if (
-    s.includes("comissão") ||
-    s.includes("relator") ||
+    isCommitteeScoped ||
     s.includes("tramitando") ||
     s.includes("aguardando") ||
     s.includes("publicação de proposição") ||

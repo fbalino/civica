@@ -19,15 +19,35 @@ export const RETRIEVAL_RENEWAL_DAYS = 30;
 export const RETRIEVAL_RENEWAL_MS =
   RETRIEVAL_RENEWAL_DAYS * 24 * 60 * 60 * 1000;
 
+const BARE_POSTGRES_TIMESTAMP =
+  /^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}(?:\.\d+)?$/;
+
+/**
+ * Parse a `Date` or Postgres `timestamp without time zone` string as UTC
+ * epoch milliseconds regardless of host local timezone.
+ */
+export function parseUtcTimestampMs(
+  value: Date | string | null | undefined,
+): number | null {
+  if (value == null) return null;
+  if (value instanceof Date) {
+    const ms = value.getTime();
+    return Number.isFinite(ms) ? ms : null;
+  }
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  const normalized = BARE_POSTGRES_TIMESTAMP.test(trimmed)
+    ? `${trimmed.replace(" ", "T")}Z`
+    : trimmed;
+  const ms = Date.parse(normalized);
+  return Number.isFinite(ms) ? ms : null;
+}
+
 export function shouldRenewRetrievedAt(
   storedRetrievedAt: Date | string | null | undefined,
   now: Date = new Date(),
 ): boolean {
-  if (storedRetrievedAt == null) return true;
-  const storedMs =
-    storedRetrievedAt instanceof Date
-      ? storedRetrievedAt.getTime()
-      : Date.parse(storedRetrievedAt);
-  if (!Number.isFinite(storedMs)) return true;
+  const storedMs = parseUtcTimestampMs(storedRetrievedAt);
+  if (storedMs === null) return true;
   return now.getTime() - storedMs > RETRIEVAL_RENEWAL_MS;
 }

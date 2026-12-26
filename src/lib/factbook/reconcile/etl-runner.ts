@@ -22,7 +22,10 @@ import {
   type CountryFactHistoryWriter,
 } from "@/lib/factbook/country-fact-history-writer";
 import { checkFactEnvelope } from "@/lib/factbook/numeric-validation";
-import { shouldRenewRetrievedAt } from "@/lib/factbook/retrieval-freshness";
+import {
+  parseUtcTimestampMs,
+  shouldRenewRetrievedAt,
+} from "@/lib/factbook/retrieval-freshness";
 import { buildJurisdictionIso3Lookup } from "@/lib/jurisdictions/aliases";
 import { followUpCutoffAtMs } from "@/lib/net/publisher-fetch";
 import {
@@ -437,17 +440,10 @@ interface ExistingFactRecord {
   sourceLastSyncAt: Date | string | null;
 }
 
-function toTimestampMs(value: Date | string | null | undefined): number | null {
-  if (value == null) return null;
-  const date = value instanceof Date ? value : new Date(value);
-  const ms = date.getTime();
-  return Number.isFinite(ms) ? ms : null;
-}
-
 function hasPendingDisputePersistence(existing: ExistingFactRecord): boolean {
-  const retrievedMs = toTimestampMs(existing.retrievedAt);
+  const retrievedMs = parseUtcTimestampMs(existing.retrievedAt);
   if (retrievedMs === null) return false;
-  const lastSyncMs = toTimestampMs(existing.sourceLastSyncAt);
+  const lastSyncMs = parseUtcTimestampMs(existing.sourceLastSyncAt);
   return lastSyncMs === null || retrievedMs > lastSyncMs;
 }
 
@@ -558,7 +554,7 @@ async function upsertFactSnapshotId(
   db: Db,
   primarySourceId: string,
   input: FactbookObservationWriteInput,
-): Promise<string | null> {
+): Promise<string> {
   if (typeof (db as { execute?: unknown }).execute === "function") {
     const result = await db.execute(sql`
       WITH inserted AS (
@@ -587,7 +583,23 @@ async function upsertFactSnapshotId(
       LIMIT 1
     `);
     const rows = resultRows(result) as Array<{ id?: string | null }>;
-    return rows[0]?.id ?? null;
+    if (rows[0]?.id) return rows[0].id;
+
+    // Under READ COMMITTED MVCC, if a concurrent import committed the same
+    // (source_id, payload_hash) after this statement's snapshot began, the
+    // ON CONFLICT DO NOTHING inserts nothing AND the UNION ALL SELECT cannot
+    // see the newly committed row. Issue a fresh SELECT to see it.
+    const retryRow = await db
+      .select({ id: factSnapshots.id })
+      .from(factSnapshots)
+      .where(
+        sql`${factSnapshots.sourceId} = ${primarySourceId} AND ${factSnapshots.payloadHash} = ${input.hash}`,
+      )
+      .limit(1);
+    if (retryRow[0]?.id) return retryRow[0].id;
+    throw new Error(
+      `failed to resolve fact_snapshot id for ${primarySourceId}:${input.hash}`,
+    );
   }
 
   await db
@@ -610,7 +622,10 @@ async function upsertFactSnapshotId(
       sql`${factSnapshots.sourceId} = ${primarySourceId} AND ${factSnapshots.payloadHash} = ${input.hash}`,
     )
     .limit(1);
-  return snapshotIdRow[0]?.id ?? null;
+  if (snapshotIdRow[0]?.id) return snapshotIdRow[0].id;
+  throw new Error(
+    `failed to resolve fact_snapshot id for ${primarySourceId}:${input.hash}`,
+  );
 }
 
 export async function runFactbookSync<TExtra extends object>(
@@ -636,11 +651,25 @@ export async function runFactbookSync<TExtra extends object>(
   const existingFacts = dryRun
     ? new Map<string, ExistingFactRecord>()
     : await preloadExistingFactsForSource(db, primarySourceId);
-  const snapshotIdCache = new Map<string, string | null>();
+  const snapshotIdCache = new Map<string, string>();
   let totalWritten = 0;
   let rowsMutated = 0;
   let recoveredDisputePairs = 0;
   let maxFreshnessAtMs = runDate.getTime();
+
+  // Pre-seed pending dispute recovery from every preloaded row whose retrieved_at
+  // is newer than sources.last_sync_at (or when last_sync_at is NULL). Doing this
+  // up front ensures a partial/filtered follow-up run cannot advance last_sync_at
+  // past an omitted row's unfinished dispute.
+  for (const [pairKey, existing] of existingFacts) {
+    if (!hasPendingDisputePersistence(existing)) continue;
+    touchedPairs.add(pairKey);
+    recoveredDisputePairs += 1;
+    const retrievedMs = parseUtcTimestampMs(existing.retrievedAt);
+    if (retrievedMs !== null && retrievedMs > maxFreshnessAtMs) {
+      maxFreshnessAtMs = retrievedMs;
+    }
+  }
 
   const ctx: FactbookSyncContext & { earlyExit: (extra: TExtra) => never } = {
     db,
@@ -692,24 +721,16 @@ export async function runFactbookSync<TExtra extends object>(
         existing !== undefined && observationMatchesExisting(existing, input);
 
       if (unchanged && !shouldRenewRetrievedAt(existing.retrievedAt, now)) {
-        if (hasPendingDisputePersistence(existing)) {
-          touchedPairs.add(pairKey);
-          recoveredDisputePairs += 1;
-          const retrievedMs = toTimestampMs(existing.retrievedAt);
-          if (retrievedMs !== null && retrievedMs > maxFreshnessAtMs) {
-            maxFreshnessAtMs = retrievedMs;
-          }
-        }
         totalWritten += 1;
         return true;
       }
 
       try {
-        let snapshotId: string | null;
+        let snapshotId: string;
         if (existing && existing.sourceHash === input.hash && existing.snapshotId != null) {
           snapshotId = existing.snapshotId;
         } else if (snapshotIdCache.has(input.hash)) {
-          snapshotId = snapshotIdCache.get(input.hash) ?? null;
+          snapshotId = snapshotIdCache.get(input.hash)!;
         } else {
           snapshotId = await upsertFactSnapshotId(db, primarySourceId, input);
           snapshotIdCache.set(input.hash, snapshotId);

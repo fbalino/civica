@@ -4,6 +4,7 @@ import { bills } from "@/lib/db/schema";
 import { markSourcesSyncedFromInsertedRowsCte } from "@/lib/db/source-freshness";
 import type * as schema from "@/lib/db/schema";
 import type { BillIngest } from "./types";
+import { parseIsoCalendarDate } from "./date";
 import { resultRows } from "@/lib/db/rows";
 
 type Db = NeonHttpDatabase<typeof schema>;
@@ -58,10 +59,13 @@ export function billIngestErrors(row: BillIngest): string[] {
   if (!row.title.trim()) errors.push("title is required");
   if (!Number.isSafeInteger(row.stage) || row.stage < 0 || row.stage > 4)
     errors.push("stage must be an integer from 0 to 4");
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(row.lastActionDate))
-    errors.push("lastActionDate must use YYYY-MM-DD");
-  if (row.introducedDate && !/^\d{4}-\d{2}-\d{2}$/.test(row.introducedDate))
-    errors.push("introducedDate must use YYYY-MM-DD");
+  if (!parseIsoCalendarDate(row.lastActionDate) || row.lastActionDate.length !== 10)
+    errors.push("lastActionDate must be a valid YYYY-MM-DD calendar date");
+  if (
+    row.introducedDate &&
+    (!parseIsoCalendarDate(row.introducedDate) || row.introducedDate.length !== 10)
+  )
+    errors.push("introducedDate must be a valid YYYY-MM-DD calendar date");
   try {
     const url = new URL(row.url);
     if (url.protocol !== "https:") errors.push("url must use HTTPS");
