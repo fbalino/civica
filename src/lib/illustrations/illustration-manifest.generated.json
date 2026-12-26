@@ -43,9 +43,7 @@
         "idScheme": "iso3-lowercase",
         "id": "afg"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Minaret of Jam in a rugged mountain valley",
       "caption": "The Minaret of Jam in a rugged mountain valley",
       "file": {
@@ -112,9 +110,7 @@
         "idScheme": "iso3-lowercase",
         "id": "afg"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Minaret of Jam in a rugged mountain valley",
       "caption": "The Minaret of Jam in a rugged mountain valley",
       "file": {
@@ -175,9 +171,7 @@
         "idScheme": "iso3-lowercase",
         "id": "ago"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Kalandula Falls and river cliffs",
       "caption": "Kalandula Falls and river cliffs",
       "file": {
@@ -244,9 +238,7 @@
         "idScheme": "iso3-lowercase",
         "id": "ago"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Kalandula Falls and river cliffs",
       "caption": "Kalandula Falls and river cliffs",
       "file": {
@@ -307,9 +299,7 @@
         "idScheme": "iso3-lowercase",
         "id": "alb"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Berat's Ottoman houses and hilltop castle",
       "caption": "Berat's Ottoman houses and hilltop castle",
       "file": {
@@ -376,9 +366,7 @@
         "idScheme": "iso3-lowercase",
         "id": "alb"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Berat's Ottoman houses and hilltop castle",
       "caption": "Berat's Ottoman houses and hilltop castle",
       "file": {
@@ -439,9 +427,7 @@
         "idScheme": "iso3-lowercase",
         "id": "and"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Casa de la Vall in the Pyrenees",
       "caption": "Casa de la Vall in the Pyrenees",
       "file": {
@@ -508,9 +494,7 @@
         "idScheme": "iso3-lowercase",
         "id": "and"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Casa de la Vall in the Pyrenees",
       "caption": "Casa de la Vall in the Pyrenees",
       "file": {
@@ -571,9 +555,7 @@
         "idScheme": "iso3-lowercase",
         "id": "are"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Burj Khalifa above the Dubai skyline",
       "caption": "Burj Khalifa above the Dubai skyline",
       "file": {
@@ -640,9 +622,7 @@
         "idScheme": "iso3-lowercase",
         "id": "are"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Burj Khalifa above the Dubai skyline",
       "caption": "Burj Khalifa above the Dubai skyline",
       "file": {
@@ -703,9 +683,7 @@
         "idScheme": "iso3-lowercase",
         "id": "arg"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Iguazu Falls and subtropical forest",
       "caption": "Iguazu Falls and subtropical forest",
       "file": {
@@ -772,9 +750,7 @@
         "idScheme": "iso3-lowercase",
         "id": "arg"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Iguazu Falls and subtropical forest",
       "caption": "Iguazu Falls and subtropical forest",
       "file": {
@@ -835,9 +811,7 @@
         "idScheme": "iso3-lowercase",
         "id": "arm"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Khor Virap monastery with Mount Ararat beyond",
       "caption": "Khor Virap monastery with Mount Ararat beyond",
       "file": {
@@ -904,9 +878,7 @@
         "idScheme": "iso3-lowercase",
         "id": "arm"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Khor Virap monastery with Mount Ararat beyond",
       "caption": "Khor Virap monastery with Mount Ararat beyond",
       "file": {
@@ -967,9 +939,7 @@
         "idScheme": "iso3-lowercase",
         "id": "atg"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Nelson's Dockyard and English Harbour",
       "caption": "Nelson's Dockyard and English Harbour",
       "file": {
@@ -1036,9 +1006,7 @@
         "idScheme": "iso3-lowercase",
         "id": "atg"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Nelson's Dockyard and English Harbour",
       "caption": "Nelson's Dockyard and English Harbour",
       "file": {
@@ -1099,9 +1067,7 @@
         "idScheme": "iso3-lowercase",
         "id": "aus"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Sydney Opera House on the harbor",
       "caption": "The Sydney Opera House on the harbor",
       "file": {
@@ -1168,9 +1134,7 @@
         "idScheme": "iso3-lowercase",
         "id": "aus"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Sydney Opera House on the harbor",
       "caption": "The Sydney Opera House on the harbor",
       "file": {
@@ -1231,9 +1195,7 @@
         "idScheme": "iso3-lowercase",
         "id": "aut"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Schoenbrunn Palace and formal gardens",
       "caption": "Schoenbrunn Palace and formal gardens",
       "file": {
@@ -1300,9 +1262,7 @@
         "idScheme": "iso3-lowercase",
         "id": "aut"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Schoenbrunn Palace and formal gardens",
       "caption": "Schoenbrunn Palace and formal gardens",
       "file": {
@@ -1363,9 +1323,7 @@
         "idScheme": "iso3-lowercase",
         "id": "aze"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Maiden Tower and old Baku by the Caspian",
       "caption": "The Maiden Tower and old Baku by the Caspian",
       "file": {
@@ -1432,9 +1390,7 @@
         "idScheme": "iso3-lowercase",
         "id": "aze"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Maiden Tower and old Baku by the Caspian",
       "caption": "The Maiden Tower and old Baku by the Caspian",
       "file": {
@@ -1495,9 +1451,7 @@
         "idScheme": "iso3-lowercase",
         "id": "bdi"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Lake Tanganyika with green highland slopes",
       "caption": "Lake Tanganyika with green highland slopes",
       "file": {
@@ -1564,9 +1518,7 @@
         "idScheme": "iso3-lowercase",
         "id": "bdi"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Lake Tanganyika with green highland slopes",
       "caption": "Lake Tanganyika with green highland slopes",
       "file": {
@@ -1627,9 +1579,7 @@
         "idScheme": "iso3-lowercase",
         "id": "bel"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Grand Place of Brussels",
       "caption": "The Grand Place of Brussels",
       "file": {
@@ -1696,9 +1646,7 @@
         "idScheme": "iso3-lowercase",
         "id": "bel"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Grand Place of Brussels",
       "caption": "The Grand Place of Brussels",
       "file": {
@@ -1759,9 +1707,7 @@
         "idScheme": "iso3-lowercase",
         "id": "ben"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Door of No Return at Ouidah by the Atlantic",
       "caption": "The Door of No Return at Ouidah by the Atlantic",
       "file": {
@@ -1828,9 +1774,7 @@
         "idScheme": "iso3-lowercase",
         "id": "ben"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Door of No Return at Ouidah by the Atlantic",
       "caption": "The Door of No Return at Ouidah by the Atlantic",
       "file": {
@@ -1891,9 +1835,7 @@
         "idScheme": "iso3-lowercase",
         "id": "bfa"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Ruins of Loropeni amid dry savanna",
       "caption": "The Ruins of Loropeni amid dry savanna",
       "file": {
@@ -1960,9 +1902,7 @@
         "idScheme": "iso3-lowercase",
         "id": "bfa"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Ruins of Loropeni amid dry savanna",
       "caption": "The Ruins of Loropeni amid dry savanna",
       "file": {
@@ -2023,9 +1963,7 @@
         "idScheme": "iso3-lowercase",
         "id": "bgd"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The National Martyrs' Memorial rising from reflective pools",
       "caption": "The National Martyrs' Memorial rising from reflective pools",
       "file": {
@@ -2092,9 +2030,7 @@
         "idScheme": "iso3-lowercase",
         "id": "bgd"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The National Martyrs' Memorial rising from reflective pools",
       "caption": "The National Martyrs' Memorial rising from reflective pools",
       "file": {
@@ -2155,9 +2091,7 @@
         "idScheme": "iso3-lowercase",
         "id": "bgr"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Alexander Nevsky Cathedral in Sofia",
       "caption": "Alexander Nevsky Cathedral in Sofia",
       "file": {
@@ -2224,9 +2158,7 @@
         "idScheme": "iso3-lowercase",
         "id": "bgr"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Alexander Nevsky Cathedral in Sofia",
       "caption": "Alexander Nevsky Cathedral in Sofia",
       "file": {
@@ -2287,9 +2219,7 @@
         "idScheme": "iso3-lowercase",
         "id": "bhr"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Bahrain Fort beside the Gulf",
       "caption": "Bahrain Fort beside the Gulf",
       "file": {
@@ -2356,9 +2286,7 @@
         "idScheme": "iso3-lowercase",
         "id": "bhr"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Bahrain Fort beside the Gulf",
       "caption": "Bahrain Fort beside the Gulf",
       "file": {
@@ -2419,9 +2347,7 @@
         "idScheme": "iso3-lowercase",
         "id": "bhs"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Nassau Parliament Square at night",
       "caption": "Nassau Parliament Square at night",
       "file": {
@@ -2488,9 +2414,7 @@
         "idScheme": "iso3-lowercase",
         "id": "bhs"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Nassau lighthouse and turquoise harbor",
       "caption": "Nassau lighthouse and turquoise harbor",
       "file": {
@@ -2551,9 +2475,7 @@
         "idScheme": "iso3-lowercase",
         "id": "bih"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Stari Most bridge over the Neretva",
       "caption": "Stari Most bridge over the Neretva",
       "file": {
@@ -2620,9 +2542,7 @@
         "idScheme": "iso3-lowercase",
         "id": "bih"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Stari Most bridge over the Neretva",
       "caption": "Stari Most bridge over the Neretva",
       "file": {
@@ -2683,9 +2603,7 @@
         "idScheme": "iso3-lowercase",
         "id": "blr"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Mir Castle beside a quiet lake",
       "caption": "Mir Castle beside a quiet lake",
       "file": {
@@ -2752,9 +2670,7 @@
         "idScheme": "iso3-lowercase",
         "id": "blr"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Mir Castle beside a quiet lake",
       "caption": "Mir Castle beside a quiet lake",
       "file": {
@@ -2815,9 +2731,7 @@
         "idScheme": "iso3-lowercase",
         "id": "blz"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Xunantunich Maya temple above jungle canopy",
       "caption": "The Xunantunich Maya temple above jungle canopy",
       "file": {
@@ -2884,9 +2798,7 @@
         "idScheme": "iso3-lowercase",
         "id": "blz"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Xunantunich Maya temple above jungle canopy",
       "caption": "The Xunantunich Maya temple above jungle canopy",
       "file": {
@@ -2947,9 +2859,7 @@
         "idScheme": "iso3-lowercase",
         "id": "bol"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Salar de Uyuni with Isla Incahuasi cacti and distant Andes",
       "caption": "Salar de Uyuni with Isla Incahuasi cacti and distant Andes",
       "file": {
@@ -3016,9 +2926,7 @@
         "idScheme": "iso3-lowercase",
         "id": "bol"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Salar de Uyuni with Isla Incahuasi cacti and distant Andes",
       "caption": "Salar de Uyuni with Isla Incahuasi cacti and distant Andes",
       "file": {
@@ -3079,9 +2987,7 @@
         "idScheme": "iso3-lowercase",
         "id": "bra"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Christ the Redeemer above Rio's bay and Sugarloaf",
       "caption": "Christ the Redeemer above Rio's bay and Sugarloaf",
       "file": {
@@ -3148,9 +3054,7 @@
         "idScheme": "iso3-lowercase",
         "id": "bra"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Christ the Redeemer above Rio's bay and Sugarloaf",
       "caption": "Christ the Redeemer above Rio's bay and Sugarloaf",
       "file": {
@@ -3211,9 +3115,7 @@
         "idScheme": "iso3-lowercase",
         "id": "brb"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Parliament Buildings and Bridgetown harbor",
       "caption": "The Parliament Buildings and Bridgetown harbor",
       "file": {
@@ -3280,9 +3182,7 @@
         "idScheme": "iso3-lowercase",
         "id": "brb"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Parliament Buildings and Bridgetown harbor",
       "caption": "The Parliament Buildings and Bridgetown harbor",
       "file": {
@@ -3343,9 +3243,7 @@
         "idScheme": "iso3-lowercase",
         "id": "brn"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Sultan Omar Ali Saifuddien Mosque reflected in its lagoon",
       "caption": "Sultan Omar Ali Saifuddien Mosque reflected in its lagoon",
       "file": {
@@ -3412,9 +3310,7 @@
         "idScheme": "iso3-lowercase",
         "id": "brn"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Sultan Omar Ali Saifuddien Mosque reflected in its lagoon",
       "caption": "Sultan Omar Ali Saifuddien Mosque reflected in its lagoon",
       "file": {
@@ -3475,9 +3371,7 @@
         "idScheme": "iso3-lowercase",
         "id": "btn"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Tiger's Nest Monastery on a Himalayan cliff",
       "caption": "Tiger's Nest Monastery on a Himalayan cliff",
       "file": {
@@ -3544,9 +3438,7 @@
         "idScheme": "iso3-lowercase",
         "id": "btn"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Tiger's Nest Monastery on a Himalayan cliff",
       "caption": "Tiger's Nest Monastery on a Himalayan cliff",
       "file": {
@@ -3607,9 +3499,7 @@
         "idScheme": "iso3-lowercase",
         "id": "bwa"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Okavango Delta with acacia and water channels",
       "caption": "The Okavango Delta with acacia and water channels",
       "file": {
@@ -3676,9 +3566,7 @@
         "idScheme": "iso3-lowercase",
         "id": "bwa"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Okavango Delta with acacia and water channels",
       "caption": "The Okavango Delta with acacia and water channels",
       "file": {
@@ -3739,9 +3627,7 @@
         "idScheme": "iso3-lowercase",
         "id": "caf"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Boali Falls in a forested river gorge",
       "caption": "Boali Falls in a forested river gorge",
       "file": {
@@ -3808,9 +3694,7 @@
         "idScheme": "iso3-lowercase",
         "id": "caf"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Boali Falls in a forested river gorge",
       "caption": "Boali Falls in a forested river gorge",
       "file": {
@@ -3871,9 +3755,7 @@
         "idScheme": "iso3-lowercase",
         "id": "can"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The CN Tower above Toronto's waterfront",
       "caption": "The CN Tower above Toronto's waterfront",
       "file": {
@@ -3940,9 +3822,7 @@
         "idScheme": "iso3-lowercase",
         "id": "can"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The CN Tower above Toronto's waterfront",
       "caption": "The CN Tower above Toronto's waterfront",
       "file": {
@@ -4003,9 +3883,7 @@
         "idScheme": "iso3-lowercase",
         "id": "che"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Federal Palace in Bern above the Aare at night",
       "caption": "The Federal Palace in Bern above the Aare at night",
       "file": {
@@ -4072,9 +3950,7 @@
         "idScheme": "iso3-lowercase",
         "id": "che"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Matterhorn above an alpine village",
       "caption": "The Matterhorn above an alpine village",
       "file": {
@@ -4135,9 +4011,7 @@
         "idScheme": "iso3-lowercase",
         "id": "chl"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Torres del Paine peaks and Patagonian lake",
       "caption": "The Torres del Paine peaks and Patagonian lake",
       "file": {
@@ -4204,9 +4078,7 @@
         "idScheme": "iso3-lowercase",
         "id": "chl"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Torres del Paine peaks and Patagonian lake",
       "caption": "The Torres del Paine peaks and Patagonian lake",
       "file": {
@@ -4267,9 +4139,7 @@
         "idScheme": "iso3-lowercase",
         "id": "chn"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Great Wall winding over mountain ridges",
       "caption": "The Great Wall winding over mountain ridges",
       "file": {
@@ -4336,9 +4206,7 @@
         "idScheme": "iso3-lowercase",
         "id": "chn"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Great Wall winding over mountain ridges",
       "caption": "The Great Wall winding over mountain ridges",
       "file": {
@@ -4399,9 +4267,7 @@
         "idScheme": "iso3-lowercase",
         "id": "civ"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Basilica of Our Lady of Peace in Yamoussoukro",
       "caption": "The Basilica of Our Lady of Peace in Yamoussoukro",
       "file": {
@@ -4468,9 +4334,7 @@
         "idScheme": "iso3-lowercase",
         "id": "civ"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Basilica of Our Lady of Peace in Yamoussoukro",
       "caption": "The Basilica of Our Lady of Peace in Yamoussoukro",
       "file": {
@@ -4531,9 +4395,7 @@
         "idScheme": "iso3-lowercase",
         "id": "cmr"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Mount Cameroon above rainforest and coastline",
       "caption": "Mount Cameroon above rainforest and coastline",
       "file": {
@@ -4600,9 +4462,7 @@
         "idScheme": "iso3-lowercase",
         "id": "cmr"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Mount Cameroon above rainforest and coastline",
       "caption": "Mount Cameroon above rainforest and coastline",
       "file": {
@@ -4663,9 +4523,7 @@
         "idScheme": "iso3-lowercase",
         "id": "cod"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Mount Nyiragongo and the Virunga volcanic landscape",
       "caption": "Mount Nyiragongo and the Virunga volcanic landscape",
       "file": {
@@ -4732,9 +4590,7 @@
         "idScheme": "iso3-lowercase",
         "id": "cod"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Mount Nyiragongo and the Virunga volcanic landscape",
       "caption": "Mount Nyiragongo and the Virunga volcanic landscape",
       "file": {
@@ -4795,9 +4651,7 @@
         "idScheme": "iso3-lowercase",
         "id": "cog"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Basilique Sainte-Anne of the Congo in Brazzaville",
       "caption": "Basilique Sainte-Anne of the Congo in Brazzaville",
       "file": {
@@ -4864,9 +4718,7 @@
         "idScheme": "iso3-lowercase",
         "id": "cog"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Basilique Sainte-Anne of the Congo in Brazzaville",
       "caption": "Basilique Sainte-Anne of the Congo in Brazzaville",
       "file": {
@@ -4927,9 +4779,7 @@
         "idScheme": "iso3-lowercase",
         "id": "col"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Cocora Valley wax palms and Andean hills",
       "caption": "Cocora Valley wax palms and Andean hills",
       "file": {
@@ -4996,9 +4846,7 @@
         "idScheme": "iso3-lowercase",
         "id": "col"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Cocora Valley wax palms and Andean hills",
       "caption": "Cocora Valley wax palms and Andean hills",
       "file": {
@@ -5059,9 +4907,7 @@
         "idScheme": "iso3-lowercase",
         "id": "com"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Mount Karthala volcano above island coastline",
       "caption": "Mount Karthala volcano above island coastline",
       "file": {
@@ -5128,9 +4974,7 @@
         "idScheme": "iso3-lowercase",
         "id": "com"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Mount Karthala volcano above island coastline",
       "caption": "Mount Karthala volcano above island coastline",
       "file": {
@@ -5191,9 +5035,7 @@
         "idScheme": "iso3-lowercase",
         "id": "cpv"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Pico do Fogo volcano above island villages",
       "caption": "Pico do Fogo volcano above island villages",
       "file": {
@@ -5260,9 +5102,7 @@
         "idScheme": "iso3-lowercase",
         "id": "cpv"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Pico do Fogo volcano above island villages",
       "caption": "Pico do Fogo volcano above island villages",
       "file": {
@@ -5323,9 +5163,7 @@
         "idScheme": "iso3-lowercase",
         "id": "cri"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Arenal Volcano above rainforest",
       "caption": "Arenal Volcano above rainforest",
       "file": {
@@ -5392,9 +5230,7 @@
         "idScheme": "iso3-lowercase",
         "id": "cri"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Arenal Volcano above rainforest",
       "caption": "Arenal Volcano above rainforest",
       "file": {
@@ -5455,9 +5291,7 @@
         "idScheme": "iso3-lowercase",
         "id": "cub"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Morro Castle guarding Havana harbor",
       "caption": "Morro Castle guarding Havana harbor",
       "file": {
@@ -5524,9 +5358,7 @@
         "idScheme": "iso3-lowercase",
         "id": "cub"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Morro Castle guarding Havana harbor",
       "caption": "Morro Castle guarding Havana harbor",
       "file": {
@@ -5587,9 +5419,7 @@
         "idScheme": "iso3-lowercase",
         "id": "cyp"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Aphrodite's Rock on the Mediterranean coast",
       "caption": "Aphrodite's Rock on the Mediterranean coast",
       "file": {
@@ -5656,9 +5486,7 @@
         "idScheme": "iso3-lowercase",
         "id": "cyp"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Aphrodite's Rock on the Mediterranean coast",
       "caption": "Aphrodite's Rock on the Mediterranean coast",
       "file": {
@@ -5719,9 +5547,7 @@
         "idScheme": "iso3-lowercase",
         "id": "cze"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Charles Bridge and Prague Castle over the Vltava",
       "caption": "Charles Bridge and Prague Castle over the Vltava",
       "file": {
@@ -5788,9 +5614,7 @@
         "idScheme": "iso3-lowercase",
         "id": "cze"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Charles Bridge and Prague Castle over the Vltava",
       "caption": "Charles Bridge and Prague Castle over the Vltava",
       "file": {
@@ -5851,9 +5675,7 @@
         "idScheme": "iso3-lowercase",
         "id": "deu"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Brandenburg Gate",
       "caption": "The Brandenburg Gate",
       "file": {
@@ -5920,9 +5742,7 @@
         "idScheme": "iso3-lowercase",
         "id": "deu"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Brandenburg Gate",
       "caption": "The Brandenburg Gate",
       "file": {
@@ -5983,9 +5803,7 @@
         "idScheme": "iso3-lowercase",
         "id": "dji"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Lake Assal salt flats and volcanic hills",
       "caption": "Lake Assal salt flats and volcanic hills",
       "file": {
@@ -6052,9 +5870,7 @@
         "idScheme": "iso3-lowercase",
         "id": "dji"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Lake Assal salt flats and volcanic hills",
       "caption": "Lake Assal salt flats and volcanic hills",
       "file": {
@@ -6115,9 +5931,7 @@
         "idScheme": "iso3-lowercase",
         "id": "dma"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Boiling Lake in rainforest mountains",
       "caption": "Boiling Lake in rainforest mountains",
       "file": {
@@ -6184,9 +5998,7 @@
         "idScheme": "iso3-lowercase",
         "id": "dma"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Boiling Lake in rainforest mountains",
       "caption": "Boiling Lake in rainforest mountains",
       "file": {
@@ -6247,9 +6059,7 @@
         "idScheme": "iso3-lowercase",
         "id": "dnk"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Nyhavn harbor with old gabled houses and boats",
       "caption": "Nyhavn harbor with old gabled houses and boats",
       "file": {
@@ -6316,9 +6126,7 @@
         "idScheme": "iso3-lowercase",
         "id": "dnk"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Nyhavn harbor with old gabled houses and boats",
       "caption": "Nyhavn harbor with old gabled houses and boats",
       "file": {
@@ -6379,9 +6187,7 @@
         "idScheme": "iso3-lowercase",
         "id": "dom"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Alcazar de Colon and the Ozama River at night",
       "caption": "Alcazar de Colon and the Ozama River at night",
       "file": {
@@ -6448,9 +6254,7 @@
         "idScheme": "iso3-lowercase",
         "id": "dom"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Santo Domingo's colonial cathedral and old city",
       "caption": "Santo Domingo's colonial cathedral and old city",
       "file": {
@@ -6511,9 +6315,7 @@
         "idScheme": "iso3-lowercase",
         "id": "dza"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Maqam Echahid monument above Algiers",
       "caption": "The Maqam Echahid monument above Algiers",
       "file": {
@@ -6580,9 +6382,7 @@
         "idScheme": "iso3-lowercase",
         "id": "dza"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Maqam Echahid monument above Algiers",
       "caption": "The Maqam Echahid monument above Algiers",
       "file": {
@@ -6643,9 +6443,7 @@
         "idScheme": "iso3-lowercase",
         "id": "ecu"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Cotopaxi volcano above Andean fields",
       "caption": "Cotopaxi volcano above Andean fields",
       "file": {
@@ -6712,9 +6510,7 @@
         "idScheme": "iso3-lowercase",
         "id": "ecu"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Cotopaxi volcano above Andean fields",
       "caption": "Cotopaxi volcano above Andean fields",
       "file": {
@@ -6775,9 +6571,7 @@
         "idScheme": "iso3-lowercase",
         "id": "egy"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Pyramids of Giza and the Sphinx",
       "caption": "The Pyramids of Giza and the Sphinx",
       "file": {
@@ -6844,9 +6638,7 @@
         "idScheme": "iso3-lowercase",
         "id": "egy"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Pyramids of Giza and the Sphinx",
       "caption": "The Pyramids of Giza and the Sphinx",
       "file": {
@@ -6907,9 +6699,7 @@
         "idScheme": "iso3-lowercase",
         "id": "eri"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Fiat Tagliero modernist station in Asmara",
       "caption": "The Fiat Tagliero modernist station in Asmara",
       "file": {
@@ -6976,9 +6766,7 @@
         "idScheme": "iso3-lowercase",
         "id": "eri"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Fiat Tagliero modernist station in Asmara",
       "caption": "The Fiat Tagliero modernist station in Asmara",
       "file": {
@@ -7039,9 +6827,7 @@
         "idScheme": "iso3-lowercase",
         "id": "esp"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Alhambra and Granada hillside at night",
       "caption": "The Alhambra and Granada hillside at night",
       "file": {
@@ -7108,9 +6894,7 @@
         "idScheme": "iso3-lowercase",
         "id": "esp"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Sagrada Familia in Barcelona",
       "caption": "Sagrada Familia in Barcelona",
       "file": {
@@ -7171,9 +6955,7 @@
         "idScheme": "iso3-lowercase",
         "id": "est"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Tallinn old town and Toompea hill",
       "caption": "Tallinn old town and Toompea hill",
       "file": {
@@ -7240,9 +7022,7 @@
         "idScheme": "iso3-lowercase",
         "id": "est"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Tallinn old town and Toompea hill",
       "caption": "Tallinn old town and Toompea hill",
       "file": {
@@ -7303,9 +7083,7 @@
         "idScheme": "iso3-lowercase",
         "id": "eth"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The rock-hewn church of Lalibela",
       "caption": "The rock-hewn church of Lalibela",
       "file": {
@@ -7372,9 +7150,7 @@
         "idScheme": "iso3-lowercase",
         "id": "eth"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The rock-hewn church of Lalibela",
       "caption": "The rock-hewn church of Lalibela",
       "file": {
@@ -7435,9 +7211,7 @@
         "idScheme": "iso3-lowercase",
         "id": "fin"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Helsinki Cathedral above the harbor",
       "caption": "Helsinki Cathedral above the harbor",
       "file": {
@@ -7504,9 +7278,7 @@
         "idScheme": "iso3-lowercase",
         "id": "fin"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Helsinki Cathedral above the harbor",
       "caption": "Helsinki Cathedral above the harbor",
       "file": {
@@ -7567,9 +7339,7 @@
         "idScheme": "iso3-lowercase",
         "id": "fji"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "A Mamanuca island lagoon with palms and reef",
       "caption": "A Mamanuca island lagoon with palms and reef",
       "file": {
@@ -7636,9 +7406,7 @@
         "idScheme": "iso3-lowercase",
         "id": "fji"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "A Mamanuca island lagoon with palms and reef",
       "caption": "A Mamanuca island lagoon with palms and reef",
       "file": {
@@ -7699,9 +7467,7 @@
         "idScheme": "iso3-lowercase",
         "id": "fra"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Eiffel Tower along the Seine",
       "caption": "The Eiffel Tower along the Seine",
       "file": {
@@ -7768,9 +7534,7 @@
         "idScheme": "iso3-lowercase",
         "id": "fra"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Eiffel Tower along the Seine",
       "caption": "The Eiffel Tower along the Seine",
       "file": {
@@ -7831,9 +7595,7 @@
         "idScheme": "iso3-lowercase",
         "id": "fsm"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Sokehs Rock and Kolonia harbor at night",
       "caption": "Sokehs Rock and Kolonia harbor at night",
       "file": {
@@ -7900,9 +7662,7 @@
         "idScheme": "iso3-lowercase",
         "id": "fsm"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Nan Madol stone ruins in a lagoon",
       "caption": "Nan Madol stone ruins in a lagoon",
       "file": {
@@ -7963,9 +7723,7 @@
         "idScheme": "iso3-lowercase",
         "id": "gab"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Loango coast where rainforest meets the Atlantic",
       "caption": "Loango coast where rainforest meets the Atlantic",
       "file": {
@@ -8032,9 +7790,7 @@
         "idScheme": "iso3-lowercase",
         "id": "gab"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Loango coast where rainforest meets the Atlantic",
       "caption": "Loango coast where rainforest meets the Atlantic",
       "file": {
@@ -8095,9 +7851,7 @@
         "idScheme": "iso3-lowercase",
         "id": "gbr"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Tower Bridge and the Tower of London at night",
       "caption": "Tower Bridge and the Tower of London at night",
       "file": {
@@ -8158,9 +7912,7 @@
         "idScheme": "iso3-lowercase",
         "id": "gbr"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Houses of Parliament and Big Ben on the Thames",
       "caption": "The Houses of Parliament and Big Ben on the Thames",
       "file": {
@@ -8221,9 +7973,7 @@
         "idScheme": "iso3-lowercase",
         "id": "geo"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Gergeti Trinity Church below Mount Kazbek",
       "caption": "Gergeti Trinity Church below Mount Kazbek",
       "file": {
@@ -8290,9 +8040,7 @@
         "idScheme": "iso3-lowercase",
         "id": "geo"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Gergeti Trinity Church below Mount Kazbek",
       "caption": "Gergeti Trinity Church below Mount Kazbek",
       "file": {
@@ -8353,9 +8101,7 @@
         "idScheme": "iso3-lowercase",
         "id": "gha"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Black Star Gate and Independence Square",
       "caption": "Black Star Gate and Independence Square",
       "file": {
@@ -8422,9 +8168,7 @@
         "idScheme": "iso3-lowercase",
         "id": "gha"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Black Star Gate and Independence Square",
       "caption": "Black Star Gate and Independence Square",
       "file": {
@@ -8485,9 +8229,7 @@
         "idScheme": "iso3-lowercase",
         "id": "gin"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Fouta Djallon waterfalls and highlands",
       "caption": "Fouta Djallon waterfalls and highlands",
       "file": {
@@ -8554,9 +8296,7 @@
         "idScheme": "iso3-lowercase",
         "id": "gin"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Fouta Djallon waterfalls and highlands",
       "caption": "Fouta Djallon waterfalls and highlands",
       "file": {
@@ -8617,9 +8357,7 @@
         "idScheme": "iso3-lowercase",
         "id": "gmb"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Kunta Kinteh Island fort ruins on the Gambia River at night",
       "caption": "Kunta Kinteh Island fort ruins on the Gambia River at night",
       "file": {
@@ -8686,9 +8424,7 @@
         "idScheme": "iso3-lowercase",
         "id": "gmb"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Arch 22 above Banjul",
       "caption": "Arch 22 above Banjul",
       "file": {
@@ -8749,9 +8485,7 @@
         "idScheme": "iso3-lowercase",
         "id": "gnb"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Bijagos Islands mangrove coast",
       "caption": "The Bijagos Islands mangrove coast",
       "file": {
@@ -8818,9 +8552,7 @@
         "idScheme": "iso3-lowercase",
         "id": "gnb"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Bijagos Islands mangrove coast",
       "caption": "The Bijagos Islands mangrove coast",
       "file": {
@@ -8881,9 +8613,7 @@
         "idScheme": "iso3-lowercase",
         "id": "gnq"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Pico Basile volcano rising above Bioko island",
       "caption": "Pico Basile volcano rising above Bioko island",
       "file": {
@@ -8950,9 +8680,7 @@
         "idScheme": "iso3-lowercase",
         "id": "gnq"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Pico Basile volcano rising above Bioko island",
       "caption": "Pico Basile volcano rising above Bioko island",
       "file": {
@@ -9013,9 +8741,7 @@
         "idScheme": "iso3-lowercase",
         "id": "grc"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Parthenon on the Acropolis",
       "caption": "The Parthenon on the Acropolis",
       "file": {
@@ -9082,9 +8808,7 @@
         "idScheme": "iso3-lowercase",
         "id": "grc"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Parthenon on the Acropolis",
       "caption": "The Parthenon on the Acropolis",
       "file": {
@@ -9145,9 +8869,7 @@
         "idScheme": "iso3-lowercase",
         "id": "grd"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "St. George's harbor and Fort George",
       "caption": "St. George's harbor and Fort George",
       "file": {
@@ -9214,9 +8936,7 @@
         "idScheme": "iso3-lowercase",
         "id": "grd"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "St. George's harbor and Fort George",
       "caption": "St. George's harbor and Fort George",
       "file": {
@@ -9277,9 +8997,7 @@
         "idScheme": "iso3-lowercase",
         "id": "gtm"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Tikal Temple I above rainforest canopy",
       "caption": "Tikal Temple I above rainforest canopy",
       "file": {
@@ -9346,9 +9064,7 @@
         "idScheme": "iso3-lowercase",
         "id": "gtm"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Tikal Temple I above rainforest canopy",
       "caption": "Tikal Temple I above rainforest canopy",
       "file": {
@@ -9409,9 +9125,7 @@
         "idScheme": "iso3-lowercase",
         "id": "guy"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Kaieteur Falls plunging into rainforest",
       "caption": "Kaieteur Falls plunging into rainforest",
       "file": {
@@ -9478,9 +9192,7 @@
         "idScheme": "iso3-lowercase",
         "id": "guy"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Kaieteur Falls plunging into rainforest",
       "caption": "Kaieteur Falls plunging into rainforest",
       "file": {
@@ -9541,9 +9253,7 @@
         "idScheme": "iso3-lowercase",
         "id": "hnd"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Copan Maya ruins among trees",
       "caption": "The Copan Maya ruins among trees",
       "file": {
@@ -9610,9 +9320,7 @@
         "idScheme": "iso3-lowercase",
         "id": "hnd"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Copan Maya ruins among trees",
       "caption": "The Copan Maya ruins among trees",
       "file": {
@@ -9673,9 +9381,7 @@
         "idScheme": "iso3-lowercase",
         "id": "hrv"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Dubrovnik's old city walls beside the Adriatic",
       "caption": "Dubrovnik's old city walls beside the Adriatic",
       "file": {
@@ -9742,9 +9448,7 @@
         "idScheme": "iso3-lowercase",
         "id": "hrv"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Dubrovnik's old city walls beside the Adriatic",
       "caption": "Dubrovnik's old city walls beside the Adriatic",
       "file": {
@@ -9805,9 +9509,7 @@
         "idScheme": "iso3-lowercase",
         "id": "hti"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Citadelle Laferriere on a mountain ridge",
       "caption": "Citadelle Laferriere on a mountain ridge",
       "file": {
@@ -9874,9 +9576,7 @@
         "idScheme": "iso3-lowercase",
         "id": "hti"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Citadelle Laferriere on a mountain ridge",
       "caption": "Citadelle Laferriere on a mountain ridge",
       "file": {
@@ -9937,9 +9637,7 @@
         "idScheme": "iso3-lowercase",
         "id": "hun"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Szechenyi Chain Bridge and Buda Castle over the Danube",
       "caption": "Szechenyi Chain Bridge and Buda Castle over the Danube",
       "file": {
@@ -10006,9 +9704,7 @@
         "idScheme": "iso3-lowercase",
         "id": "hun"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Hungarian Parliament Building on the Danube",
       "caption": "The Hungarian Parliament Building on the Danube",
       "file": {
@@ -10069,9 +9765,7 @@
         "idScheme": "iso3-lowercase",
         "id": "idn"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Borobudur temple with volcanic mountains",
       "caption": "Borobudur temple with volcanic mountains",
       "file": {
@@ -10138,9 +9832,7 @@
         "idScheme": "iso3-lowercase",
         "id": "idn"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Borobudur temple with volcanic mountains",
       "caption": "Borobudur temple with volcanic mountains",
       "file": {
@@ -10201,9 +9893,7 @@
         "idScheme": "iso3-lowercase",
         "id": "ind"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Taj Mahal reflected in its pool",
       "caption": "The Taj Mahal reflected in its pool",
       "file": {
@@ -10270,9 +9960,7 @@
         "idScheme": "iso3-lowercase",
         "id": "ind"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Taj Mahal reflected in its pool",
       "caption": "The Taj Mahal reflected in its pool",
       "file": {
@@ -10333,9 +10021,7 @@
         "idScheme": "iso3-lowercase",
         "id": "irl"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Cliffs of Moher above the Atlantic",
       "caption": "The Cliffs of Moher above the Atlantic",
       "file": {
@@ -10402,9 +10088,7 @@
         "idScheme": "iso3-lowercase",
         "id": "irl"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Cliffs of Moher above the Atlantic",
       "caption": "The Cliffs of Moher above the Atlantic",
       "file": {
@@ -10465,9 +10149,7 @@
         "idScheme": "iso3-lowercase",
         "id": "irn"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Persepolis columns beneath dry mountains",
       "caption": "Persepolis columns beneath dry mountains",
       "file": {
@@ -10534,9 +10216,7 @@
         "idScheme": "iso3-lowercase",
         "id": "irn"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Persepolis columns beneath dry mountains",
       "caption": "Persepolis columns beneath dry mountains",
       "file": {
@@ -10597,9 +10277,7 @@
         "idScheme": "iso3-lowercase",
         "id": "irq"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Ziggurat of Ur in the Mesopotamian plain",
       "caption": "The Ziggurat of Ur in the Mesopotamian plain",
       "file": {
@@ -10666,9 +10344,7 @@
         "idScheme": "iso3-lowercase",
         "id": "irq"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Ziggurat of Ur in the Mesopotamian plain",
       "caption": "The Ziggurat of Ur in the Mesopotamian plain",
       "file": {
@@ -10729,9 +10405,7 @@
         "idScheme": "iso3-lowercase",
         "id": "isl"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Jokulsarlon glacier lagoon under a faint aurora",
       "caption": "Jokulsarlon glacier lagoon under a faint aurora",
       "file": {
@@ -10798,9 +10472,7 @@
         "idScheme": "iso3-lowercase",
         "id": "isl"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Hallgrimskirkja with volcanic hills beyond",
       "caption": "Hallgrimskirkja with volcanic hills beyond",
       "file": {
@@ -10861,9 +10533,7 @@
         "idScheme": "iso3-lowercase",
         "id": "isr"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Dome of the Rock and Jerusalem old city skyline",
       "caption": "The Dome of the Rock and Jerusalem old city skyline",
       "file": {
@@ -10930,9 +10600,7 @@
         "idScheme": "iso3-lowercase",
         "id": "isr"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Dome of the Rock and Jerusalem old city skyline",
       "caption": "The Dome of the Rock and Jerusalem old city skyline",
       "file": {
@@ -10993,9 +10661,7 @@
         "idScheme": "iso3-lowercase",
         "id": "ita"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Colosseum",
       "caption": "The Colosseum",
       "file": {
@@ -11062,9 +10728,7 @@
         "idScheme": "iso3-lowercase",
         "id": "ita"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Colosseum",
       "caption": "The Colosseum",
       "file": {
@@ -11125,9 +10789,7 @@
         "idScheme": "iso3-lowercase",
         "id": "jam"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Dunn's River Falls in tropical forest",
       "caption": "Dunn's River Falls in tropical forest",
       "file": {
@@ -11194,9 +10856,7 @@
         "idScheme": "iso3-lowercase",
         "id": "jam"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Dunn's River Falls in tropical forest",
       "caption": "Dunn's River Falls in tropical forest",
       "file": {
@@ -11257,9 +10917,7 @@
         "idScheme": "iso3-lowercase",
         "id": "jor"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Treasury at Petra carved into cliffs",
       "caption": "The Treasury at Petra carved into cliffs",
       "file": {
@@ -11326,9 +10984,7 @@
         "idScheme": "iso3-lowercase",
         "id": "jor"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Treasury at Petra carved into cliffs",
       "caption": "The Treasury at Petra carved into cliffs",
       "file": {
@@ -11389,9 +11045,7 @@
         "idScheme": "iso3-lowercase",
         "id": "jpn"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Mount Fuji with a five-storied pagoda and cherry blossom",
       "caption": "Mount Fuji with a five-storied pagoda and cherry blossom",
       "file": {
@@ -11458,9 +11112,7 @@
         "idScheme": "iso3-lowercase",
         "id": "jpn"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Mount Fuji with a five-storied pagoda and cherry blossom",
       "caption": "Mount Fuji with a five-storied pagoda and cherry blossom",
       "file": {
@@ -11521,9 +11173,7 @@
         "idScheme": "iso3-lowercase",
         "id": "kaz"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Bayterek Tower and the Astana skyline in winter light",
       "caption": "Bayterek Tower and the Astana skyline in winter light",
       "file": {
@@ -11590,9 +11240,7 @@
         "idScheme": "iso3-lowercase",
         "id": "kaz"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Mausoleum of Khoja Ahmed Yasawi on the steppe",
       "caption": "The Mausoleum of Khoja Ahmed Yasawi on the steppe",
       "file": {
@@ -11653,9 +11301,7 @@
         "idScheme": "iso3-lowercase",
         "id": "ken"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Fort Jesus and Mombasa harbor at night",
       "caption": "Fort Jesus and Mombasa harbor at night",
       "file": {
@@ -11722,9 +11368,7 @@
         "idScheme": "iso3-lowercase",
         "id": "ken"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Acacia savanna with Mount Kilimanjaro and wildlife",
       "caption": "Acacia savanna with Mount Kilimanjaro and wildlife",
       "file": {
@@ -11785,9 +11429,7 @@
         "idScheme": "iso3-lowercase",
         "id": "kgz"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Tash Rabat caravanserai lantern-lit in the Tian Shan",
       "caption": "Tash Rabat caravanserai lantern-lit in the Tian Shan",
       "file": {
@@ -11854,9 +11496,7 @@
         "idScheme": "iso3-lowercase",
         "id": "kgz"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Burana Tower with the Tian Shan mountains",
       "caption": "Burana Tower with the Tian Shan mountains",
       "file": {
@@ -11917,9 +11557,7 @@
         "idScheme": "iso3-lowercase",
         "id": "khm"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Angkor Wat reflected in its moat",
       "caption": "Angkor Wat reflected in its moat",
       "file": {
@@ -11986,9 +11624,7 @@
         "idScheme": "iso3-lowercase",
         "id": "khm"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Angkor Wat reflected in its moat",
       "caption": "Angkor Wat reflected in its moat",
       "file": {
@@ -12049,9 +11685,7 @@
         "idScheme": "iso3-lowercase",
         "id": "kir"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "South Tarawa's Parliament House beside the lagoon",
       "caption": "South Tarawa's Parliament House beside the lagoon",
       "file": {
@@ -12118,9 +11752,7 @@
         "idScheme": "iso3-lowercase",
         "id": "kir"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "A Tarawa atoll lagoon with a maneaba meeting house",
       "caption": "A Tarawa atoll lagoon with a maneaba meeting house",
       "file": {
@@ -12181,9 +11813,7 @@
         "idScheme": "iso3-lowercase",
         "id": "kna"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Basseterre Circus clock tower and harbor at night",
       "caption": "Basseterre Circus clock tower and harbor at night",
       "file": {
@@ -12250,9 +11880,7 @@
         "idScheme": "iso3-lowercase",
         "id": "kna"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Brimstone Hill Fortress above the Caribbean",
       "caption": "Brimstone Hill Fortress above the Caribbean",
       "file": {
@@ -12313,9 +11941,7 @@
         "idScheme": "iso3-lowercase",
         "id": "kor"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "N Seoul Tower and the Han River skyline at night",
       "caption": "N Seoul Tower and the Han River skyline at night",
       "file": {
@@ -12382,9 +12008,7 @@
         "idScheme": "iso3-lowercase",
         "id": "kor"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Gyeongbokgung Palace with mountains beyond",
       "caption": "Gyeongbokgung Palace with mountains beyond",
       "file": {
@@ -12445,9 +12069,7 @@
         "idScheme": "iso3-lowercase",
         "id": "kwt"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Grand Mosque of Kuwait and old city skyline",
       "caption": "The Grand Mosque of Kuwait and old city skyline",
       "file": {
@@ -12514,9 +12136,7 @@
         "idScheme": "iso3-lowercase",
         "id": "kwt"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Kuwait Towers beside the Gulf",
       "caption": "The Kuwait Towers beside the Gulf",
       "file": {
@@ -12577,9 +12197,7 @@
         "idScheme": "iso3-lowercase",
         "id": "lao"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Patuxai Victory Monument in Vientiane at night",
       "caption": "Patuxai Victory Monument in Vientiane at night",
       "file": {
@@ -12646,9 +12264,7 @@
         "idScheme": "iso3-lowercase",
         "id": "lao"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Pha That Luang stupa in Vientiane",
       "caption": "Pha That Luang stupa in Vientiane",
       "file": {
@@ -12709,9 +12325,7 @@
         "idScheme": "iso3-lowercase",
         "id": "lbn"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Mohammad Al-Amin Mosque and Martyrs' Square at night",
       "caption": "Mohammad Al-Amin Mosque and Martyrs' Square at night",
       "file": {
@@ -12778,9 +12392,7 @@
         "idScheme": "iso3-lowercase",
         "id": "lbn"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Roman temples of Baalbek with mountains beyond",
       "caption": "The Roman temples of Baalbek with mountains beyond",
       "file": {
@@ -12841,9 +12453,7 @@
         "idScheme": "iso3-lowercase",
         "id": "lbr"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Providence Island and the Mesurado River at night",
       "caption": "Providence Island and the Mesurado River at night",
       "file": {
@@ -12910,9 +12520,7 @@
         "idScheme": "iso3-lowercase",
         "id": "lbr"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Cape Mesurado lighthouse and Monrovia coast",
       "caption": "Cape Mesurado lighthouse and Monrovia coast",
       "file": {
@@ -12973,9 +12581,7 @@
         "idScheme": "iso3-lowercase",
         "id": "lby"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Arch of Marcus Aurelius in Tripoli's old city at night",
       "caption": "The Arch of Marcus Aurelius in Tripoli's old city at night",
       "file": {
@@ -13042,9 +12648,7 @@
         "idScheme": "iso3-lowercase",
         "id": "lby"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Roman ruins of Leptis Magna by the Mediterranean",
       "caption": "The Roman ruins of Leptis Magna by the Mediterranean",
       "file": {
@@ -13105,9 +12709,7 @@
         "idScheme": "iso3-lowercase",
         "id": "lca"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Castries harbor and cathedral at night",
       "caption": "Castries harbor and cathedral at night",
       "file": {
@@ -13174,9 +12776,7 @@
         "idScheme": "iso3-lowercase",
         "id": "lca"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Pitons rising from the sea",
       "caption": "The Pitons rising from the sea",
       "file": {
@@ -13237,9 +12837,7 @@
         "idScheme": "iso3-lowercase",
         "id": "lie"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Gutenberg Castle above Balzers and Rhine valley lights",
       "caption": "Gutenberg Castle above Balzers and Rhine valley lights",
       "file": {
@@ -13306,9 +12904,7 @@
         "idScheme": "iso3-lowercase",
         "id": "lie"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Vaduz Castle above the Rhine valley",
       "caption": "Vaduz Castle above the Rhine valley",
       "file": {
@@ -13369,9 +12965,7 @@
         "idScheme": "iso3-lowercase",
         "id": "lka"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Temple of the Tooth in Kandy at night",
       "caption": "The Temple of the Tooth in Kandy at night",
       "file": {
@@ -13438,9 +13032,7 @@
         "idScheme": "iso3-lowercase",
         "id": "lka"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Sigiriya Rock Fortress above jungle",
       "caption": "Sigiriya Rock Fortress above jungle",
       "file": {
@@ -13501,9 +13093,7 @@
         "idScheme": "iso3-lowercase",
         "id": "lso"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Thaba Bosiu plateau above homestead lights at night",
       "caption": "Thaba Bosiu plateau above homestead lights at night",
       "file": {
@@ -13570,9 +13160,7 @@
         "idScheme": "iso3-lowercase",
         "id": "lso"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Maletsunyane Falls in the highlands",
       "caption": "Maletsunyane Falls in the highlands",
       "file": {
@@ -13633,9 +13221,7 @@
         "idScheme": "iso3-lowercase",
         "id": "ltu"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Vilnius Cathedral and Gediminas Tower at night",
       "caption": "Vilnius Cathedral and Gediminas Tower at night",
       "file": {
@@ -13702,9 +13288,7 @@
         "idScheme": "iso3-lowercase",
         "id": "ltu"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Trakai Island Castle on the lake",
       "caption": "Trakai Island Castle on the lake",
       "file": {
@@ -13765,9 +13349,7 @@
         "idScheme": "iso3-lowercase",
         "id": "lux"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Adolphe Bridge and the Luxembourg casemates at night",
       "caption": "Adolphe Bridge and the Luxembourg casemates at night",
       "file": {
@@ -13834,9 +13416,7 @@
         "idScheme": "iso3-lowercase",
         "id": "lux"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Vianden Castle above the Our valley",
       "caption": "Vianden Castle above the Our valley",
       "file": {
@@ -13897,9 +13477,7 @@
         "idScheme": "iso3-lowercase",
         "id": "lva"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Riga Freedom Monument beside Bastejkalna canal at night",
       "caption": "Riga Freedom Monument beside Bastejkalna canal at night",
       "file": {
@@ -13966,9 +13544,7 @@
         "idScheme": "iso3-lowercase",
         "id": "lva"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Riga old town and the House of the Blackheads",
       "caption": "Riga old town and the House of the Blackheads",
       "file": {
@@ -14029,9 +13605,7 @@
         "idScheme": "iso3-lowercase",
         "id": "mar"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Ait Benhaddou ksar under desert stars",
       "caption": "Ait Benhaddou ksar under desert stars",
       "file": {
@@ -14098,9 +13672,7 @@
         "idScheme": "iso3-lowercase",
         "id": "mar"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Hassan II Mosque beside the Atlantic",
       "caption": "Hassan II Mosque beside the Atlantic",
       "file": {
@@ -14161,9 +13733,7 @@
         "idScheme": "iso3-lowercase",
         "id": "mco"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Prince's Palace above Monaco harbor lights",
       "caption": "The Prince's Palace above Monaco harbor lights",
       "file": {
@@ -14230,9 +13800,7 @@
         "idScheme": "iso3-lowercase",
         "id": "mco"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Monte Carlo Casino and the harbor",
       "caption": "Monte Carlo Casino and the harbor",
       "file": {
@@ -14293,9 +13861,7 @@
         "idScheme": "iso3-lowercase",
         "id": "mda"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Chisinau Triumphal Arch and Nativity Cathedral at night",
       "caption": "Chisinau Triumphal Arch and Nativity Cathedral at night",
       "file": {
@@ -14362,9 +13928,7 @@
         "idScheme": "iso3-lowercase",
         "id": "mda"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Orheiul Vechi monastery above the Raut river",
       "caption": "Orheiul Vechi monastery above the Raut river",
       "file": {
@@ -14425,9 +13989,7 @@
         "idScheme": "iso3-lowercase",
         "id": "mdg"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Avenue of the Baobabs at sunset",
       "caption": "The Avenue of the Baobabs at sunset",
       "file": {
@@ -14494,9 +14056,7 @@
         "idScheme": "iso3-lowercase",
         "id": "mdg"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Avenue of the Baobabs at sunset",
       "caption": "The Avenue of the Baobabs at sunset",
       "file": {
@@ -14557,9 +14117,7 @@
         "idScheme": "iso3-lowercase",
         "id": "mdv"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Old Friday Mosque in Male with courtyard lamps",
       "caption": "Old Friday Mosque in Male with courtyard lamps",
       "file": {
@@ -14626,9 +14184,7 @@
         "idScheme": "iso3-lowercase",
         "id": "mdv"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "A coral atoll lagoon and palm island",
       "caption": "A coral atoll lagoon and palm island",
       "file": {
@@ -14689,9 +14245,7 @@
         "idScheme": "iso3-lowercase",
         "id": "mex"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Palacio de Bellas Artes and Alameda at night",
       "caption": "Palacio de Bellas Artes and Alameda at night",
       "file": {
@@ -14758,9 +14312,7 @@
         "idScheme": "iso3-lowercase",
         "id": "mex"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Chichen Itza pyramid on the Yucatan plain",
       "caption": "Chichen Itza pyramid on the Yucatan plain",
       "file": {
@@ -14821,9 +14373,7 @@
         "idScheme": "iso3-lowercase",
         "id": "mhl"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Majuro atoll causeway and lagoon navigation lights",
       "caption": "Majuro atoll causeway and lagoon navigation lights",
       "file": {
@@ -14890,9 +14440,7 @@
         "idScheme": "iso3-lowercase",
         "id": "mhl"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Majuro Atoll lagoon with an outrigger canoe",
       "caption": "Majuro Atoll lagoon with an outrigger canoe",
       "file": {
@@ -14953,9 +14501,7 @@
         "idScheme": "iso3-lowercase",
         "id": "mkd"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Skopje Stone Bridge and old bazaar riverfront at night",
       "caption": "Skopje Stone Bridge and old bazaar riverfront at night",
       "file": {
@@ -15022,9 +14568,7 @@
         "idScheme": "iso3-lowercase",
         "id": "mkd"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Lake Ohrid and the Church of St. John at Kaneo",
       "caption": "Lake Ohrid and the Church of St. John at Kaneo",
       "file": {
@@ -15085,9 +14629,7 @@
         "idScheme": "iso3-lowercase",
         "id": "mli"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Sankore Mosque and an old Timbuktu street at night",
       "caption": "Sankore Mosque and an old Timbuktu street at night",
       "file": {
@@ -15154,9 +14696,7 @@
         "idScheme": "iso3-lowercase",
         "id": "mli"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Great Mosque of Djenne",
       "caption": "The Great Mosque of Djenne",
       "file": {
@@ -15217,9 +14757,7 @@
         "idScheme": "iso3-lowercase",
         "id": "mlt"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Mdina's fortified gate and lantern-lit stone streets",
       "caption": "Mdina's fortified gate and lantern-lit stone streets",
       "file": {
@@ -15286,9 +14824,7 @@
         "idScheme": "iso3-lowercase",
         "id": "mlt"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Valletta Grand Harbour and fortified walls",
       "caption": "Valletta Grand Harbour and fortified walls",
       "file": {
@@ -15349,9 +14885,7 @@
         "idScheme": "iso3-lowercase",
         "id": "mmr"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Shwedagon Pagoda rising above Yangon",
       "caption": "Shwedagon Pagoda rising above Yangon",
       "file": {
@@ -15418,9 +14952,7 @@
         "idScheme": "iso3-lowercase",
         "id": "mmr"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Shwedagon Pagoda rising above Yangon",
       "caption": "Shwedagon Pagoda rising above Yangon",
       "file": {
@@ -15481,9 +15013,7 @@
         "idScheme": "iso3-lowercase",
         "id": "mne"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Ostrog Monastery in the cliff at night",
       "caption": "Ostrog Monastery in the cliff at night",
       "file": {
@@ -15550,9 +15080,7 @@
         "idScheme": "iso3-lowercase",
         "id": "mne"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Bay of Kotor with old stone towns",
       "caption": "The Bay of Kotor with old stone towns",
       "file": {
@@ -15613,9 +15141,7 @@
         "idScheme": "iso3-lowercase",
         "id": "mng"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Gandantegchinlen Monastery and Ulaanbaatar lights at night",
       "caption": "Gandantegchinlen Monastery and Ulaanbaatar lights at night",
       "file": {
@@ -15682,9 +15208,7 @@
         "idScheme": "iso3-lowercase",
         "id": "mng"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Genghis Khan equestrian statue on open steppe",
       "caption": "The Genghis Khan equestrian statue on open steppe",
       "file": {
@@ -15745,9 +15269,7 @@
         "idScheme": "iso3-lowercase",
         "id": "moz"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Maputo railway station at night",
       "caption": "Maputo railway station at night",
       "file": {
@@ -15814,9 +15336,7 @@
         "idScheme": "iso3-lowercase",
         "id": "moz"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Fort Sao Sebastiao on Mozambique Island",
       "caption": "Fort Sao Sebastiao on Mozambique Island",
       "file": {
@@ -15877,9 +15397,7 @@
         "idScheme": "iso3-lowercase",
         "id": "mrt"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Ouadane ksar ruins under stars",
       "caption": "Ouadane ksar ruins under stars",
       "file": {
@@ -15946,9 +15464,7 @@
         "idScheme": "iso3-lowercase",
         "id": "mrt"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The ancient Chinguetti mosque in the desert",
       "caption": "The ancient Chinguetti mosque in the desert",
       "file": {
@@ -16009,9 +15525,7 @@
         "idScheme": "iso3-lowercase",
         "id": "mus"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Port Louis waterfront and Fort Adelaide at night",
       "caption": "Port Louis waterfront and Fort Adelaide at night",
       "file": {
@@ -16078,9 +15592,7 @@
         "idScheme": "iso3-lowercase",
         "id": "mus"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Le Morne Brabant above a lagoon",
       "caption": "Le Morne Brabant above a lagoon",
       "file": {
@@ -16141,9 +15653,7 @@
         "idScheme": "iso3-lowercase",
         "id": "mwi"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Lilongwe Parliament Building with garden lamps at night",
       "caption": "Lilongwe Parliament Building with garden lamps at night",
       "file": {
@@ -16210,9 +15720,7 @@
         "idScheme": "iso3-lowercase",
         "id": "mwi"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Lake Malawi with fishing boats and highland hills",
       "caption": "Lake Malawi with fishing boats and highland hills",
       "file": {
@@ -16273,9 +15781,7 @@
         "idScheme": "iso3-lowercase",
         "id": "mys"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Sultan Abdul Samad Building and Merdeka Square at night",
       "caption": "Sultan Abdul Samad Building and Merdeka Square at night",
       "file": {
@@ -16342,9 +15848,7 @@
         "idScheme": "iso3-lowercase",
         "id": "mys"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Petronas Twin Towers above Kuala Lumpur",
       "caption": "The Petronas Twin Towers above Kuala Lumpur",
       "file": {
@@ -16405,9 +15909,7 @@
         "idScheme": "iso3-lowercase",
         "id": "nam"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Spitzkoppe granite arch under stars",
       "caption": "Spitzkoppe granite arch under stars",
       "file": {
@@ -16474,9 +15976,7 @@
         "idScheme": "iso3-lowercase",
         "id": "nam"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Sossusvlei dunes and dead camelthorn trees",
       "caption": "Sossusvlei dunes and dead camelthorn trees",
       "file": {
@@ -16537,9 +16037,7 @@
         "idScheme": "iso3-lowercase",
         "id": "ner"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Niamey Grand Mosque at night",
       "caption": "Niamey Grand Mosque at night",
       "file": {
@@ -16606,9 +16104,7 @@
         "idScheme": "iso3-lowercase",
         "id": "ner"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Agadez Grand Mosque in the Sahara",
       "caption": "The Agadez Grand Mosque in the Sahara",
       "file": {
@@ -16669,9 +16165,7 @@
         "idScheme": "iso3-lowercase",
         "id": "nga"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Abuja National Mosque and city lights at night",
       "caption": "Abuja National Mosque and city lights at night",
       "file": {
@@ -16738,9 +16232,7 @@
         "idScheme": "iso3-lowercase",
         "id": "nga"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Zuma Rock rising from the savanna",
       "caption": "Zuma Rock rising from the savanna",
       "file": {
@@ -16801,9 +16293,7 @@
         "idScheme": "iso3-lowercase",
         "id": "nic"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Granada Cathedral and colonial square at night",
       "caption": "Granada Cathedral and colonial square at night",
       "file": {
@@ -16870,9 +16360,7 @@
         "idScheme": "iso3-lowercase",
         "id": "nic"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Masaya Volcano crater and highland landscape",
       "caption": "Masaya Volcano crater and highland landscape",
       "file": {
@@ -16933,9 +16421,7 @@
         "idScheme": "iso3-lowercase",
         "id": "nld"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Amsterdam canal houses and arched bridges at night",
       "caption": "Amsterdam canal houses and arched bridges at night",
       "file": {
@@ -17002,9 +16488,7 @@
         "idScheme": "iso3-lowercase",
         "id": "nld"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Kinderdijk windmills beside canals",
       "caption": "Kinderdijk windmills beside canals",
       "file": {
@@ -17065,9 +16549,7 @@
         "idScheme": "iso3-lowercase",
         "id": "nor"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Bergen's Bryggen harbor at night",
       "caption": "Bergen's Bryggen harbor at night",
       "file": {
@@ -17134,9 +16616,7 @@
         "idScheme": "iso3-lowercase",
         "id": "nor"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Geirangerfjord with steep cliffs and waterfalls",
       "caption": "Geirangerfjord with steep cliffs and waterfalls",
       "file": {
@@ -17197,9 +16677,7 @@
         "idScheme": "iso3-lowercase",
         "id": "npl"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Boudhanath Stupa in Kathmandu at night",
       "caption": "Boudhanath Stupa in Kathmandu at night",
       "file": {
@@ -17266,9 +16744,7 @@
         "idScheme": "iso3-lowercase",
         "id": "npl"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Mount Everest with a Himalayan stupa and prayer flags",
       "caption": "Mount Everest with a Himalayan stupa and prayer flags",
       "file": {
@@ -17329,9 +16805,7 @@
         "idScheme": "iso3-lowercase",
         "id": "nru"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Nauru Parliament House and island palms at night",
       "caption": "Nauru Parliament House and island palms at night",
       "file": {
@@ -17398,9 +16872,7 @@
         "idScheme": "iso3-lowercase",
         "id": "nru"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Buada Lagoon with limestone pinnacles and palms",
       "caption": "Buada Lagoon with limestone pinnacles and palms",
       "file": {
@@ -17461,9 +16933,7 @@
         "idScheme": "iso3-lowercase",
         "id": "nzl"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Auckland Sky Tower and harbor skyline at night",
       "caption": "Auckland Sky Tower and harbor skyline at night",
       "file": {
@@ -17530,9 +17000,7 @@
         "idScheme": "iso3-lowercase",
         "id": "nzl"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Mitre Peak in Milford Sound",
       "caption": "Mitre Peak in Milford Sound",
       "file": {
@@ -17593,9 +17061,7 @@
         "idScheme": "iso3-lowercase",
         "id": "omn"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Mutrah Corniche and fort at night",
       "caption": "Mutrah Corniche and fort at night",
       "file": {
@@ -17662,9 +17128,7 @@
         "idScheme": "iso3-lowercase",
         "id": "omn"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Sultan Qaboos Grand Mosque with desert mountains",
       "caption": "Sultan Qaboos Grand Mosque with desert mountains",
       "file": {
@@ -17725,9 +17189,7 @@
         "idScheme": "iso3-lowercase",
         "id": "pak"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Faisal Mosque and the Margalla Hills at night",
       "caption": "Faisal Mosque and the Margalla Hills at night",
       "file": {
@@ -17794,9 +17256,7 @@
         "idScheme": "iso3-lowercase",
         "id": "pak"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Badshahi Mosque and Lahore Fort",
       "caption": "Badshahi Mosque and Lahore Fort",
       "file": {
@@ -17857,9 +17317,7 @@
         "idScheme": "iso3-lowercase",
         "id": "pan"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Casco Viejo and Panama City bay at night",
       "caption": "Casco Viejo and Panama City bay at night",
       "file": {
@@ -17926,9 +17384,7 @@
         "idScheme": "iso3-lowercase",
         "id": "pan"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Panama Canal locks with ships crossing the isthmus",
       "caption": "Panama Canal locks with ships crossing the isthmus",
       "file": {
@@ -17989,9 +17445,7 @@
         "idScheme": "iso3-lowercase",
         "id": "per"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Plaza Mayor of Lima and the cathedral at night",
       "caption": "Plaza Mayor of Lima and the cathedral at night",
       "file": {
@@ -18058,9 +17512,7 @@
         "idScheme": "iso3-lowercase",
         "id": "per"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Machu Picchu in the Andes",
       "caption": "Machu Picchu in the Andes",
       "file": {
@@ -18121,9 +17573,7 @@
         "idScheme": "iso3-lowercase",
         "id": "phl"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Intramuros walls and Manila Cathedral at night",
       "caption": "Intramuros walls and Manila Cathedral at night",
       "file": {
@@ -18190,9 +17640,7 @@
         "idScheme": "iso3-lowercase",
         "id": "phl"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Banaue Rice Terraces in mountain light",
       "caption": "The Banaue Rice Terraces in mountain light",
       "file": {
@@ -18253,9 +17701,7 @@
         "idScheme": "iso3-lowercase",
         "id": "plw"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Ngerulmud capitol building at night",
       "caption": "Ngerulmud capitol building at night",
       "file": {
@@ -18322,9 +17768,7 @@
         "idScheme": "iso3-lowercase",
         "id": "plw"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Rock Islands rising from a turquoise lagoon",
       "caption": "Rock Islands rising from a turquoise lagoon",
       "file": {
@@ -18385,9 +17829,7 @@
         "idScheme": "iso3-lowercase",
         "id": "png"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "National Parliament Haus Tambaran in Port Moresby at night",
       "caption": "National Parliament Haus Tambaran in Port Moresby at night",
       "file": {
@@ -18454,9 +17896,7 @@
         "idScheme": "iso3-lowercase",
         "id": "png"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "A Sepik river spirit house and highland mountains",
       "caption": "A Sepik river spirit house and highland mountains",
       "file": {
@@ -18517,9 +17957,7 @@
         "idScheme": "iso3-lowercase",
         "id": "pol"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Warsaw Old Town market square and Royal Castle at night",
       "caption": "Warsaw Old Town market square and Royal Castle at night",
       "file": {
@@ -18586,9 +18024,7 @@
         "idScheme": "iso3-lowercase",
         "id": "pol"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Wawel Castle above the Vistula",
       "caption": "Wawel Castle above the Vistula",
       "file": {
@@ -18649,9 +18085,7 @@
         "idScheme": "iso3-lowercase",
         "id": "prk"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Pyongyang's Arch of Triumph at night",
       "caption": "Pyongyang's Arch of Triumph at night",
       "file": {
@@ -18718,9 +18152,7 @@
         "idScheme": "iso3-lowercase",
         "id": "prk"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Juche Tower beside the Taedong River",
       "caption": "Juche Tower beside the Taedong River",
       "file": {
@@ -18781,9 +18213,7 @@
         "idScheme": "iso3-lowercase",
         "id": "prt"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Dom Luis I Bridge over the Douro at night",
       "caption": "Dom Luis I Bridge over the Douro at night",
       "file": {
@@ -18850,9 +18280,7 @@
         "idScheme": "iso3-lowercase",
         "id": "prt"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Belem Tower beside the Tagus",
       "caption": "Belem Tower beside the Tagus",
       "file": {
@@ -18913,9 +18341,7 @@
         "idScheme": "iso3-lowercase",
         "id": "pry"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The National Pantheon of the Heroes in Asuncion at night",
       "caption": "The National Pantheon of the Heroes in Asuncion at night",
       "file": {
@@ -18982,9 +18408,7 @@
         "idScheme": "iso3-lowercase",
         "id": "pry"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Palacio de los Lopez on the riverfront",
       "caption": "Palacio de los Lopez on the riverfront",
       "file": {
@@ -19045,9 +18469,7 @@
         "idScheme": "iso3-lowercase",
         "id": "pse"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Dome of the Rock and Jerusalem old city skyline at night",
       "caption": "The Dome of the Rock and Jerusalem old city skyline at night",
       "file": {
@@ -19114,9 +18536,7 @@
         "idScheme": "iso3-lowercase",
         "id": "pse"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Church of the Nativity in Bethlehem",
       "caption": "The Church of the Nativity in Bethlehem",
       "file": {
@@ -19177,9 +18597,7 @@
         "idScheme": "iso3-lowercase",
         "id": "qat"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Souq Waqif and the Doha skyline at night",
       "caption": "Souq Waqif and the Doha skyline at night",
       "file": {
@@ -19246,9 +18664,7 @@
         "idScheme": "iso3-lowercase",
         "id": "qat"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Museum of Islamic Art on Doha Bay",
       "caption": "The Museum of Islamic Art on Doha Bay",
       "file": {
@@ -19309,9 +18725,7 @@
         "idScheme": "iso3-lowercase",
         "id": "rou"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Palace of Parliament in Bucharest at night",
       "caption": "The Palace of Parliament in Bucharest at night",
       "file": {
@@ -19378,9 +18792,7 @@
         "idScheme": "iso3-lowercase",
         "id": "rou"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Bran Castle in the Carpathians",
       "caption": "Bran Castle in the Carpathians",
       "file": {
@@ -19441,9 +18853,7 @@
         "idScheme": "iso3-lowercase",
         "id": "rus"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Winter Palace and Palace Square at night",
       "caption": "The Winter Palace and Palace Square at night",
       "file": {
@@ -19510,9 +18920,7 @@
         "idScheme": "iso3-lowercase",
         "id": "rus"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "St. Basil's Cathedral in Moscow",
       "caption": "St. Basil's Cathedral in Moscow",
       "file": {
@@ -19573,9 +18981,7 @@
         "idScheme": "iso3-lowercase",
         "id": "rwa"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Kigali Convention Centre and city hills at night",
       "caption": "Kigali Convention Centre and city hills at night",
       "file": {
@@ -19642,9 +19048,7 @@
         "idScheme": "iso3-lowercase",
         "id": "rwa"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Virunga volcanic mountains and terraced hills",
       "caption": "Virunga volcanic mountains and terraced hills",
       "file": {
@@ -19705,9 +19109,7 @@
         "idScheme": "iso3-lowercase",
         "id": "sau"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Al-Balad's old Jeddah streets at night",
       "caption": "Al-Balad's old Jeddah streets at night",
       "file": {
@@ -19774,9 +19176,7 @@
         "idScheme": "iso3-lowercase",
         "id": "sau"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Kaaba and the arcades of Al-Masjid al-Haram",
       "caption": "The Kaaba and the arcades of Al-Masjid al-Haram",
       "file": {
@@ -19837,9 +19237,7 @@
         "idScheme": "iso3-lowercase",
         "id": "sdn"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Khartoum Nile bridge and river confluence at night",
       "caption": "Khartoum Nile bridge and river confluence at night",
       "file": {
@@ -19906,9 +19304,7 @@
         "idScheme": "iso3-lowercase",
         "id": "sdn"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Pyramids of Meroe in the desert",
       "caption": "The Pyramids of Meroe in the desert",
       "file": {
@@ -19969,9 +19365,7 @@
         "idScheme": "iso3-lowercase",
         "id": "sen"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Goree Island waterfront and Dakar harbor lights",
       "caption": "Goree Island waterfront and Dakar harbor lights",
       "file": {
@@ -20038,9 +19432,7 @@
         "idScheme": "iso3-lowercase",
         "id": "sen"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The African Renaissance Monument overlooking Dakar",
       "caption": "The African Renaissance Monument overlooking Dakar",
       "file": {
@@ -20101,9 +19493,7 @@
         "idScheme": "iso3-lowercase",
         "id": "sgp"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Gardens by the Bay Supertree Grove and skyline at night",
       "caption": "Gardens by the Bay Supertree Grove and skyline at night",
       "file": {
@@ -20170,9 +19560,7 @@
         "idScheme": "iso3-lowercase",
         "id": "sgp"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Merlion and Marina Bay",
       "caption": "The Merlion and Marina Bay",
       "file": {
@@ -20233,9 +19621,7 @@
         "idScheme": "iso3-lowercase",
         "id": "slb"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Honiara Parliament House and harbor at night",
       "caption": "Honiara Parliament House and harbor at night",
       "file": {
@@ -20302,9 +19688,7 @@
         "idScheme": "iso3-lowercase",
         "id": "slb"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Marovo Lagoon with tropical islands",
       "caption": "Marovo Lagoon with tropical islands",
       "file": {
@@ -20365,9 +19749,7 @@
         "idScheme": "iso3-lowercase",
         "id": "sle"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Cotton Tree and Freetown harbor",
       "caption": "The Cotton Tree and Freetown harbor",
       "file": {
@@ -20434,9 +19816,7 @@
         "idScheme": "iso3-lowercase",
         "id": "sle"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Cotton Tree and Freetown harbor",
       "caption": "The Cotton Tree and Freetown harbor",
       "file": {
@@ -20497,9 +19877,7 @@
         "idScheme": "iso3-lowercase",
         "id": "slv"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Santa Ana Volcano above Lake Coatepeque",
       "caption": "Santa Ana Volcano above Lake Coatepeque",
       "file": {
@@ -20566,9 +19944,7 @@
         "idScheme": "iso3-lowercase",
         "id": "slv"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Santa Ana Volcano above Lake Coatepeque",
       "caption": "Santa Ana Volcano above Lake Coatepeque",
       "file": {
@@ -20629,9 +20005,7 @@
         "idScheme": "iso3-lowercase",
         "id": "smr"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Palazzo Pubblico and Piazza della Liberta at night",
       "caption": "Palazzo Pubblico and Piazza della Liberta at night",
       "file": {
@@ -20698,9 +20072,7 @@
         "idScheme": "iso3-lowercase",
         "id": "smr"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Guaita Tower on Mount Titano",
       "caption": "Guaita Tower on Mount Titano",
       "file": {
@@ -20761,9 +20133,7 @@
         "idScheme": "iso3-lowercase",
         "id": "som"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Mogadishu lighthouse and old port at night",
       "caption": "Mogadishu lighthouse and old port at night",
       "file": {
@@ -20830,9 +20200,7 @@
         "idScheme": "iso3-lowercase",
         "id": "som"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Laas Geel rock shelters in desert hills",
       "caption": "Laas Geel rock shelters in desert hills",
       "file": {
@@ -20893,9 +20261,7 @@
         "idScheme": "iso3-lowercase",
         "id": "srb"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Belgrade's victory monument above the city lights",
       "caption": "Belgrade's victory monument above the city lights",
       "file": {
@@ -20962,9 +20328,7 @@
         "idScheme": "iso3-lowercase",
         "id": "srb"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Church of Saint Sava in Belgrade",
       "caption": "The Church of Saint Sava in Belgrade",
       "file": {
@@ -21025,9 +20389,7 @@
         "idScheme": "iso3-lowercase",
         "id": "ssd"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "John Garang Mausoleum in Juba at night",
       "caption": "John Garang Mausoleum in Juba at night",
       "file": {
@@ -21094,9 +20456,7 @@
         "idScheme": "iso3-lowercase",
         "id": "ssd"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Sudd wetlands and Nile channels",
       "caption": "The Sudd wetlands and Nile channels",
       "file": {
@@ -21157,9 +20517,7 @@
         "idScheme": "iso3-lowercase",
         "id": "stp"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Sao Sebastiao Fort and Sao Tome harbor at night",
       "caption": "Sao Sebastiao Fort and Sao Tome harbor at night",
       "file": {
@@ -21226,9 +20584,7 @@
         "idScheme": "iso3-lowercase",
         "id": "stp"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Pico Cao Grande rising above rainforest",
       "caption": "Pico Cao Grande rising above rainforest",
       "file": {
@@ -21289,9 +20645,7 @@
         "idScheme": "iso3-lowercase",
         "id": "sur"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Fort Zeelandia and Paramaribo waterfront at night",
       "caption": "Fort Zeelandia and Paramaribo waterfront at night",
       "file": {
@@ -21358,9 +20712,7 @@
         "idScheme": "iso3-lowercase",
         "id": "sur"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Paramaribo's wooden cathedral and waterfront",
       "caption": "Paramaribo's wooden cathedral and waterfront",
       "file": {
@@ -21421,9 +20773,7 @@
         "idScheme": "iso3-lowercase",
         "id": "svk"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Blue Church of St. Elizabeth in Bratislava at night",
       "caption": "The Blue Church of St. Elizabeth in Bratislava at night",
       "file": {
@@ -21490,9 +20840,7 @@
         "idScheme": "iso3-lowercase",
         "id": "svk"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Bratislava Castle above the Danube",
       "caption": "Bratislava Castle above the Danube",
       "file": {
@@ -21553,9 +20901,7 @@
         "idScheme": "iso3-lowercase",
         "id": "svn"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Ljubljana Triple Bridge and castle hill at night",
       "caption": "Ljubljana Triple Bridge and castle hill at night",
       "file": {
@@ -21622,9 +20968,7 @@
         "idScheme": "iso3-lowercase",
         "id": "svn"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Lake Bled island church and castle",
       "caption": "Lake Bled island church and castle",
       "file": {
@@ -21685,9 +21029,7 @@
         "idScheme": "iso3-lowercase",
         "id": "swe"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Stockholm waterfront and Royal Dramatic Theatre at night",
       "caption": "Stockholm waterfront and Royal Dramatic Theatre at night",
       "file": {
@@ -21754,9 +21096,7 @@
         "idScheme": "iso3-lowercase",
         "id": "swe"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Stockholm old town and City Hall by the water",
       "caption": "Stockholm old town and City Hall by the water",
       "file": {
@@ -21817,9 +21157,7 @@
         "idScheme": "iso3-lowercase",
         "id": "swz"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Sibebe Rock above rolling highveld",
       "caption": "Sibebe Rock above rolling highveld",
       "file": {
@@ -21886,9 +21224,7 @@
         "idScheme": "iso3-lowercase",
         "id": "swz"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Sibebe Rock above rolling highveld",
       "caption": "Sibebe Rock above rolling highveld",
       "file": {
@@ -21949,9 +21285,7 @@
         "idScheme": "iso3-lowercase",
         "id": "syc"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Victoria Clock Tower and harbor glow at night",
       "caption": "Victoria Clock Tower and harbor glow at night",
       "file": {
@@ -22018,9 +21352,7 @@
         "idScheme": "iso3-lowercase",
         "id": "syc"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Anse Source d'Argent with granite boulders and palms",
       "caption": "Anse Source d'Argent with granite boulders and palms",
       "file": {
@@ -22081,9 +21413,7 @@
         "idScheme": "iso3-lowercase",
         "id": "syr"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Aleppo Citadel at night",
       "caption": "Aleppo Citadel at night",
       "file": {
@@ -22150,9 +21480,7 @@
         "idScheme": "iso3-lowercase",
         "id": "syr"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The ancient ruins of Palmyra in the desert",
       "caption": "The ancient ruins of Palmyra in the desert",
       "file": {
@@ -22213,9 +21541,7 @@
         "idScheme": "iso3-lowercase",
         "id": "tcd"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Aloba Arch in the Ennedi desert",
       "caption": "Aloba Arch in the Ennedi desert",
       "file": {
@@ -22282,9 +21608,7 @@
         "idScheme": "iso3-lowercase",
         "id": "tcd"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Aloba Arch in the Ennedi desert",
       "caption": "Aloba Arch in the Ennedi desert",
       "file": {
@@ -22345,9 +21669,7 @@
         "idScheme": "iso3-lowercase",
         "id": "tgo"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Togo's Independence Monument and Lome boulevard at night",
       "caption": "Togo's Independence Monument and Lome boulevard at night",
       "file": {
@@ -22414,9 +21736,7 @@
         "idScheme": "iso3-lowercase",
         "id": "tgo"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Koutammakou tower houses in a rural landscape",
       "caption": "Koutammakou tower houses in a rural landscape",
       "file": {
@@ -22477,9 +21797,7 @@
         "idScheme": "iso3-lowercase",
         "id": "tha"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Grand Palace and Wat Phra Kaew roofs at night",
       "caption": "The Grand Palace and Wat Phra Kaew roofs at night",
       "file": {
@@ -22546,9 +21864,7 @@
         "idScheme": "iso3-lowercase",
         "id": "tha"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Wat Arun beside the Chao Phraya River",
       "caption": "Wat Arun beside the Chao Phraya River",
       "file": {
@@ -22609,9 +21925,7 @@
         "idScheme": "iso3-lowercase",
         "id": "tjk"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Dushanbe civic square and national library at night",
       "caption": "Dushanbe civic square and national library at night",
       "file": {
@@ -22678,9 +21992,7 @@
         "idScheme": "iso3-lowercase",
         "id": "tjk"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Ismaili Somoni Monument with Pamir mountains",
       "caption": "The Ismaili Somoni Monument with Pamir mountains",
       "file": {
@@ -22741,9 +22053,7 @@
         "idScheme": "iso3-lowercase",
         "id": "tkm"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Ashgabat's Monument of Neutrality at night",
       "caption": "Ashgabat's Monument of Neutrality at night",
       "file": {
@@ -22810,9 +22120,7 @@
         "idScheme": "iso3-lowercase",
         "id": "tkm"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Darvaza gas crater in the Karakum desert",
       "caption": "The Darvaza gas crater in the Karakum desert",
       "file": {
@@ -22873,9 +22181,7 @@
         "idScheme": "iso3-lowercase",
         "id": "tls"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Government Palace in Dili at night",
       "caption": "Government Palace in Dili at night",
       "file": {
@@ -22942,9 +22248,7 @@
         "idScheme": "iso3-lowercase",
         "id": "tls"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Cristo Rei of Dili above the coast",
       "caption": "Cristo Rei of Dili above the coast",
       "file": {
@@ -23005,9 +22309,7 @@
         "idScheme": "iso3-lowercase",
         "id": "ton"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Royal Palace in Nuku'alofa at night",
       "caption": "Royal Palace in Nuku'alofa at night",
       "file": {
@@ -23074,9 +22376,7 @@
         "idScheme": "iso3-lowercase",
         "id": "ton"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Ha'amonga 'a Maui trilithon beside palms",
       "caption": "Ha'amonga 'a Maui trilithon beside palms",
       "file": {
@@ -23137,9 +22437,7 @@
         "idScheme": "iso3-lowercase",
         "id": "tto"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Pitch Lake with tropical palms",
       "caption": "Pitch Lake with tropical palms",
       "file": {
@@ -23206,9 +22504,7 @@
         "idScheme": "iso3-lowercase",
         "id": "tto"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Pitch Lake with tropical palms",
       "caption": "Pitch Lake with tropical palms",
       "file": {
@@ -23269,9 +22565,7 @@
         "idScheme": "iso3-lowercase",
         "id": "tun"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Sidi Bou Said and the Gulf of Tunis at night",
       "caption": "Sidi Bou Said and the Gulf of Tunis at night",
       "file": {
@@ -23338,9 +22632,7 @@
         "idScheme": "iso3-lowercase",
         "id": "tun"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Amphitheatre of El Jem",
       "caption": "The Amphitheatre of El Jem",
       "file": {
@@ -23401,9 +22693,7 @@
         "idScheme": "iso3-lowercase",
         "id": "tur"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Galata Tower and the Bosphorus skyline at night",
       "caption": "Galata Tower and the Bosphorus skyline at night",
       "file": {
@@ -23470,9 +22760,7 @@
         "idScheme": "iso3-lowercase",
         "id": "tur"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Hagia Sophia and Istanbul domes",
       "caption": "Hagia Sophia and Istanbul domes",
       "file": {
@@ -23533,9 +22821,7 @@
         "idScheme": "iso3-lowercase",
         "id": "tuv"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Funafuti government building and lagoon causeway at night",
       "caption": "Funafuti government building and lagoon causeway at night",
       "file": {
@@ -23602,9 +22888,7 @@
         "idScheme": "iso3-lowercase",
         "id": "tuv"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Funafuti atoll lagoon and palms",
       "caption": "Funafuti atoll lagoon and palms",
       "file": {
@@ -23665,9 +22949,7 @@
         "idScheme": "iso3-lowercase",
         "id": "twn"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Chiang Kai-shek Memorial Hall and Liberty Square at night",
       "caption": "Chiang Kai-shek Memorial Hall and Liberty Square at night",
       "file": {
@@ -23734,9 +23016,7 @@
         "idScheme": "iso3-lowercase",
         "id": "twn"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Taipei 101 with mountains beyond",
       "caption": "Taipei 101 with mountains beyond",
       "file": {
@@ -23797,9 +23077,7 @@
         "idScheme": "iso3-lowercase",
         "id": "tza"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Zanzibar Stone Town waterfront at night",
       "caption": "Zanzibar Stone Town waterfront at night",
       "file": {
@@ -23866,9 +23144,7 @@
         "idScheme": "iso3-lowercase",
         "id": "tza"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Serengeti acacia savanna and kopjes",
       "caption": "Serengeti acacia savanna and kopjes",
       "file": {
@@ -23929,9 +23205,7 @@
         "idScheme": "iso3-lowercase",
         "id": "uga"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Uganda National Mosque above Kampala at night",
       "caption": "Uganda National Mosque above Kampala at night",
       "file": {
@@ -23998,9 +23272,7 @@
         "idScheme": "iso3-lowercase",
         "id": "uga"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Source of the Nile at Jinja with tropical riverbanks",
       "caption": "The Source of the Nile at Jinja with tropical riverbanks",
       "file": {
@@ -24061,9 +23333,7 @@
         "idScheme": "iso3-lowercase",
         "id": "ukr"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Kyiv Independence Square at night",
       "caption": "Kyiv Independence Square at night",
       "file": {
@@ -24130,9 +23400,7 @@
         "idScheme": "iso3-lowercase",
         "id": "ukr"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Kyiv Pechersk Lavra above the Dnipro",
       "caption": "Kyiv Pechersk Lavra above the Dnipro",
       "file": {
@@ -24193,9 +23461,7 @@
         "idScheme": "iso3-lowercase",
         "id": "ury"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Legislative Palace of Uruguay at night",
       "caption": "The Legislative Palace of Uruguay at night",
       "file": {
@@ -24262,9 +23528,7 @@
         "idScheme": "iso3-lowercase",
         "id": "ury"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Palacio Salvo beside Montevideo's Plaza Independencia",
       "caption": "Palacio Salvo beside Montevideo's Plaza Independencia",
       "file": {
@@ -24325,9 +23589,7 @@
         "idScheme": "iso3-lowercase",
         "id": "usa"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The White House and South Lawn under moonlight",
       "caption": "The White House and South Lawn under moonlight",
       "file": {
@@ -24394,9 +23656,7 @@
         "idScheme": "iso3-lowercase",
         "id": "usa"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Statue of Liberty with harbor beyond",
       "caption": "The Statue of Liberty with harbor beyond",
       "file": {
@@ -24457,9 +23717,7 @@
         "idScheme": "iso3-lowercase",
         "id": "uzb"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Khiva's Itchan Kala walls and Kalta Minor at night",
       "caption": "Khiva's Itchan Kala walls and Kalta Minor at night",
       "file": {
@@ -24526,9 +23784,7 @@
         "idScheme": "iso3-lowercase",
         "id": "uzb"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Registan Square in Samarkand",
       "caption": "Registan Square in Samarkand",
       "file": {
@@ -24589,9 +23845,7 @@
         "idScheme": "iso3-lowercase",
         "id": "vat"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "St. Peter's Basilica and its colonnaded square",
       "caption": "St. Peter's Basilica and its colonnaded square",
       "file": {
@@ -24658,9 +23912,7 @@
         "idScheme": "iso3-lowercase",
         "id": "vat"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "St. Peter's Basilica and its colonnaded square",
       "caption": "St. Peter's Basilica and its colonnaded square",
       "file": {
@@ -24721,9 +23973,7 @@
         "idScheme": "iso3-lowercase",
         "id": "vct"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Kingstown harbor and St. George's Cathedral at night",
       "caption": "Kingstown harbor and St. George's Cathedral at night",
       "file": {
@@ -24790,9 +24040,7 @@
         "idScheme": "iso3-lowercase",
         "id": "vct"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "La Soufriere volcano above island forest",
       "caption": "La Soufriere volcano above island forest",
       "file": {
@@ -24853,9 +24101,7 @@
         "idScheme": "iso3-lowercase",
         "id": "ven"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The National Pantheon of Venezuela in Caracas at night",
       "caption": "The National Pantheon of Venezuela in Caracas at night",
       "file": {
@@ -24922,9 +24168,7 @@
         "idScheme": "iso3-lowercase",
         "id": "ven"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Angel Falls dropping from a tepui",
       "caption": "Angel Falls dropping from a tepui",
       "file": {
@@ -24985,9 +24229,7 @@
         "idScheme": "iso3-lowercase",
         "id": "vnm"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Hoi An's lantern-lit riverside at night",
       "caption": "Hoi An's lantern-lit riverside at night",
       "file": {
@@ -25054,9 +24296,7 @@
         "idScheme": "iso3-lowercase",
         "id": "vnm"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Ha Long Bay limestone karsts and junks",
       "caption": "Ha Long Bay limestone karsts and junks",
       "file": {
@@ -25117,9 +24357,7 @@
         "idScheme": "iso3-lowercase",
         "id": "vut"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Port Vila waterfront and Parliament House at night",
       "caption": "Port Vila waterfront and Parliament House at night",
       "file": {
@@ -25186,9 +24424,7 @@
         "idScheme": "iso3-lowercase",
         "id": "vut"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Mount Yasur volcano above island forest",
       "caption": "Mount Yasur volcano above island forest",
       "file": {
@@ -25249,9 +24485,7 @@
         "idScheme": "iso3-lowercase",
         "id": "wsm"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Apia waterfront clock tower and harbor at night",
       "caption": "Apia waterfront clock tower and harbor at night",
       "file": {
@@ -25318,9 +24552,7 @@
         "idScheme": "iso3-lowercase",
         "id": "wsm"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Alofaaga blowholes beside palms and lava rock",
       "caption": "Alofaaga blowholes beside palms and lava rock",
       "file": {
@@ -25381,9 +24613,7 @@
         "idScheme": "iso3-lowercase",
         "id": "xkx"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The National Library of Kosovo in Pristina",
       "caption": "The National Library of Kosovo in Pristina",
       "file": {
@@ -25450,9 +24680,7 @@
         "idScheme": "iso3-lowercase",
         "id": "xkx"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Prizren Stone Bridge and Sinan Pasha Mosque",
       "caption": "Prizren Stone Bridge and Sinan Pasha Mosque",
       "file": {
@@ -25513,9 +24741,7 @@
         "idScheme": "iso3-lowercase",
         "id": "yem"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Shibam Hadramawt's mudbrick tower city at night",
       "caption": "Shibam Hadramawt's mudbrick tower city at night",
       "file": {
@@ -25582,9 +24808,7 @@
         "idScheme": "iso3-lowercase",
         "id": "yem"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The old tower houses of Sana'a",
       "caption": "The old tower houses of Sana'a",
       "file": {
@@ -25645,9 +24869,7 @@
         "idScheme": "iso3-lowercase",
         "id": "zaf"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Union Buildings in Pretoria at night",
       "caption": "The Union Buildings in Pretoria at night",
       "file": {
@@ -25714,9 +24936,7 @@
         "idScheme": "iso3-lowercase",
         "id": "zaf"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Table Mountain above Cape Town",
       "caption": "Table Mountain above Cape Town",
       "file": {
@@ -25777,9 +24997,7 @@
         "idScheme": "iso3-lowercase",
         "id": "zmb"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Lusaka National Assembly building at night",
       "caption": "Lusaka National Assembly building at night",
       "file": {
@@ -25846,9 +25064,7 @@
         "idScheme": "iso3-lowercase",
         "id": "zmb"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Victoria Falls and the Zambezi gorge",
       "caption": "Victoria Falls and the Zambezi gorge",
       "file": {
@@ -25909,9 +25125,7 @@
         "idScheme": "iso3-lowercase",
         "id": "zwe"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "Harare civic lights and Parliament at night",
       "caption": "Harare civic lights and Parliament at night",
       "file": {
@@ -25978,9 +25192,7 @@
         "idScheme": "iso3-lowercase",
         "id": "zwe"
       },
-      "routes": [
-        "/country/{slug}"
-      ],
+      "routes": [],
       "subject": "The Great Zimbabwe stone ruins",
       "caption": "The Great Zimbabwe stone ruins",
       "file": {
@@ -32183,9 +31395,7 @@
         "idScheme": "country-route-slug",
         "id": "akrotiri"
       },
-      "routes": [
-        "/country/akrotiri"
-      ],
+      "routes": [],
       "subject": "Episkopi Bay and Akrotiri shore lights under a Mediterranean moon",
       "caption": "Episkopi Bay and Akrotiri shore lights under a Mediterranean moon",
       "file": {
@@ -32246,9 +31456,7 @@
         "idScheme": "country-route-slug",
         "id": "akrotiri"
       },
-      "routes": [
-        "/country/akrotiri"
-      ],
+      "routes": [],
       "subject": "Akrotiri cliffs and a Mediterranean watchtower above Episkopi Bay",
       "caption": "Akrotiri cliffs and a Mediterranean watchtower above Episkopi Bay",
       "file": {
@@ -32309,9 +31517,7 @@
         "idScheme": "country-route-slug",
         "id": "american-samoa"
       },
-      "routes": [
-        "/country/american-samoa"
-      ],
+      "routes": [],
       "subject": "Fagatogo harbor lights below Rainmaker Mountain",
       "caption": "Fagatogo harbor lights below Rainmaker Mountain",
       "file": {
@@ -32372,9 +31578,7 @@
         "idScheme": "country-route-slug",
         "id": "american-samoa"
       },
-      "routes": [
-        "/country/american-samoa"
-      ],
+      "routes": [],
       "subject": "Pago Pago Harbor beneath Rainmaker Mountain",
       "caption": "Pago Pago Harbor beneath Rainmaker Mountain",
       "file": {
@@ -32435,9 +31639,7 @@
         "idScheme": "country-route-slug",
         "id": "anguilla"
       },
-      "routes": [
-        "/country/anguilla"
-      ],
+      "routes": [],
       "subject": "Crocus Bay under moonlight and a low Atlantic horizon",
       "caption": "Crocus Bay under moonlight and a low Atlantic horizon",
       "file": {
@@ -32498,9 +31700,7 @@
         "idScheme": "country-route-slug",
         "id": "anguilla"
       },
-      "routes": [
-        "/country/anguilla"
-      ],
+      "routes": [],
       "subject": "Shoal Bay and low limestone cays above clear Atlantic water",
       "caption": "Shoal Bay and low limestone cays above clear Atlantic water",
       "file": {
@@ -32561,9 +31761,7 @@
         "idScheme": "country-route-slug",
         "id": "antarctica"
       },
-      "routes": [
-        "/country/antarctica"
-      ],
+      "routes": [],
       "subject": "An Antarctic station and ice field under aurora light",
       "caption": "An Antarctic station and ice field under aurora light",
       "file": {
@@ -32624,9 +31822,7 @@
         "idScheme": "country-route-slug",
         "id": "antarctica"
       },
-      "routes": [
-        "/country/antarctica"
-      ],
+      "routes": [],
       "subject": "An Antarctic research station beside an ice shelf and distant mountains",
       "caption": "An Antarctic research station beside an ice shelf and distant mountains",
       "file": {
@@ -32687,9 +31883,7 @@
         "idScheme": "country-route-slug",
         "id": "aruba"
       },
-      "routes": [
-        "/country/aruba"
-      ],
+      "routes": [],
       "subject": "Oranjestad harbor lights and the Aruba coast at night",
       "caption": "Oranjestad harbor lights and the Aruba coast at night",
       "file": {
@@ -32750,9 +31944,7 @@
         "idScheme": "country-route-slug",
         "id": "aruba"
       },
-      "routes": [
-        "/country/aruba"
-      ],
+      "routes": [],
       "subject": "California Lighthouse with divi-divi trees and the island shore",
       "caption": "California Lighthouse with divi-divi trees and the island shore",
       "file": {
@@ -32813,9 +32005,7 @@
         "idScheme": "country-route-slug",
         "id": "ashmore-and-cartier-islands"
       },
-      "routes": [
-        "/country/ashmore-and-cartier-islands"
-      ],
+      "routes": [],
       "subject": "Moonlit reef flats around Ashmore's remote coral cays",
       "caption": "Moonlit reef flats around Ashmore's remote coral cays",
       "file": {
@@ -32876,9 +32066,7 @@
         "idScheme": "country-route-slug",
         "id": "ashmore-and-cartier-islands"
       },
-      "routes": [
-        "/country/ashmore-and-cartier-islands"
-      ],
+      "routes": [],
       "subject": "Low coral cays and reef flats in the Timor Sea",
       "caption": "Low coral cays and reef flats in the Timor Sea",
       "file": {
@@ -32939,9 +32127,7 @@
         "idScheme": "country-route-slug",
         "id": "baker-island-howland-island-jarvis-island-johnston-atoll-kingman-reef-midway-islands-palmyra-atoll"
       },
-      "routes": [
-        "/country/baker-island-howland-island-jarvis-island-johnston-atoll-kingman-reef-midway-islands-palmyra-atoll"
-      ],
+      "routes": [],
       "subject": "A remote Pacific atoll, old pier, and navigation light under stars",
       "caption": "A remote Pacific atoll, old pier, and navigation light under stars",
       "file": {
@@ -33002,9 +32188,7 @@
         "idScheme": "country-route-slug",
         "id": "baker-island-howland-island-jarvis-island-johnston-atoll-kingman-reef-midway-islands-palmyra-atoll"
       },
-      "routes": [
-        "/country/baker-island-howland-island-jarvis-island-johnston-atoll-kingman-reef-midway-islands-palmyra-atoll"
-      ],
+      "routes": [],
       "subject": "Remote Pacific atoll islets, reef shallows, and an old navigation tower",
       "caption": "Remote Pacific atoll islets, reef shallows, and an old navigation tower",
       "file": {
@@ -33065,9 +32249,7 @@
         "idScheme": "country-route-slug",
         "id": "bermuda"
       },
-      "routes": [
-        "/country/bermuda"
-      ],
+      "routes": [],
       "subject": "St. George's harbor and lighthouse glow at night",
       "caption": "St. George's harbor and lighthouse glow at night",
       "file": {
@@ -33128,9 +32310,7 @@
         "idScheme": "country-route-slug",
         "id": "bermuda"
       },
-      "routes": [
-        "/country/bermuda"
-      ],
+      "routes": [],
       "subject": "Gibbs Hill Lighthouse above Bermuda's limestone coast",
       "caption": "Gibbs Hill Lighthouse above Bermuda's limestone coast",
       "file": {
@@ -33191,9 +32371,7 @@
         "idScheme": "country-route-slug",
         "id": "bouvet-island"
       },
-      "routes": [
-        "/country/bouvet-island"
-      ],
+      "routes": [],
       "subject": "Bouvet Island's ice cliffs under polar night",
       "caption": "Bouvet Island's ice cliffs under polar night",
       "file": {
@@ -33254,9 +32432,7 @@
         "idScheme": "country-route-slug",
         "id": "bouvet-island"
       },
-      "routes": [
-        "/country/bouvet-island"
-      ],
+      "routes": [],
       "subject": "Bouvet Island's ice-covered volcanic cliffs in the South Atlantic",
       "caption": "Bouvet Island's ice-covered volcanic cliffs in the South Atlantic",
       "file": {
@@ -33317,9 +32493,7 @@
         "idScheme": "country-route-slug",
         "id": "british-virgin-islands"
       },
-      "routes": [
-        "/country/british-virgin-islands"
-      ],
+      "routes": [],
       "subject": "Virgin Gorda boulders and cove water under moonlight",
       "caption": "Virgin Gorda boulders and cove water under moonlight",
       "file": {
@@ -33380,9 +32554,7 @@
         "idScheme": "country-route-slug",
         "id": "british-virgin-islands"
       },
-      "routes": [
-        "/country/british-virgin-islands"
-      ],
+      "routes": [],
       "subject": "The Baths at Virgin Gorda with granite boulders and sea",
       "caption": "The Baths at Virgin Gorda with granite boulders and sea",
       "file": {
@@ -33443,9 +32615,7 @@
         "idScheme": "country-route-slug",
         "id": "cayman-islands"
       },
-      "routes": [
-        "/country/cayman-islands"
-      ],
+      "routes": [],
       "subject": "George Town waterfront and anchored boats at night",
       "caption": "George Town waterfront and anchored boats at night",
       "file": {
@@ -33506,9 +32676,7 @@
         "idScheme": "country-route-slug",
         "id": "cayman-islands"
       },
-      "routes": [
-        "/country/cayman-islands"
-      ],
+      "routes": [],
       "subject": "George Town harbor and the low Cayman shoreline",
       "caption": "George Town harbor and the low Cayman shoreline",
       "file": {
@@ -33569,9 +32737,7 @@
         "idScheme": "country-route-slug",
         "id": "christmas-island"
       },
-      "routes": [
-        "/country/christmas-island"
-      ],
+      "routes": [],
       "subject": "Flying Fish Cove and sea cliffs under a tropical moon",
       "caption": "Flying Fish Cove and sea cliffs under a tropical moon",
       "file": {
@@ -33632,9 +32798,7 @@
         "idScheme": "country-route-slug",
         "id": "christmas-island"
       },
-      "routes": [
-        "/country/christmas-island"
-      ],
+      "routes": [],
       "subject": "Flying Fish Cove below Christmas Island sea cliffs",
       "caption": "Flying Fish Cove below Christmas Island sea cliffs",
       "file": {
@@ -33695,9 +32859,7 @@
         "idScheme": "country-route-slug",
         "id": "clipperton-island"
       },
-      "routes": [
-        "/country/clipperton-island"
-      ],
+      "routes": [],
       "subject": "Clipperton lagoon and reef rim under stars",
       "caption": "Clipperton lagoon and reef rim under stars",
       "file": {
@@ -33758,9 +32920,7 @@
         "idScheme": "country-route-slug",
         "id": "clipperton-island"
       },
-      "routes": [
-        "/country/clipperton-island"
-      ],
+      "routes": [],
       "subject": "Clipperton's ring-shaped lagoon and lonely ocean shore",
       "caption": "Clipperton's ring-shaped lagoon and lonely ocean shore",
       "file": {
@@ -33821,9 +32981,7 @@
         "idScheme": "country-route-slug",
         "id": "cocos-keeling-islands"
       },
-      "routes": [
-        "/country/cocos-keeling-islands"
-      ],
+      "routes": [],
       "subject": "Cocos lagoon, jetty lights, and palm silhouettes at night",
       "caption": "Cocos lagoon, jetty lights, and palm silhouettes at night",
       "file": {
@@ -33884,9 +33042,7 @@
         "idScheme": "country-route-slug",
         "id": "cocos-keeling-islands"
       },
-      "routes": [
-        "/country/cocos-keeling-islands"
-      ],
+      "routes": [],
       "subject": "A palm-lined Cocos lagoon and narrow coral islets",
       "caption": "A palm-lined Cocos lagoon and narrow coral islets",
       "file": {
@@ -33947,9 +33103,7 @@
         "idScheme": "country-route-slug",
         "id": "cook-islands"
       },
-      "routes": [
-        "/country/cook-islands"
-      ],
+      "routes": [],
       "subject": "Rarotonga mountain silhouettes and lagoon lights at night",
       "caption": "Rarotonga mountain silhouettes and lagoon lights at night",
       "file": {
@@ -34010,9 +33164,7 @@
         "idScheme": "country-route-slug",
         "id": "cook-islands"
       },
-      "routes": [
-        "/country/cook-islands"
-      ],
+      "routes": [],
       "subject": "Aitutaki lagoon with volcanic island ridges beyond",
       "caption": "Aitutaki lagoon with volcanic island ridges beyond",
       "file": {
@@ -34073,9 +33225,7 @@
         "idScheme": "country-route-slug",
         "id": "coral-sea-islands"
       },
-      "routes": [
-        "/country/coral-sea-islands"
-      ],
+      "routes": [],
       "subject": "A Coral Sea reef edge under moonlit water",
       "caption": "A Coral Sea reef edge under moonlit water",
       "file": {
@@ -34136,9 +33286,7 @@
         "idScheme": "country-route-slug",
         "id": "coral-sea-islands"
       },
-      "routes": [
-        "/country/coral-sea-islands"
-      ],
+      "routes": [],
       "subject": "A Coral Sea sand cay surrounded by reef and open water",
       "caption": "A Coral Sea sand cay surrounded by reef and open water",
       "file": {
@@ -34199,9 +33347,7 @@
         "idScheme": "country-route-slug",
         "id": "curacao"
       },
-      "routes": [
-        "/country/curacao"
-      ],
+      "routes": [],
       "subject": "Willemstad waterfront and Queen Emma Bridge at night",
       "caption": "Willemstad waterfront and Queen Emma Bridge at night",
       "file": {
@@ -34262,9 +33408,7 @@
         "idScheme": "country-route-slug",
         "id": "curacao"
       },
-      "routes": [
-        "/country/curacao"
-      ],
+      "routes": [],
       "subject": "Willemstad's Handelskade waterfront beside the harbor",
       "caption": "Willemstad's Handelskade waterfront beside the harbor",
       "file": {
@@ -34325,9 +33469,7 @@
         "idScheme": "country-route-slug",
         "id": "dhekelia"
       },
-      "routes": [
-        "/country/dhekelia"
-      ],
+      "routes": [],
       "subject": "Dhekelia's Mediterranean shore lights below a moonlit headland",
       "caption": "Dhekelia's Mediterranean shore lights below a moonlit headland",
       "file": {
@@ -34388,9 +33530,7 @@
         "idScheme": "country-route-slug",
         "id": "dhekelia"
       },
-      "routes": [
-        "/country/dhekelia"
-      ],
+      "routes": [],
       "subject": "Dhekelia's Cyprus coast and low Mediterranean headlands",
       "caption": "Dhekelia's Cyprus coast and low Mediterranean headlands",
       "file": {
@@ -34451,9 +33591,7 @@
         "idScheme": "country-route-slug",
         "id": "falkland-islands-islas-malvinas"
       },
-      "routes": [
-        "/country/falkland-islands-islas-malvinas"
-      ],
+      "routes": [],
       "subject": "Stanley harbor lights and a South Atlantic lighthouse at night",
       "caption": "Stanley harbor lights and a South Atlantic lighthouse at night",
       "file": {
@@ -34514,9 +33652,7 @@
         "idScheme": "country-route-slug",
         "id": "falkland-islands-islas-malvinas"
       },
-      "routes": [
-        "/country/falkland-islands-islas-malvinas"
-      ],
+      "routes": [],
       "subject": "Stanley harbor with peat hills and the South Atlantic beyond",
       "caption": "Stanley harbor with peat hills and the South Atlantic beyond",
       "file": {
@@ -34577,9 +33713,7 @@
         "idScheme": "country-route-slug",
         "id": "faroe-islands"
       },
-      "routes": [
-        "/country/faroe-islands"
-      ],
+      "routes": [],
       "subject": "Torshavn harbor lamps below dark island cliffs",
       "caption": "Torshavn harbor lamps below dark island cliffs",
       "file": {
@@ -34640,9 +33774,7 @@
         "idScheme": "country-route-slug",
         "id": "faroe-islands"
       },
-      "routes": [
-        "/country/faroe-islands"
-      ],
+      "routes": [],
       "subject": "Torshavn harbor with grass-roofed houses and steep island cliffs",
       "caption": "Torshavn harbor with grass-roofed houses and steep island cliffs",
       "file": {
@@ -34703,9 +33835,7 @@
         "idScheme": "country-route-slug",
         "id": "french-polynesia"
       },
-      "routes": [
-        "/country/french-polynesia"
-      ],
+      "routes": [],
       "subject": "Papeete harbor lights and volcanic ridges at night",
       "caption": "Papeete harbor lights and volcanic ridges at night",
       "file": {
@@ -34766,9 +33896,7 @@
         "idScheme": "country-route-slug",
         "id": "french-polynesia"
       },
-      "routes": [
-        "/country/french-polynesia"
-      ],
+      "routes": [],
       "subject": "A Society Islands lagoon below a volcanic mountain",
       "caption": "A Society Islands lagoon below a volcanic mountain",
       "file": {
@@ -34829,9 +33957,7 @@
         "idScheme": "country-route-slug",
         "id": "french-southern-and-antarctic-lands"
       },
-      "routes": [
-        "/country/french-southern-and-antarctic-lands"
-      ],
+      "routes": [],
       "subject": "Kerguelen station lights in a windswept subantarctic night",
       "caption": "Kerguelen station lights in a windswept subantarctic night",
       "file": {
@@ -34892,9 +34018,7 @@
         "idScheme": "country-route-slug",
         "id": "french-southern-and-antarctic-lands"
       },
-      "routes": [
-        "/country/french-southern-and-antarctic-lands"
-      ],
+      "routes": [],
       "subject": "Port-aux-Francais on Kerguelen with windswept mountains beyond",
       "caption": "Port-aux-Francais on Kerguelen with windswept mountains beyond",
       "file": {
@@ -34955,9 +34079,7 @@
         "idScheme": "country-route-slug",
         "id": "gaza-gaza-strip"
       },
-      "routes": [
-        "/country/gaza-gaza-strip"
-      ],
+      "routes": [],
       "subject": "Gaza's Mediterranean waterfront under a quiet night sky",
       "caption": "Gaza's Mediterranean waterfront under a quiet night sky",
       "file": {
@@ -35018,9 +34140,7 @@
         "idScheme": "country-route-slug",
         "id": "gaza-gaza-strip"
       },
-      "routes": [
-        "/country/gaza-gaza-strip"
-      ],
+      "routes": [],
       "subject": "Gaza's old city skyline and Mediterranean shore",
       "caption": "Gaza's old city skyline and Mediterranean shore",
       "file": {
@@ -35081,9 +34201,7 @@
         "idScheme": "country-route-slug",
         "id": "gibraltar"
       },
-      "routes": [
-        "/country/gibraltar"
-      ],
+      "routes": [],
       "subject": "The Rock of Gibraltar and strait lights at night",
       "caption": "The Rock of Gibraltar and strait lights at night",
       "file": {
@@ -35144,9 +34262,7 @@
         "idScheme": "country-route-slug",
         "id": "gibraltar"
       },
-      "routes": [
-        "/country/gibraltar"
-      ],
+      "routes": [],
       "subject": "The Rock of Gibraltar rising above the strait",
       "caption": "The Rock of Gibraltar rising above the strait",
       "file": {
@@ -35207,9 +34323,7 @@
         "idScheme": "country-route-slug",
         "id": "greenland"
       },
-      "routes": [
-        "/country/greenland"
-      ],
+      "routes": [],
       "subject": "Ilulissat icefjord under aurora and winter darkness",
       "caption": "Ilulissat icefjord under aurora and winter darkness",
       "file": {
@@ -35270,9 +34384,7 @@
         "idScheme": "country-route-slug",
         "id": "greenland"
       },
-      "routes": [
-        "/country/greenland"
-      ],
+      "routes": [],
       "subject": "Ilulissat icefjord with icebergs under Arctic light",
       "caption": "Ilulissat icefjord with icebergs under Arctic light",
       "file": {
@@ -35333,9 +34445,7 @@
         "idScheme": "country-route-slug",
         "id": "guam"
       },
-      "routes": [
-        "/country/guam"
-      ],
+      "routes": [],
       "subject": "Hagatna Bay lights and coastal cliffs at night",
       "caption": "Hagatna Bay lights and coastal cliffs at night",
       "file": {
@@ -35396,9 +34506,7 @@
         "idScheme": "country-route-slug",
         "id": "guam"
       },
-      "routes": [
-        "/country/guam"
-      ],
+      "routes": [],
       "subject": "Two Lovers Point and the broad sweep of Tumon Bay",
       "caption": "Two Lovers Point and the broad sweep of Tumon Bay",
       "file": {
@@ -35459,9 +34567,7 @@
         "idScheme": "country-route-slug",
         "id": "guernsey"
       },
-      "routes": [
-        "/country/guernsey"
-      ],
+      "routes": [],
       "subject": "St. Peter Port and Castle Cornet by harbor lights",
       "caption": "St. Peter Port and Castle Cornet by harbor lights",
       "file": {
@@ -35522,9 +34628,7 @@
         "idScheme": "country-route-slug",
         "id": "guernsey"
       },
-      "routes": [
-        "/country/guernsey"
-      ],
+      "routes": [],
       "subject": "Castle Cornet and St. Peter Port harbor",
       "caption": "Castle Cornet and St. Peter Port harbor",
       "file": {
@@ -35585,9 +34689,7 @@
         "idScheme": "country-route-slug",
         "id": "heard-island-and-mcdonald-islands"
       },
-      "routes": [
-        "/country/heard-island-and-mcdonald-islands"
-      ],
+      "routes": [],
       "subject": "Heard Island's dark volcanic slopes under polar cloud",
       "caption": "Heard Island's dark volcanic slopes under polar cloud",
       "file": {
@@ -35648,9 +34750,7 @@
         "idScheme": "country-route-slug",
         "id": "heard-island-and-mcdonald-islands"
       },
-      "routes": [
-        "/country/heard-island-and-mcdonald-islands"
-      ],
+      "routes": [],
       "subject": "Heard Island's glaciered volcanic peak above dark seas",
       "caption": "Heard Island's glaciered volcanic peak above dark seas",
       "file": {
@@ -35711,9 +34811,7 @@
         "idScheme": "country-route-slug",
         "id": "hong-kong"
       },
-      "routes": [
-        "/country/hong-kong"
-      ],
+      "routes": [],
       "subject": "Victoria Harbour and the Peak under night lights",
       "caption": "Victoria Harbour and the Peak under night lights",
       "file": {
@@ -35774,9 +34872,7 @@
         "idScheme": "country-route-slug",
         "id": "hong-kong"
       },
-      "routes": [
-        "/country/hong-kong"
-      ],
+      "routes": [],
       "subject": "Victoria Harbour between Hong Kong Island and Kowloon",
       "caption": "Victoria Harbour between Hong Kong Island and Kowloon",
       "file": {
@@ -35837,9 +34933,7 @@
         "idScheme": "country-route-slug",
         "id": "isle-of-man"
       },
-      "routes": [
-        "/country/isle-of-man"
-      ],
+      "routes": [],
       "subject": "Peel Castle and harbor lamps under moonlight",
       "caption": "Peel Castle and harbor lamps under moonlight",
       "file": {
@@ -35900,9 +34994,7 @@
         "idScheme": "country-route-slug",
         "id": "isle-of-man"
       },
-      "routes": [
-        "/country/isle-of-man"
-      ],
+      "routes": [],
       "subject": "Peel Castle on St Patrick's Isle above the Irish Sea",
       "caption": "Peel Castle on St Patrick's Isle above the Irish Sea",
       "file": {
@@ -35963,9 +35055,7 @@
         "idScheme": "country-route-slug",
         "id": "jan-mayen"
       },
-      "routes": [
-        "/country/jan-mayen"
-      ],
+      "routes": [],
       "subject": "Beerenberg volcano under aurora over the North Atlantic",
       "caption": "Beerenberg volcano under aurora over the North Atlantic",
       "file": {
@@ -36026,9 +35116,7 @@
         "idScheme": "country-route-slug",
         "id": "jan-mayen"
       },
-      "routes": [
-        "/country/jan-mayen"
-      ],
+      "routes": [],
       "subject": "Beerenberg volcano rising from the North Atlantic",
       "caption": "Beerenberg volcano rising from the North Atlantic",
       "file": {
@@ -36089,9 +35177,7 @@
         "idScheme": "country-route-slug",
         "id": "jersey"
       },
-      "routes": [
-        "/country/jersey"
-      ],
+      "routes": [],
       "subject": "Mont Orgueil Castle and Gorey harbor at night",
       "caption": "Mont Orgueil Castle and Gorey harbor at night",
       "file": {
@@ -36152,9 +35238,7 @@
         "idScheme": "country-route-slug",
         "id": "jersey"
       },
-      "routes": [
-        "/country/jersey"
-      ],
+      "routes": [],
       "subject": "Mont Orgueil Castle above Gorey harbor",
       "caption": "Mont Orgueil Castle above Gorey harbor",
       "file": {
@@ -36215,9 +35299,7 @@
         "idScheme": "country-route-slug",
         "id": "macau"
       },
-      "routes": [
-        "/country/macau"
-      ],
+      "routes": [],
       "subject": "Guia Lighthouse and Macau's old city at night",
       "caption": "Guia Lighthouse and Macau's old city at night",
       "file": {
@@ -36278,9 +35360,7 @@
         "idScheme": "country-route-slug",
         "id": "macau"
       },
-      "routes": [
-        "/country/macau"
-      ],
+      "routes": [],
       "subject": "The Ruins of St. Paul's above Macau's old streets",
       "caption": "The Ruins of St. Paul's above Macau's old streets",
       "file": {
@@ -36341,9 +35421,7 @@
         "idScheme": "country-route-slug",
         "id": "montserrat"
       },
-      "routes": [
-        "/country/montserrat"
-      ],
+      "routes": [],
       "subject": "Soufriere Hills and Plymouth's ruins under a volcanic night sky",
       "caption": "Soufriere Hills and Plymouth's ruins under a volcanic night sky",
       "file": {
@@ -36404,9 +35482,7 @@
         "idScheme": "country-route-slug",
         "id": "montserrat"
       },
-      "routes": [
-        "/country/montserrat"
-      ],
+      "routes": [],
       "subject": "Soufriere Hills above the buried streets of Plymouth",
       "caption": "Soufriere Hills above the buried streets of Plymouth",
       "file": {
@@ -36467,9 +35543,7 @@
         "idScheme": "country-route-slug",
         "id": "navassa-island"
       },
-      "routes": [
-        "/country/navassa-island"
-      ],
+      "routes": [],
       "subject": "Navassa lighthouse and moonlit Caribbean cliffs",
       "caption": "Navassa lighthouse and moonlit Caribbean cliffs",
       "file": {
@@ -36530,9 +35604,7 @@
         "idScheme": "country-route-slug",
         "id": "navassa-island"
       },
-      "routes": [
-        "/country/navassa-island"
-      ],
+      "routes": [],
       "subject": "Navassa's old lighthouse on limestone cliffs above the Caribbean",
       "caption": "Navassa's old lighthouse on limestone cliffs above the Caribbean",
       "file": {
@@ -36593,9 +35665,7 @@
         "idScheme": "country-route-slug",
         "id": "new-caledonia"
       },
-      "routes": [
-        "/country/new-caledonia"
-      ],
+      "routes": [],
       "subject": "Noumea lagoon lights and reef water at night",
       "caption": "Noumea lagoon lights and reef water at night",
       "file": {
@@ -36656,9 +35726,7 @@
         "idScheme": "country-route-slug",
         "id": "new-caledonia"
       },
-      "routes": [
-        "/country/new-caledonia"
-      ],
+      "routes": [],
       "subject": "Amedee Lighthouse and New Caledonia's reef lagoon",
       "caption": "Amedee Lighthouse and New Caledonia's reef lagoon",
       "file": {
@@ -36719,9 +35787,7 @@
         "idScheme": "country-route-slug",
         "id": "niue"
       },
-      "routes": [
-        "/country/niue"
-      ],
+      "routes": [],
       "subject": "Niue limestone sea cave and moonlit surf",
       "caption": "Niue limestone sea cave and moonlit surf",
       "file": {
@@ -36782,9 +35848,7 @@
         "idScheme": "country-route-slug",
         "id": "niue"
       },
-      "routes": [
-        "/country/niue"
-      ],
+      "routes": [],
       "subject": "Niue sea arches and limestone cliffs above the Pacific",
       "caption": "Niue sea arches and limestone cliffs above the Pacific",
       "file": {
@@ -36845,9 +35909,7 @@
         "idScheme": "country-route-slug",
         "id": "norfolk-island"
       },
-      "routes": [
-        "/country/norfolk-island"
-      ],
+      "routes": [],
       "subject": "Kingston pier and Norfolk pines under stars",
       "caption": "Kingston pier and Norfolk pines under stars",
       "file": {
@@ -36908,9 +35970,7 @@
         "idScheme": "country-route-slug",
         "id": "norfolk-island"
       },
-      "routes": [
-        "/country/norfolk-island"
-      ],
+      "routes": [],
       "subject": "Kingston's stone ruins and Norfolk pines above the bay",
       "caption": "Kingston's stone ruins and Norfolk pines above the bay",
       "file": {
@@ -36971,9 +36031,7 @@
         "idScheme": "country-route-slug",
         "id": "northern-mariana-islands"
       },
-      "routes": [
-        "/country/northern-mariana-islands"
-      ],
+      "routes": [],
       "subject": "Garapan shoreline and Saipan hills at night",
       "caption": "Garapan shoreline and Saipan hills at night",
       "file": {
@@ -37034,9 +36092,7 @@
         "idScheme": "country-route-slug",
         "id": "northern-mariana-islands"
       },
-      "routes": [
-        "/country/northern-mariana-islands"
-      ],
+      "routes": [],
       "subject": "Saipan cliffs and Managaha lagoon",
       "caption": "Saipan cliffs and Managaha lagoon",
       "file": {
@@ -37097,9 +36153,7 @@
         "idScheme": "country-route-slug",
         "id": "paracel-islands"
       },
-      "routes": [
-        "/country/paracel-islands"
-      ],
+      "routes": [],
       "subject": "Moonlit Paracel reef flats and low coral cays",
       "caption": "Moonlit Paracel reef flats and low coral cays",
       "file": {
@@ -37160,9 +36214,7 @@
         "idScheme": "country-route-slug",
         "id": "paracel-islands"
       },
-      "routes": [
-        "/country/paracel-islands"
-      ],
+      "routes": [],
       "subject": "Paracel coral cays and reef flats in the South China Sea",
       "caption": "Paracel coral cays and reef flats in the South China Sea",
       "file": {
@@ -37223,9 +36275,7 @@
         "idScheme": "country-route-slug",
         "id": "pitcairn-islands"
       },
-      "routes": [
-        "/country/pitcairn-islands"
-      ],
+      "routes": [],
       "subject": "Adamstown lights above Bounty Bay at night",
       "caption": "Adamstown lights above Bounty Bay at night",
       "file": {
@@ -37286,9 +36336,7 @@
         "idScheme": "country-route-slug",
         "id": "pitcairn-islands"
       },
-      "routes": [
-        "/country/pitcairn-islands"
-      ],
+      "routes": [],
       "subject": "Bounty Bay below Pitcairn's rugged volcanic cliffs",
       "caption": "Bounty Bay below Pitcairn's rugged volcanic cliffs",
       "file": {
@@ -37349,9 +36397,7 @@
         "idScheme": "country-route-slug",
         "id": "puerto-rico"
       },
-      "routes": [
-        "/country/puerto-rico"
-      ],
+      "routes": [],
       "subject": "Old San Juan and El Morro under harbor lights",
       "caption": "Old San Juan and El Morro under harbor lights",
       "file": {
@@ -37412,9 +36458,7 @@
         "idScheme": "country-route-slug",
         "id": "puerto-rico"
       },
-      "routes": [
-        "/country/puerto-rico"
-      ],
+      "routes": [],
       "subject": "El Morro fortress guarding San Juan Bay",
       "caption": "El Morro fortress guarding San Juan Bay",
       "file": {
@@ -37475,9 +36519,7 @@
         "idScheme": "country-route-slug",
         "id": "saint-barthelemy"
       },
-      "routes": [
-        "/country/saint-barthelemy"
-      ],
+      "routes": [],
       "subject": "Gustavia harbor lights and hillside silhouettes",
       "caption": "Gustavia harbor lights and hillside silhouettes",
       "file": {
@@ -37538,9 +36580,7 @@
         "idScheme": "country-route-slug",
         "id": "saint-barthelemy"
       },
-      "routes": [
-        "/country/saint-barthelemy"
-      ],
+      "routes": [],
       "subject": "Gustavia harbor with low hills and moored boats",
       "caption": "Gustavia harbor with low hills and moored boats",
       "file": {
@@ -37601,9 +36641,7 @@
         "idScheme": "country-route-slug",
         "id": "saint-martin"
       },
-      "routes": [
-        "/country/saint-martin"
-      ],
+      "routes": [],
       "subject": "Marigot Bay and Fort Louis under moonlight",
       "caption": "Marigot Bay and Fort Louis under moonlight",
       "file": {
@@ -37664,9 +36702,7 @@
         "idScheme": "country-route-slug",
         "id": "saint-martin"
       },
-      "routes": [
-        "/country/saint-martin"
-      ],
+      "routes": [],
       "subject": "Fort Louis above Marigot Bay",
       "caption": "Fort Louis above Marigot Bay",
       "file": {
@@ -37727,9 +36763,7 @@
         "idScheme": "country-route-slug",
         "id": "saint-pierre-and-miquelon"
       },
-      "routes": [
-        "/country/saint-pierre-and-miquelon"
-      ],
+      "routes": [],
       "subject": "Ile-aux-Marins shoreline and Saint-Pierre harbor lamps under moonlight",
       "caption": "Ile-aux-Marins shoreline and Saint-Pierre harbor lamps under moonlight",
       "file": {
@@ -37790,9 +36824,7 @@
         "idScheme": "country-route-slug",
         "id": "saint-pierre-and-miquelon"
       },
-      "routes": [
-        "/country/saint-pierre-and-miquelon"
-      ],
+      "routes": [],
       "subject": "Saint-Pierre harbor with fishing boats and Ile-aux-Marins beyond",
       "caption": "Saint-Pierre harbor with fishing boats and Ile-aux-Marins beyond",
       "file": {
@@ -37853,9 +36885,7 @@
         "idScheme": "country-route-slug",
         "id": "sint-maarten"
       },
-      "routes": [
-        "/country/sint-maarten"
-      ],
+      "routes": [],
       "subject": "Great Bay and Philipsburg waterfront lights at night",
       "caption": "Great Bay and Philipsburg waterfront lights at night",
       "file": {
@@ -37916,9 +36946,7 @@
         "idScheme": "country-route-slug",
         "id": "sint-maarten"
       },
-      "routes": [
-        "/country/sint-maarten"
-      ],
+      "routes": [],
       "subject": "Philipsburg and Great Bay below island hills",
       "caption": "Philipsburg and Great Bay below island hills",
       "file": {
@@ -37979,9 +37007,7 @@
         "idScheme": "country-route-slug",
         "id": "south-georgia-and-south-sandwich-islands"
       },
-      "routes": [
-        "/country/south-georgia-and-south-sandwich-islands"
-      ],
+      "routes": [],
       "subject": "Grytviken station lights beneath South Georgia's dark mountains",
       "caption": "Grytviken station lights beneath South Georgia's dark mountains",
       "file": {
@@ -38042,9 +37068,7 @@
         "idScheme": "country-route-slug",
         "id": "south-georgia-and-south-sandwich-islands"
       },
-      "routes": [
-        "/country/south-georgia-and-south-sandwich-islands"
-      ],
+      "routes": [],
       "subject": "Grytviken harbor beneath South Georgia's glaciated mountains",
       "caption": "Grytviken harbor beneath South Georgia's glaciated mountains",
       "file": {
@@ -38105,9 +37129,7 @@
         "idScheme": "country-route-slug",
         "id": "spratly-islands"
       },
-      "routes": [
-        "/country/spratly-islands"
-      ],
+      "routes": [],
       "subject": "A moonlit Spratly reef and low coral sandbar",
       "caption": "A moonlit Spratly reef and low coral sandbar",
       "file": {
@@ -38168,9 +37190,7 @@
         "idScheme": "country-route-slug",
         "id": "spratly-islands"
       },
-      "routes": [
-        "/country/spratly-islands"
-      ],
+      "routes": [],
       "subject": "Low Spratly coral cays and reef shallows",
       "caption": "Low Spratly coral cays and reef shallows",
       "file": {
@@ -38231,9 +37251,7 @@
         "idScheme": "country-route-slug",
         "id": "svalbard-sometimes-referred-to-as-spitsbergen-the-largest-island-in-the-archipelago"
       },
-      "routes": [
-        "/country/svalbard-sometimes-referred-to-as-spitsbergen-the-largest-island-in-the-archipelago"
-      ],
+      "routes": [],
       "subject": "Longyearbyen lights beneath aurora over Adventfjorden",
       "caption": "Longyearbyen lights beneath aurora over Adventfjorden",
       "file": {
@@ -38294,9 +37312,7 @@
         "idScheme": "country-route-slug",
         "id": "svalbard-sometimes-referred-to-as-spitsbergen-the-largest-island-in-the-archipelago"
       },
-      "routes": [
-        "/country/svalbard-sometimes-referred-to-as-spitsbergen-the-largest-island-in-the-archipelago"
-      ],
+      "routes": [],
       "subject": "Longyearbyen and Adventfjorden beneath Arctic mountains",
       "caption": "Longyearbyen and Adventfjorden beneath Arctic mountains",
       "file": {
@@ -38357,9 +37373,7 @@
         "idScheme": "country-route-slug",
         "id": "tokelau"
       },
-      "routes": [
-        "/country/tokelau"
-      ],
+      "routes": [],
       "subject": "Tokelau lagoon lights and palm silhouettes under stars",
       "caption": "Tokelau lagoon lights and palm silhouettes under stars",
       "file": {
@@ -38420,9 +37434,7 @@
         "idScheme": "country-route-slug",
         "id": "tokelau"
       },
-      "routes": [
-        "/country/tokelau"
-      ],
+      "routes": [],
       "subject": "A Tokelau atoll lagoon with meeting house and palms",
       "caption": "A Tokelau atoll lagoon with meeting house and palms",
       "file": {
@@ -38483,9 +37495,7 @@
         "idScheme": "country-route-slug",
         "id": "turks-and-caicos-islands"
       },
-      "routes": [
-        "/country/turks-and-caicos-islands"
-      ],
+      "routes": [],
       "subject": "Grand Turk Lighthouse and salt ponds by moonlight",
       "caption": "Grand Turk Lighthouse and salt ponds by moonlight",
       "file": {
@@ -38546,9 +37556,7 @@
         "idScheme": "country-route-slug",
         "id": "turks-and-caicos-islands"
       },
-      "routes": [
-        "/country/turks-and-caicos-islands"
-      ],
+      "routes": [],
       "subject": "Grand Turk Lighthouse above salt ponds and reef water",
       "caption": "Grand Turk Lighthouse above salt ponds and reef water",
       "file": {
@@ -38609,9 +37617,7 @@
         "idScheme": "country-route-slug",
         "id": "virgin-islands"
       },
-      "routes": [
-        "/country/virgin-islands"
-      ],
+      "routes": [],
       "subject": "Charlotte Amalie harbor lights at night",
       "caption": "Charlotte Amalie harbor lights at night",
       "file": {
@@ -38672,9 +37678,7 @@
         "idScheme": "country-route-slug",
         "id": "virgin-islands"
       },
-      "routes": [
-        "/country/virgin-islands"
-      ],
+      "routes": [],
       "subject": "Charlotte Amalie harbor and hillsides above the bay",
       "caption": "Charlotte Amalie harbor and hillsides above the bay",
       "file": {
@@ -38735,9 +37739,7 @@
         "idScheme": "country-route-slug",
         "id": "wake-island"
       },
-      "routes": [
-        "/country/wake-island"
-      ],
+      "routes": [],
       "subject": "Wake Atoll lagoon and navigation light under stars",
       "caption": "Wake Atoll lagoon and navigation light under stars",
       "file": {
@@ -38798,9 +37800,7 @@
         "idScheme": "country-route-slug",
         "id": "wake-island"
       },
-      "routes": [
-        "/country/wake-island"
-      ],
+      "routes": [],
       "subject": "Wake Atoll lagoon with an old pier and open Pacific horizon",
       "caption": "Wake Atoll lagoon with an old pier and open Pacific horizon",
       "file": {
@@ -38861,9 +37861,7 @@
         "idScheme": "country-route-slug",
         "id": "wallis-and-futuna"
       },
-      "routes": [
-        "/country/wallis-and-futuna"
-      ],
+      "routes": [],
       "subject": "Mata-Utu Cathedral and Wallis lagoon lights at night",
       "caption": "Mata-Utu Cathedral and Wallis lagoon lights at night",
       "file": {
@@ -38924,9 +37922,7 @@
         "idScheme": "country-route-slug",
         "id": "wallis-and-futuna"
       },
-      "routes": [
-        "/country/wallis-and-futuna"
-      ],
+      "routes": [],
       "subject": "Lake Lalolalo and the forested crater rim of Wallis",
       "caption": "Lake Lalolalo and the forested crater rim of Wallis",
       "file": {
@@ -38987,9 +37983,7 @@
         "idScheme": "country-route-slug",
         "id": "west-bank"
       },
-      "routes": [
-        "/country/west-bank"
-      ],
+      "routes": [],
       "subject": "Mar Saba monastery and desert cliffs under moonlight",
       "caption": "Mar Saba monastery and desert cliffs under moonlight",
       "file": {
@@ -39050,9 +38044,7 @@
         "idScheme": "country-route-slug",
         "id": "west-bank"
       },
-      "routes": [
-        "/country/west-bank"
-      ],
+      "routes": [],
       "subject": "Mar Saba monastery in the Judean desert",
       "caption": "Mar Saba monastery in the Judean desert",
       "file": {
@@ -39113,9 +38105,7 @@
         "idScheme": "country-route-slug",
         "id": "western-sahara"
       },
-      "routes": [
-        "/country/western-sahara"
-      ],
+      "routes": [],
       "subject": "Dakhla Bay and desert dunes under a night sky",
       "caption": "Dakhla Bay and desert dunes under a night sky",
       "file": {
@@ -39176,9 +38166,7 @@
         "idScheme": "country-route-slug",
         "id": "western-sahara"
       },
-      "routes": [
-        "/country/western-sahara"
-      ],
+      "routes": [],
       "subject": "Western Sahara dunes and the Dakhla Atlantic coast",
       "caption": "Western Sahara dunes and the Dakhla Atlantic coast",
       "file": {

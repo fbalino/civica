@@ -232,10 +232,11 @@ export default function LicensingPage() {
 
         {/* PUBLIC_CLAIM: licensing.imagery-policy */}
         <p>
-          Most country and territory mastheads use antique-style scenes of named
-          landmarks or landscapes. A limited trial set uses full-color
-          photographic treatments in the same editorial role. Landing-page
-          engravings use broader civic and archival motifs. All are AI-assisted
+          Civica publishes antique-style scenes of named landmarks or landscapes
+          for most countries and territories, and a limited trial set of
+          full-color treatments of them. Country pages do not show these
+          pictures: their header is drawn from data. Landing-page engravings use
+          broader civic and archival motifs. All are AI-assisted
           editorial images. They are not documentary photographs, source
           evidence, or claims about what a place currently looks like. Each
           surface links back to this section.

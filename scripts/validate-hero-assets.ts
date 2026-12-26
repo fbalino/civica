@@ -10,6 +10,7 @@ import { existsSync } from "node:fs";
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
+import { countryHeroPhoto, territoryHeroPhoto } from "../src/lib/data/country-hero-photos";
 import { ENGRAVING_CAPTIONS } from "../src/lib/data/engraving-captions";
 
 const ROOT = process.cwd();
@@ -18,14 +19,15 @@ const MAX_HERO_BYTES = 1_048_576; // 1 MiB
 interface AssetDirSpec {
   relDir: string;
   namePattern: RegExp;
-  requireCaptions?: boolean;
+  /** The words every pair must have beside it. */
+  captionOf?: (key: string) => string | undefined;
 }
 
 const ASSET_DIRS: readonly AssetDirSpec[] = [
   {
     relDir: "public/engravings/countries",
     namePattern: /^([a-z]{3})(-dark)?\.webp$/,
-    requireCaptions: true,
+    captionOf: (code) => ENGRAVING_CAPTIONS[code],
   },
   {
     relDir: "public/engravings/territories",
@@ -46,10 +48,12 @@ const ASSET_DIRS: readonly AssetDirSpec[] = [
   {
     relDir: "public/hero-art/countries",
     namePattern: /^([a-z]{3})(-dark)?\.webp$/,
+    captionOf: (code) => countryHeroPhoto(code)?.lightCaption,
   },
   {
     relDir: "public/hero-art/territories",
     namePattern: /^([a-z0-9-]+?)(-dark)?\.webp$/,
+    captionOf: (slug) => territoryHeroPhoto(slug)?.lightCaption,
   },
 ];
 
@@ -104,8 +108,8 @@ async function checkDirectory(spec: AssetDirSpec): Promise<{ errors: string[]; c
     if (!themes.has("light") || !themes.has("dark")) {
       errors.push(`${spec.relDir}/${key}: incomplete light/dark pair`);
     }
-    if (spec.requireCaptions && !ENGRAVING_CAPTIONS[key]) {
-      errors.push(`${spec.relDir}/${key}: missing caption entry in ENGRAVING_CAPTIONS`);
+    if (spec.captionOf && !spec.captionOf(key)) {
+      errors.push(`${spec.relDir}/${key}: missing caption`);
     }
   }
 
