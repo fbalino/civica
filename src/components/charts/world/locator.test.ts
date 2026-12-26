@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { allPlaces } from "./layout";
-import { locatorOf, reachOf } from "./locator";
+import { drawnLand, locatorOf, reachOf } from "./locator";
 
 test("every country the map draws is whole in its picture, clear of the edges that fade", () => {
   for (const iso3 of allPlaces) {
@@ -43,4 +43,12 @@ test("a small state is ringed and a large one is not", () => {
 
 test("a place the map does not draw has no picture", () => {
   assert.equal(locatorOf("ATA"), null);
+});
+
+test("the frame of a country holds nearly all its land, and where it does not the share left out is known", () => {
+  const cut = allPlaces.filter((iso3) => drawnLand(iso3).leftOut > 0).map((iso3) => [iso3, Math.round(drawnLand(iso3).leftOut * 100)]);
+  // Of the larger states only France loses a part a reader would miss: French Guiana.
+  assert.deepEqual(cut.filter(([iso3]) => drawnLand(iso3 as string).area >= 10_000), [["ECU", 3], ["FRA", 14], ["PRT", 3], ["SLB", 3]]);
+  // Surveyed areas of land and water: Germany 357,022, Uruguay 176,215, and France without its overseas regions 551,500 km².
+  for (const [iso3, area] of [["DEU", 357_022], ["URY", 176_215], ["FRA", 551_500]] as const) assert.ok(Math.abs(drawnLand(iso3).area / area - 1) < 0.03, `${iso3}: ${drawnLand(iso3).area}`);
 });

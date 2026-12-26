@@ -81,6 +81,21 @@ test("two outlines are compared, a place without one is named, and the ratio is 
   assert.match(without, /Outlines are not drawn for these countries\. Uruguay: no area to draw\./);
 });
 
+test("a headline from published areas says so where an outline shows clearly less or more land than its figure", () => {
+  const country = (slug: string, name: string, iso3: string, areaSqKm: number) => ({ place: place(slug, name, iso3), jurisdiction: { ...nothing, areaSqKm }, facts: {} });
+  const draw = (...countries: Parameters<typeof CompareOverview>[0]["countries"]) => renderToStaticMarkup(createElement(CompareOverview, { countries }));
+  const germany = country("germany", "Germany", "DEU", 357_022);
+  const france = draw(germany, country("france", "France", "FRA", 643_801));
+  assert.match(france, /France is 1\.8 times the size of Germany, counting distant parts that are not drawn/);
+  assert.match(france, /The figure of France counts parts that lie far from the rest, about 14% of its land on this map\. Its outline leaves them out\./);
+  const somalia = draw(germany, country("somalia", "Somalia", "SOM", 637_657));
+  assert.match(somalia, /Somalia is 1\.8 times the size of Germany, by their published areas/);
+  assert.match(somalia, /The outline of Somalia on this map shows about 7\d% of the published area/);
+  const plain = draw(germany, country("uruguay", "Uruguay", "URY", 176_215));
+  assert.match(plain, /Germany is 2 times the size of Uruguay(?!,)/);
+  assert.doesNotMatch(plain, /published area,|leaves them out/);
+});
+
 test("an area rounded to nothing is under one square kilometer, never zero", () => {
   const vatican = { place: place("holy-see", "Holy See", "VAT"), jurisdiction: { ...nothing, areaSqKm: 0 }, facts: {} };
   const italy = { place: place("italy", "Italy", "ITA"), jurisdiction: { ...nothing, areaSqKm: 301_340 }, facts: {} };

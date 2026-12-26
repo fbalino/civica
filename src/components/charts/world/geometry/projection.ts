@@ -32,6 +32,10 @@ function equalEarth(lon: number, lat: number): [number, number] {
 
 export const PLANE_WIDTH = 10_000;
 const SCALE = PLANE_WIDTH / (2 * equalEarth(180, 0)[0]);
+/** The radius of a sphere with the Earth's surface, in km. */
+const EARTH_RADIUS = 6371.0072;
+/** Square plane units to one km², the same everywhere on the map. */
+export const UNITS_PER_KM2 = (SCALE / EARTH_RADIUS) ** 2;
 const TOP = equalEarth(0, NORTH)[1];
 export const PLANE_HEIGHT = HEADROOM + Math.round((TOP - equalEarth(0, SOUTH)[1]) * SCALE);
 

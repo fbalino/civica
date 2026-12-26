@@ -1,4 +1,6 @@
 import boxes from "./geometry/boxes.json";
+import outside from "./geometry/outside.json";
+import { UNITS_PER_KM2 } from "./geometry/projection";
 import { allPlaces, extent, hasPlace, placeOf, WORLD_VIEWS } from "./layout";
 import { regionOf } from "./tiles";
 
@@ -28,6 +30,17 @@ const BOXES = boxes as unknown as Readonly<Record<string, readonly [number, numb
 export const reachOf = (iso3: string): Frame => {
   const [left, top, right, bottom] = BOXES[iso3];
   return { x: left, y: top, width: right - left, height: bottom - top };
+};
+
+const OUTSIDE: Readonly<Record<string, number>> = outside;
+/**
+ * The land inside the frame `reachOf` gives, in km², and the share of the
+ * country's land on this map that lies beyond it: French Guiana, an ocean away
+ * from France, is in no picture of France alone.
+ */
+export const drawnLand = (iso3: string): { area: number; leftOut: number } => {
+  const leftOut = OUTSIDE[iso3] ?? 0;
+  return { area: (placeOf(iso3).area * (1 - leftOut)) / UNITS_PER_KM2, leftOut };
 };
 
 const size = ({ width, height }: Frame) => width * height;

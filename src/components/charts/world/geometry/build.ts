@@ -9,8 +9,9 @@ import { fromCentre, PLANE_HEIGHT, PLANE_WIDTH, toPlane, unproject } from "./pro
 
 /**
  * Makes the checked files the world charts read: `world.svg`, the shapes,
- * `places.json`, one anchor per country, and `boxes.json`, how far each reaches. Runs only from `generate.ts` and
- * the test; nothing here reaches a page.
+ * `places.json`, one anchor per country, `boxes.json`, how far each reaches, and
+ * `outside.json`, how much of a country lies beyond that. Runs only from
+ * `generate.ts` and the test; nothing here reaches a page.
  */
 
 /** Sovereign states and entities the Atlas's numeric table does not list. */
@@ -233,6 +234,10 @@ const SPECK = 30;
 /** A piece of land from this size, about 5,000 km², is seen in most views: nobody else's marker may stand there. */
 const SEEN = 300;
 
+/** A share of a country this small is no part a reader would miss. */
+const SLIVER = 0.005;
+const areaOf = (pieces: readonly { area: number }[]) => pieces.reduce((sum, { area }) => sum + area, 0);
+
 /** `clear` is how far a point can move from there before it stands on another country's land. */
 type Place = [x: number, y: number, area: number, label: number, clear: number];
 
@@ -240,6 +245,7 @@ export function buildWorld(): {
   svg: string;
   places: Record<string, Place>;
   boxes: Record<string, Box>;
+  outside: Record<string, number>;
 } {
   const alpha3 = (shape: CountryShape) => {
     const number = String(shape.id ?? "").padStart(3, "0");
@@ -266,6 +272,7 @@ export function buildWorld(): {
 
   const places: Record<string, Place> = {};
   const boxes: Record<string, Box> = {};
+  const outside: Record<string, number> = {};
   const paths: string[] = [];
   for (const [code, all] of [...byCode].sort(([a], [b]) => (a < b ? -1 : 1))) {
     const sized = all.map((ring) => ({ ring, area: Math.abs(signedArea(ring)) })).sort((a, b) => b.area - a.area);
@@ -273,6 +280,8 @@ export function buildWorld(): {
     const at = PLACED_AT[code] ? toPlane(fromCentre(PLACED_AT[code][0]), PLACED_AT[code][1]) : centre;
     places[code] = [at[0], at[1], Math.round(Math.abs(all.reduce((sum, ring) => sum + signedArea(ring), 0))), width, 0];
     boxes[code] = PLACED_AT[code] ? [at[0], at[1], at[0], at[1]] : mainBox(sized);
+    const beyond = PLACED_AT[code] ? 0 : areaOf(sized.filter(({ ring }) => gap(boxOf(ring), boxes[code]) > 0)) / areaOf(sized);
+    if (beyond >= SLIVER) outside[code] = Math.round(beyond * 1000) / 1000;
     const kept = sized.filter(({ ring, area }, i) => ring.length > 2 && (i === 0 || area >= SPECK)).map(({ ring }) => ring);
     if (kept.length > 0) paths.push(`<path id="${code}" vector-effect="non-scaling-stroke" d="${pathOf(kept)}"/>`);
   }
@@ -289,9 +298,9 @@ export function buildWorld(): {
     ...paths,
     "</svg>\n",
   ].join("\n");
-  return { svg, places, boxes };
+  return { svg, places, boxes, outside };
 }
 
 /** One place per line, so a change to one country reads as one line. */
-export const placesFile = (places: Record<string, readonly number[]>): string =>
+export const placesFile = (places: Record<string, number | readonly number[]>): string =>
   `{\n${Object.entries(places).map(([code, place]) => `  "${code}": ${JSON.stringify(place)}`).join(",\n")}\n}\n`;

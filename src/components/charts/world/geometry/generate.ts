@@ -3,8 +3,9 @@ import { writeFileSync } from "node:fs";
 
 import { buildWorld, placesFile } from "./build";
 
-const { svg, places, boxes } = buildWorld();
+const { svg, places, boxes, outside } = buildWorld();
 writeFileSync(new URL("./world.svg", import.meta.url), svg);
 writeFileSync(new URL("./places.json", import.meta.url), placesFile(places));
 writeFileSync(new URL("./boxes.json", import.meta.url), placesFile(boxes));
+writeFileSync(new URL("./outside.json", import.meta.url), placesFile(outside));
 console.log(`${Object.keys(places).length} places, ${Math.round(svg.length / 1024)} KB of shapes`);

@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { AreaCompare, BarCell } from "@/components/charts/distribution";
 import { timesText, type AreaRow } from "@/components/charts/distribution/AreaCompare";
 import { hasPlace } from "@/components/charts/world/layout";
+import { drawnLand } from "@/components/charts/world/locator";
 import { DataTable } from "@/components/editorial/DataTable";
 import { Disclosure } from "@/components/editorial/Disclosure";
 import { Note } from "@/components/editorial/Notice";
@@ -24,6 +25,7 @@ import { shownBasis, shownProjection, shownWhen } from "@/lib/factbook/reconcile
 import type { ResolverOutput } from "@/lib/factbook/reconcile/types";
 import { formatArea, formatPopulation, formatPublicNumber } from "@/lib/i18n/presentation";
 import { lowerFirst } from "@/lib/text/case";
+import { inSentence } from "@/lib/text/place-in-sentence";
 import { governmentInWords } from "@/lib/text/clean";
 import { compareColumns, type CompareRow } from "./CompareColumnHeader";
 
@@ -179,6 +181,25 @@ export function CompareOverview({ countries }: { countries: readonly OverviewCou
 /** Under this, in km², the map holds a country in a few corners: an outline would show a shape it does not have. */
 const DRAWN_FROM = 10_000;
 
+/** From this difference on, a reader sees that an outline and its figure do not match. */
+const VISIBLE_GAP = 0.1;
+/** From this share on, land outside the frame is the reason. */
+const LEFT_OUT = 0.05;
+
+/**
+ * What a reader has to know where an outline shows clearly less, or more, land
+ * than the published area counts: the headline is worked out from the figures,
+ * and the eye compares the shapes.
+ */
+export function outlineGap(label: string, iso3: string, area: number): { inTitle: string; words: string } | null {
+  const { area: drawn, leftOut } = drawnLand(iso3);
+  const share = drawn / area;
+  if (Math.abs(share - 1) < VISIBLE_GAP) return null;
+  const name = inSentence(label);
+  if (share < 1 && leftOut >= LEFT_OUT) return { inTitle: ", counting distant parts that are not drawn", words: `The figure of ${name} counts parts that lie far from the rest, about ${Math.round(leftOut * 100)}% of its land on this map. Its outline leaves them out.` };
+  return { inTitle: ", by their published areas", words: `The outline of ${name} on this map shows about ${Math.round(share * 100)}% of the published area: the map and the publisher do not measure the same ground.` };
+}
+
 function Outlines({ countries }: { countries: readonly OverviewCountry[] }) {
   const areaRow = AMOUNTS[1];
   const rows = countries.map((country): AreaRow => {
@@ -202,16 +223,18 @@ function Outlines({ countries }: { countries: readonly OverviewCountry[] }) {
   // The finding speaks of the outlines a reader can see.
   const seen = rows.filter(({ undrawn }) => !undrawn).sort((a, b) => b.area - a.area);
   const [largest, smallest] = [seen[0], seen[seen.length - 1]];
+  const gaps = new Map(seen.flatMap((row) => (row.iso3 ? [[row, outlineGap(row.label, row.iso3, row.area)] as const] : [])));
+  const inTitle = [largest, smallest].flatMap((row) => gaps.get(row)?.inTitle ?? [])[0] ?? "";
   const title =
-    largest.area / smallest.area < 1.05
+    (largest.area / smallest.area < 1.05
       ? `${largest.label} and ${smallest.label} are about the same size`
-      : `${largest.label} is ${timesText(largest.area / smallest.area)} the size of ${smallest.label}`;
+      : `${largest.label} is ${timesText(largest.area / smallest.area)} the size of ${smallest.label}`) + inTitle;
   return (
     <AreaCompare
       beside
       columns
       title={title}
-      description="Every outline is drawn to one scale, from an equal-area map. The figures are square kilometers of land and inland water."
+      description={["Every outline is drawn to one scale, from an equal-area map. The figures are square kilometers of land and inland water.", ...seen.flatMap((row) => gaps.get(row)?.words ?? [])].join(" ")}
       notes={<p>Civica divided one published area by the other.</p>}
       source="The source of each area is in the table below."
       rows={rows}
