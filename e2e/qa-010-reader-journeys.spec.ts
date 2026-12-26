@@ -45,8 +45,8 @@ test.describe("home → search → country tabs (QA-010)", () => {
 
       const tabs = page.getByRole("navigation", { name: "Country sections" });
 
-      // Tab 2: Civica Data. Its list of contents leads to every section.
-      await tabs.getByRole("link", { name: "Civica Data" }).click();
+      // Tab 2: Among all states. Its list of contents leads to every section.
+      await tabs.getByRole("link", { name: "Among all states" }).click();
       await expect(page).toHaveURL(
         new RegExp(`/country/${SAMPLE_COUNTRY_SLUG}/civica-data$`),
       );
@@ -94,7 +94,7 @@ test.describe("home → search → country tabs (QA-010)", () => {
 
     await page
       .getByRole("navigation", { name: "Country sections" })
-      .getByRole("link", { name: "Civica Data" })
+      .getByRole("link", { name: "Among all states" })
       .click();
     await setTheme(page, "dark"); // re-assert after client navigation
     await expect(page.locator("#evidence-coverage h2")).toContainText(
@@ -119,7 +119,7 @@ test.describe("source/provenance (QA-010)", () => {
     expect(errors.hardFailures(), errors.hardFailures().join("\n")).toEqual([]);
   });
 
-  test("every mark on the Civica Data tab leads to its note in the list of sources", async ({
+  test("every mark on the Among all states tab leads to its note in the list of sources", async ({
     page,
     errors,
   }) => {
@@ -213,7 +213,7 @@ test.describe("compare (QA-010)", () => {
 });
 
 test.describe("indicator history (QA-010)", () => {
-  test("Civica Data tab says what each published series is", async ({
+  test("Among all states tab says what each published series is", async ({
     page,
     errors,
   }) => {
