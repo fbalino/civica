@@ -8,7 +8,7 @@ export interface FactbookSyncSummaryLike {
   jurisdictionsInScope: number;
   totalWritten: number;
   countersByFactKey: Record<string, unknown>;
-  errors: readonly unknown[];
+  errors: readonly string[];
 }
 
 export type FactbookSyncFn<TSummary extends FactbookSyncSummaryLike> = (

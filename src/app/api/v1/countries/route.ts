@@ -27,11 +27,10 @@ import { db } from "@/lib/db";
 import {
   buildGovernmentClassificationMap,
   buildPeerLensCondition,
-  type ExtendedTaxonomy,
 } from "@/lib/db/government-taxonomy";
 import { jurisdictions } from "@/lib/db/schema";
 import { sql, asc, desc } from "drizzle-orm";
-import type { GovernmentTaxonomyLens } from "@/lib/government-taxonomy";
+import type { GovernmentClassification } from "@/lib/government-taxonomy";
 import {
   cachedJurisdictionColumns,
   getCanonicalFactsForJurisdictions,
@@ -231,8 +230,8 @@ const JURISDICTION_LIST_SELECT = {
   statusDisputed: jurisdictions.statusDisputed,
 };
 
-function mapCountryListRow<
-  T extends {
+function mapCountryListRow(
+  row: {
     id: string;
     slug: string;
     name: string;
@@ -242,20 +241,16 @@ function mapCountryListRow<
     governmentType: string | null;
     governmentTypeDetail: string | null;
     flagUrl: string | null;
-    type: string | null;
-    statusSourceIds: string[] | null;
-    statusReviewedAt: Date | null;
-    statusNote: string | null;
+    type: string;
+    statusSourceIds: string[];
+    statusReviewedAt: string;
+    statusNote: string;
     administeringJurisdictionIso3: string | null;
-    statusDisputed: boolean | null;
+    statusDisputed: boolean;
     factCacheRefreshedAt: Date | null;
   },
->(
-  row: T,
-  displayFacts: Map<string, ListDisplayFacts>,
-  governmentClassification: ReturnType<
-    Awaited<ReturnType<typeof buildGovernmentClassificationMap>>["get"]
-  > | null,
+  displayFacts: Awaited<ReturnType<typeof resolveListDisplayFacts>>["values"],
+  governmentClassification: GovernmentClassification | null,
 ) {
   const {
     id,

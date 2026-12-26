@@ -1,7 +1,10 @@
 import { billsCronResponse } from "@/lib/bills/cron-response";
 import { db } from "@/lib/db";
 import { runBillsSync } from "@/lib/bills/sync";
-import type { BillDraft } from "@/lib/bills/sources/types";
+
+type FetchDraftsResult = ReturnType<
+  Parameters<typeof runBillsSync>[1]["fetchDrafts"]
+>;
 
 export interface BillsCronConfig {
   jobId: string;
@@ -10,7 +13,7 @@ export interface BillsCronConfig {
   fetchDrafts: (context: {
     jurisdictionId: string;
     db: typeof db;
-  }) => Promise<BillDraft[]>;
+  }) => FetchDraftsResult;
 }
 
 /**

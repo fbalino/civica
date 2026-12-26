@@ -379,10 +379,6 @@ export function checkPublicHealthStatus(
   return publicHealthChecker.check(run);
 }
 
-export function resetPublicHealthCache(): void {
-  publicHealthChecker.reset();
-}
-
 /**
  * Translate a health report into the manual Incident.io publish decision.
  * A core application/database failure publishes immediately. Other reader

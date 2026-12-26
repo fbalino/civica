@@ -50,7 +50,7 @@ export async function GET(
         components: PULSE_DIMENSIONS_PUBLICATION_COMPONENTS,
       },
     });
-  } catch {
+  } catch (e) {
     console.error("[api/v1/pulse/[country_slug]/dimensions] unhandled_route_failure");
     if (isPulseReleaseConsistencyError(e)) {
       return apiError(

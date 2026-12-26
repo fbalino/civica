@@ -9,6 +9,7 @@ const dialect = new PgDialect();
 test("buildPeerLensCondition pins government_taxonomies.taxonomy_version for cgv", () => {
   const condition = buildPeerLensCondition("cgv", "parliamentary_democracy", {
     mode: "live",
+    asOf: "live",
   });
   assert.ok(condition);
   const { sql, params } = dialect.sqlToQuery(condition);
@@ -21,6 +22,7 @@ test("buildPeerLensCondition pins government_taxonomies.taxonomy_version for cgv
 test("buildPeerLensCondition supports live and vintage modes for fact-backed lenses", () => {
   const live = buildPeerLensCondition("region", "Europe & Central Asia", {
     mode: "live",
+    asOf: "live",
   });
   assert.ok(live);
   assert.match(dialect.sqlToQuery(live).sql, /FROM country_facts cf/);
