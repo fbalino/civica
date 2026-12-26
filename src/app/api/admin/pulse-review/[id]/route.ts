@@ -338,7 +338,7 @@ async function mutatePulseEvent(
   } catch (err) {
     // Don't fail the review action if scoring hiccups — the daily
     // cron will catch up. Log so the issue is visible.
-    console.error("[pulse-review] delta recompute failed", err);
+    console.error("[pulse-review] delta_recompute_failed");
   }
 
   if (isForm) {

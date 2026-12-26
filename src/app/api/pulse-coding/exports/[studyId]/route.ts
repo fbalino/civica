@@ -58,8 +58,8 @@ async function handleExport(
   let session: Awaited<ReturnType<typeof getPulseCodingSession>>;
   try {
     session = await getPulseCodingSession();
-  } catch (error) {
-    console.error("[/api/pulse-coding/exports] session failure", error);
+  } catch {
+    console.error("[/api/pulse-coding/exports] session_failure");
     return apiProblem("DATA_UNAVAILABLE");
   }
   if (!session)
@@ -84,7 +84,7 @@ async function handleExport(
         ? EXPECTED_EXPORT_PROBLEMS.get(error.message)
         : undefined;
     if (!problem) {
-      console.error("[/api/pulse-coding/exports] export failure", error);
+      console.error("[/api/pulse-coding/exports] export_failure");
       return apiProblem("DATA_UNAVAILABLE");
     }
     switch (problem.code) {

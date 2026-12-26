@@ -311,8 +311,8 @@ export async function GET(
         meta: shapeCountryDetailMeta(selectionMetadata),
       }),
     );
-  } catch (e) {
-    console.error("API /v1/countries/[code] error:", e);
+  } catch {
+    console.error("[api/v1/countries/[code]] unhandled_route_failure");
     return withStructuralFamilyDeprecation(
       apiError("Internal server error", 500),
     );

@@ -47,8 +47,8 @@ export async function GET(req: NextRequest) {
         shapeAdminAdvisoryFeed({ applications: rows, limit, offset, status }),
         { headers: { "Cache-Control": "no-store" } },
       );
-    } catch (error) {
-      console.error("[admin/advisory-applications] feed unavailable", error);
+    } catch {
+      console.error("[admin/advisory-applications] feed_unavailable");
       return NextResponse.json(
         {
           error: "Admin feed is temporarily unavailable.",
