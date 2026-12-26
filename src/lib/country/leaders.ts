@@ -173,6 +173,8 @@ export interface PostToday {
   list?: Pick<HeadsList, "listedOn" | "readOn">;
   /** The first day Wikidata gives, where the Factbook had somebody else in office since. The page prints no day then. */
   contested?: { since: string; named: Holder };
+  /** Another first day the Factbook gives the same person, and whether that is only a later term: a vote for the post lies between the two days. */
+  also?: { since: string; isLaterTerm: boolean };
   /** The body Wikidata records in the post, where the Factbook names a person: "Swiss Federal Council". */
   body?: string;
   /** Wikidata's holder, whose name a list of the CIA refutes: it has somebody else in that post after the record's first day. No page prints the name. */
@@ -239,7 +241,7 @@ function coHeld(records: readonly Holder[], factbook: FactbookPost | null): Post
  * start is printed first; of two that start in the same days, the dated
  * edition's. That is an order for reading, not a choice.
  */
-export function postToday(rows: readonly LeaderRow[], post: Post, factbook: FactbookPost | null, edition: string, today: string = edition): PostToday | null {
+export function postToday(rows: readonly LeaderRow[], post: Post, factbook: FactbookPost | null, edition: string, today: string = edition, hasVotedBetween: (from: string, to: string) => boolean = () => false): PostToday | null {
   const current = inPost(rows, post, true);
   const shared = coHeld(current, factbook);
   if (shared) return shared;
@@ -264,7 +266,15 @@ export function postToday(rows: readonly LeaderRow[], post: Post, factbook: Fact
   }
   // The Factbook's day stands where the record has none, or gives no more than its year or month.
   const dated = printed?.since && !SHARED_POST.test(printed.post) && (record.since === null || (isSame && record.since.length < printed.since.length && printed.since.startsWith(record.since))) ? printed.since : null;
-  return { holder: dated ? { ...record, since: dated } : record, source: "wikidata", datedBy: dated ? "cia" : "wikidata", other: null, before: before && { ...before, since: startAsKnown(before.since) } };
+  const holder = dated ? { ...record, since: dated } : record;
+  const also = isSame && !SHARED_POST.test(printed.post) ? anotherDay(holder.since, printed.since, hasVotedBetween) : null;
+  return { holder, source: "wikidata", datedBy: dated ? "cia" : "wikidata", other: null, before: before && { ...before, since: startAsKnown(before.since) }, ...(also ? { also } : null) };
+}
+
+/** The Factbook's first day of the same person, where it is another than the record's and not the same change of hands. */
+function anotherDay(since: string | null, printed: string | null, hasVotedBetween: (from: string, to: string) => boolean): PostToday["also"] | null {
+  if (since === null || printed === null || since.startsWith(printed) || printed.startsWith(since) || sameDays(since, printed)) return null;
+  return { since: printed, isLaterTerm: since < printed && hasVotedBetween(since, printed) };
 }
 
 const ACTING = /\b(?:acting|interim|caretaker|transition(?:al)?) /i;
@@ -354,7 +364,7 @@ export function lastChange(posts: readonly (PostToday | null)[]): PostToday | nu
   const last = latest.holder.since!;
   // A post known to have changed hands only in the same year may have done so after.
   const isVague = (since: string) => since.length < last.length && last.startsWith(since);
-  const mayBeLater = ({ holder, other }: PostToday) => [holder.since, ...(other ? [other.holder.since] : [])].some((since) => since === null || isVague(since) || (since > last && !sameDays(since, last)));
+  const mayBeLater = ({ holder, other, also }: PostToday) => [holder.since, ...(other ? [other.holder.since] : []), ...(also && !also.isLaterTerm ? [also.since] : [])].some((since) => since === null || isVague(since) || (since > last && !sameDays(since, last)));
   return known.some((post) => post !== latest && mayBeLater(post)) ? null : latest;
 }
 
@@ -447,7 +457,7 @@ export function settlePosts(head: PostToday | null, state: PostToday | null, pri
     const person = state.source === "wikidata" ? state.holder.person : head.holder.person;
     const isOneDay = head.holder.since !== state.holder.since && sameDays(head.holder.since, state.holder.since);
     const { holder: { since }, datedBy } = [state, head].find(({ holder }) => printed.includes(holder.since)) ?? state;
-    const settled = (post: PostToday): PostToday => ({ ...post, ...(isOneDay ? { datedBy } : null), holder: { ...post.holder, person, ...(isOneDay ? { since } : null) } });
+    const settled = ({ also, ...post }: PostToday): PostToday => ({ ...post, ...(also && !(isOneDay && also.since === since) ? { also } : null), ...(isOneDay ? { datedBy } : null), holder: { ...post.holder, person, ...(isOneDay ? { since } : null) } });
     return { head: settled(head), state: settled(state) };
   }
   const isOlder = head.holder.since !== null && state.holder.since !== null && head.holder.since < state.holder.since;

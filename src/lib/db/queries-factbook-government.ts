@@ -7,11 +7,13 @@ import { countryFactbookSections } from "./schema";
 const field = (group: string, name: string) =>
   sql<string | null>`${countryFactbookSections.sectionData} -> ${group}::text -> ${name}::text ->> 'text'`;
 
+const LAST_VOTE = "most recent election date";
+
 export interface FactbookGovernmentText {
   /** What it says of the seats of the only or lower chamber. */
   seats: string | null;
-  /** Its lines on the two top offices, in the shape `postOf` reads. */
-  government: { "Executive branch": Readonly<Record<"chief of state" | "head of government", string | null>> };
+  /** Its lines on the two top offices and on the last votes, in the shape `postOf` and `votedBetween` read. */
+  government: Readonly<Record<string, Readonly<Record<string, string | null>>>>;
 }
 
 /**
@@ -25,15 +27,23 @@ export async function getFactbookGovernmentTexts(ids?: readonly string[]): Promi
       jurisdictionId: countryFactbookSections.jurisdictionId,
       headOfState: field("Executive branch", "chief of state"),
       headOfGovernment: field("Executive branch", "head of government"),
+      executiveVote: field("Executive branch", LAST_VOTE),
+      results: field("Executive branch", "election results"),
+      singleVote: field("Legislative branch", LAST_VOTE),
+      lowerVote: field("Legislative branch - lower chamber", LAST_VOTE),
       single: field("Legislative branch", "number of seats"),
       lower: field("Legislative branch - lower chamber", "number of seats"),
     })
     .from(countryFactbookSections)
     .where(and(eq(countryFactbookSections.sectionName, "government"), ids && inArray(countryFactbookSections.jurisdictionId, [...ids])));
   return new Map(
-    rows.map(({ jurisdictionId, headOfState, headOfGovernment, single, lower }) => [
+    rows.map(({ jurisdictionId, headOfState, headOfGovernment, executiveVote, results, singleVote, lowerVote, single, lower }) => [
       jurisdictionId,
-      { seats: lower ?? single, government: { "Executive branch": { "chief of state": headOfState, "head of government": headOfGovernment } } },
+      { seats: lower ?? single, government: {
+        "Executive branch": { "chief of state": headOfState, "head of government": headOfGovernment, [LAST_VOTE]: executiveVote, "election results": results },
+        "Legislative branch": { [LAST_VOTE]: singleVote },
+        "Legislative branch - lower chamber": { [LAST_VOTE]: lowerVote },
+      } },
     ]),
   );
 }

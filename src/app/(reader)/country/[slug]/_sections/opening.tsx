@@ -10,7 +10,7 @@ import { joinWords } from "@/lib/charts/words";
 import { whoControls } from "@/lib/country/chamber-answer";
 import { datedWords, writtenDate } from "@/lib/country/dates";
 import { APPOINTED, nextElections, thenInWords, unsettledInWords, votesInWords, type CountryElections, type ElectionLine } from "@/lib/country/elections";
-import { bodyInWords, chairInWords, contestedInWords, insteadInWords, namesIt, outdatedInWords, refutedInWords } from "@/lib/country/top-posts";
+import { alsoInWords, bodyInWords, chairInWords, contestedInWords, insteadInWords, namesIt, outdatedInWords, refutedInWords } from "@/lib/country/top-posts";
 import { lastChange, sameDays, type Holder, type LeaderSource, type PostToday } from "@/lib/country/leaders";
 import type { SourceNote } from "@/lib/provenance/source-notes";
 import { NOTE_SOURCES, type Cite, type NoteKey, type PublisherKey } from "./notes";
@@ -48,12 +48,12 @@ function whoGoverns({ head, state, lapsed, authority }: OpeningInput, cite: Cite
   // Both stand at one size and in one order everywhere, the head of government first. Only where the source itself
   // says that authority rests with the head of state is that person read first.
   const stateFirst = authority !== null && state !== null && state.holder.person.split(" ").every((word) => authority.includes(word));
-  const [first, second] = both ? [{ ...head, refuted: head.refuted ?? state.refuted }, null] : (stateFirst ? [state, head] : [head, state]).filter((post) => post !== null);
+  const [first, second] = both ? [{ ...head, refuted: head.refuted ?? state.refuted, also: head.also ?? state.also }, null] : (stateFirst ? [state, head] : [head, state]).filter((post) => post !== null);
   const twoDates = both && !sameDays(head.holder.since, state.holder.since) && head.holder.since !== null && state.holder.since !== null;
   const roleOf = (post: PostToday) => (both ? roles.both : post === state ? roles.state : roles.head);
   // One person can hold the two posts from different days.
   const top = twoDates
-    ? { answer: head.holder.person, detail: <>{inOffice({ ...head, holder: { ...head.holder, since: null } }, `Head of state since ${writtenDate(state.holder.since!)}, and head of government since ${writtenDate(head.holder.since!)}`)}<SourceMark notes={cite(...new Set([...sourcesOf(head), ...sourcesOf(state)]))} /></> }
+    ? { answer: head.holder.person, detail: <>{inOffice({ ...head, also: undefined, holder: { ...head.holder, since: null } }, `Head of state since ${writtenDate(state.holder.since!)}, and head of government since ${writtenDate(head.holder.since!)}`)}{state.also ? ` ${alsoInWords(state.also, " for the head of state")}` : null}{head.also ? ` ${alsoInWords(head.also, " for the head of government")}` : null}<SourceMark notes={cite(...new Set([...sourcesOf(head), ...sourcesOf(state)]))} /></> }
     : told(first!, roleOf(first!), cite);
   const gone = lapsed ? <> The last {lapsed.title.toLowerCase()} on record, {lapsed.person}, served until {writtenDate(lapsed.until)}.<SourceMark notes={cite("cia")} /></> : null;
   const says = authority ? <> The CIA World Factbook adds: {authority}<SourceMark notes={cite("cia")} /></> : null;
@@ -79,12 +79,12 @@ function heldTogether({ holder, each = [], instead, chair }: PostToday, role: st
 
 /** "Prime Minister, Labour Party. Head of government since July 20, 2026." */
 function inOffice(held: PostToday, role: string): string {
-  const { holder: { post, party, since }, body, contested, refuted } = held;
+  const { holder: { post, party, since }, body, contested, refuted, also } = held;
   const title = [post, party].filter((part) => part && !role.toLowerCase().includes(part.toLowerCase())).join(", ");
-  return `${title ? `${title}. ` : ""}${role}${since ? ` since ${writtenDate(since)}` : ""}.${body ? ` ${bodyInWords(body)}` : ""}${refuted ? ` ${refutedInWords(refuted)}` : ""}${contested ? ` ${contestedInWords(held, role.toLowerCase())}` : ""}`;
+  return `${title ? `${title}. ` : ""}${role}${since ? ` since ${writtenDate(since)}` : ""}.${also ? ` ${alsoInWords(also)}` : ""}${body ? ` ${bodyInWords(body)}` : ""}${refuted ? ` ${refutedInWords(refuted)}` : ""}${contested ? ` ${contestedInWords(held, role.toLowerCase())}` : ""}`;
 }
 
-const sourcesOf = ({ source, datedBy, other, instead, body, contested, refuted, chair }: PostToday): LeaderSource[] => [...new Set([source, datedBy, ...(other ? [other.source] : []), ...(instead || contested || chair ? (["cia"] as const) : []), ...(body ? (["wikidata"] as const) : []), ...(refuted ? (["wikidata", "roster"] as const) : [])])];
+const sourcesOf = ({ source, datedBy, other, instead, body, contested, refuted, chair, also }: PostToday): LeaderSource[] => [...new Set([source, datedBy, ...(other ? [other.source] : []), ...(instead || contested || chair || also ? (["cia"] as const) : []), ...(body ? (["wikidata"] as const) : []), ...(refuted ? (["wikidata", "roster"] as const) : [])])];
 
 /** Which of the two highest posts changed hands last. That is all the record says: a ceremonial president counts as much as a premier. */
 function lastAtTheTop({ head, state, lapsed }: OpeningInput, cite: Cite): Answer {
@@ -93,7 +93,7 @@ function lastAtTheTop({ head, state, lapsed }: OpeningInput, cite: Cite): Answer
   if (lapsed) return { question, answer: null, absence: "No date on record", detail: <>The term of the last {lapsed.title.toLowerCase()} on record ended on {writtenDate(lapsed.until)}.<SourceMark notes={cite("cia")} /></> };
   const post = lastChange([head, state]);
   if (!post) return { question, answer: null, absence: [head, state].some((each) => each?.other || each?.instead || each?.contested) ? "The sources date it differently" : "No date on record" };
-  const { holder, before, other } = post;
+  const { holder, before, other, also } = post;
   // A title that names no office is one of the two posts, and one person can hold both.
   const both = head !== null && head.holder.person === state?.holder.person;
   const role = both && /^(?:head of (?:state|government))?$/i.test(holder.post) ? "Head of state and government" : holder.post || (post === state ? "Head of state" : "Head of government");
@@ -102,8 +102,8 @@ function lastAtTheTop({ head, state, lapsed }: OpeningInput, cite: Cite): Answer
     answer: writtenDate(holder.since!),
     detail: (
       <>
-        {role}: {other ? `${holder.person} or ${other.holder.person}, as the sources differ` : holder.person.replace(/\.$/, "")}.{before ? <> {recordBefore(before)}</> : null}
-        <SourceMark notes={cite(...(other ? sourcesOf(post) : [post.datedBy]))} />
+        {role}: {other ? `${holder.person} or ${other.holder.person}, as the sources differ` : holder.person.replace(/\.$/, "")}.{also ? ` ${alsoInWords(also)}` : null}{before ? <> {recordBefore(before)}</> : null}
+        <SourceMark notes={cite(...(other ? sourcesOf(post) : new Set([post.datedBy, ...(also ? (["cia"] as const) : [])])))} />
       </>
     ),
   };

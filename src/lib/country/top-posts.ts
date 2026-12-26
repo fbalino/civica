@@ -1,6 +1,7 @@
 import { CIA_FACTBOOK_RETRIEVED_AT } from "@/lib/data/sources";
 import { joinWords } from "@/lib/charts/words";
 import { writtenDate } from "./dates";
+import { votedBetween } from "./factbook-elections";
 import { postOf } from "./factbook-government";
 import type { HeadsList } from "@/lib/factbook/listed-heads";
 import { besideList, highestOf, isBody, postToday, settlePosts, startAsKnown, withoutRefuted, type Holder, type LeaderSource, type LeaderRow, type PostToday } from "./leaders";
@@ -18,7 +19,7 @@ const POSTS = ["head_of_state", "head_of_government"] as const;
  * archived Factbook's, or its list of world leaders where that is newer.
  */
 export function topPosts(rows: readonly LeaderRow[], government: unknown, today: string, list: HeadsList | null): TopPosts {
-  const read = (post: TopPost) => withoutRefuted(postToday(rows, post, postOf(government, FIELDS[post]), CIA_FACTBOOK_RETRIEVED_AT, today), list);
+  const read = (post: TopPost) => withoutRefuted(postToday(rows, post, postOf(government, FIELDS[post]), CIA_FACTBOOK_RETRIEVED_AT, today, (from, to) => votedBetween(government, post, from, to)), list);
   const { head, state } = settlePosts(read("head_of_government"), read("head_of_state"), POSTS.map((post) => postOf(government, FIELDS[post])?.since ?? null));
   const beside = (post: PostToday | null, type: TopPost) => besideList(post, postOf(government, FIELDS[type]), list, CIA_FACTBOOK_RETRIEVED_AT);
   // An older record of a president says nothing of today, and no list brings it back.
@@ -91,6 +92,10 @@ export function namesIt(source: LeaderSource, { list, datedBy }: Pick<PostToday,
 
 /** Why a post has a holder and no first day: "Wikidata has Ana Sample as head of state since October 17, 2022, but in January 2026 the CIA World Factbook still named Tom Example." */
 export const contestedInWords = ({ holder, contested }: Pick<PostToday, "holder" | "contested">, role: string): string | null => contested ? `Wikidata has ${holder.person} as ${role} since ${writtenDate(contested.since)}, but in January 2026 the CIA World Factbook still named ${contested.named.person}.` : null;
+
+/** Why another day stands in another source: "The CIA World Factbook gives January 25, 2023." `of` says for which of two posts. */
+export const alsoInWords = ({ since, isLaterTerm }: NonNullable<PostToday["also"]>, of = ""): string =>
+  `The CIA World Factbook ${isLaterTerm ? `counts${of} from the term that began on ${writtenDate(since)}` : `gives ${writtenDate(since)}${of}`}.`;
 
 /** What Wikidata has in a post where the CIA names a person: a council is no one's name. */
 export const bodyInWords = (body: string): string => `Wikidata names no person, but the ${body} as a whole.`;

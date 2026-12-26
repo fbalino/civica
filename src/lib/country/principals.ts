@@ -4,7 +4,7 @@ import { buildOtherOfficeBranches, OFFICE_RANK, type OfficeStint, type PersonGro
 import { titleCaseTitle } from "@/lib/text/title-case";
 import { highestOf, isOvertaken, officeTitle, partyInOffice, roleInWords, rosterName, sameName, samePerson, sharedTitle } from "./leaders";
 import { joinWords } from "@/lib/charts/words";
-import { isRefuted, lapsedPosts, POST_WORDS, startInPost, type TopPost, type TopPosts } from "./top-posts";
+import { alsoInWords, isRefuted, lapsedPosts, POST_WORDS, startInPost, type TopPost, type TopPosts } from "./top-posts";
 
 type OfficeRow = Awaited<ReturnType<typeof getLeaderTimeline>>[number];
 
@@ -19,6 +19,8 @@ export interface Principal {
   party: string | null;
   /** The first day in office, as exactly as it is known. */
   since: string | null;
+  /** The Factbook's other first day for the same person, in a sentence. */
+  also?: string;
   media: PersonMedia;
 }
 
@@ -80,6 +82,8 @@ export function principalsOf({ rows, posts, government, rosterDay, today }: {
     .map(({ personName, offices, media }): Principal => {
       const [disputed, settled] = [true, false].map((isDisputed) => offices.filter(({ officeType }) => Boolean(posts[officeType as TopPost]?.other) === isDisputed));
       const shown = settled.length > 0 ? settled : disputed;
+      const since = shown.flatMap(({ startDate }) => (startDate ? [startDate.slice(0, 10)] : [])).sort()[0] ?? null;
+      const also = shown.flatMap(({ officeType, startDate }) => (startDate?.slice(0, 10) === since ? (posts[officeType as TopPost]?.also ?? []) : []))[0];
       return {
         name: personName,
         // The CIA's own title for a post stands. A stored one may name no office at all.
@@ -87,7 +91,8 @@ export function principalsOf({ rows, posts, government, rosterDay, today }: {
         both: shown.length > 1,
         ...(disputed.length > 0 ? { named: { by: printed.some(({ type, holder }) => type === disputed[0].officeType && holder.person === personName) ? "cia" : "wikidata", as: joinWords(disputed.map(({ officeType }) => POST_WORDS[officeType as TopPost])) } } : null),
         party: shown.find(({ partyName }) => partyName)?.partyName ?? null,
-        since: shown.flatMap(({ startDate }) => (startDate ? [startDate.slice(0, 10)] : [])).sort()[0] ?? null,
+        since,
+        ...(also ? { also: alsoInWords(also) } : null),
         media,
       };
     });

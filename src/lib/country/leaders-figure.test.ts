@@ -25,6 +25,9 @@ function draw(rows: Rows, government: unknown = null, list: HeadsList | null = n
   return renderToStaticMarkup(leadersFigure({ slug: "ardenia", principals, posts, readOn: TODAY }, cite));
 }
 
+const NOTHING: Omit<OpeningInput, "head" | "state"> = { lapsed: null, authority: null, chambers: [], seatSources: [], legislature: null, allAppointed: false, partyList: null, seatsInWords: null, elections: NO_ELECTIONS };
+const words = (html: string) => html.replace(/<sup[\s\S]*?<\/sup>/g, "").replace(/<[^>]+>/g, " ").replace(/&#x27;/g, "'").replace(/\s+/g, " ").replace(/ ([.,])/g, "$1");
+
 test("one leader is written and never drawn on a line of time", () => {
   const html = draw([row("Ana Sample", "head_of_state", "President of Ardenia", "2025-03-01"), row("Ana Sample", "head_of_government", "President of Ardenia", "2025-03-01")]);
   assert.match(html, /<h3[^>]*>Ana Sample is head of state and government<\/h3>/);
@@ -47,9 +50,7 @@ test("a newer list of the CIA: the page gives no answer of its own, and says who
   const government = factbook("President Leo BEFORE (since 13 October 2022)", "Prime Minister Tom EXAMPLE (since 27 October 2022)");
   const list = { listedOn: "2026-11-03", readOn: TODAY, heads: [{ title: "Pres.", name: "Ana SAMPLE" }, { title: "Prime Min.", name: "Mia al-NEWCOMER" }] };
   const { head_of_government: head, head_of_state: state } = topPosts(rows, government, TODAY, list);
-  const nothing: Omit<OpeningInput, "head" | "state"> = { lapsed: null, authority: null, chambers: [], seatSources: [], legislature: null, allAppointed: false, partyList: null, seatsInWords: null, elections: NO_ELECTIONS };
-  const words = (html: string) => html.replace(/<sup[\s\S]*?<\/sup>/g, "").replace(/<[^>]+>/g, " ").replace(/&#x27;/g, "'").replace(/\s+/g, " ").replace(/ ([.,])/g, "$1");
-  const said = words(renderToStaticMarkup(openingAnswers({ ...nothing, head, state }, cite)));
+  const said = words(renderToStaticMarkup(openingAnswers({ ...NOTHING, head, state }, cite)));
   assert.match(said, /Mia al-Newcomer or Tom Example Head of government: the sources differ\. The CIA’s list of world leaders of November 3, 2026 names Mia al-Newcomer, Prime Minister\. Wikidata names Tom Example, Prime Minister, since October 27, 2022\./);
   assert.match(said, /Ana Sample President\. Head of state\. Wikidata has Ana Sample as head of state since October 17, 2022, but in January 2026 the CIA World Factbook still named Leo Before\./);
   assert.match(said, /Last change at the top The sources date it differently/);
@@ -76,4 +77,27 @@ test("a minister of many posts keeps every one, and a list without ministers sti
   assert.match(busy, /Vacant, or with nobody on record[\s\S]*Planning\./);
   const bank = section([], [{ label: "Central bank", people: [{ name: "Ada Bank", role: "Governor" }] }]);
   assert.match(bank, /Other posts on record[\s\S]*As listed on April 30, 2025\.[\s\S]*Ada Bank/);
+});
+
+test("another first day in the Factbook stands under the name, in the opening, and beside the last change", () => {
+  const rows = [row("Ana Sample", "head_of_state", "President of Ardenia", "2018-02-15"), row("Leo Example", "head_of_government", "Prime Minister of Ardenia", "2022-12-28")];
+  const government = { "Executive branch": { ...factbook("President Ana SAMPLE (since 19 June 2024)", "Prime Minister Leo EXAMPLE (since 25 January 2023)")["Executive branch"], "most recent election date": "29 May 2024" } };
+  const { head_of_government: head, head_of_state: state } = topPosts(rows, government, TODAY, null);
+  const said = words(renderToStaticMarkup(openingAnswers({ ...NOTHING, head, state }, cite)));
+  assert.match(said, /Head of government since December 28, 2022\. The CIA World Factbook gives January 25, 2023\./);
+  assert.match(said, /Head of state since February 15, 2018\. The CIA World Factbook counts from the term that began on June 19, 2024\./);
+  assert.match(said, /Last change at the top December 28, 2022 Prime Minister: Leo Example\. The CIA World Factbook gives January 25, 2023\./);
+  const figure = words(draw(rows, government));
+  assert.match(figure, /The CIA World Factbook gives January 25, 2023\./);
+  assert.match(figure, /The CIA World Factbook counts from the term that began on June 19, 2024\./);
+});
+
+test("the opening tells why a name on record is left out, and does not print it", () => {
+  const rows = [row("Ana Sample", "head_of_state", "President of Ardenia", "2020-08-02"), row("Mickey Vandal", "head_of_government", "Prime Minister of Ardenia", "2020-08-02")];
+  const government = factbook("President Ana SAMPLE (since 2 August 2020)", "President Ana SAMPLE (since 2 August 2020)");
+  const list = { listedOn: "2025-09-25", readOn: TODAY, heads: [{ title: "Pres.", name: "Ana SAMPLE" }, { title: "Prime Min.", name: "Leo PREMIER" }] };
+  const { head_of_government: head, head_of_state: state } = topPosts(rows, government, TODAY, list);
+  const html = renderToStaticMarkup(openingAnswers({ ...NOTHING, head, state }, cite)) + draw(rows, government, list);
+  assert.match(words(html), /Ana Sample President\. Head of state and head of government since August 2, 2020\. The name Wikidata gives for the prime minister is not shown, because the CIA’s list of world leaders of September 25, 2025 names Leo Premier in that post\./);
+  assert.doesNotMatch(html, /Vandal|sources differ/);
 });

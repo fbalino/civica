@@ -171,3 +171,19 @@ function isParliamentsDay(vote: FactbookVote, votes: readonly FactbookVote[], go
   const last = partialDate(lineOf(government, "Executive branch", "most recent election date") ?? "")?.date;
   return years > 0 && last !== undefined && last < vote.date && `${Number(last.slice(0, 4)) + years - EARLIEST_YEARS}${last.slice(4)}` > vote.date;
 }
+
+/**
+ * Whether the Factbook knows a vote that filled one of the two highest posts
+ * anew after one day and by another: for a president, or for the parliament a
+ * premier answers to. It prints the last vote of each body and the years of
+ * the results for the executive, so a false answer only means that it is not
+ * said here.
+ */
+export function votedBetween(government: unknown, post: "head_of_state" | "head_of_government", from: string, to: string): boolean {
+  const lastIn = (heading: string) => partialDate(lineOf(government, heading, "most recent election date") ?? "")?.date;
+  const chief = lineOf(government, "Executive branch", post === "head_of_state" ? "chief of state" : "head of government") ?? "";
+  const ofVoters = /\bPresident\b/.test(chief);
+  const dates = ofVoters ? [lastIn("Executive branch")] : ["Legislative branch", "Legislative branch - lower chamber"].map(lastIn);
+  const years = ofVoters ? [...(lineOf(government, "Executive branch", "election results") ?? "").matchAll(/(?:^|\s)((?:19|20)\d\d)\s?:/g)].map(([, year]) => year) : [];
+  return dates.some((date) => date !== undefined && date.length > 4 && date > from && date <= to) || years.some((year) => year > from.slice(0, 4) && year <= to.slice(0, 4));
+}

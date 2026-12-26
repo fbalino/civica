@@ -11,7 +11,7 @@ import { SourceDot } from "@/components/SourceDot";
 import type { ComparedPlace } from "@/lib/compare/compared";
 import type { ComparedCountry } from "@/lib/compare/load-comparison";
 import { writtenDate } from "@/lib/country/dates";
-import { bodyInWords, chairInWords, contestedInWords, insteadInWords, outdatedInWords, POST_WORDS, refutedInWords, topPosts } from "@/lib/country/top-posts";
+import { alsoInWords, bodyInWords, chairInWords, contestedInWords, insteadInWords, outdatedInWords, POST_WORDS, refutedInWords, topPosts } from "@/lib/country/top-posts";
 import type { LeaderSource, PostToday } from "@/lib/country/leaders";
 import { formatGdp } from "@/lib/data/format-gdp";
 import { CIA_FACTBOOK_RETRIEVED_AT } from "@/lib/data/sources";
@@ -259,7 +259,7 @@ export function CompareGovernment({ countries, wikidataReadAt }: { countries: re
         <>
           {(post.each ?? [post.holder]).map((holder) => <Holder key={holder.person} holder={holder} source={post.source} list={post.list} wikidataReadAt={wikidataReadAt} />)}
           {/* What the names alone would leave out: a co-holder the sources differ on, a council on record, or an older president. */}
-          {[post.chair && chairInWords(post.chair), post.instead && insteadInWords(post.instead), post.body && bodyInWords(post.body), post.refuted && refutedInWords(post.refuted), post.outdated && outdatedInWords(post.outdated), contestedInWords(post, POST_WORDS[officeType])].map((line) => (line ? <span key={line} className="compare-aside">{line}</span> : null))}
+          {[post.also && alsoInWords(post.also), post.chair && chairInWords(post.chair), post.instead && insteadInWords(post.instead), post.body && bodyInWords(post.body), post.refuted && refutedInWords(post.refuted), post.outdated && outdatedInWords(post.outdated), contestedInWords(post, POST_WORDS[officeType])].map((line) => (line ? <span key={line} className="compare-aside">{line}</span> : null))}
           {post.other ? (
             <>
               <span className="compare-aside">The sources differ. The other name:</span>

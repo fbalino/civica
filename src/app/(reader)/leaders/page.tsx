@@ -17,7 +17,7 @@ import {
   type LeaderDirectoryRow,
 } from "@/lib/leaders/directory";
 import { getHeadsLists } from "@/lib/factbook/heads-lists";
-import { ciaNames, contestedInWords, lapsedInWords, lapsedPosts, outdatedInWords, POST_WORDS, startInPost, topPosts, underGivenNames } from "@/lib/country/top-posts";
+import { alsoInWords, ciaNames, contestedInWords, lapsedInWords, lapsedPosts, outdatedInWords, POST_WORDS, startInPost, topPosts, underGivenNames } from "@/lib/country/top-posts";
 import { getFactbookGovernmentTexts } from "@/lib/db/queries-factbook-government";
 import { calendarDate } from "@/lib/elections/date-status";
 import { joinWords } from "@/lib/charts/words";
@@ -79,6 +79,7 @@ export default async function WorldLeadersDirectoryPage() {
       const post = postOf({ jurisdictionId, officeType: type });
       const contested = post && contestedInWords(post, POST_WORDS[type]);
       if (contested) otherwise.push(contested);
+      if (post?.also) otherwise.push(alsoInWords(post.also));
     }
     const outdated = entry.offices.some(({ type }) => type === "head_of_state") ? older.get(jurisdictionId) : undefined;
     if (outdated) otherwise.push(outdatedInWords(outdated));
@@ -88,7 +89,7 @@ export default async function WorldLeadersDirectoryPage() {
   const leaders = leadersOnce(entries);
   const disputed = entries.filter(({ offices }) => offices.every((office) => office.disputed)).length;
   const datedByFactbook = entries.some(({ offices }) => offices.some(({ byFactbook }) => byFactbook));
-  const listRead = read.flatMap(({ posts }) => Object.values(posts).flatMap((post) => post?.list?.readOn ?? [])).sort().at(-1);
+  const listRead = read.flatMap(({ posts }) => Object.values(posts).flatMap((post) => post?.list?.readOn ?? post?.refuted?.readOn ?? [])).sort().at(-1);
   const starts = leaders.flatMap(({ since }) => since ?? []);
   const half = recentHalf(starts);
   const readOn = entries.map(({ sourceRetrievedAt }) => sourceRetrievedAt).sort().at(-1);

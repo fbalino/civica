@@ -15,7 +15,7 @@ import { electionOutlook, nextElections, unsettledInWords, voteAfter } from "./e
 import { firstClause } from "./dates";
 import { factbookQuotes, factbookVotes, partialDate } from "./factbook-elections";
 import { chambersOf, isName, lineOf, partyListAnchor, postOf, presidentialVotes, unreadVote } from "./factbook-government";
-import { cabinetOf, highestOf, lastChange, type LeaderRow } from "./leaders";
+import { cabinetOf, highestOf, lastChange, samePerson, type LeaderRow } from "./leaders";
 import { officialNames } from "./names";
 import { governmentFinding, readGovernment } from "./powers";
 import { womenInWords } from "./members";
@@ -24,7 +24,7 @@ import { remarksOn } from "./remarks";
 import { latestLists } from "@/lib/factbook/heads-lists";
 import { headKind } from "@/lib/factbook/listed-heads";
 import { tenureFinding } from "./data-findings";
-import { chairInWords, ciaNames, postsFinding, topPosts } from "./top-posts";
+import { alsoInWords, chairInWords, ciaNames, postsFinding, topPosts } from "./top-posts";
 
 /**
  * What the first page of a country may never say, checked over all 253 places
@@ -104,6 +104,26 @@ test("Bosnia: no two people have a title only one can have, and each member of t
   });
   // The heading counts from the first of them to join.
   assert.match(tenureFinding(state!.each!.map(({ person, since }) => ({ name: person, start: since! })))!, /^Željko Komšić has been in office longest, since November 2018$/);
+});
+
+test("two first days for one person are both told, and a later term is called one", () => {
+  none("silent about another day", ({ head, state, government }) => {
+    const posts = [[head, postOf(government, "head of government")], [state, postOf(government, "chief of state")]] as const;
+    return posts.some(([post, printed]) => {
+      if (!post || post.other || post.each || post.contested || !printed || !samePerson(post.holder, printed)) return false;
+      const [own, given] = [post.holder.since, printed.since];
+      const isAnother = own?.length === 10 && given?.length === 10 && Math.abs(Date.parse(own) - Date.parse(given)) > 7 * 86_400_000;
+      return isAnother && post.source === "wikidata" ? post.also?.since !== given : post.also !== undefined && !isAnother;
+    });
+  });
+  const said = (slug: string, post: "head_of_state" | "head_of_government") => alsoInWords(postsOf(slug)[post]!.also!);
+  assert.equal(said("bosnia-and-herzegovina", "head_of_government"), "The CIA World Factbook gives January 25, 2023.");
+  assert.equal(said("azerbaijan", "head_of_government"), "The CIA World Factbook gives October 8, 2019.");
+  // Elected again on May 29, 2024, and since by a parliament. In Greece the vote is for the parliament.
+  assert.equal(said("south-africa", "head_of_state"), "The CIA World Factbook counts from the term that began on June 19, 2024.");
+  assert.equal(said("greece", "head_of_government"), "The CIA World Factbook counts from the term that began on June 26, 2023.");
+  // Two days of one inauguration are no difference.
+  assert.equal(postsOf("mexico").head_of_government?.also, undefined);
 });
 
 test("everybody the record has in one of the two highest posts today is named, unless the page says why not", () => {

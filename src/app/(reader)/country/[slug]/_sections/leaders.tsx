@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 
 import { IntentLink } from "@/components/IntentLink";
 import { FigureSection } from "@/components/editorial/FigureSection";
@@ -18,6 +18,12 @@ import type { Cite, PublisherKey } from "./notes";
 const creditOf = ({ photoUrl, photoCredit, photoLicense }: PersonMedia) =>
   photoUrl ? `Photo: ${[photoCredit === "Wikimedia Commons" ? null : photoCredit, photoLicense, "Wikimedia Commons"].filter(Boolean).join(", ")}` : null;
 
+/** What there is of these, one to a line. */
+const lines = (...said: readonly (string | null | undefined)[]): ReactNode => {
+  const [first, ...rest] = said.filter(Boolean);
+  return first ? <>{first}{rest.map((line) => <Fragment key={line}><br />{line}</Fragment>)}</> : undefined;
+};
+
 /**
  * The people in the two highest posts, with their faces. Two or more with a
  * first day each are drawn on one line of time; one alone has nothing to be
@@ -32,7 +38,7 @@ export function leadersFigure({ slug, principals, posts, readOn }: {
 }, cite: Cite): ReactNode {
   if (principals.length === 0) return null;
   const held = Object.values(posts).filter((post) => post !== null);
-  const sources = new Set<PublisherKey>(held.flatMap(({ source, datedBy, other, body, contested, instead, refuted, chair }) => [source, datedBy, ...(other ? [other.source] : []), ...(body ? (["wikidata"] as const) : []), ...(refuted ? (["wikidata", "roster"] as const) : []), ...(contested || instead || chair ? (["cia"] as const) : [])]));
+  const sources = new Set<PublisherKey>(held.flatMap(({ source, datedBy, other, body, contested, instead, refuted, chair, also }) => [source, datedBy, ...(other ? [other.source] : []), ...(body ? (["wikidata"] as const) : []), ...(refuted ? (["wikidata", "roster"] as const) : []), ...(contested || instead || chair || also ? (["cia"] as const) : [])]));
   const byCia = cite(...(["cia", "roster"] as const).filter((key) => sources.has(key)));
   const named = ciaNames(posts);
   const contested = (Object.keys(posts) as TopPost[]).flatMap((type) => (posts[type] && contestedInWords(posts[type], POST_WORDS[type])) ?? []);
@@ -65,7 +71,7 @@ export function leadersFigure({ slug, principals, posts, readOn }: {
           office: person.office,
           start: person.since,
           portrait: portrait(person),
-          more: person.party || born(person) ? <>{person.party}{person.party && born(person) ? <br /> : null}{born(person)}</> : undefined,
+          more: lines(person.party, person.also, born(person)),
         }))}
         asOf={readOn}
         source={source}
@@ -84,6 +90,7 @@ export function leadersFigure({ slug, principals, posts, readOn }: {
               {person.named ? <p>Named by {person.named.by === "cia" ? "the CIA" : "Wikidata"} as {person.named.as}</p> : null}
               {person.party ? <p>{person.party}</p> : null}
               <p>{person.since ? `In office since ${writtenDate(person.since)}` : held.some((post) => post.contested && person.name.startsWith(post.holder.person)) ? "The sources disagree on the start date" : "No start date on record"}</p>
+              {person.also ? <p>{person.also}</p> : null}
               {born(person) ? <p>{born(person)}</p> : null}
             </div>
           </li>
