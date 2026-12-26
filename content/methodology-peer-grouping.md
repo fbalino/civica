@@ -47,7 +47,7 @@ For Civica Index dimensions (democratic quality, rule of law, freedoms and right
 
 Why V-Dem RoW over Bjørnskov-Rode / CGV for the default? RoW splits autocracy along the analytically meaningful electoral / closed axis and is methodologically coherent with the Civica Index's existing V-Dem dependency.[^8] [^9]
 
-**Transparency note on V-Dem dependency.** The Civica Index already uses V-Dem indicators in two of its {{state.civicaIndex.dimensionCount}} dimensions (Democratic Quality, Rule of Law). Using V-Dem RoW as the governance peer set is presentational only — it determines which countries appear together in a ranking, not how their scores are computed. The CI's scoring formula is unchanged. There is no circularity, but the overlap is worth disclosing.
+**Transparency note on V-Dem dependency.** The archived Civica Index uses a V-Dem indicator in one of its {{state.civicaIndex.dimensionCount}} dimensions (Democratic Quality; Rule of Law uses World Bank WGI). Using V-Dem RoW as the governance peer set is presentational only — it determines which countries appear together in a comparison, not how scores are computed. There is no circularity, but the overlap is worth disclosing.
 
 ## Optional alternate regime lens — Bjørnskov-Rode / CGV {#alternate-regime-lens}
 
@@ -104,17 +104,17 @@ Some jurisdictions lack World Bank or V-Dem coverage entirely. Civica documents 
 | Taiwan | Not listed | Covered | Use V-Dem RoW for governance; for material indicators, fall back to East Asia & Pacific + High income with a documented note. |
 | Kosovo | Listed | Not in RoW pre-2008 | Both lenses available; flag RoW data as starting from inclusion year. |
 | Palestine | Listed (West Bank and Gaza) | Not in RoW | World Bank for material; for governance, fall back to global with a 'no V-Dem coverage' indicator. |
-| Western Sahara | Not listed | Not in RoW | Both lenses unavailable; show only government_form_description and a 'limited peer comparison available' pill. |
+| Western Sahara | Not listed | Not in RoW | Both lenses unavailable; withhold peer comparison and show descriptive government metadata only. |
 | Vatican City | Not listed | Not in RoW | Same as Western Sahara — descriptive metadata only. |
 
-When neither lens applies, country pages display only the `government_form_description` and a "limited peer comparison available" pill. This explicit unavailability state is preferred to silent miscoding.
+When neither lens applies, Civica withholds peer comparison and shows only descriptive metadata (`government_form_description`) alongside explicit unavailability states rather than silently miscoding a peer group.
 
 ## Reference vintage {#reference-vintage}
 
-Every external classification is pinned to a specific upstream vintage. The current pinned vintages, refreshed quarterly with the rest of the Civica reference data:
+Every external classification is pinned to a specific upstream vintage:
 
-- **World Bank region + income** — World Bank Country and Lending Groups, refreshed annually each July. Civica pulls the latest at the next quarterly cut.[^5]
-- **V-Dem Regimes of the World** — V-Dem dataset, refreshed annually each spring. The pinned-vintage label appears on every Civica surface that displays a V-Dem-derived cohort.[^9]
+- **World Bank region + income** — World Bank Country and Lending Groups, updated annually each July. Civica's classifications sync is scheduled annually on July 15 UTC.[^5]
+- **V-Dem Regimes of the World** — V-Dem dataset, refreshed annually each spring and synced with Civica's classifications schedule. The pinned-vintage label appears on every Civica surface that displays a V-Dem-derived cohort.[^9]
 - **Bjørnskov-Rode / CGV** — observation/reference year {{state.peerGrouping.brCgvReferenceYear}}, original {{state.peerGrouping.brCgvSourceDatasetVersion}}, distributed as {{state.peerGrouping.brCgvDistributionRelease}}. The API reports Civica's retrieval timestamp and publication version separately. These are four separate clocks; none substitutes for the regime observation year.[^12]
 - **government_form_description** — CIA World Factbook, frozen January 2026. The Factbook is no longer actively maintained beyond that date; Civica may add a Wikidata cross-check in a future version, but for v1.0 the field is effectively static.[^13]
 

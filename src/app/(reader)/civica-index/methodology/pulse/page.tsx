@@ -128,7 +128,9 @@ const PROVIDER_LABELS: Record<string, string> = {
   anthropic: "Anthropic",
   deepseek: "DeepSeek",
   glm: "Zhipu GLM",
+  moonshot: "Moonshot",
   openai: "OpenAI",
+  xai: "xAI",
 };
 
 const REVIEW_TIER_LABELS: Record<string, string> = {

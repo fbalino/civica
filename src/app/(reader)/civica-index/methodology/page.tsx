@@ -314,7 +314,7 @@ export default async function MethodologyPage() {
           <StatPair label="Status" value={civicaIndex.status === "beta" ? "Beta" : "Stable"} />
           <StatPair label="Last revision" value={lastRevision} />
           <StatPair label="Independent review" value="Pending" />
-          <StatPair label="Quarterly update" value="Mar / Jun / Sep / Dec" />
+          <StatPair label="Update status" value="Archived (manual)" />
         </StatPairs>
         <p>
           The methodology is versioned: every change to weights,
