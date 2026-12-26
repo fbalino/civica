@@ -93,8 +93,8 @@ export function conditionsFigureOf({ slug, countryName, release, world }: {
       title={conditionsFinding(components) ?? `Economic and social conditions in ${place}`}
       description={
         <>
-          <p>Each tick is one sovereign state. Figures are not combined.</p>
-          <p><IntentLink href={conditionsReleasePath(release.release.releaseId)}>Every country in this release</IntentLink></p>
+          <p>Each tick represents one sovereign state on the publisher’s own scale, without rescaling or composite indexing.</p>
+          <p><IntentLink href={conditionsReleasePath(release.release.releaseId)}>Compare every state in this release</IntentLink></p>
         </>
       }
       selected={{ key: slug, name: countryName }}
@@ -112,7 +112,7 @@ export function conditionsFigureOf({ slug, countryName, release, world }: {
       }
       about={
         <>
-          <p>A line of percentages runs from the lowest state to the highest{cut.length > 0 ? `, or to ${joinWords(cut)} where a few are far above` : ""}. One of an index is its whole scale.</p>
+          <p>Percentage indicators span from the lowest to the highest observed state{cut.length > 0 ? `, capped at ${joinWords(cut)} so extreme outliers do not compress the rest of the distribution` : ""}, whereas bounded indices are drawn across their full theoretical scale.</p>
           <p>{medianNote.name}</p>
         </>
       }

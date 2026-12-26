@@ -58,7 +58,13 @@ export function leadersFigure({ slug, principals, posts, readOn }: {
       </p>
     </>
   );
-  const portraitNote = <p>Portraits are from Wikimedia Commons, only where one is free to use.</p>;
+  const portraitNote = <p>Portraits are sourced from Wikimedia Commons and displayed only when a verified free licence is on record.</p>;
+  const timelineAbout = (
+    <>
+      <p>Each bar runs from the recorded start date in office to the date Civica last retrieved this country’s officeholder records, so tenure length reflects the data vintage rather than today’s clock.</p>
+      {portraitNote}
+    </>
+  );
   const citedSources = cite(...sources);
   const portrait = ({ name, office, media }: Principal) => <LeaderPortrait photoFile={media.photoUrl} personName={name} office={office} credit={creditOf(media)} />;
   const born = ({ media }: Principal) => (media.dateOfBirth ? `Born ${formatPublicDate(media.dateOfBirth, "long")}` : null);
@@ -69,7 +75,7 @@ export function leadersFigure({ slug, principals, posts, readOn }: {
         beside
         title={title}
         description={about}
-        about={portraitNote}
+        about={timelineAbout}
         people={principals.map((person) => ({
           id: person.name,
           name: person.name,

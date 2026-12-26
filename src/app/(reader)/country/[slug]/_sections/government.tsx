@@ -104,7 +104,7 @@ export function governmentSection({ name, slug, government, reading, remarks, is
         <GovernmentMap
           beside
           title={governmentFinding(reading)}
-          description={<p>Formal powers stated by the CIA World Factbook.</p>}
+          description={<p>Formal lines of election, appointment, and approval connect the branches as reported by the CIA World Factbook.</p>}
           bodies={reading.bodies}
           powers={reading.powers}
           source={<SourceLine notes={cite("cia", "wikidata")} />}
@@ -118,8 +118,8 @@ export function governmentSection({ name, slug, government, reading, remarks, is
           }
           about={
             <>
-              <p>Each line is a power stated by the CIA World Factbook; where its sentence says more than a line can, the box quotes it. Color names a branch of government, and each line takes the color of the body that acts.</p>
-              <p><a href="#government--executive-branch">Full text on the executive</a> is in the Almanac.</p>
+              <p>Each connector represents a formal power stated in the CIA World Factbook; where the text qualifies a relationship beyond what a diagram can encode, the relevant passage is quoted inside the box. Colors identify constitutional branches (electorate, executive, legislative, judicial), and each line takes the color of the acting body.</p>
+              <p>This diagram reflects formal constitutional authority rather than informal political practice. Read the <a href="#government--executive-branch">full executive-branch text</a> in the Almanac.</p>
             </>
           }
         />
@@ -153,7 +153,8 @@ export function governmentSection({ name, slug, government, reading, remarks, is
               about={
                 people.length > 0 ? (
                   <p>
-                    Excludes the two highest posts.{isRoster ? " The roster gives no appointment dates." : null}
+                    This roster excludes the head of state and head of government shown above.
+                    {isRoster ? " The CIA World Leaders directory records current officeholders and titles, but it does not publish individual appointment dates." : " Wikidata coverage varies by country and does not represent a complete official cabinet list."}
                   </p>
                 ) : undefined
               }

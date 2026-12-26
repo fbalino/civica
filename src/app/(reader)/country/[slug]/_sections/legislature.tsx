@@ -139,8 +139,8 @@ export function legislatureSection({ name, slug, hasBills, chambers, governing, 
         about={
           <>
             <p>{majorityNote.name}</p>
-            {seatPages.length > 0 ? <p>The publisher’s own record: {seatPages.map(([chamber, url], i) => <span key={chamber}>{i > 0 ? ", " : null}<a href={url} rel="external noreferrer">{chamber}</a></span>)}.</p> : null}
-            <p>These seats are not offered as a file until their publisher’s <a href="/licensing#rights-manifest">terms</a> are settled.</p>
+            {seatPages.length > 0 ? <p>Official source records: {seatPages.map(([chamber, url], i) => <span key={chamber}>{i > 0 ? ", " : null}<a href={url} rel="external noreferrer">{chamber}</a></span>)}.</p> : null}
+            <p>Party seat counts are displayed for reference only and are excluded from bulk downloads while the publisher’s reuse <a href="/licensing#rights-manifest">terms</a> remain under review.</p>
           </>
         }
       />

@@ -32,11 +32,11 @@ export function evidenceSection({ name, slug, series, intervalYear }: { name: st
     <CountrySection id="evidence" title="Evidence" more={<IntentLink href={`/country/${slug}/civica-data#rankings`}>{name} among all states</IntentLink>}>
       <IndicatorPanels
         beside
-        title={finding?.title ?? "Five governance measures"}
+        title={finding?.title ?? "Governance and development indicators"}
         description={
           <>
             {finding?.rest ? <p>{finding.rest}<SourceMark notes={cite("decade")} /></p> : null}
-            <p>Each publisher uses its own scale. Civica does not combine them.{!finding?.rest && finding ? <SourceMark notes={cite("decade")} /> : null}</p>
+            <p>Each indicator is plotted on its publisher’s full native scale without rescaling or aggregation, so the five series remain directly comparable to their source publications.{!finding?.rest && finding ? <SourceMark notes={cite("decade")} /> : null}</p>
           </>
         }
         countries={[{ key: slug, label: name }]}
@@ -64,13 +64,13 @@ export function evidenceSection({ name, slug, series, intervalYear }: { name: st
           <>
             {bars.length > 0 ? (
               <p>
-                The bar at {intervalYear} is the interval the publisher gives for that year: {joinWords(bars.map(({ publisher }) => publisher))}.
-                {revised.length > 0 ? ` ${joinWords(revised.map(({ publisher }) => publisher))} published it with an earlier edition than the line.` : null}
+                The shaded bar at {intervalYear} shows the publisher’s reported uncertainty interval for that year ({joinWords(bars.map(({ publisher }) => publisher))}), which indicates the range of plausible estimates rather than a single point value.
+                {revised.length > 0 ? ` ${joinWords(revised.map(({ publisher }) => publisher))} published the interval in an earlier edition than the trend line, so its bounds reflect that prior release.` : null}
               </p>
             ) : null}
-            {decadeNote ? <p>{decadeNote.name}</p> : null}
+            {decadeNote ? <p>Ten-year headline rule: {decadeNote.name}</p> : null}
             <p>
-              <IntentLink href={`/country/${slug}/civica-data#downloads`}>What each series covers, where it breaks, and its file</IntentLink>.
+              Inspect <IntentLink href={`/country/${slug}/civica-data#downloads`}>series definitions, breaks in comparability, and downloadable files</IntentLink>.
             </p>
           </>
         }
@@ -111,7 +111,7 @@ export function historySection({ name, slug, iso3, series, background, independe
           title={view.finding}
           description={
             <>
-              <p>V-Dem’s Liberal Democracy Index, {view.from} to {view.to}.{iso3 && COUNTRIES_WITH_BORROWED_YEARS.includes(iso3) ? ` Values from a state ${name} once belonged to are left out.` : null}<SourceMark notes={cite("vdem", ...(view.named ? (["extremes"] as const) : []))} /></p>
+              <p>Long-run Liberal Democracy Index from {view.from} to {view.to}.{iso3 && COUNTRIES_WITH_BORROWED_YEARS.includes(iso3) ? ` Historical observations inherited from a predecessor state are excluded for ${name}.` : null}<SourceMark notes={cite("vdem", ...(view.named ? (["extremes"] as const) : []))} /></p>
               {ended && view.to < start ? <p>The series ends before {start}, the year the Factbook gives for independence. It describes an earlier state on this ground, not {name} as it is today.</p> : ended ? <p>V-Dem gives no value after {view.to}, so the line says nothing of {name} today.</p> : null}
               {elsewhere ? <p>{elsewhere}</p> : null}
             </>
@@ -120,7 +120,7 @@ export function historySection({ name, slug, iso3, series, background, independe
           panels={[{ id: "long", measure: long.measure, publisher: long.publisher, reading: long.reading, format: long.format, range: long.range, values: { [slug]: long.values } }]}
           about={
             <>
-              <p>Drawn on V-Dem’s full 0 to 1 scale. The line breaks where a year has no value.</p>
+              <p>Plotted on V-Dem’s full 0 to 1 index scale; breaks in the line indicate years with no published observation rather than zero values.</p>
               {extremesNote ? <p>{extremesNote.name}</p> : null}
             </>
           }

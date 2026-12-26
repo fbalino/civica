@@ -86,8 +86,8 @@ export function amongStates({ slug, countryName, year, world, rows }: {
       title={medianFinding(strips.map(({ values }) => ({ own: values.find(({ key }) => key === slug)?.value ?? null, values: values.map(({ value }) => value) })))!}
       description={
         <>
-          <p>Each tick is one sovereign state in {year}. Higher means more of the measure{scales.some(({ id }) => id === "transparency_intl:score") ? " (less perceived corruption on CPI)" : ""}.</p>
-          <p>Over time: <IntentLink href={`/country/${slug}#evidence`}>Evidence</IntentLink></p>
+          <p>Each tick marks one sovereign state in {year}; higher values represent stronger performance on the publisher’s scale{scales.some(({ id }) => id === "transparency_intl:score") ? " (and lower perceived corruption on the Corruption Perceptions Index)" : ""}.</p>
+          <p>Longitudinal trends appear under <IntentLink href={`/country/${slug}#evidence`}>Evidence</IntentLink> on the Factbook tab.</p>
         </>
       }
       selected={{ key: slug, name: countryName }}
@@ -96,7 +96,7 @@ export function amongStates({ slug, countryName, year, world, rows }: {
       notes={missing.length > 0 ? <p>Not on record for {countryName} in {year}: {joinWords(missing.map(({ measure, publisher }) => `${measure} (${publisher})`))}.</p> : undefined}
       about={
         <>
-          <p>A distance between two countries that is smaller than the publisher’s range says little.</p>
+          <p>Differences between two countries that fall within the publisher’s uncertainty interval are not statistically distinguishable.</p>
           <p>{medianNote.name}</p>
         </>
       }

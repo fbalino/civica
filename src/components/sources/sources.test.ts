@@ -207,7 +207,7 @@ test("numbers follow the order of reading, whatever order the sources are declar
   // The Factbook is declared and never cited, so it is not listed.
   assert.doesNotMatch(html.textContent, /The Factbook/);
   assert.equal(marks[0].getAttribute("aria-label"), "Source 1: IPU Parline");
-  assert.match(marks[1].getAttribute("aria-label")!, /worked out by Civica/);
+  assert.match(marks[1].getAttribute("aria-label")!, /Civica calculation/);
 });
 
 test("a source cited after the list, or never declared, is an error and not a missing note", () => {
@@ -237,7 +237,7 @@ test("the full note states edition, terms, and whether the source is still updat
   assert.equal(renderedLine.querySelectorAll('a[href="#source-cia"]').length, 1);
   // Short publisher names on the visible line; calculation text tucked behind InfoNote.
   assert.equal(renderedLine.querySelector('a[href="#source-wb"]')?.textContent, "World Bank");
-  assert.ok(renderedLine.querySelector('button[aria-label="Worked out by Civica"]'));
+  assert.ok(renderedLine.querySelector('button[aria-label="Civica calculation"]'));
   assert.match(renderedLine.querySelector(".info-note__static")!.textContent, /Civica divided the seats\./);
 });
 

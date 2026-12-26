@@ -131,7 +131,7 @@ export function FactbookOrganizations({ slug, countryName, data, source }: Factb
             </p>
           ) : null}
           <p>
-            These lists are partial; an organization not listed here may still include {place}. See the CIA World Factbook’s longer list{" "}
+            Civica’s audited membership rosters cover a curated set of international organizations, so absence from this table does not imply non-membership. The CIA World Factbook’s broader list is{" "}
             <IntentLink href={`/country/${slug}#${FACTBOOK_MEMBERSHIPS}`}>in the Almanac</IntentLink>.
           </p>
         </>
@@ -141,7 +141,7 @@ export function FactbookOrganizations({ slug, countryName, data, source }: Factb
           <div className="source-line-bar">
             {source}
             <InfoNote label="About these lists">
-              <p>UN membership is read from the United Nations list of member states.</p>
+              <p>United Nations membership is compiled directly from the official UN list of member states.</p>
             </InfoNote>
           </div>
         ) : (

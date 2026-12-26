@@ -335,7 +335,7 @@ export function SourceNoteCards() {
   return (
     <>
       <PopoverSurface
-        label={active ? (active.note.kind === "publisher" ? active.note.name : "Worked out by Civica") : ""}
+        label={active ? (active.note.kind === "publisher" ? active.note.name : "Civica calculation") : ""}
         anchorRef={anchorRef}
         root={active?.root ?? null}
         mode={active?.mode ?? "closed"}

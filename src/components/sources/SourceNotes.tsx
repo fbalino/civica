@@ -53,8 +53,8 @@ export function SourceLine({
       <ul className="source-line">
         {calculations.map((note, i) => (
           <li key={note.id}>
-            <a href={`#${note.id}`} aria-label={`Note ${note.mark}: worked out by Civica`}>
-              Worked out by Civica
+            <a href={`#${note.id}`} aria-label={`Note ${note.mark}: Civica calculation`}>
+              Civica calculation
             </a>
             {i < calculations.length - 1 ? ", " : null}
           </li>
@@ -68,7 +68,7 @@ export function SourceLine({
   return (
     <div className="source-line-bar">
       {list}
-      <InfoNote label={about ? aboutLabel : "Worked out by Civica"}>
+      <InfoNote label={about ? aboutLabel : "Civica calculation"}>
         {about}
         {extraCalculations.map((note) => (
           <p key={note.id}>{note.name}</p>
@@ -101,7 +101,7 @@ export function SourceNotes({ notes: { publishers, calculations }, headingLevel 
       ) : null}
       {calculations.length > 0 ? (
         <>
-          <Heading>Worked out by Civica</Heading>
+          <Heading>Civica calculations</Heading>
           <ol className="source-notes__calculations">
             {calculations.map((note) => (
               <Calculation key={note.id} note={note} />

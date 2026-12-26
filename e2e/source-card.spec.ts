@@ -223,7 +223,7 @@ test("source marks open a card in place, keep 24px targets, and offer a way back
   const calc = marks.last();
   await calc.focus();
   await page.keyboard.press("Enter");
-  const calcDialog = page.getByRole("dialog", { name: "Worked out by Civica" });
+  const calcDialog = page.getByRole("dialog", { name: "Civica calculation" });
   await expect(calcDialog).toBeVisible();
   await expect(calcDialog).toContainText(/widest difference/);
   await page.keyboard.press("Escape");

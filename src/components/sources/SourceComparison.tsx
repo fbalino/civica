@@ -174,8 +174,8 @@ function Figure({ panel, place, gapMark, source, headingLevel }: Pick<SourceComp
           }
           about={
             <p>
-              Filled is the figure shown, a diamond is a forecast.
-              {projected.length > 0 ? ` ${projected.length === 1 ? "One round mark is a projection" : `${projected.length} round marks are projections`} by ${projected.length === 1 ? "its" : "their"} producer’s own account.` : null}
+              The filled circle marks the reconciled value displayed on the page, hollow circles mark other observed measurements, and a diamond marks a publisher forecast.
+              {projected.length > 0 ? ` ${projected.length === 1 ? "One circular mark is a projection" : `${projected.length} circular marks are projections`} as classified by the producing agency.` : null}
             </p>
           }
           source={publishers}

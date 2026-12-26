@@ -263,7 +263,7 @@ test("source marks open cards without moving the page, and Evidence stays compac
   await page.locator('#evidence button[aria-label="About this chart"]').click();
   const about = page.getByRole("dialog", { name: "About this chart" });
   await expect(about).toBeVisible();
-  await expect(about).toContainText(/interval the publisher gives/);
-  await expect(about.getByRole("link", { name: /What each series covers/ })).toBeVisible();
+  await expect(about).toContainText(/uncertainty interval/);
+  await expect(about.getByRole("link", { name: /series definitions, breaks in comparability/ })).toBeVisible();
   await page.keyboard.press("Escape");
 });

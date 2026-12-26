@@ -206,9 +206,9 @@ export async function FactbookBills({
         <div className="source-line-bar">
           {source}
           <InfoNote label="About these bills">
-            <p>Civica files every parliament&rsquo;s own status under the same five stages.</p>
+            <p>Civica maps each parliament&rsquo;s native legislative terminology onto a common five-stage progression so status can be read consistently across legislatures.</p>
             <p>
-              The <a href="/methodology/source-coverage#bills">source coverage report</a> says how complete this record is, and which other parliaments Civica follows.
+              See the <a href="/methodology/source-coverage#bills">source coverage report</a> for field completeness and the full list of tracked parliaments.
             </p>
           </InfoNote>
         </div>
