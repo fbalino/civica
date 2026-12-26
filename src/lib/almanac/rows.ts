@@ -1,4 +1,5 @@
 import { amount, dated, shortAmount, yearText, type Amount } from "./amount";
+import { lowerFirst } from "@/lib/text/case";
 import { fieldLabel } from "./labels";
 import type { Entry, Leaf } from "./read";
 
@@ -32,8 +33,8 @@ export interface SeriesRow extends RowBase { kind: "series"; points: { leaf: Lea
 /** Male and female, with their total when the source gives it. */
 export interface PairRow extends RowBase { kind: "pair"; total: Leaf | null; pair: { name: string; leaf: Leaf; value: number }[]; percent: boolean }
 export interface AgesRow extends RowBase { kind: "ages"; year: string; groups: { leaf: Leaf; name: string; share: string; male: number; female: number }[] }
-/** Access among everyone, in cities and in the countryside. */
-export interface AccessRow extends RowBase { kind: "access"; year: string; groups: { name: string; leaf: Leaf; value: number; without: Leaf | null }[] }
+/** Access among everyone, in cities and in the countryside. `missing` holds the ones the source files as "NA". */
+export interface AccessRow extends RowBase { kind: "access"; year: string; groups: { name: string; leaf: Leaf; value: number; without: Leaf | null }[]; missing: { name: string; leaves: Leaf[] }[] }
 /** Parts of one whole. `rest` is what the parts leave out, as a share of it. */
 export interface CompositionRow extends RowBase {
   kind: "composition";
@@ -68,7 +69,7 @@ export function leavesOf(row: Row): Leaf[] {
       case "ages":
         return row.groups.map(({ leaf }) => leaf);
       case "access":
-        return row.groups.flatMap(({ leaf, without }) => [leaf, without]);
+        return [...row.groups.flatMap(({ leaf, without }) => [leaf, without]), ...row.missing.flatMap(({ leaves }) => leaves)];
       case "composition":
         return [row.total, row.listed, ...row.parts.map(({ leaf }) => leaf), ...(row.within?.leaves ?? [])];
       case "amounts":
@@ -128,18 +129,26 @@ const ages: Shape = (entry, facts, base) => {
 
 const PLACES = [["total", "Everyone"], ["urban", "Cities"], ["rural", "Countryside"]] as const;
 
+const isNothing = ({ text }: Leaf) => /^N\/?A\.?$/i.test(text);
+
 const access: Shape = (_, facts, base) => {
   const find = (field: string) => facts.find((leaf) => leaf.field.toLowerCase() === field) ?? null;
   const groups = PLACES.flatMap(([key, name]) => {
     const leaf = find(`improved: ${key}`);
+    const without = find(`unimproved: ${key}`);
     const read = leaf && amount(dated(leaf.text).text);
     return leaf && read?.unit.startsWith("%") && read.value >= 0 && read.value <= 100
-      ? [{ name, leaf, value: read.value, without: find(`unimproved: ${key}`) }]
+      ? [{ name, leaf, value: read.value, without: without && !isNothing(without) ? without : null }]
       : [];
   });
-  const year = oneYear(facts);
-  const used = groups.reduce((sum, { without }) => sum + (without ? 2 : 1), 0);
-  return groups.length > 0 && used === facts.length && year !== null ? { ...base, kind: "access", year, groups } : null;
+  const missing = PLACES.flatMap(([key, name]) => {
+    const leaves = [find(`improved: ${key}`), find(`unimproved: ${key}`)].filter((leaf) => leaf !== null && isNothing(leaf)) as Leaf[];
+    return leaves.length > 0 && !groups.some((group) => group.name === name) ? [{ name, leaves }] : [];
+  });
+  const row: AccessRow = { ...base, kind: "access", year: "", groups, missing };
+  const used = leavesOf(row).length - base.notes.length;
+  const year = oneYear(facts.filter((leaf) => !isNothing(leaf)));
+  return groups.length > 0 && used === facts.length && year !== null ? { ...row, year } : null;
 };
 
 const WHOLES = /^(?:land use|electricity generation sources|gdp - composition, by (?:sector of origin|end use)|alcohol consumption per capita|carbon dioxide emissions|methane emissions|total water withdrawal)$/;
@@ -249,6 +258,17 @@ export function inReadingOrder(leaves: readonly Leaf[]): Leaf[] {
 
 const SHAPES: readonly Shape[] = [ages, access, series, pair, composition, list];
 
+/**
+ * "improved: urban" beside "unimproved: urban": a field inside another goes by
+ * its own name only where the one it is in is printed too. Otherwise nobody
+ * could tell what it is a part of.
+ */
+function labelIn({ field }: Leaf, beside: readonly Leaf[]): string {
+  const [parent] = field.split(": ");
+  const own = fieldLabel(field);
+  return parent === field || beside.some((leaf) => leaf.field === parent) ? own : `${fieldLabel(parent)}, ${lowerFirst(own)}`;
+}
+
 /** The row an entry is set in. */
 export function rowOf(entry: Entry): Row {
   const facts = entry.leaves.filter(({ note }) => !note);
@@ -262,7 +282,7 @@ export function rowOf(entry: Entry): Row {
     return { ...base, kind: "text", leaf: facts[0] };
   }
   const year = facts.length > 1 ? oneYear(facts) : null;
-  const items = inReadingOrder(facts).map((leaf) => ({ label: leaf.field ? fieldLabel(leaf.field) : entry.label, leaf }));
+  const items = inReadingOrder(facts).map((leaf) => ({ label: leaf.field ? labelIn(leaf, facts) : entry.label, leaf }));
   return { ...base, kind: "set", year: year ?? "", items };
 }
 

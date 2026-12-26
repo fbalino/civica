@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 
 import { AgeBars, AmountBars, PartsBar, YearRun, type InlinePart, type ItemAttributes } from "@/components/charts/inline";
 import { TableScroll } from "@/components/editorial/TableScroll";
@@ -9,6 +9,7 @@ import type { Leaf } from "@/lib/almanac/read";
 import type { AccessRow, AgesRow, AmountsRow, CompositionRow, PairRow, Part, Row, SeriesRow, SetRow, TableRow } from "@/lib/almanac/rows";
 import { CHART_CATEGORICAL } from "@/lib/charts";
 import { publisherColor } from "@/lib/charts/palette";
+import { lowerFirst } from "@/lib/text/case";
 import { factbookBasis, PrintedByFactbook, reconciledValue, type ReconciledFacts } from "./AlmanacFigure";
 import { LongText, Unfold } from "./Unfold";
 
@@ -222,6 +223,17 @@ const Access = ({ row }: { row: AccessRow }) => (
         item: place(leaf),
       }))}
     />
+    {row.missing.length > 0 ? (
+      <p className="almanac-year">
+        No figure in the Factbook:{" "}
+        {row.missing.map(({ name, leaves }, i) => (
+          <Fragment key={name}>
+            {i > 0 ? ", " : null}
+            {leaves.reduceRight<ReactNode>((inside, leaf) => <span {...place(leaf)}>{inside}</span>, lowerFirst(name))}
+          </Fragment>
+        ))}
+      </p>
+    ) : null}
   </>
 );
 

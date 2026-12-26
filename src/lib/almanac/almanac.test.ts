@@ -124,6 +124,17 @@ test("a heading filed twice is printed once and linked from the other subject", 
   assert.equal(differing.count, 2);
 });
 
+test("water and sanitation say which figure is with an improved source and which without", () => {
+  const share = (value: string) => text(`${value}% of population (2022 est.)`);
+  // Argentina: the source has no figure for everyone, so the row says so and draws the cities.
+  const water = rowFor("Drinking water source", { "improved: total": text("NA"), "improved: urban": share("99.8"), "unimproved: urban": share("0.2") });
+  assert.deepEqual(water.kind === "access" && [water.groups.map(({ name, value, without }) => [name, value, without?.text]), water.missing.map(({ name }) => name)], [[["Cities", 99.8, "0.2% of population (2022 est.)"]], ["Everyone"]]);
+  assert.equal(printed(water).length, 3);
+  // Greenland: no improved figure stands beside two of the unimproved ones. Every label then says which of the two it is.
+  const sanitation = rowFor("Sanitation facility access", { "improved: total": share("62.5"), "unimproved: rural": share("0"), "unimproved: total": share("37.5"), "unimproved: urban": share("0") });
+  assert.deepEqual(sanitation.kind === "set" && sanitation.items.map(({ label }) => label), ["Improved, total", "Unimproved, rural", "Unimproved, total", "Unimproved, urban"]);
+});
+
 test("a lead figure moves with its companions, or alone when they are too many", () => {
   const area = { total: text("176,215 sq km"), land: text("175,015 sq km"), water: text("1,200 sq km") };
   const small = buildAlmanac({ geography: { Area: area } }).subjects[0];
