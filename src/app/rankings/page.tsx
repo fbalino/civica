@@ -11,7 +11,8 @@ import {
   captureAtlasSurfaceQuery,
 } from "@/lib/atlas/surface-query-state";
 import { isCachedRenderFailure, readOrCredentialFreeFallback } from "@/lib/platform/cached-render";
-import { Note, Notice, EmptyState } from "@/components/editorial/Notice";
+import { Notice, EmptyState } from "@/components/editorial/Notice";
+import { InfoNote } from "@/components/sources/InfoNote";
 import "@/app/styles/routes/rankings.css";
 
 // Served from the page cache, which operations.refresh-pages rebuilds. The 30
@@ -47,7 +48,31 @@ export default async function RankingsPage() {
     <>
       <PageHeader
         titleId="rankings-hero-title"
-        title="Rankings"
+        title={
+          <>
+            Rankings{" "}
+            <InfoNote label="About these rankings">
+              <p>
+                A country&rsquo;s own page can show a newer figure. Each column
+                here uses one publisher where possible so countries stay
+                comparable, whereas country pages{" "}
+                <Link href="/country/methodology/reconciliation#how-civica-chooses">
+                  reconcile figures across all publishers
+                </Link>
+                .
+              </p>
+              <p>
+                The dot beside each figure shows its publisher and when Civica read
+                it. Reuse terms belong to each publisher; see{" "}
+                <Link href="/licensing#reuse">Licensing</Link> and the{" "}
+                <Link href="/methodology/approach#reader-pages">
+                  provenance coverage audit
+                </Link>
+                .
+              </p>
+            </InfoNote>
+          </>
+        }
         description={
           <>
             Compare{" "}
@@ -70,18 +95,7 @@ export default async function RankingsPage() {
           </Notice>
         ) : rows.length > 0 ? (
           <>
-            {/* Before the figures: a reader who has seen a country's page would take them for mistakes. */}
-            <Note>
-              <p>
-                A country&rsquo;s own page can show a newer figure. Each column
-                here uses one publisher where possible so countries stay
-                comparable, whereas country pages{" "}
-                <Link href="/country/methodology/reconciliation#how-civica-chooses">
-                  reconcile figures across all publishers
-                </Link>
-                .
-              </p>
-            </Note>
+            {/* PROVENANCE_COVERAGE: rankings.metric-cell */}
             <Suspense fallback={<DefaultRankings rows={rows} continents={continents} />}>
               <RankingsMatrix rows={rows} continents={continents} />
             </Suspense>
@@ -91,18 +105,6 @@ export default async function RankingsPage() {
             <p>This is a coverage state, not a claim that the underlying measures do not exist.</p>
           </EmptyState>
         )}
-        {/* PROVENANCE_COVERAGE: rankings.metric-cell */}
-        <Note>
-          <p>
-            The dot beside each figure shows its publisher and when Civica read
-            it. Reuse terms belong to each publisher; see{" "}
-            <Link href="/licensing#reuse">Licensing</Link> and the{" "}
-            <Link href="/methodology/approach#reader-pages">
-              provenance coverage audit
-            </Link>
-            .
-          </p>
-        </Note>
       </div>
     </>
   );

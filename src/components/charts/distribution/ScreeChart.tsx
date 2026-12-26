@@ -25,7 +25,7 @@ const eigen = (value: number) => formatChartValue(value, { digits: 2 });
  * each: the eigenvalues against the threshold, and the shares added up, where
  * every bar starts at the end of the one before.
  */
-export function ScreeChart({ components, threshold = 1, notes, ...text }: ScreeChartProps) {
+export function ScreeChart({ components, threshold = 1, notes, about, ...text }: ScreeChartProps) {
   const running = components.map((_, i) => components.slice(0, i + 1).reduce((sum, { share }) => sum + share, 0));
   const x = linearScale({ domain: [0, Math.max(threshold, ...components.map(({ eigenvalue }) => eigenvalue))], nice: true, ticks: 4 });
   const cumulative = linearScale({ domain: [0, 100], ticks: [0, 25, 50, 75, 100], format: { unit: "%" } });
@@ -33,7 +33,8 @@ export function ScreeChart({ components, threshold = 1, notes, ...text }: ScreeC
   return (
     <ChartFigure
       {...text}
-      notes={figureNotes(notes, "In the second panel the thick part of a bar is what that component adds.")}
+      notes={notes}
+      about={figureNotes(about, "In the second panel the thick part of a bar is what that component adds.")}
       table={{
         columns: [
           { label: "Component" },

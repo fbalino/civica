@@ -235,7 +235,7 @@ function Outlines({ countries }: { countries: readonly OverviewCountry[] }) {
       columns
       title={title}
       description={["The outlines are drawn to one scale. Areas are in square kilometers, including inland water.", ...seen.flatMap((row) => gaps.get(row)?.words ?? [])].join(" ")}
-      notes={<p>Civica divided one published area by the other.</p>}
+      about={<p>Civica divided one published area by the other.</p>}
       source="The source of each area is in the table below."
       rows={rows}
     />

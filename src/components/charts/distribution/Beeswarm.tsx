@@ -109,6 +109,7 @@ export function Beeswarm({
   onColorByChange,
   groupLabel = "Continent",
   notes,
+  about,
   ...text
 }: BeeswarmProps) {
   const summary = summarize(values);
@@ -249,10 +250,14 @@ export function Beeswarm({
       }
       notes={figureNotes(
         notes,
-        `${values.length} of ${population.count} ${population.name} have a value${missing > 0 ? `, ${missing} ${missing === 1 ? "has" : "have"} none` : ""}. Height only keeps the dots apart. Civica calculated the median${placeless.length > 0 ? " from all of them" : ""}.`,
+        `${values.length} of ${population.count} ${population.name} have a value${missing > 0 ? `, ${missing} ${missing === 1 ? "has" : "have"} none` : ""}.`,
         powers && "Each step along the axis is ten times the one before.",
         placeless.length > 0 && `Not drawn, because ${placeless.length === 1 ? "its figure rounds" : "their figures round"} to zero, which has no place on this scale: ${joinWords(placeless.map(({ name }) => name))}.`,
         beyond.length > 0 && `Open ${beyond.length === 1 ? "dot" : "dots"} at the end of the axis, above ${print(drawTo)}: ${joinWords(beyond.map(({ name, value }) => `${name} ${print(value)}`))}.`,
+      )}
+      about={figureNotes(
+        about,
+        `Height only keeps the dots apart. Civica calculated the median${placeless.length > 0 ? " from all of them" : ""}.`,
       )}
       table={
         table ?? {

@@ -6,6 +6,7 @@ import { CountryDirectory } from "@/components/country/CountryDirectory";
 import { getGovernanceEvidenceCountries } from "@/lib/db/queries-governance-evidence";
 import { readOrCredentialFreeFallback } from "@/lib/platform/cached-render";
 import { PageSection } from "@/components/editorial/PageSection";
+import { InfoNote } from "@/components/sources/InfoNote";
 import { WorldCurves } from "@/components/governance-evidence/WorldCurves";
 import { GOVERNANCE_EVIDENCE_YEAR, governanceEvidenceRights } from "@/lib/ci/governance-evidence";
 import { getGovernanceEvidenceWorld } from "@/lib/db/queries-governance-evidence-world";
@@ -41,11 +42,23 @@ export default async function GovernanceEvidencePage() {
     <>
       <PageHeader
         titleId="governance-evidence-hero-title"
-        title="Governance evidence"
+        title={
+          <>
+            Governance evidence{" "}
+            <InfoNote label="About these measures">
+              <p>
+                Where a publisher gives one, a confidence or credible interval is the range of values its own model finds plausible.
+              </p>
+              <p>
+                The sources use some of the same raw evidence, so agreement between them is not independent confirmation.
+              </p>
+            </InfoNote>
+          </>
+        }
         description={
           <>
             {reachInWords(world, countries.length) ?? "Several publishers measure how countries are governed."}{" "}
-            Each publisher keeps its own scale and, where it gives one, a confidence or credible interval, which is the range of values its own model finds plausible. Civica does not average the figures or grade countries.
+            Each publisher keeps its own scale; Civica does not average the figures or grade countries.
           </>
         }
       >
@@ -67,16 +80,7 @@ export default async function GovernanceEvidencePage() {
           listed={listed}
         />
 
-        <PageSection
-          id="countries"
-          title="Countries"
-          lead={
-            <p>
-              The sources use some of the same raw evidence, so agreement between
-              them is not independent confirmation.
-            </p>
-          }
-        >
+        <PageSection id="countries" title="Countries">
           <CountryDirectory countries={countries} hrefPrefix="/governance-evidence" />
         </PageSection>
 

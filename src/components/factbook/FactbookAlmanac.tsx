@@ -28,6 +28,7 @@ import { SegmentedControl } from "@/components/editorial/SegmentedControl";
 import { Button } from "@/components/editorial/Button";
 import { EmptyState } from "@/components/editorial/Notice";
 import { Toggle } from "@/components/editorial/Toggle";
+import { InfoNote } from "@/components/sources/InfoNote";
 
 /** One country row as fed to the almanac. */
 export interface FactbookAlmanacCountry {
@@ -247,11 +248,16 @@ export function FactbookAlmanac({
             classedFor={regimeYears}
           />
         )}
-        <p className="factbook-almanac-source">
-          The marks show each country&rsquo;s regime class for {regimeYears} according to V-Dem (Varieties of Democracy), and the income groups are the World Bank&rsquo;s. Editions and terms are on
-          the <Link href="/atlas#atlas-sources">world map</Link> page. Each territory or disputed area explains its status on its own
-          page.
-        </p>
+        <div className="factbook-almanac-source source-line-bar">
+          <span>Regime classes: V-Dem ({regimeYears}). Income groups: World Bank.</span>
+          <InfoNote label="About these classifications">
+            <p>
+              The marks show each country&rsquo;s regime class for {regimeYears} according to V-Dem (Varieties of Democracy), and the income groups are the World Bank&rsquo;s. Editions and terms are on
+              the <Link href="/atlas#atlas-sources">world map</Link> page. Each territory or disputed area explains its status on its own
+              page.
+            </p>
+          </InfoNote>
+        </div>
       </div>
     </div>
   );

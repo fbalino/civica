@@ -11,6 +11,7 @@ import { EmptyState } from "@/components/editorial/Notice";
 import { PageSection } from "@/components/editorial/PageSection";
 import { PageHeader } from "@/components/PageHeader";
 import { SectionNav } from "@/components/SectionNav";
+import { InfoNote } from "@/components/sources/InfoNote";
 import { formatChartValue } from "@/lib/charts/format";
 import type { ConditionsDimension } from "@/lib/conditions/contract";
 import type {
@@ -219,8 +220,12 @@ function Release({ release, continents }: { release: ConditionsPublicRelease; co
             description={
               <p>
                 Each number is how many countries of a continent have no figure
-                in this release. Zero means that none is missing. Continents are
-                Civica&rsquo;s grouping.
+                in this release.
+              </p>
+            }
+            about={
+              <p>
+                Zero means that none is missing. Continents are Civica&rsquo;s grouping.
               </p>
             }
             source="Counted by Civica from the figures in this release."
@@ -232,14 +237,16 @@ function Release({ release, continents }: { release: ConditionsPublicRelease; co
 
         <PageSection id="countries" title="Countries">
           <FigureSection
-            title="Growth, prices, and work"
-            notes={
+            title={
               <>
-                <p>
-                  No composite published. Civica will not add these three into
-                  one figure for economic stability until that figure has been
-                  tested against many years.
-                </p>
+                Growth, prices, and work{" "}
+                <InfoNote label="Why there is no composite">
+                  <p>
+                    No composite published. Civica will not add these three into
+                    one figure for economic stability until that figure has been
+                    tested against many years.
+                  </p>
+                </InfoNote>
               </>
             }
           >
@@ -264,8 +271,14 @@ function Release({ release, continents }: { release: ConditionsPublicRelease; co
             />
           </FigureSection>
           <FigureSection
-            title="Human development and peace"
-            notes={<CivicaCalculationFormulas calculations={release.calculations} />}
+            title={
+              <>
+                Human development and peace{" "}
+                <InfoNote label="How Civica calculates these figures">
+                  <CivicaCalculationFormulas calculations={release.calculations} />
+                </InfoNote>
+              </>
+            }
           >
             <DataTable
               caption={`Human development and peace, ${scored.length} countries`}

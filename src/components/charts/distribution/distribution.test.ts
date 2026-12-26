@@ -514,6 +514,18 @@ test("a scale in powers of ten places equal ratios at equal distances and says s
   assert.doesNotMatch(drawing(withZero), /data-mark="x"/);
 });
 
+test("Beeswarm keeps scale and coverage caveats visible and tucks dot-height and median notes behind InfoNote", () => {
+  const html = render(h(Beeswarm, { ...text, measure: "People", powers: true, values: amounts, population: { count: 4, name: "states" } }));
+  const notesMatch = html.match(/<div class="chart-figure__notes">([\s\S]*?)<\/div>/);
+  assert.ok(notesMatch, "expected visible notes block");
+  assert.match(notesMatch[1], /3 of 4 states have a value, 1 has none\./);
+  assert.match(notesMatch[1], /Each step along the axis is ten times the one before\./);
+  assert.doesNotMatch(notesMatch[1], /Height only keeps the dots apart\./);
+  const infoMatch = html.match(/<div class="info-note__body">([\s\S]*?)<\/div>/);
+  assert.ok(infoMatch, "expected InfoNote body");
+  assert.match(infoMatch[1], /Height only keeps the dots apart\. Civica calculated the median\./);
+});
+
 test("a value beyond the axis stands open at its end, is named, and counts for the median", () => {
   const html = render(h(Beeswarm, { ...text, measure: "Prices", drawTo: 50, format: { unit: "%" }, values: [{ key: "a", name: "Arvenia", value: 1 }, { key: "b", name: "Brask", value: 3 }, { key: "t", name: "Tamm", value: 220 }], population: { count: 3, name: "states" } }));
   assert.match(html, /Open dot at the end of the axis, above 50%: Tamm 220%\./);

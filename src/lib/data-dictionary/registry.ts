@@ -1157,7 +1157,7 @@ export const TABLE_POLICIES: Readonly<Record<string, TablePolicy>> = {
     releaseScope: "research_beta",
     sourceOrDerivation:
       "Deterministic/heuristic cluster membership and corroboration metadata.",
-    cadence: "During daily clustering and corroboration.",
+    cadence: "When clustering and corroboration are run.",
     vintageSemantics:
       "Inherits raw item publication/ingestion time and event pipeline version.",
     rights: "Inherits the linked raw item's publisher terms.",

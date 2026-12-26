@@ -82,10 +82,13 @@ test("the table files a name without its article", () => {
   assert.match(tableOf(html), /The Bahamas .*Tuvalu/);
 });
 
-test("the source line names the publisher of every layer the table holds, and who counted", () => {
+test("the source line names the publisher of every layer the table holds, and who counted sits behind InfoNote", () => {
   const html = world(values);
   const source = text(html.slice(html.indexOf("<figcaption"), html.indexOf("</figcaption>")));
-  assert.match(source, /Regime, V-Dem\. Source: V-Dem\. Income, World Bank\. Source: World Bank\. Civica counted the sovereign states in each class\./);
+  assert.match(source, /Regime, V-Dem\. Source: V-Dem\. Income, World Bank\. Source: World Bank\./);
+  const info = html.match(/<div class="info-note__body">([\s\S]*?)<\/div>/);
+  assert.ok(info, "expected InfoNote body");
+  assert.match(text(info[1]), /Civica counted the sovereign states in each class\./);
 });
 
 test("names are in alphabetical order for a reader, not for a computer", () => {

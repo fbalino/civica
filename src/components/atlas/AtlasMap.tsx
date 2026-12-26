@@ -89,13 +89,17 @@ export function AtlasMap({ countries, layerData: { values, sources } }: { countr
         compareAt="/compare?c="
         layers={[first, ...others]}
         notes={
-          <>
-          <RegimeMeanings />
           <p>
-            The map shows sovereign states only. Territories and disputed areas are in the{" "}
-            <Link href="/country">country list</Link>, each with its status. {ATLAS_LAYER_MISSINGNESS.regime} {MISSING_CLASSES_NOTE} {ATLAS_LAYER_MISSINGNESS.income} Government, capital and
-            population come from each country&rsquo;s page, which names their sources.
+            The map shows sovereign states only; territories and disputed areas are in the{" "}
+            <Link href="/country">country list</Link>. {ATLAS_LAYER_MISSINGNESS.regime} {ATLAS_LAYER_MISSINGNESS.income}
           </p>
+        }
+        about={
+          <>
+            <RegimeMeanings />
+            <p>
+              {MISSING_CLASSES_NOTE} Government, capital and population come from each country&rsquo;s page, which names their sources.
+            </p>
           </>
         }
         source={<><a href="/downloads/civica-atlas-2026-07-11.json.gz">Download the atlas data (JSON, compressed)</a>.</>}

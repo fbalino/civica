@@ -6,7 +6,7 @@ import { ByLayer, LayerChoice } from "./LayerChoice";
 import type { MapLayer } from "./layers";
 import type { WorldView } from "./layout";
 import { MapExplorer, type ExplorerLayer } from "./MapExplorer";
-import { BOUNDARIES, MapNotes } from "./MapNotes";
+import { MapCaveats, MapDrawingNote } from "./MapNotes";
 import type { MapPlace } from "./MapStage";
 
 export interface MapCountry {
@@ -56,7 +56,7 @@ const labelOf = (layer: MapLayer, iso3: string) => classOf(layer, iso3)?.label ?
  * table of every layer. The table and the readings hold all layers, so the
  * source line names the publisher of each.
  */
-export function WorldMap({ countries, scopeLabel, layers, defaultLayer, defaultView, defaultSelected, layerParam, compareAt, notes, source, ...text }: WorldMapProps) {
+export function WorldMap({ countries, scopeLabel, layers, defaultLayer, defaultView, defaultSelected, layerParam, compareAt, notes, about, source, ...text }: WorldMapProps) {
   const sorted = [...countries].sort(byName);
   const explorerLayers = layers.map((layer): ExplorerLayer => {
     const count = (key: string | undefined) => sorted.filter(({ iso3, uncounted }) => !uncounted && classOf(layer, iso3)?.key === key).length;
@@ -91,10 +91,17 @@ export function WorldMap({ countries, scopeLabel, layers, defaultLayer, defaultV
           {layers.map(({ id, label, source: publisher }) => (
             <Fragment key={id}>{layers.length > 1 ? `${label}. ` : null}{publisher} </Fragment>
           ))}
-          {source} Civica counted the {scopeLabel.toLowerCase()} in each class. {BOUNDARIES}
+          {source}
         </>
       }
-      notes={<><MapNotes countries={countries} />{notes}</>}
+      notes={countries.some(({ uncounted }) => uncounted) || notes ? <><MapCaveats countries={countries} />{notes}</> : undefined}
+      about={
+        <>
+          {about}
+          <p>Civica counted the {scopeLabel.toLowerCase()} in each class.</p>
+          <MapDrawingNote />
+        </>
+      }
       table={{
         columns: [{ label: "Country" }, ...layers.map(({ label }) => ({ label }))],
         rows: sorted.map((country) => ({ id: country.iso3, cells: [countryCell(country), ...layers.map((layer) => labelOf(layer, country.iso3))] })),

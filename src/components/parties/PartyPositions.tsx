@@ -53,19 +53,27 @@ export function PartyPositions({ parties }: { parties: readonly BrowserParty[] }
       arrival="on-load"
       title={spread(drawn)}
       description={
-        <>
-          The horizontal axis shows economic policy, from left to right. The vertical axis shows anti-pluralism, which measures how little
-          a party accepts opponents, minorities and limits on its power. The year beside each name is when V-Party&rsquo;s experts rated it.
-        </>
+        <p>
+          Economic policy (left to right) against anti-pluralism, rated by V-Party&rsquo;s experts.
+        </p>
       }
       source={
         <>
           Source: <a href="https://www.v-dem.net/data/v-party-dataset/">V-Party, V-Dem Institute</a>, CC BY-SA.{" "}
-          {source ? <SourceDot source={source.id} retrievedAt={source.retrievedAt} /> : null} V-Party&rsquo;s data ends in 2019 and cannot be downloaded here
-          until Civica has verified the reuse terms: see the <a href="/licensing#rights-manifest">source-rights policy</a>.
+          {source ? <SourceDot source={source.id} retrievedAt={source.retrievedAt} /> : null}
         </>
       }
-      notes={<p>A party that sits in two chambers is one dot, with its share of the lower one.</p>}
+      notes={<p>V-Party&rsquo;s data ends in 2019.</p>}
+      about={
+        <>
+          <p>
+            Anti-pluralism measures how little a party accepts opponents, minorities and limits on its power. A party that sits in two chambers is one dot, with its share of the lower one.
+          </p>
+          <p>
+            V-Party&rsquo;s data cannot be downloaded here until Civica has verified the reuse terms: see the <a href="/licensing#rights-manifest">source-rights policy</a>.
+          </p>
+        </>
+      }
       parties={positions}
       x={X}
       y={Y}

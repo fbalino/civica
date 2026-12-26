@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import { SeatChart } from "@/components/charts/power";
 import { FigureSection } from "@/components/editorial/FigureSection";
+import { InfoNote } from "@/components/sources/InfoNote";
 import { ChamberSource, hasSeatRecord } from "@/components/factbook/ChamberSource";
 import type { ComparedPlace } from "@/lib/compare/compared";
 import { chamberFinding, chamberRemark, seatChambers } from "@/lib/compare/chambers";
@@ -47,11 +48,13 @@ export function CompareChambers({ countries }: CompareChambersProps) {
   return (
     <>
       <FigureSection
-        title="Lower or only chambers"
-        notes={
+        title={
           <>
-            <p>Each dot is one seat, drawn at the same size in every chamber. The largest party is placed on the left, so a party’s position says nothing about its politics.</p>
-            <p>Colors only tell apart the parties within a country, and the shares and majority lines are Civica’s calculation.</p>
+            Lower or only chambers{" "}
+            <InfoNote label="About these chamber diagrams">
+              <p>Each dot is one seat, drawn at the same size in every chamber. The largest party is placed on the left, so a party’s position says nothing about its politics.</p>
+              <p>Colors only tell apart the parties within a country, and the shares and majority lines are Civica’s calculation.</p>
+            </InfoNote>
           </>
         }
       >

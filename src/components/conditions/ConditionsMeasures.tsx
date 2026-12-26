@@ -48,13 +48,9 @@ export function ConditionsMeasures({
             id={measure.id.replaceAll("_", "-")}
             beside
             title={measureFinding(measure, figures, countries.length)}
-            description={
-              <>
-                <p>{measure.about}</p>
-                {figures.length > 0 ? <p>{yearsHeld(figures)}</p> : null}
-                {measure.id === "hdi" && figures.some(({ filed }) => filed) ? <p>{EARLIER_HDI_EDITION}</p> : null}
-              </>
-            }
+            description={<p>{measure.about}</p>}
+            notes={figures.length > 0 ? <p>{yearsHeld(figures)}</p> : undefined}
+            about={measure.id === "hdi" && figures.some(({ filed }) => filed) ? <p>{EARLIER_HDI_EDITION}</p> : undefined}
             source={
               publisher ? (
                 <>

@@ -12,7 +12,7 @@ export const AI_USE_DISCLOSURE = Object.freeze({
     {
       id: "code_and_planning",
       label: "Code, planning, and documentation assistance",
-      systems: ["OpenAI Codex", "Anthropic Claude/Claude Code", "Fable 5 design-decision agent"],
+      systems: ["OpenAI Codex", "Anthropic Claude/Claude Code", "Google Gemini", "Fable 5 design-decision agent"],
       role: "Draft code and prose, inspect repositories, run tests, prepare plans, research candidates, and suggest implementation or design decisions.",
       controls: "Changes remain in version control and must pass the applicable automated, build, data, claims, and browser gates. Fernando accepts or rejects the final work.",
       limitation: "Historical sessions do not all retain an exact model/version transcript. The project does not infer missing session metadata.",
@@ -20,7 +20,7 @@ export const AI_USE_DISCLOSURE = Object.freeze({
     {
       id: "agent_audits",
       label: "Agent audits and critique",
-      systems: ["Blind Audit multi-agent workflow", "Codex and Claude bounded audit workers", "Fable 5 for consequential design choices"],
+      systems: ["Blind Audit multi-agent workflow", "Codex, Claude and Gemini bounded audit workers", "Fable 5 for consequential design choices"],
       role: "Find defects, challenge assumptions, compare alternatives, and test instructions before external review.",
       controls: "Findings become versioned tasks, decisions, tests, or explicit rejections. Agreement among agents has no special evidentiary status.",
       limitation: "Agent critique is internal quality assurance. It is never described as peer review, independent review, or academic validation.",
@@ -66,7 +66,7 @@ export const AI_USE_DISCLOSURE = Object.freeze({
     {
       id: "editorial_prose",
       label: "Editorial and methodological prose",
-      systems: ["OpenAI Codex", "Anthropic Claude/Claude Code"],
+      systems: ["OpenAI Codex", "Anthropic Claude/Claude Code", "Google Gemini"],
       role: "Draft, rewrite, and audit portions of The Record and of product, methodology, policy, and operational prose.",
       controls: "Fernando is the named responsible author and approves publication; claims, terminology, numeric templates, source links, and version contracts receive their applicable checks.",
       limitation: "The historical corpus does not have complete sentence-level model attribution. Authorship records responsibility and does not claim every sentence was drafted without tools.",

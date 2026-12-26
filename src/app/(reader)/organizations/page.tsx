@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { OrganizationDirectory } from "@/components/atlas/OrganizationDirectory";
 import { organizationLines } from "@/components/atlas/organizations";
 import { PageHeader } from "@/components/PageHeader";
+import { InfoNote } from "@/components/sources/InfoNote";
 import { joinWords } from "@/lib/charts/words";
 import { withOg } from "@/lib/og";
 import "@/app/styles/routes/politics.css";
@@ -38,11 +39,13 @@ export default function OrganizationsPage() {
       />
       <div className="page">
         <OrganizationDirectory lines={lines} />
-        <div className="politics-notes prose-measure">
-          <p>
-            Member totals are each organization&rsquo;s own, or Civica&rsquo;s count where the list is complete. Each organization&rsquo;s page
-            names its source. Former members are shown only for {joinWords(former)}.
-          </p>
+        <div className="politics-notes source-line-bar">
+          <span>Each organization&rsquo;s page names its source.</span>
+          <InfoNote label="About these member lists">
+            <p>
+              Member totals are each organization&rsquo;s own, or Civica&rsquo;s count where the list is complete. Former members are shown only for {joinWords(former)}.
+            </p>
+          </InfoNote>
         </div>
       </div>
     </>

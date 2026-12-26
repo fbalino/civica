@@ -72,7 +72,7 @@ export function ElectoralSystemDiagram({ rule, ...frame }: ElectoralSystemDiagra
       title={`${stage.name}: party\u00a0${top} gets ${percent(VOTES[top], voters)} of the votes and ${seats[top]} of ${SEATS} seats`}
       description={stage.rule}
       source={`${formatChartValue(voters)} invented ballots, the same for every rule.`}
-      notes={stage.note ? <p>{stage.note}</p> : undefined}
+      about={stage.note ? <p>{stage.note}</p> : undefined}
       table={table}
       dimOthers
       marks={PARTIES.map((party) => ({

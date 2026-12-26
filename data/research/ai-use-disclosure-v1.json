@@ -10,6 +10,7 @@
       "systems": [
         "OpenAI Codex",
         "Anthropic Claude/Claude Code",
+        "Google Gemini",
         "Fable 5 design-decision agent"
       ],
       "role": "Draft code and prose, inspect repositories, run tests, prepare plans, research candidates, and suggest implementation or design decisions.",
@@ -21,7 +22,7 @@
       "label": "Agent audits and critique",
       "systems": [
         "Blind Audit multi-agent workflow",
-        "Codex and Claude bounded audit workers",
+        "Codex, Claude and Gemini bounded audit workers",
         "Fable 5 for consequential design choices"
       ],
       "role": "Find defects, challenge assumptions, compare alternatives, and test instructions before external review.",
@@ -77,7 +78,8 @@
       "label": "Editorial and methodological prose",
       "systems": [
         "OpenAI Codex",
-        "Anthropic Claude/Claude Code"
+        "Anthropic Claude/Claude Code",
+        "Google Gemini"
       ],
       "role": "Draft, rewrite, and audit portions of The Record and of product, methodology, policy, and operational prose.",
       "controls": "Fernando is the named responsible author and approves publication; claims, terminology, numeric templates, source links, and version contracts receive their applicable checks.",
@@ -101,5 +103,5 @@
     "Human approval alone converts model output into independently validated evidence."
   ],
   "updateRule": "Update this record when a material production model, provider, role, publication boundary, or retained-record policy changes. Runtime-specific disclosures remain versioned with their pipelines.",
-  "semanticSha256": "99491cdd0c6b6fe56558416c34aac2d031cb2e65ab125b16ffdb2777c5eb2fba"
+  "semanticSha256": "2958b9850725bd0f3a87061430861a0dec984fbb747ab40458151a2e53fba929"
 }

@@ -182,7 +182,7 @@ for (const [surface, source, tokens] of [
   [
     "compare surface",
     comparePage + compareConditions,
-    ["CompareConditions", "getConditionsForJurisdictions", "Reference years can differ", "component.nativeValue", "known.nativeUnit", "component.referenceYear", "component.valueStatusReason"],
+    ["CompareConditions", "getConditionsForJurisdictions", "Years can differ between countries and measures", "component.nativeValue", "known.nativeUnit", "component.referenceYear", "component.valueStatusReason"],
   ],
 ] as const) {
   for (const token of tokens) {

@@ -7,6 +7,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { Button } from "@/components/editorial/Button";
 import { Disclosure } from "@/components/editorial/Disclosure";
 import { FigureSection } from "@/components/editorial/FigureSection";
+import { InfoNote } from "@/components/sources/InfoNote";
 import { EvidenceCurve } from "@/components/governance-evidence/EvidenceCurve";
 import { GovernanceEvidenceTable } from "@/components/governance-evidence/GovernanceEvidenceTable";
 import { getCountrySourceDates } from "@/lib/db/queries-country-source-dates";
@@ -111,22 +112,24 @@ export default async function CountryGovernanceEvidencePage({ params }: Props) {
 
         <FigureSection
           headingLevel={2}
-          title="About these figures"
-          notes={
-            <p>
-              The sources use some of the same raw evidence, so agreement between
-              them is not independent confirmation.
-            </p>
+          title={
+            <>
+              About these figures{" "}
+              <InfoNote label="About this release">
+                <p>
+                  The sources use some of the same raw evidence, so agreement between
+                  them is not independent confirmation.
+                </p>
+                <p>
+                  Original publication cut:{" "}
+                  {series.originalPublicationCutAt ??
+                    "not retained. This release was assembled later from harmonized publisher series and is not an as-published 2024 snapshot"}
+                  .
+                </p>
+              </InfoNote>
+            </>
           }
         >
-          <Note>
-            <p>
-              Original publication cut:{" "}
-              {series.originalPublicationCutAt ??
-                "not retained. This release was assembled later from harmonized publisher series and is not an as-published 2024 snapshot"}
-              .
-            </p>
-          </Note>
           <Disclosure summary="All figures, units, editions and terms">
             <GovernanceEvidenceTable countryName={country.name} rows={rows} />
             <Note>
