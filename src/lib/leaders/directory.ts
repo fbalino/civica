@@ -1,6 +1,6 @@
 import { isBody, officeTitle, sharedTitle, startAsKnown } from "@/lib/country/leaders";
 import type { PostStart } from "@/lib/country/top-posts";
-import { TOP_POSTS } from "@/lib/country/post-order";
+import { postPlace, TOP_POSTS } from "@/lib/country/post-order";
 import { CIA_FACTBOOK_RETRIEVED_AT } from "@/lib/data/sources";
 
 const CIA_FACTBOOK_URL = "https://www.cia.gov/the-world-factbook/";
@@ -113,8 +113,7 @@ const byRecordAlone = ({ startDate }: LeaderDirectoryRow): PostStart => ({ since
  * Without the Factbook a first of January is only a year.
  */
 export function leaderDirectoryEntries(rows: readonly (LeaderDirectoryRow & { byCia?: true })[], startOf: (row: LeaderDirectoryRow) => PostStart = byRecordAlone, isDisputed: (row: LeaderDirectoryRow) => boolean = () => false): LeaderEntry[] {
-  const people = Map.groupBy(rows, ({ jurisdictionId, personId }) => `${jurisdictionId} ${personId}`);
-  return [...people.values()].map((terms) => {
+  const entry = (terms: (typeof rows)[number][]): LeaderEntry => {
     const row = terms.find(({ byCia }) => !byCia) ?? terms[0];
     const offices = terms
       .map((term) => ({ term, start: startOf(term) }))
@@ -143,7 +142,12 @@ export function leaderDirectoryEntries(rows: readonly (LeaderDirectoryRow & { by
       offices,
       since: offices.flatMap(({ startDate }) => startDate ?? []).sort()[0],
     };
-  });
+  };
+  // Countries stay as they came. Within one, the head of state is listed first, whatever order the records came in.
+  return [...Map.groupBy(rows, ({ jurisdictionId }) => jurisdictionId).values()].flatMap((country) =>
+    [...Map.groupBy(country, ({ personId }) => personId).values()]
+      .map(entry)
+      .sort((a, b) => postPlace(a.offices[0].type) - postPlace(b.offices[0].type) || a.personName.localeCompare(b.personName)));
 }
 
 /** One person once, however many countries they lead: Charles III is one leader of fifteen. A council on record is no person. */

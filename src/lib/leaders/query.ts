@@ -1,5 +1,6 @@
 import { and, eq, inArray } from "drizzle-orm";
 
+import { postPlace } from "@/lib/country/post-order";
 import { db } from "@/lib/db";
 import { readerNameColumn } from "@/lib/db/reader-name";
 import {
@@ -139,7 +140,7 @@ export async function getWorldLeadersDirectory(): Promise<
   return annotateLeaderDirectory(verified).sort(
     (a, b) =>
       a.jurisdictionName.localeCompare(b.jurisdictionName) ||
-      a.officeType.localeCompare(b.officeType) ||
+      postPlace(a.officeType) - postPlace(b.officeType) ||
       a.personName.localeCompare(b.personName),
   );
 }

@@ -98,6 +98,18 @@ test("one person in both offices is one entry, head of state first, from the ear
   ]);
 });
 
+test("in each country the head of state is listed first, whatever order the records come in", () => {
+  const borduria = { jurisdictionId: "j-2", jurisdictionName: "Borduria", jurisdictionSlug: "borduria" };
+  const entries = leaderDirectoryEntries(annotateLeaderDirectory([
+    input("zed", "head_of_government", borduria),
+    input("pm", "head_of_government"),
+    input("yan", "head_of_state", borduria),
+    input("second", "head_of_state"),
+    input("first", "head_of_state"),
+  ]));
+  assert.deepEqual(entries.map(({ personId }) => personId), ["yan", "zed", "first", "second", "pm"]);
+});
+
 test("one monarch of two countries is an entry for each", () => {
   const entries = leaderDirectoryEntries(annotateLeaderDirectory([input("rex", "head_of_state"), input("rex", "head_of_state", { termId: "t2", jurisdictionId: "j-2" })]));
   assert.equal(entries.length, 2);
