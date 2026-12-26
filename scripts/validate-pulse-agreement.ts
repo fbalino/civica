@@ -57,6 +57,7 @@ for (const severity of [
       subjectOk: true,
       verdict: "confirmed",
       confidence: "high",
+      rationale: "ok",
     })
   ) {
     fail(`single-engine classification is not forced to review for severity=${severity}`);
