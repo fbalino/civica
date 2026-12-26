@@ -2958,6 +2958,11 @@
      "type": "boolean",
      "default": "false",
      "note": "An outline, for an earlier value or an estimate."
+    },
+    {
+     "name": "paint",
+     "type": "RampPaint",
+     "note": "Compact ramp paint from `rampPaint()` — avoids repeating `color-mix()` strings in HTML."
     }
    ]
   },
@@ -3000,6 +3005,11 @@
      "type": "boolean",
      "default": "false",
      "note": "The one country or point the figure is about. Stays bright when others quiet down."
+    },
+    {
+     "name": "paint",
+     "type": "RampPaint",
+     "note": "Compact ramp paint from `rampPaint()` — avoids repeating `color-mix()` strings in HTML."
     },
     {
      "name": "mark",

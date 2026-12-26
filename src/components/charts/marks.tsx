@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 
-import { CHART_NEUTRAL, needsEdge } from "@/lib/charts/palette";
+import { CHART_NEUTRAL, needsEdge, type RampPaint } from "@/lib/charts/palette";
 import { round2 } from "@/lib/charts/measure";
 
 /*
@@ -71,19 +71,26 @@ export interface PlotDotProps extends MarkProps {
   hollow?: boolean;
   /** The one country or point the figure is about. Stays bright when others quiet down. */
   selected?: boolean;
+  /** Compact ramp paint from `rampPaint()` — avoids repeating `color-mix()` strings in HTML. */
+  paint?: RampPaint;
 }
 
 /** A value. Carries a ring of page color so that crossing marks stay apart. */
-export function PlotDot({ x, y = 50, yNarrow, r = 5, rNarrow, color = CHART_NEUTRAL, mark, at, hollow = false, selected = false }: PlotDotProps) {
+export function PlotDot({ x, y = 50, yNarrow, r = 5, rNarrow, color = CHART_NEUTRAL, paint, mark, at, hollow = false, selected = false }: PlotDotProps) {
+  const resolvedColor = paint && "color" in paint ? paint.color : color;
   const style = {
-    "--chart-mark": color,
+    ...(paint && "segment" in paint
+      ? paint.weight === undefined
+        ? null
+        : { "--p": `${paint.weight}%` }
+      : { "--chart-mark": resolvedColor }),
     ...order(at),
     ...(yNarrow === undefined ? null : { "--chart-cy-narrow": pct(yNarrow) }),
     ...(rNarrow === undefined ? null : { "--chart-r-narrow": `${rNarrow}px` }),
   } as CSSProperties;
   // Only what applies: a page of two hundred dots carries every empty attribute two hundred times.
   const flags = {
-    ...edge(color),
+    ...(paint && "segment" in paint ? { "data-s": paint.segment } : edge(resolvedColor)),
     ...(yNarrow === undefined ? null : { "data-shifts": "" }),
     ...(rNarrow === undefined ? null : { "data-shrinks": "" }),
     ...(selected ? { "data-selected": "" } : null),

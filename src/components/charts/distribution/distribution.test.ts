@@ -593,9 +593,9 @@ test("a swarm colors dots along the sequential or diverging ramp by default, and
   assert.match(seqHtml, /linear-gradient\(in oklab to right/);
 
   const divHtml = render(h(Beeswarm, { ...text, measure: "Change, %", format: { digits: 1, unit: "%" }, ramp: "diverging", center: 0, values: grouped, population: { count: 3, name: "states" } }));
-  assert.match(divHtml, /var\(--below-/);
+  assert.match(divHtml, /data-s="b[12]"|var\(--below-/);
   assert.match(divHtml, /var\(--reference\)/);
-  assert.match(divHtml, /var\(--above-/);
+  assert.match(divHtml, /data-s="a[12]"|var\(--above-/);
   assert.match(divHtml, /12\.0%/);
 
   const groupHtml = render(h(Beeswarm, { ...text, measure: "Score", values: grouped, colorBy: "group", onColorByChange: () => {}, population: { count: 3, name: "states" } }));
@@ -625,7 +625,7 @@ test("strip distributions color other countries along the ramp while keeping the
       ],
     }),
   );
-  assert.match(html, /var\(--seq-1\)/);
-  assert.match(html, /var\(--seq-5\)/);
+  assert.match(html, /data-s="1"|var\(--seq-1\)/);
+  assert.match(html, /data-s="4"|var\(--seq-5\)/);
   assert.match(html, /data-selected=""/);
 });

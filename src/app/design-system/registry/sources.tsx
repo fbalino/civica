@@ -12,7 +12,7 @@ import { SAMPLES } from "./sample-sources";
 import { OpenCard } from "./sources-demos";
 import type { RegistryGroup } from "./types";
 
-const { differ, family, forecast, same, years, words, review, unused, aside } = SAMPLES;
+const { differ, family, forecast, same, years, words, aside } = SAMPLES;
 
 /** Cited in the order the examples read, then listed: the same calls a page makes. */
 const notes = createSourceNotes({
@@ -96,14 +96,14 @@ export const sources: RegistryGroup = {
             </Table>
           ),
         },
-        { state: "Several that differ", show: <OpenCard label="Population" value="4,184,688" when="2025" state={{ status: "ready", panel: differ.panel }} /> },
-        { state: "Several from one producer", show: <OpenCard label="Life expectancy at birth" value="78.3" unit="years" when="2024" state={{ status: "ready", panel: family.panel }} /> },
-        { state: "One measurement and a forecast", show: <OpenCard label="GDP (PPP)" value="$108.5 billion" when="2024" state={{ status: "ready", panel: forecast.panel }} /> },
-        { state: "A record that is not used", show: <OpenCard label="Military spending, share of GDP" value="No value" when={null} state={{ status: "ready", panel: unused.panel }} /> },
+        { state: "Several that differ", show: <OpenCard label="Population" value="4,184,688" when="2025" sample="differ" /> },
+        { state: "Several from one producer", show: <OpenCard label="Life expectancy at birth" value="78.3" unit="years" when="2024" sample="family" /> },
+        { state: "One measurement and a forecast", show: <OpenCard label="GDP (PPP)" value="$108.5 billion" when="2024" sample="forecast" /> },
+        { state: "A record that is not used", show: <OpenCard label="Military spending, share of GDP" value="No value" when={null} sample="unused" /> },
         { state: "Loading: the figure is already there", show: <OpenCard label="Population" value="4,184,688" when="2025" state={{ status: "loading" }} /> },
         { state: "The sources do not load", show: <OpenCard label="Population" value="4,184,688" when="2025" state={{ status: "error" }} /> },
-        { state: "Under review", show: <OpenCard label="Inflation" value="4.7%" when="2025" state={{ status: "ready", panel: review.panel }} /> },
-        { state: "The record is newer than the page", show: <OpenCard label="Capital" value="Old Sampleton" when={null} outdated state={{ status: "ready", panel: words.panel }} /> },
+        { state: "Under review", show: <OpenCard label="Inflation" value="4.7%" when="2025" sample="review" /> },
+        { state: "The record is newer than the page", show: <OpenCard label="Capital" value="Old Sampleton" when={null} outdated sample="words" /> },
       ],
     },
     {

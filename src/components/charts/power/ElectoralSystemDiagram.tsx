@@ -176,17 +176,17 @@ function ShareBar({ tally, words, at = 0, divided = false }: { tally: Tally; wor
       {PARTIES.filter((party) => tally[party] > 0).map((party) => (
         <div key={party} className="ballots-bar__part" data-mark={party} data-edge={edged(party)} style={{ ...paint(party), flexGrow: tally[party] }}>
           {divided ? Array.from({ length: tally[party] }, (_, i) => <i key={i} data-enter="grow" />) : <i data-enter="grow" />}
-          <Ink party={party}>{words(party)}</Ink>
+          <Ink>{words(party)}</Ink>
         </div>
       ))}
     </div>
   );
 }
 
-/** Text on a party's fill, in the ink the kit picks for that color. */
-function Ink({ party, children }: { party: Party; children: ReactNode }) {
+/** Text on a party's fill, in the ink the kit picks for the parent's `--chart-mark`. */
+function Ink({ children }: { children: ReactNode }) {
   return (
-    <span className="chart-label ballots-ink" data-on-fill="" style={{ "--chart-fill": color(party) } as CSSProperties}>
+    <span className="chart-label ballots-ink" data-on-fill="">
       {children}
     </span>
   );
@@ -256,7 +256,7 @@ function mixedStage(compensate: boolean): Stage {
         <div className="ballots-list">
           <div className="ballots-list__seats">
             {PARTIES.flatMap((party) => Array.from({ length: list[party] }, (_, i) => (
-              <i key={`${party}${i}`} data-mark={party} data-edge={edged(party)} style={paint(party)}><Ink party={party}>{party}</Ink></i>
+              <i key={`${party}${i}`} data-mark={party} data-edge={edged(party)} style={paint(party)}><Ink>{party}</Ink></i>
             )))}
           </div>
           <span>{compensate ? "List seats, making up the difference" : "List seats, counted apart"}</span>
@@ -290,7 +290,7 @@ function listStage(): Stage {
             {divisors.map((divisor, i) => {
               const value = formatChartValue(VOTES[party] / divisor, { digits: 0 });
               return won(party, i + 1)
-                ? <i key={divisor} data-mark={party} data-edge={edged(party)} style={paint(party)}><Ink party={party}>{value}</Ink></i>
+                ? <i key={divisor} data-mark={party} data-edge={edged(party)} style={paint(party)}><Ink>{value}</Ink></i>
                 : <i key={divisor} data-lost="">{value}</i>;
             })}
           </div>

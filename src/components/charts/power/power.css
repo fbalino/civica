@@ -749,6 +749,7 @@
   }
 
   .chart-label.ballots-ink {
+    --chart-fill: var(--chart-mark);
     top: 50%;
     left: var(--s-2);
     font-weight: var(--weight-head);

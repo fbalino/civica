@@ -21,13 +21,16 @@ import type {
 } from "@/lib/conditions/public-release";
 import {
   CONDITIONS_MEASURES,
+  EARLIER_HDI_EDITION,
   editionInWords,
   heldFigures,
+  measureFinding,
   releaseCountries,
   releaseGaps,
   seriesCode,
   sharedYear,
   yearInWords,
+  yearsHeld,
   type ReleaseCountry,
 } from "@/lib/conditions/reader";
 import { conditionsFigure } from "@/lib/conditions/unit-labels";
@@ -204,13 +207,36 @@ function Release({ release, continents }: { release: ConditionsPublicRelease; co
   const countries = releaseCountries(release);
   const scored = countries.filter(({ calculations }) => calculations.human_development || calculations.peace_security);
   const economies = countries.filter(({ calculations }) => calculations.economic_stability);
+  const measures = CONDITIONS_MEASURES.map((measure) => {
+    const figures = heldFigures(countries, measure.id);
+    const publisher = publisherOf(countries, measure.id);
+    return {
+      id: measure.id,
+      title: measureFinding(measure, figures, countries.length),
+      about: measure.about,
+      yearsNote: figures.length > 0 ? yearsHeld(figures) : undefined,
+      hdiEditionNote: measure.id === "hdi" && figures.some(({ filed }) => filed) ? EARLIER_HDI_EDITION : undefined,
+      sourceName: publisher ? (publisher.sourceName ?? publisher.sourceId) : undefined,
+      sourceUrl: publisher?.licenseUrl,
+      axis: measure.axis,
+      format: measure.format,
+      scale: measure.scale,
+      drawTo: measure.drawTo,
+      ramp: measure.ramp,
+      center: measure.center,
+      values: figures.map(({ key, name, value }) => {
+        const group = continents[key];
+        return group ? { key, name, value, group } : { key, name, value };
+      }),
+    };
+  });
 
   return (
     <>
       <SectionNav items={SECTIONS} />
       <div className="page conditions-page">
         <PageSection id="measures" title="Measures">
-          <ConditionsMeasures countries={countries} continents={continents} />
+          <ConditionsMeasures measures={measures} populationCount={countries.length} />
         </PageSection>
 
         <PageSection id="coverage" title="What is missing">
