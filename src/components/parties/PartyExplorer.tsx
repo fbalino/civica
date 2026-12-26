@@ -205,8 +205,8 @@ export function PartyExplorer({ model }: { model: PartyBrowserModel }) {
       <div className="politics-notes">
         <Note>
           <p>
-            Civica knows which parties govern in {formatPublicNumber(facets.chambersWithGovernment)} of {formatPublicNumber(facets.chambers)} chambers.
-            Elsewhere, &ldquo;Unknown&rdquo; does not mean that a party is in opposition.
+            Civica knows which parties govern in {formatPublicNumber(facets.chambersWithGovernment)} of {formatPublicNumber(facets.chambers)} chambers, so
+            &ldquo;Unknown&rdquo; in the others does not mean that a party is in opposition.
           </p>
         </Note>
         <WithheldChambers chambers={withheldChambers} />
@@ -223,7 +223,7 @@ function WithheldChambers({ chambers }: { chambers: PartyBrowserModel["withheldC
       look="line"
       summary={
         <>
-          {formatPublicNumber(chambers.length)} {chambers.length === 1 ? "chamber is" : "chambers are"} left out: no publisher signs their seats by party, or the figures cannot be the
+          {formatPublicNumber(chambers.length)} {chambers.length === 1 ? "chamber is" : "chambers are"} left out, because no publisher can be named for their seats by party or because the figures cannot describe the
           current members
         </>
       }

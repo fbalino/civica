@@ -118,7 +118,7 @@ function CountryVotes({ country, coverage, elections, onClear }: { country: Coun
   const votes = mine(past);
   const next = [
     ...mine(datePassed),
-    ...mine(termOver).map((row) => ({ ...row, remark: "estimated from the length of the term, which has ended; Civica has no newer election" })),
+    ...mine(termOver).map((row) => ({ ...row, remark: "estimated from the length of the term, which has ended; there is no newer election in Civica’s data" })),
     ...mine(upcoming),
   ];
   const [open] = mine(unsettled);

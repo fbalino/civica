@@ -45,7 +45,7 @@ export default async function GovernanceEvidencePage() {
         description={
           <>
             {reachInWords(world, countries.length) ?? "Several publishers measure how countries are governed."}{" "}
-            Each keeps its own scale and interval. Civica does not average them or grade countries.
+            Each publisher keeps its own scale and, where it gives one, an interval around each figure, the range within which it places the true value. Civica does not average the figures or grade countries.
           </>
         }
       >

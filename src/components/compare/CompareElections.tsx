@@ -95,7 +95,7 @@ const NO_RESULT: Readonly<Record<ContestKind, string>> = { presidency: "no resul
 const absenceOf = (kind: ContestKind, { hasUpper, open, howOf }: { hasUpper: boolean; open: Partial<Record<ContestKind, QualifiedElection>>; howOf: HowOf }) => {
   if (kind === "upper" && !hasUpper) return "No data on an upper chamber.";
   const vote = open[kind];
-  return vote ? withoutResult(vote, howOf(vote), NO_RESULT[kind]) : "Civica has no election of this kind.";
+  return vote ? withoutResult(vote, howOf(vote), NO_RESULT[kind]) : "No election of this kind in Civica’s data.";
 };
 /** How the body of a stored vote was filled where voters did not do it themselves: "indirect", or its members were appointed. */
 type HowOf = (vote: QualifiedElection) => string | null;
@@ -163,7 +163,7 @@ export function CompareElections({ countries }: CompareElectionsProps) {
                     return held ? (
                       <>
                         <Contest row={held} place={country.place} />
-                        {later ? <span className="compare-aside">{isRenewal({ how: country.howOf(later) }) ? `${renewedOn(later, country.howOf(later))}, and nobody voted.` : `There was a later election on ${dateOf(later)}; Civica has ${NO_RESULT[kind]} for it.`}</span> : null}
+                        {later ? <span className="compare-aside">{isRenewal({ how: country.howOf(later) }) ? `${renewedOn(later, country.howOf(later))}, and nobody voted.` : `There was a later election on ${dateOf(later)}, for which Civica has ${NO_RESULT[kind]}.`}</span> : null}
                       </>
                     ) : (
                       <span className="compare-absent">
@@ -179,7 +179,7 @@ export function CompareElections({ countries }: CompareElectionsProps) {
             ? [
                 row("contest-none", "Latest election", ({ open, howOf }) => {
                   const last = open.presidency ?? open.other;
-                  return <span className="compare-absent">{last ? withoutResult(last, howOf(last), "no result") : "Civica has no past election."}</span>;
+                  return <span className="compare-absent">{last ? withoutResult(last, howOf(last), "no result") : "No past election in Civica’s data."}</span>;
                 }),
               ]
             : []),

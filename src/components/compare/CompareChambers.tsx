@@ -50,8 +50,8 @@ export function CompareChambers({ countries }: CompareChambersProps) {
         title="Lower or only chambers"
         notes={
           <>
-            <p>One dot is one seat, the same size in every chamber. The largest party is on the left; position says nothing about its politics.</p>
-            <p>Colors only tell parties apart within a country. Civica calculates shares and majority lines.</p>
+            <p>Each dot is one seat, drawn at the same size in every chamber. The largest party is placed on the left, so a party’s position says nothing about its politics.</p>
+            <p>Colors only tell apart the parties within a country, and the shares and majority lines are Civica’s calculation.</p>
           </>
         }
       >

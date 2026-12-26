@@ -51,7 +51,7 @@ export function CompareIndicatorHistory({
         description={
           <>
             <p>
-              Each panel shows one publisher&rsquo;s full scale. A line breaks
+              Each panel shows one publisher&rsquo;s full scale, and a line breaks
               where a year has no value.
             </p>
             <div className="compare-tool">

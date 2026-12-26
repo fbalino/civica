@@ -52,14 +52,14 @@ export function VoteCalendar({ model, today }: { model: ElectionsPageModel; toda
       title={
         next
           ? `The next election with a date is in ${countries[next.country].name}, ${next.date.length === 10 ? "on" : "in"} ${next.when}: ${insideSentence(next.votes)}`
-          : "Civica has no date for any upcoming election"
+          : "No upcoming election has a date yet"
       }
       description={
         <>
           Sources give a day or a month for {plural(ahead.length, "upcoming election")}
-          {later > 0 ? `; ${later} more than two years away ${later === 1 ? "is" : "are"} only in the table` : ""}. These are not official
-          timetables, so check with the electoral authority before you rely on a date. “Indirect” means that a parliament or an electoral
-          college votes, not the public.
+          {later > 0 ? `; ${later} more than two years away ${later === 1 ? "is" : "are"} only in the table` : ""}. An indirect election is one
+          in which a parliament or an electoral college votes in place of the public. These dates are not official timetables, so check
+          with the electoral authority before relying on one.
         </>
       }
       source={

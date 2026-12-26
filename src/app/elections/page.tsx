@@ -73,7 +73,7 @@ function SystemsTeaser() {
   return (
     <section className="politics-aside">
       <h2>Electoral systems</h2>
-      <p>The counting rule changes how many seats the same votes win.</p>
+      <p>The electoral system, the rule that turns votes into seats, decides how much of a legislature a given share of the vote wins.</p>
       <Button href="/elections/systems" variant="secondary" arrow>
         Compare electoral systems
       </Button>

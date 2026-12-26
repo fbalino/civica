@@ -110,7 +110,7 @@ const COMPARED: readonly { rule: ElectoralRule; gist: string }[] = [
   { rule: "two-round", gist: "Ten districts, a run-off if nobody has half" },
   { rule: "ranked", gist: "Ten districts, votes move to a second choice" },
   { rule: "mixed-parallel", gist: "Districts and lists, counted separately" },
-  { rule: "mixed-compensatory", gist: "List seats even out the district results" },
+  { rule: "mixed-compensatory", gist: "List seats compensate for the district results" },
   { rule: "list", gist: "One district, seats by share" },
 ];
 
@@ -132,7 +132,7 @@ export function ElectoralSystemComparison({ hrefFor, ...frame }: ElectoralSystem
     <ChartFigure
       {...frame}
       title={`The same ballots give party\u00a0${top} anything from ${Math.min(...won)} to ${Math.max(...won)} of ${SEATS} seats`}
-      description={`${formatChartValue(voters)} voters and three parties, with the same votes on every line. Only the counting rule changes.`}
+      description={`${formatChartValue(voters)} voters choose among three parties. Every line counts the same votes under a different rule, so the differences in seats come from the rule alone.`}
       source="These voters are invented. Civica worked out the seats."
       table={{
         columns: [{ label: "Rule" }, ...PARTIES.map((party) => ({ label: named(party), numeric: true }))],

@@ -14,7 +14,7 @@ export function AboutElections({ coverage }: { coverage: ElectionCoverage }) {
         <div className="prose-measure">
           {/* PUBLIC_CLAIM: elections.qualified-corpus */}
           <p>
-            Civica checked {coverage.baselineRows} rows of source data one by one on {formatPublicDate(coverage.asOf, "long")}. They give{" "}
+            Civica checked {coverage.baselineRows} rows of source data one by one on {formatPublicDate(coverage.asOf, "long")}, and they yield{" "}
             {coverage.qualifiedEvents} elections: legislative ones for {coverage.legislativeJurisdictions} countries and areas, and presidential ones for{" "}
             {coverage.presidentialJurisdictions}. For most legislatures only the latest election is here.
           </p>

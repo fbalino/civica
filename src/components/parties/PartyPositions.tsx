@@ -54,14 +54,14 @@ export function PartyPositions({ parties }: { parties: readonly BrowserParty[] }
       title={spread(drawn)}
       description={
         <>
-          Across is economic policy, from left to right. Up is anti-pluralism: how little a party accepts opponents, minorities, and limits
-          on its power. The year beside each name is when V-Party&rsquo;s experts rated it.
+          The horizontal axis shows economic policy, from left to right. The vertical axis shows anti-pluralism, which measures how little
+          a party accepts opponents, minorities and limits on its power. The year beside each name is when V-Party&rsquo;s experts rated it.
         </>
       }
       source={
         <>
           Source: <a href="https://www.v-dem.net/data/v-party-dataset/">V-Party, V-Dem Institute</a>, CC BY-SA.{" "}
-          {source ? <SourceDot source={source.id} retrievedAt={source.retrievedAt} /> : null} V-Party&rsquo;s data ends in 2019. Downloads wait
+          {source ? <SourceDot source={source.id} retrievedAt={source.retrievedAt} /> : null} V-Party&rsquo;s data ends in 2019 and cannot be downloaded here
           until Civica has verified the reuse terms: see the <a href="/licensing#rights-manifest">source-rights policy</a>.
         </>
       }

@@ -39,7 +39,7 @@ export default async function AtlasMapPage() {
     <div className="atlas-page">
       <PageHeader
         title="World map"
-        description="Every sovereign state by V-Dem regime class or World Bank income group."
+        description="Every sovereign state by political regime or by income group. The regime classes, from closed autocracy to liberal democracy, are those of V-Dem (Varieties of Democracy), and the income groups are the World Bank’s."
       />
       <div className="page">
         {countries.length === 0 ? (

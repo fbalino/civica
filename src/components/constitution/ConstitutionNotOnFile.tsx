@@ -18,7 +18,7 @@ export function ConstitutionNotOnFile({ countryName, indexedCount }: { countryNa
             </Button>
           }
         >
-          <p>Civica shows the {indexedCount} texts the Constitute Project supplies, and this one is not among them. The country may still have a constitution.</p>
+          <p>Civica shows the {indexedCount} texts supplied by the Constitute Project, and this one is not among them, although the country may well have a constitution.</p>
         </EmptyState>
         <ConstitutionFooter />
       </EditorialPage>

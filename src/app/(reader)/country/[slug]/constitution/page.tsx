@@ -117,7 +117,7 @@ export default async function CountryConstitutionTab({
           <p>
             {unavailable
               ? "This does not mean that there is no text. Please try again in a moment."
-              : "Civica shows the texts the Constitute Project supplies, and this one is not among them. The country may still have a constitution."}
+              : "Civica shows the texts supplied by the Constitute Project, and this one is not among them, although the country may well have a constitution."}
           </p>
         </EmptyState>
       </section>

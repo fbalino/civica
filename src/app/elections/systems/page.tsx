@@ -75,8 +75,8 @@ export default async function ElectoralSystemsPage() {
         breadcrumbs={[{ label: "Elections", href: "/elections" }, { label: "Electoral systems" }]}
         description={
           <>
-            An electoral system is the rule that turns votes into seats. The legislatures IPU Parline describes use six families of
-            rules.
+            An electoral system is the rule that turns votes into seats, and the systems of the legislatures described in IPU
+            Parline, the Inter-Parliamentary Union’s database, fall into six families.
           </>
         }
       />

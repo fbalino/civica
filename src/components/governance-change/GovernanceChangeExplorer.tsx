@@ -206,8 +206,8 @@ function WindowResult({
                 publisher&rsquo;s scale.
               </p>
               <p>
-                The thin line shows how the change differs if either year
-                moves by one. It is not a confidence interval.
+                The thin line shows the range of changes obtained by moving either year by one, which indicates how sensitive the
+                result is to the choice of years. It is not a confidence interval.
               </p>
             </>
           }

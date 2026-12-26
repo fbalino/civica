@@ -21,7 +21,7 @@ test("Compare isolates election availability and discloses date-only semantics",
     /calendar days, with no time or time zone/,
   );
   assert.match(component, /Election data is temporarily unavailable/);
-  assert.match(component, /Civica has no/);
+  assert.match(component, /in Civica’s data/);
   assert.doesNotMatch(component, /e\.election\.electoralSystem/);
 });
 

@@ -52,7 +52,7 @@ test("a topic leads to its place and to the comparison with other countries", ()
 });
 
 test("the index of topics never claims to be complete", () => {
-  assert.match(render(), /It misses some that sit inside numbered clauses/);
+  assert.match(render(), /misses some that sit inside numbered clauses/);
 });
 
 test("the document's facts are the publisher's, and Civica's counts say so", () => {

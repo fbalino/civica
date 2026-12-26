@@ -32,18 +32,18 @@ export function CompareEvidence({ countries, evidence, children }: {
           <>
             {gaps.map((sentence) => <p key={sentence}>{sentence}</p>)}
             <p>
-              Each publisher uses its own scale. Where two intervals overlap,
-              the order of the countries is uncertain.
+              Each publisher uses its own scale, and where the intervals around two countries’
+              figures overlap, their order is uncertain.
             </p>
             <p>
-              Civica counted the intervals. It does not average or rank the
+              Civica counted the intervals, but it does not average or rank the
               measures.
             </p>
           </>
         }
         intervalName="Publisher’s interval"
         notes={measures.filter(({ caution }) => caution).map(({ id, name, caution }) => <p key={id}>{name}: {caution}{id === "freedom_house:pr_cl_total" ? " The scale runs from 14 to 2, so further right is freer. The score under Over time is a different one, from 0 to 100, where higher is freer." : null}</p>)}
-        source="The publisher of each measure stands under its name."
+        source="Each publisher is named under its measure."
         measures={measures.map(({ id, name, publisher, year, scale, estimates, retrievedAt, reversed, calculation }) => ({
           id,
           label: name,

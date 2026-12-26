@@ -66,7 +66,7 @@ test("a share says that Civica worked it out, and no position gets a word of Civ
   assert.match(text, /Newcomers Aland , House 10 no source 10\.0% Not placed/);
   assert.match(text, /Newcomers .*?Not placed \. .*?Not placed .*?Unknown Unknown/);
   assert.doesNotMatch(text, /far-left|centre|far-right/i);
-  assert.match(text, /“Unknown” does not mean that a party is in opposition/);
+  assert.match(text, /“Unknown” in the others does not mean that a party is in opposition/);
 });
 
 test("the chart and the table agree on every party", () => {

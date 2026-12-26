@@ -57,9 +57,9 @@ export default async function PartiesPage() {
             {facets?.chambers
               ? `${facets.chambers} chambers of ${model?.countries.length} countries`
               : "the world's legislatures"}
-            . <span className="nowrap">V-Party&rsquo;s</span> experts rated{" "}
-            {facets?.placedParties ? `${formatPublicNumber(facets.placedParties)} of the parties` : "some of the parties"} on two scales between
-            2010 and 2019, and some may have moved since.
+            . <span className="nowrap">V-Party</span>, the V-Dem Institute&rsquo;s expert survey of political parties, rated{" "}
+            {facets?.placedParties ? `${formatPublicNumber(facets.placedParties)} of them` : "some of them"} between 2010 and 2019 on economic
+            policy and on anti-pluralism, and some may have moved since.
           </>
         }
       />
@@ -76,7 +76,7 @@ export default async function PartiesPage() {
             <section id="seats" className="politics-section">
               <SectionHeader
                 title="Parties by seats"
-                dek="Seats come from IPU Parline or Wikidata, as each row says. Where Civica has no result for a newer election, the chamber name says which election the seats date from."
+                dek="Seats come from IPU Parline, the Inter-Parliamentary Union’s database of parliaments, or from Wikidata, as each row says. Where Civica has no result for a newer election, the chamber name says which election the seats date from."
               />
               <PartyExplorer model={model} />
             </section>

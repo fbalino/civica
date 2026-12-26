@@ -31,8 +31,8 @@ export async function GovernanceChangePage({
         title="Governance change"
         description={
           <>
-            Choose a publisher&rsquo;s measure and two years to see whose
-            figure rose or fell. Civica subtracts one published figure from the other.
+            Choose a publisher&rsquo;s measure and two years to see how each
+            country&rsquo;s score changed. Civica subtracts one published figure from the other, on the publisher&rsquo;s own scale.
           </>
         }
       />

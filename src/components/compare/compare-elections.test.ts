@@ -60,7 +60,7 @@ test("a country without a vote of some kind is not said to have held one", () =>
   const president = { ...election("x", "", "Presidential election", []), election: { id: "x", electionDate: "2024-10-07", electionType: "presidential", electionName: "Presidential election", bodyId: null, turnoutPercent: null } } as unknown as QualifiedElection;
   const compared = (slug: string, rows: QualifiedElection[]) => ({ place: place(slug, slug), chambers: [{ id: "house", chamberType: "lower" }], electionAvailability: { status: "available" as const, rows, outlook: NO_ELECTIONS } });
   const markup = renderToStaticMarkup(createElement(CompareElections, { countries: [compared("arvenia", [election("h", "house", "House election", []), president]), compared("brask", [])] }));
-  assert.match(markup, /Civica has no election of this kind\./);
+  assert.match(markup, /No election of this kind in Civica’s data\./);
   // No winner of a presidency is on record anywhere: a row of absences says nothing.
   assert.doesNotMatch(markup, /contest-presidency/);
 });

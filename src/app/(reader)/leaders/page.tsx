@@ -128,7 +128,7 @@ export default async function WorldLeadersDirectoryPage() {
                   lead
                   arrival="on-load"
                   title={`${half.count} of the ${starts.length} leaders with a known start took office in ${half.year} or later`}
-                  description={`Each dot is one leader, placed at the year they took office. The longest-serving are named. Someone with two offices or several countries has one dot, from the earliest date.${disputed > 0 ? ` ${disputed} more are listed below but not drawn, because the CIA names someone else in their post.` : ""}`}
+                  description={`Each dot is one leader, placed at the year they took office, and the longest-serving are named. A person with two offices or several countries has a single dot, at the earliest date.${disputed > 0 ? ` ${disputed} more are listed below but not drawn, because the CIA names someone else in their post.` : ""}`}
                   source={
                     <>
                       Source: <a href="https://www.wikidata.org/">Wikidata</a>, CC0. <SourceDot source="wikidata" retrievedAt={readOn} />
@@ -144,7 +144,7 @@ export default async function WorldLeadersDirectoryPage() {
             <section className="politics-section">
               <SectionHeader
                 title="All leaders"
-                dek={`From Wikidata, read on ${formatPublicDate(readOn, "long")}. Someone who has since left office, or whose Wikidata entry is out of date, can still appear.${contradicted > 0 ? ` In ${contradicted} countries the CIA, in its World Factbook or a later list of world leaders, names someone else; the row says who.` : ""}${datedByFactbook ? " Where Wikidata gives only a year or no date, the row uses the CIA World Factbook’s date and says so." : ""}`}
+                dek={`These entries come from Wikidata, an openly edited database, as read on ${formatPublicDate(readOn, "long")}, so someone who has since left office, or whose entry is out of date, can still appear.${contradicted > 0 ? ` In ${contradicted} countries the CIA, in its World Factbook or a later list of world leaders, names someone else, and the row says who.` : ""}${datedByFactbook ? " Where Wikidata gives only a year or no date, the row uses the CIA World Factbook’s date and says so." : ""}`}
               />
               <WorldLeadersDirectoryClient entries={stripUndefined(entries.map((entry) => ({ ...entry, iso2: iso2Of.get(entry.jurisdictionSlug) ?? undefined })))} />
               <div className="politics-notes prose-measure">
@@ -155,7 +155,7 @@ export default async function WorldLeadersDirectoryPage() {
                   the office is left out. A missing name or date does not mean that a country has no leader.
                 </p>
                 {listRead ? <p>Dates beside the CIA&rsquo;s list of world leaders are the CIA&rsquo;s own. Source: <a href="https://www.cia.gov/resources/world-leaders/foreign-governments/">CIA World Leaders</a>, public domain. <SourceDot source="cia_world_leaders" retrievedAt={listRead} /></p> : null}
-                {lapsed.map((place) => <p key={place.id}>{place.name}: no {joinWords(place.lapsed.map(({ type }) => POST_WORDS[type]))} listed. {place.lapsed.map(lapsedInWords).join(" ")} Civica has no successor.</p>)}
+                {lapsed.map((place) => <p key={place.id}>{place.name}: no {joinWords(place.lapsed.map(({ type }) => POST_WORDS[type]))} listed. {place.lapsed.map(lapsedInWords).join(" ")} No successor appears in Civica’s data.</p>)}
               </div>
             </section>
           </>

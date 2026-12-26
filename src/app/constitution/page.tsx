@@ -54,7 +54,7 @@ export default async function ConstitutionPage() {
         description={
           <>
             {catalog === null ? "National constitutions" : <span>{countries.length} national constitutions</span>}{" "}
-            in full and in English, from the Constitute Project. Search them,
+            in full and in English, from the Constitute Project, an online library run by the Comparative Constitutions Project. Search them,
             compare them by topic, or <a href="#countries">open one country&rsquo;s</a>.
           </>
         }

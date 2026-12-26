@@ -75,7 +75,7 @@ export function ConstitutionCrossReferencePane({ slug, slugs, countries, present
     <div className="constitution-compare" data-chosen={known ? "" : undefined}>
       <div className="constitution-compare__topics" id="constitution-topics">
         <h2>Topics</h2>
-        <p className="constitution-guide__note">Gray topics have no passage in Civica’s index for this constitution. The index misses some that sit inside numbered clauses.</p>
+        <p className="constitution-guide__note">Gray topics have no passage in Civica’s index for this constitution, although the index misses some passages that sit inside numbered clauses.</p>
         <TopicFinder
           key={known?.categoryKey}
           label="Find a topic to compare"
@@ -191,7 +191,7 @@ function Passages({ slug, slugs, nameOf, topic, topicLabel, sourceRetrievedAt }:
           ) : (
             <section key={each} className="constitution-column">
               <h3><IntentLink href={constitutionReaderPath([each])}>{nameOf.get(each) ?? each}</IntentLink></h3>
-              <p className="constitution-column__none">Civica’s index has no passage on this topic. It misses some inside numbered clauses, so the text may still cover it.</p>
+              <p className="constitution-column__none">Civica’s index has no passage on this topic. Because the index misses some passages inside numbered clauses, the text may still cover it.</p>
               <IntentLink href={constitutionReaderPath([each])}>Read the constitution</IntentLink>
             </section>
           );

@@ -280,7 +280,7 @@ export function FactbookAlmanac({
           />
         )}
         <p className="factbook-almanac-source">
-          The marks show V-Dem&rsquo;s regime class for {regimeYears}; income groups are the World Bank&rsquo;s. Editions and terms are on
+          The marks show each country&rsquo;s regime class for {regimeYears} according to V-Dem (Varieties of Democracy), and the income groups are the World Bank&rsquo;s. Editions and terms are on
           the <Link href="/atlas#atlas-sources">world map</Link> page. Each territory or disputed area explains its status on its own
           page.
         </p>
