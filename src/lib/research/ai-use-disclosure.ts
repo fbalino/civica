@@ -28,9 +28,15 @@ export const AI_USE_DISCLOSURE = Object.freeze({
     {
       id: "pulse_production",
       label: "Pulse production classification",
-      systems: ["DeepSeek V4 Flash", "Zhipu GLM 4.7", "Anthropic Claude Haiku 4.5", "Anthropic Claude Sonnet 4.6"],
-      role: "Three cross-vendor voters propose event categories; Haiku supplies a separate adversarial verification signal; Sonnet attributes primary and affected jurisdictions. Haiku may also draft a non-decisive review summary.",
-      controls: "Schema validation, quorum rules, separate decision axes, evidence references, unresolved failure states, versioned runtime metadata, and public experimental labels constrain output.",
+      systems: [
+        "OpenAI GPT-5.6 Terra",
+        "Anthropic Claude Sonnet 5",
+        "Moonshot Kimi K3",
+        "xAI Grok 4.5",
+        "Anthropic Claude Haiku 4.5 (optional review summaries)",
+      ],
+      role: "Four cross-vendor subscription-CLI voters propose event categories; Claude Sonnet 5 supplies a separate adversarial verification signal and attributes primary and affected jurisdictions; Claude Haiku 4.5 may draft a non-decisive review summary. Earlier retained rows from paid-API ensembles (including DeepSeek V4 Flash, Zhipu GLM 4.7, and Claude Haiku 4.5) remain explicitly versioned.",
+      controls: "Schema validation, quorum rules, separate decision axes, evidence references, unresolved failure states, versioned runtime metadata, mandatory human review for subscription-CLI classifications, and public experimental labels constrain output.",
       limitation: "Model agreement does not establish truth. Pulse has not completed method-matched prospective evaluation or independent human validation and remains experimental.",
     },
     {
@@ -69,7 +75,7 @@ export const AI_USE_DISCLOSURE = Object.freeze({
       id: "editorial_illustrations",
       label: "Editorial illustrations",
       systems: ["Codex-driven AI image-generation tooling; exact model/version recorded only where an asset manifest exists"],
-      role: "Create country, territory, and editorial engravings used as non-documentary illustration.",
+      role: "Create editorial plates used as non-documentary illustration on landing and essay pages (country pages instead use data-drawn bands and Wikimedia Commons parliament photographs).",
       controls: "Reader captions link to the imagery policy; technical checks cover defined asset properties; new or replaced assets retain generation records; errors have a correction route.",
       limitation: "The launch corpus lacks complete prompt, reference-image, and model-version records, and complete independent visual review has not occurred.",
     },

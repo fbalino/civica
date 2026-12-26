@@ -93,6 +93,46 @@ const SOURCE_DESCRIPTIONS: Record<string, string> = {
     "Eurostat — official statistics for EU member states and EFTA countries, harmonized methodology across the European Statistical System.",
   wto_stats:
     "WTO Stats — international trade statistics from the World Trade Organization, focused on merchandise trade flows and tariff data.",
+  cia_world_leaders:
+    "CIA World Leaders — directory of heads of state, heads of government, and national cabinets maintained by the US Central Intelligence Agency.",
+  international_idea:
+    "International IDEA — voter turnout and electoral participation records.",
+  vparty:
+    "V-Dem V-Party — expert-coded ideological and organizational data on political parties (fixed 2022 academic release).",
+  us_census:
+    "US Census Bureau — official demographic and economic statistics for the United States.",
+  ons_uk:
+    "Office for National Statistics (UK) — official population, CPIH inflation, GDP growth, unemployment, and public-sector net debt for the United Kingdom.",
+  insee_fr:
+    "INSEE — official population, inflation, GDP, and unemployment statistics for France.",
+  statcan_ca:
+    "Statistics Canada — official population, inflation, GDP, and unemployment statistics for Canada.",
+  ibge_br:
+    "IBGE — official population, IPCA inflation, unemployment, and GDP statistics for Brazil.",
+  stats_sa:
+    "Statistics South Africa — official population, CPI inflation, labour-force unemployment, and quarterly GDP releases for South Africa.",
+  legisinfo_ca:
+    "LEGISinfo — official bill records from the Parliament of Canada.",
+  camara_br:
+    "Câmara dos Deputados — official legislative bill records from Brazil's lower chamber.",
+  senado_br:
+    "Senado Federal — official legislative records from Brazil's Senate.",
+  bundestag_dip:
+    "Bundestag DIP — official legislative documentation from the German Bundestag.",
+  data_assemblee_fr:
+    "Assemblée Nationale — open legislative records from France's lower chamber.",
+  senat_fr:
+    "Sénat — open legislative records from France's Senate.",
+  amnesty:
+    "Amnesty International — human-rights alerts ingested as a specialist Pulse feed.",
+  hrw:
+    "Human Rights Watch — human-rights dispatches ingested as a specialist Pulse feed.",
+  civicus_monitor:
+    "CIVICUS Monitor — civic-space alerts ingested as a specialist Pulse feed.",
+  gdelt:
+    "GDELT Project — global news-event index ingested as a news Pulse feed.",
+  wikimedia_commons:
+    "Wikimedia Commons — openly licensed photographs of parliament buildings shown on country pages.",
 };
 
 const SECTIONS: ReaderSidebarItem[] = [
