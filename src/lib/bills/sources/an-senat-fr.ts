@@ -41,6 +41,7 @@ import {
   failedBillSourceRequestOutcome,
   finalizeBillSourceMapping,
 } from "../source-outcome";
+import { parseDmyCalendarDate, parseIsoCalendarDate } from "../date";
 import { statusToStage } from "../stage";
 import { fetchPublisher } from "@/lib/net/publisher-fetch";
 
@@ -111,15 +112,17 @@ function walkLatestAct(node: unknown): ExtractedAct | null {
     }
     if (typeof n !== "object") return;
     const obj = n as Record<string, unknown>;
-    if (typeof obj.dateActe === "string" && obj.dateActe.length >= 10) {
-      const date = obj.dateActe.slice(0, 10);
-      const lib =
-        (obj.libelleActe as { libelleCourt?: string; nomCanonique?: string })
-          ?.libelleCourt ||
-        (obj.libelleActe as { nomCanonique?: string })?.nomCanonique ||
-        "";
-      if (!best || date > best.date) {
-        best = { date, libelle: lib };
+    if (typeof obj.dateActe === "string") {
+      const date = parseIsoCalendarDate(obj.dateActe);
+      if (date) {
+        const lib =
+          (obj.libelleActe as { libelleCourt?: string; nomCanonique?: string })
+            ?.libelleCourt ||
+          (obj.libelleActe as { nomCanonique?: string })?.nomCanonique ||
+          "";
+        if (!best || date > best.date) {
+          best = { date, libelle: lib };
+        }
       }
     }
     if (obj.acteLegislatif) visit(obj.acteLegislatif);
@@ -234,7 +237,7 @@ function anDraft(
   const titre = d.titreDossier?.titre?.trim() || "Untitled";
   const procedure = d.procedureParlementaire?.libelle?.trim() || "Dossier";
   const latest = walkLatestAct(d.actesLegislatifs);
-  const lastAction = latest?.date?.match(/^(\d{4}-\d{2}-\d{2})/)?.[1] ?? null;
+  const lastAction = parseIsoCalendarDate(latest?.date);
   if (!lastAction) return null;
   const lastText = latest?.libelle ?? null;
   // Build a friendly identifier from the procedure code + legislative
@@ -315,10 +318,7 @@ function parseSenatCsv(text: string): SenatRow[] {
   return rows;
 }
 
-function ddmmyyyyToIso(value: string): string | null {
-  const m = value.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
-  return m ? `${m[3]}-${m[2]}-${m[1]}` : null;
-}
+const ddmmyyyyToIso = parseDmyCalendarDate;
 
 async function fetchSenat(
   limit: number,

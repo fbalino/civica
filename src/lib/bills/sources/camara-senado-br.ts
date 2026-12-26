@@ -36,6 +36,7 @@ import {
   failedBillSourceRequestOutcome,
   finalizeBillSourceMapping,
 } from "../source-outcome";
+import { parseIsoCalendarDate } from "../date";
 import { statusToStage } from "../stage";
 import { fetchPublisher, publisherCutoffAtMs } from "@/lib/net/publisher-fetch";
 
@@ -137,11 +138,23 @@ async function fetchCamaraDetail(id: number): Promise<CamaraDetailFetchResult> {
       };
     }
     const json = (await res.json()) as CamaraDetailResponse;
-    if (!json || typeof json.dados !== "object" || json.dados === null || Array.isArray(json.dados)) {
+    if (
+      !json ||
+      typeof json.dados !== "object" ||
+      json.dados === null ||
+      Array.isArray(json.dados)
+    ) {
       return {
         ok: false,
         code: "source_schema_invalid",
         error: "detail response omitted the dados object",
+      };
+    }
+    if (json.dados.id !== id) {
+      return {
+        ok: false,
+        code: "source_schema_invalid",
+        error: `detail response id ${String(json.dados.id ?? "missing")} did not match requested proposition ${id}`,
       };
     }
     return { ok: true, detail: json.dados };
@@ -315,24 +328,22 @@ async function fetchSenado(): Promise<ChamberFetchResult<SenadoMateria>> {
 
 /* ---------- shape helpers ---------- */
 
-function isoDate(value: string | null | undefined): string | null {
-  if (!value) return null;
-  const match = value.match(/^(\d{4}-\d{2}-\d{2})/);
-  return match ? match[1] : null;
-}
-
 function camaraDraft(
   listRow: CamaraRaw,
   detail: CamaraDetailRaw,
   jurisdictionId: string,
   bodyId: string | null,
 ): BillIngestDraft | null {
-  const id = detail.id ?? listRow.id;
-  if (!id) return null;
-  const presentationDate =
-    isoDate(detail.dataApresentacao) ?? isoDate(listRow.dataApresentacao);
+  if (listRow.id == null || detail.id !== listRow.id) return null;
+  const id = detail.id;
+  const rawPresentation = detail.dataApresentacao ?? listRow.dataApresentacao;
+  const presentationDate = parseIsoCalendarDate(rawPresentation);
+  if (rawPresentation?.trim() && !presentationDate) return null;
   const status = detail.statusProposicao ?? null;
-  const lastAction = isoDate(status?.dataHora) ?? presentationDate;
+  const rawStatusDate = status?.dataHora;
+  const statusDate = parseIsoCalendarDate(rawStatusDate);
+  if (rawStatusDate?.trim() && !statusDate) return null;
+  const lastAction = statusDate ?? presentationDate;
   // Never fabricate a date (neither today's date nor YYYY-01-01).
   if (!lastAction) return null;
   const siglaTipo = detail.siglaTipo ?? listRow.siglaTipo;
@@ -394,12 +405,14 @@ function senadoDraft(
 
   const updates = m.AtualizacoesRecentes?.Atualizacao ?? [];
   const lastUpdate = updates
-    .map((u) => u.DataUltimaAtualizacao ?? "")
-    .filter(Boolean)
+    .map((u) => parseIsoCalendarDate(u.DataUltimaAtualizacao))
+    .filter((d): d is string => d !== null)
     .sort()
     .pop();
-  const introduced = isoDate(m.DadosBasicosMateria?.DataApresentacao);
-  const lastAction = isoDate(lastUpdate) ?? introduced;
+  const introduced = parseIsoCalendarDate(
+    m.DadosBasicosMateria?.DataApresentacao,
+  );
+  const lastAction = lastUpdate ?? introduced;
   if (!lastAction) return null;
 
   return {
