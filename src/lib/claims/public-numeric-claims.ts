@@ -108,7 +108,7 @@ const RUNTIME_MARKER = new RegExp(
 const STATS_PATH = /^stats\.[A-Za-z_][\w.]*/;
 
 const COUNT_NOUN =
-  "(?:countries(?:\\s+and\\s+territories)?|territories|jurisdictions|" +
+  "(?:sovereign\\s+states|countries(?:\\s+and\\s+territories)?|territories|jurisdictions|" +
   "sources|publishers|orchestrators|facts|fact[-\\s]?keys|rows|records|" +
   "entries|observations|indicators|dimensions|categories|datasets|" +
   "elections|events|constitutions|chambers|profiles|metrics|offices|syncs)";
@@ -1021,17 +1021,24 @@ export const PUBLIC_NUMERIC_CLAIMS: readonly PublicNumericClaimRegistration[] =
       "atlas-2026-07-11",
     ),
     runtimeClaim(
+      "charts.state-tiles-count",
+      "src/components/charts/world/StateTiles.tsx",
+      "component:charts/world/StateTiles",
+      "${sorted.length} sovereign states",
+      "StateTiles counts the states the page hands it",
+    ),
+    runtimeClaim(
       "rankings.live-row-count",
       "src/app/rankings/page.tsx",
       "/rankings",
-      "${rows.length} jurisdictions",
+      "${rows.length} sovereign states",
       "getRankingsMatrix returned row count with generic empty fallback",
     ),
     runtimeClaim(
       "rankings.table-row-count",
       "src/app/rankings/RankingsMatrix.tsx",
       "/rankings/RankingsMatrix.tsx",
-      "${rows.length} jurisdictions. Press a heading to order by it.",
+      "${rows.length} sovereign states. Press a column heading to sort.",
       "RankingsMatrix receives the current getRankingsMatrix result rows",
     ),
     runtimeClaim(
