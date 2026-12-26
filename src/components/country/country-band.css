@@ -200,8 +200,14 @@
   @media print {
     .country-band {
       height: auto;
+      overflow: visible;
       background: none;
       color: var(--band-print-ink);
+    }
+
+    /* Sized by the band on screen; on paper, by the name. */
+    .country-band__stage {
+      container-type: normal;
     }
 
     .country-band :is(a, span, li),
