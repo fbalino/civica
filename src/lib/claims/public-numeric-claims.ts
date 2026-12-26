@@ -715,7 +715,7 @@ export const PUBLIC_NUMERIC_CLAIMS: readonly PublicNumericClaimRegistration[] =
       "data-approach.active-sources",
       "content/data-approach.md",
       "reader:data-approach",
-      '{{stats.activeSources | "multiple"}} source orchestrators',
+      '{{stats.activeSources | "multiple"}} active sources',
       "getSiteStats().activeSources with a generic fallback",
     ),
     runtimeClaim(

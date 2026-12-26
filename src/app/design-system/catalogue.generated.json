@@ -3822,7 +3822,7 @@
    "props": [
     {
      "name": "steps",
-     "type": "FactSourcePanel[\"comparison\"][\"steps\"]",
+     "type": "readonly (Step & { here?: string })[]",
      "required": true
     }
    ]

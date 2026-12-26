@@ -322,6 +322,11 @@
     color: var(--ink-2);
   }
 
+  .source-steps .source-steps__here {
+    margin-top: var(--s-1);
+    color: var(--ink-1);
+  }
+
   /* ── Numbers and letters in the text ─────────────────────────────── */
   .source-mark {
     /* Raised once, by its alignment: the reset would lift it off its line. */
