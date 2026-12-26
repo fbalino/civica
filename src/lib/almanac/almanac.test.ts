@@ -127,7 +127,7 @@ test("a heading filed twice is printed once and linked from the other subject", 
 test("water and sanitation say which figure is with an improved source and which without", () => {
   const share = (value: string) => text(`${value}% of population (2022 est.)`);
   // Argentina: the source has no figure for everyone, so the row says so and draws the cities.
-  const water = rowFor("Drinking water source", { "improved: total": text("NA"), "improved: urban": share("99.8"), "unimproved: urban": share("0.2") });
+  const water = rowFor("Drinking water source", { "unimproved: total": text("total: NA (2020 est.)"), "improved: urban": share("99.8"), "unimproved: urban": share("0.2") });
   assert.deepEqual(water.kind === "access" && [water.groups.map(({ name, value, without }) => [name, value, without?.text]), water.missing.map(({ name }) => name)], [[["Cities", 99.8, "0.2% of population (2022 est.)"]], ["Everyone"]]);
   assert.equal(printed(water).length, 3);
   // Greenland: no improved figure stands beside two of the unimproved ones. Every label then says which of the two it is.

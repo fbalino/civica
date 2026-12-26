@@ -129,7 +129,8 @@ const ages: Shape = (entry, facts, base) => {
 
 const PLACES = [["total", "Everyone"], ["urban", "Cities"], ["rural", "Countryside"]] as const;
 
-const isNothing = ({ text }: Leaf) => /^N\/?A\.?$/i.test(text);
+/** "NA (2020 est.)": a field filled in to say that there is no figure. */
+const isNothing = ({ text }: Leaf) => /^N\/?A\.?$/i.test(dated(text).text);
 
 const access: Shape = (_, facts, base) => {
   const find = (field: string) => facts.find((leaf) => leaf.field.toLowerCase() === field) ?? null;
