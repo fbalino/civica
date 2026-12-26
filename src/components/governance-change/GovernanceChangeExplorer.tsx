@@ -12,6 +12,7 @@ import { FigureSection } from "@/components/editorial/FigureSection";
 import { Note, Notice } from "@/components/editorial/Notice";
 import { SegmentedControl } from "@/components/editorial/SegmentedControl";
 import { SourceDot } from "@/components/SourceDot";
+import { InfoNote } from "@/components/sources/InfoNote";
 import { formatChartValue } from "@/lib/charts/format";
 import { sourceLabel } from "@/lib/data/sources";
 import {
@@ -199,17 +200,17 @@ function WindowResult({
           headingLevel={2}
           title={story.title}
           description={
-            <>
-              <p>
-                {series.shortLabel}, {publisher}, {result.startYear} to{" "}
-                {result.endYear}. A rise or a fall is a move on the
-                publisher&rsquo;s scale.
-              </p>
-              <p>
-                The thin line shows the range of changes obtained by moving either year by one, which indicates how sensitive the
-                result is to the choice of years. It is not a confidence interval.
-              </p>
-            </>
+            <p>
+              {series.shortLabel}, {publisher}, {result.startYear} to{" "}
+              {result.endYear}. A rise or a fall is a move on the
+              publisher&rsquo;s scale.
+            </p>
+          }
+          about={
+            <p>
+              The thin line shows the range of changes obtained by moving either year by one, which indicates how sensitive the
+              result is to the choice of years. It is not a confidence interval.
+            </p>
           }
           items={story.items}
           dates={[String(result.startYear), String(result.endYear)]}
@@ -256,21 +257,20 @@ function WindowResult({
                 : "Every country with both years"
             : "Countries with both years, in alphabetical order"
         }
-        notes={
-          <>
-            <p>{coverage}</p>
-            <p>
-              A country without a figure for both years is left out, not
-              counted as zero.
-            </p>
-            <p>{scale.note}</p>
-          </>
-        }
+        notes={<p>{coverage}</p>}
         source={
-          <>
-            {source}. {series.definition}{" "}
-            {upstreamVintage && upstreamVintage !== RELEASE_NOT_RECORDED ? `Release: ${upstreamVintage}.` : "The release is not recorded."}
-          </>
+          <div className="source-line-bar">
+            <span>{source}</span>
+            <InfoNote label="About this measure">
+              <p>{series.definition}</p>
+              <p>{scale.note}</p>
+              <p>
+                A country without a figure for both years is left out, not
+                counted as zero.{" "}
+                {upstreamVintage && upstreamVintage !== RELEASE_NOT_RECORDED ? `Release: ${upstreamVintage}.` : "The release is not recorded."}
+              </p>
+            </InfoNote>
+          </div>
         }
       >
         {result.status === "no_ranking" ? (

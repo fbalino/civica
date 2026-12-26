@@ -85,12 +85,13 @@ export function EvidenceCurve({ measure, world, states, country, row, retrievedA
       description={
         <>
           <p>
-            {measure.publisher}, {year}. {ends(measure)}
+            {measure.publisher}, {year}.{" "}
+            {country ? own ? reading(measure, country.name, own, world) : `${evidenceAbsence(measure, year, row?.missingReason)}.` : measure.covers}
           </p>
-          {country ? own ? <p>{reading(measure, country.name, own, world)}</p> : <p>{evidenceAbsence(measure, year, row?.missingReason)}.</p> : <p>{measure.covers}</p>}
-          {measure.caution ? <p>{measure.caution}</p> : null}
         </>
       }
+      notes={measure.caution ? <p>{measure.caution}</p> : undefined}
+      about={<p>{ends(measure)}</p>}
       source={
         <>
           Source: {measure.publisher}, {measure.measure} <SourceDot source={measure.id.split(":")[0]} retrievedAt={retrievedAt} upstreamVintage={row && readerReleaseLabel(row.sourceVintage)} />
