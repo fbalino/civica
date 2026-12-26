@@ -1,11 +1,34 @@
 /* ── Header ─────────────────────────────────────────────────────────
    One bar on the page grid. It scrolls away with the page, so the strip a
-   page docks under it (`.section-nav`) can take the top edge. */
+   page docks (`.section-nav`) can take the top edge, and comes back above it
+   when the reader scrolls up (HeaderReveal.tsx). */
 .site-header {
   position: relative;
   z-index: var(--z-sticky);
   border-bottom: var(--hair) solid var(--rule-hair);
   background: var(--surface-page);
+}
+
+@media screen {
+  html[data-header] .site-header {
+    position: sticky;
+    /* Its menus and search drop over the section index, which is on its layer. */
+    z-index: calc(var(--z-sticky) + 1);
+    top: 0;
+  }
+
+  html:is([data-header="parked"], [data-header="away"]) .site-header:not(:has(:focus-visible)) {
+    translate: 0 -100%;
+  }
+
+  html:is([data-header="shown"], [data-header="away"]) .site-header {
+    transition: translate var(--duration-base) var(--ease-out);
+  }
+
+  /* What is docked moves with it. */
+  html:is([data-header="shown"], [data-header="away"]) :is(.section-nav, .methodology-sidebar, .country-directory__letters, .place-bar, .almanac-tools, .thumb-index, .constitution-guide, .constitution-margin, .constitution-compare__topics, .figure-section__words, .glossary-letter > h2, thead, thead th) {
+    transition: top var(--duration-base) var(--ease-out);
+  }
 }
 
 .site-header__bar {

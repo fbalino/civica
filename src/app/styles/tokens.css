@@ -117,6 +117,7 @@
 @media (max-width: 767px) {
   :root {
     --margin: var(--s-5);
+    --bar: 3rem; /* The header and a strip together stay near 100px */
     --text-28: 1.5rem;
     --text-40: 2rem;
     --text-56: 2.75rem;
