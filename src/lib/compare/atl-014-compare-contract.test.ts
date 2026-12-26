@@ -45,8 +45,10 @@ test("ATL-014 history exports select one publisher series explicitly", () => {
   assert.match(markup, /Edition/);
   assert.match(markup, /Release 5/);
   assert.match(markup, /publisher’s terms do not yet allow it/);
-  assert.match(route, /series\.sourceId === source/);
-  assert.match(route, /\(!source \|\| series\.sourceId === source\)/);
+  assert.match(route, /getIndicatorHistoryForJurisdiction\([\s\S]*?indicator,[\s\S]*?sourceId:\s*source/);
+  const indicatorQueries = source("src/lib/db/queries-indicators.ts");
+  assert.match(indicatorQueries, /eq\(indicatorHistory\.sourceId,\s*filters\.sourceId\)/);
+  assert.match(indicatorQueries, /eq\(indicatorHistory\.indicator,\s*filters\.indicator\)/);
 
   assert.deepEqual(
     parseQueryContract(
