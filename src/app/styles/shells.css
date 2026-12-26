@@ -249,10 +249,11 @@
   flex: none;
 }
 
-/* The name alone gives way: to two lines, then to an ellipsis. */
+/* A name takes a second line at a space, then an ellipsis. It is never
+   narrower than its longest word, so no word of it breaks. */
 .section-nav__pages > li:first-child {
   flex: 0 1 auto;
-  min-width: 0;
+  min-width: min-content;
 }
 
 .section-nav__pages .section-nav__lead > span:last-child {
@@ -263,7 +264,7 @@
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   line-height: var(--lead-head);
-  overflow-wrap: break-word;
+  overflow-wrap: normal;
   text-wrap: balance;
   white-space: normal;
 }
@@ -371,6 +372,8 @@
 @media (max-width: 640px) {
   .section-nav--country > .section-nav__pages {
     grid-column: 1 / -1;
+    /* No sections stand beside it here to be held apart from. */
+    padding-inline-end: 0;
   }
 
   .section-nav--country > .section-nav__track {
@@ -408,21 +411,59 @@
   }
 }
 
-/* The name keeps what the three pages leave it, down to the narrowest phone. */
+/* On a phone the name comes first for room: a page's name takes two lines
+   before the country's loses any, down to the narrowest screen. */
 @media (max-width: 480px) {
+  .section-nav--country {
+    container: strip / inline-size;
+  }
+
   .section-nav--country > .section-nav__pages {
     container: pages / inline-size;
-    gap: var(--s-3);
+    gap: var(--pages-gap, var(--s-3));
   }
 
   .section-nav__pages a {
     font-size: var(--text-13);
   }
+
+  .section-nav__pages > li + li {
+    flex: 0 100 auto;
+  }
+
+  .section-nav__pages > li + li > a {
+    line-height: var(--lead-head);
+    text-align: center;
+    white-space: normal;
+  }
+
+  /* "Among all states" turns once, never into a column of single words. */
+  .section-nav__pages > li:nth-child(3) {
+    min-width: 3.75rem;
+  }
 }
 
+/* The narrowest screens give up a little of the margin and of the gaps, so
+   that a name of two long lines is still whole. */
+@container strip (max-width: 20rem) {
+  .section-nav--country > .section-nav__pages {
+    margin-inline: calc(-1 * var(--s-1));
+    --pages-gap: var(--s-2);
+  }
+}
+
+/* A step smaller, and the name without its mark, which the masthead has. */
 @container pages (max-width: 18rem) {
+  .section-nav__pages > li > a {
+    font-size: var(--text-12);
+  }
+
   .section-nav__pages > li + li {
     margin-inline-start: calc(-1 * var(--s-1));
+  }
+
+  .section-nav__pages .section-nav__lead > span:not(:last-child) {
+    display: none;
   }
 }
 

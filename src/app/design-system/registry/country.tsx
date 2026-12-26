@@ -260,7 +260,7 @@ export const country: RegistryGroup = {
       name: "CountryTabBar",
       file: "src/components/country/CountryTabBar.tsx",
       purpose: "The three pages of a country.",
-      rule: "Under the masthead, and then docked at the top edge. The name and the three pages stay in sight at every width; a long name takes two lines. Each tab is a page with its own address, so this is links and not Tabs. On the first page the sections in COUNTRY_SECTIONS follow behind a rule, or in a line of their own on a narrow window, and only they slide. What a reader can do with the country, compare it or ask about it, stays at the end.",
+      rule: "Under the masthead, and then docked at the top edge. The name and the three pages stay in sight at every width. A long name takes two lines and turns only at a space; on a phone a page’s name turns first to make room for it. Each tab is a page with its own address, so this is links and not Tabs. On the first page the sections in COUNTRY_SECTIONS follow behind a rule, or in a line of their own on a narrow window, and only they slide. What a reader can do with the country, compare it or ask about it, stays at the end.",
       examples: [
         { state: "Nothing is current here, because this is not one of the three", wide: true, show: <CountryTabBar slug="uruguay" name="Uruguay" mark={{ color: "var(--class-lib)", round: true }} /> },
         { state: "A long name takes two lines", wide: true, show: <CountryTabBar slug="saint-vincent-and-the-grenadines" name="Saint Vincent and the Grenadines" /> },

@@ -79,7 +79,7 @@ export default defineConfig({
     {
       name: "webkit",
       use: { ...devices["Desktop Safari"] },
-      testMatch: /qa-016-browser-degradation\.spec\.ts/,
+      testMatch: /(qa-016-browser-degradation|country-strip)\.spec\.ts/,
     },
   ],
   ...(webServer ? { webServer } : {}),
