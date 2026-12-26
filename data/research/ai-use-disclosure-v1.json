@@ -1,6 +1,6 @@
 {
   "schemaVersion": "civica-ai-use-disclosure/v1",
-  "effectiveOn": "2026-07-11",
+  "effectiveOn": "2026-12-26",
   "responsibleHuman": "Fernando Baliño",
   "standing": "Models and agents assist production and research preparation. They are not authors, independent peer reviewers, or a substitute for qualified human validation.",
   "uses": [
@@ -101,5 +101,5 @@
     "Human approval alone converts model output into independently validated evidence."
   ],
   "updateRule": "Update this record when a material production model, provider, role, publication boundary, or retained-record policy changes. Runtime-specific disclosures remain versioned with their pipelines.",
-  "semanticSha256": "4917bca32d6619e687b0f1f75570c3df959bc19897a5b9907d35704e6eebc6a8"
+  "semanticSha256": "99491cdd0c6b6fe56558416c34aac2d031cb2e65ab125b16ffdb2777c5eb2fba"
 }
