@@ -6,6 +6,7 @@ import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState, type
 import { SearchField } from "@/components/editorial/SearchField";
 import { Sheet } from "@/components/editorial/Sheet";
 import { findFacts, type FactPlace } from "@/lib/almanac/find";
+import { safeHashId } from "@/lib/ui/hash";
 import { ThumbIndex, type ThumbSubject } from "./ThumbIndex";
 import { reveal } from "./Unfold";
 
@@ -89,7 +90,7 @@ export function AlmanacReader({ subjects, count, children }: { subjects: readonl
 
   // Links into a folded part, on arrival and from inside the page.
   const follow = useEffectEvent(() => {
-    const id = decodeURIComponent(window.location.hash.slice(1));
+    const id = safeHashId(window.location.hash);
     const target = id ? document.getElementById(id) : null;
     if (!target || !bodyRef.current?.contains(target)) return;
     reveal(target);
