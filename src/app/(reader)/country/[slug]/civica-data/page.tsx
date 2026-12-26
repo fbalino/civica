@@ -104,7 +104,7 @@ type SectionId =
 type SectionPlan = { id: SectionId; label: string; short?: string };
 
 const SECTION_PLAN: SectionPlan[] = [
-  { id: "rankings", label: "On published scales", short: "Scales" },
+  { id: "rankings", label: "Governance scales", short: "Scales" },
   { id: "conditions", label: "Conditions" },
   { id: "bills", label: "Bills" },
   { id: "organizations", label: "Organizations" },
@@ -351,7 +351,7 @@ export default async function CountryCivicaDataTab({
     label: s.label,
     short: s.short,
     says: says[s.id],
-    dek: s.id === "sources" ? <p>Numbers are publishers and letters are Civica’s own arithmetic, as marked on this page. The date is the day Civica last read this country’s records from each.</p> : undefined,
+    dek: s.id === "sources" ? <p>Publishers and calculations cited on this page. Dates show when Civica last read each source for {name}.</p> : undefined,
     content: contentById[s.id],
   }));
   const elsewhere = Object.fromEntries(Object.entries(MOVED).map(([id, at]) => [id, `/country/${slug}#${at}`]));

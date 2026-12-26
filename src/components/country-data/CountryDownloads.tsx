@@ -7,8 +7,8 @@ import { inSentence } from "@/lib/text/place-in-sentence";
 export function CountryDownloads({ countryName, files }: { countryName: string; files: readonly CountryFile[] }) {
   return (
     <FigureSection
-      title={`What is on record about ${inSentence(countryName)}, to take away`}
-      notes={<p>Free to read. What you may do with the data depends on each publisher: see <a href="/licensing#rights-manifest">the terms by source</a>. Seats by party are not among the files until their publishers’ terms are settled.</p>}
+      title={`Downloads for ${inSentence(countryName)}`}
+      notes={<p>Reuse terms depend on each publisher (<a href="/licensing#rights-manifest">terms by source</a>). Seats by party are excluded until their publishers’ terms are settled.</p>}
     >
       <DataTable
         caption={`Downloads for ${countryName}`}

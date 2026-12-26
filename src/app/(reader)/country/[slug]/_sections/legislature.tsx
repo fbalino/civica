@@ -118,6 +118,7 @@ export function legislatureSection({ name, slug, hasBills, chambers, governing, 
   const title = answer ? titleOf(answer) : `Seats in the ${joinWords(chambers.map(({ name: own }) => own.replace(/^the /i, "")))}`;
   // The chart gives the reason under a chamber it draws without parties. What was won in a vote, and what is vacant, stands here.
   const told = [answer?.past ? answer.detail : null, remarks, ...won].filter((line) => line !== null);
+  const [majorityNote] = cite("majority");
   return (
     <CountrySection id="legislature" title="Legislature" more={more}>
       <SeatChart
@@ -125,15 +126,22 @@ export function legislatureSection({ name, slug, hasBills, chambers, governing, 
         title={title}
         description={about}
         chambers={upper ? [lower, upper] : [lower]}
-        source={<SourceLine notes={cite(...seatSources, ...(facts?.turnoutPercent != null ? (["idea"] as const) : []), "cia", "majority")} />}
+        source={<SourceLine notes={cite(...seatSources, ...(facts?.turnoutPercent != null ? (["idea"] as const) : []), "cia", "majority")} showCalculations={false} />}
         notes={
+          told.length > 0 || differ || shown.length < chambers.length || answer?.past ? (
             <>
               {told.map((line) => <p key={line}>{line}</p>)}
               {differ}
               {shown.length < chambers.length || answer?.past ? listed : null}
-              {seatPages.length > 0 ? <p>The publisher’s own record: {seatPages.map(([chamber, url], i) => <span key={chamber}>{i > 0 ? ", " : null}<a href={url} rel="external noreferrer">{chamber}</a></span>)}.</p> : null}
-              <p>These seats are not offered as a file until their publisher’s <a href="/licensing#rights-manifest">terms</a> are settled.</p>
             </>
+          ) : undefined
+        }
+        about={
+          <>
+            <p>{majorityNote.name}</p>
+            {seatPages.length > 0 ? <p>The publisher’s own record: {seatPages.map(([chamber, url], i) => <span key={chamber}>{i > 0 ? ", " : null}<a href={url} rel="external noreferrer">{chamber}</a></span>)}.</p> : null}
+            <p>These seats are not offered as a file until their publisher’s <a href="/licensing#rights-manifest">terms</a> are settled.</p>
+          </>
         }
       />
       {picture}

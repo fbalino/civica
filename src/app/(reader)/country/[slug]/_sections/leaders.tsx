@@ -52,11 +52,14 @@ export function leadersFigure({ slug, principals, posts, readOn }: {
   const about = (
     <>
       {named.length + contested.length + chairs.length > 0 ? <p>{[...new Set([...named.map(({ words }) => words), ...contested, ...chairs])].join(" ")}<SourceMark notes={byCia} /></p> : null}
-      <p>Portraits are from Wikimedia Commons, only where one is free to use. <IntentLink href="/leaders">Every country’s leaders, by time in office</IntentLink></p>
-      <p><a href={`/api/countries/${encodeURIComponent(slug)}/leaders`} download>Everybody on record, current and former, as JSON</a></p>
+      <p>
+        <IntentLink href="/leaders">World leaders</IntentLink> ·{" "}
+        <a href={`/api/countries/${encodeURIComponent(slug)}/leaders`} download>Everybody on record, current and former, as JSON</a>
+      </p>
     </>
   );
-  const source = <SourceLine notes={cite(...sources)} />;
+  const portraitNote = <p>Portraits are from Wikimedia Commons, only where one is free to use.</p>;
+  const citedSources = cite(...sources);
   const portrait = ({ name, office, media }: Principal) => <LeaderPortrait photoFile={media.photoUrl} personName={name} office={office} credit={creditOf(media)} />;
   const born = ({ media }: Principal) => (media.dateOfBirth ? `Born ${formatPublicDate(media.dateOfBirth, "long")}` : null);
   if (isTimed && readOn) {
@@ -65,7 +68,8 @@ export function leadersFigure({ slug, principals, posts, readOn }: {
         id="leaders"
         beside
         title={title}
-        description={<>{about}<p>Each bar runs from the first day in the post to the day the record was read.</p></>}
+        description={about}
+        about={portraitNote}
         people={principals.map((person) => ({
           id: person.name,
           name: person.name,
@@ -76,12 +80,12 @@ export function leadersFigure({ slug, principals, posts, readOn }: {
         }))}
         asOf={readOn}
         order="given"
-        source={source}
+        source={<SourceLine notes={citedSources} />}
       />
     );
   }
   return (
-    <FigureSection id="leaders" title={title} notes={about} source={source}>
+    <FigureSection id="leaders" title={title} notes={about} source={<SourceLine notes={citedSources} about={portraitNote} aboutLabel="About these portraits" />}>
       <ul className="lead-principals">
         {principals.map((person) => (
           <li key={person.name}>

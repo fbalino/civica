@@ -86,14 +86,14 @@ export function conditionsFigureOf({ slug, countryName, release, world }: {
   const cut = held.flatMap(({ drawTo, format }) => (drawTo ? [formatChartValue(drawTo, format)] : []));
   const peace = lines.find(({ strip }) => strip.id === "global_peace_index");
   const isUndated = components.some(({ componentId, upstreamRelease }) => componentId === "global_peace_index" && editionUnrecorded(upstreamRelease));
+  const [medianNote] = cite("median");
   return (
     <StripDistribution
       beside
-      title={conditionsFinding(components) ?? `What is on record about conditions in ${place}`}
+      title={conditionsFinding(components) ?? `Economic and social conditions in ${place}`}
       description={
         <>
-          <p>Each tick is one sovereign state, and each figure is its publisher’s own. Civica does not add them up.</p>
-          <p>A line of percentages runs from the lowest state to the highest{cut.length > 0 ? `, or to ${joinWords(cut)} where a few are far above` : ""}. One of an index is its whole scale.</p>
+          <p>Each tick is one sovereign state. Figures are not combined.</p>
           <p><IntentLink href={conditionsReleasePath(release.release.releaseId)}>Every country in this release</IntentLink></p>
         </>
       }
@@ -110,7 +110,13 @@ export function conditionsFigureOf({ slug, countryName, release, world }: {
           {missing.length > 0 ? <p>Not on record for {place}: {joinWords(missing.map(({ id }) => LINES[id].word))}.</p> : null}
         </>
       }
-      source={<SourceLine notes={cite(...new Set(lines.map(({ note }) => note)), "median")} />}
+      about={
+        <>
+          <p>A line of percentages runs from the lowest state to the highest{cut.length > 0 ? `, or to ${joinWords(cut)} where a few are far above` : ""}. One of an index is its whole scale.</p>
+          <p>{medianNote.name}</p>
+        </>
+      }
+      source={<SourceLine notes={cite(...new Set(lines.map(({ note }) => note)), "median")} showCalculations={false} />}
     />
   );
 }

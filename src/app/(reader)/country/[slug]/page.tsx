@@ -285,7 +285,7 @@ export default async function CountryFactbookTab({ params }: { params: Promise<{
       {record}
       {parts.map((part, i) => <div key={i}>{part}</div>)}
 
-      <CountrySection id="factbook" title="Almanac" dek={related.length > 0 ? <p>The CIA World Factbook has no entry for {name} as a whole. It covers <PlaceLinks places={related} /> on pages of their own.</p> : <p>Everything the CIA World Factbook prints for {name}. A figure Civica compares between publishers names the one shown.</p>}>
+      <CountrySection id="factbook" title="Almanac" dek={related.length > 0 ? <p>The CIA World Factbook has no entry for {name} as a whole. It covers <PlaceLinks places={related} /> on pages of their own.</p> : <p>The CIA World Factbook entry for {name}.</p>}>
         {sectionsResult.status === "unavailable" ? (
           <Notice tone="warning">
             Factbook sections are temporarily unavailable. This is a loading
@@ -313,7 +313,7 @@ export default async function CountryFactbookTab({ params }: { params: Promise<{
         )}
       </CountrySection>
 
-      <CountrySection id="sources" title="Sources" dek={<p>Numbers are publishers and letters are Civica’s own arithmetic, as marked on this page. The date is the day Civica last read this country’s records from each.</p>}>
+      <CountrySection id="sources" title="Sources" dek={<p>Publishers and calculations cited on this page. Dates show when Civica last read each source for {name}.</p>}>
         <SourceNotes notes={listed} />
         {others.length > 0 ? (
           <>

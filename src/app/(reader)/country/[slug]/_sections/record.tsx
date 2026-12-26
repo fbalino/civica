@@ -166,12 +166,18 @@ export function recordSection({ name, iso2, iso3, official, status, government, 
       {lead}
       <DefinitionRows columns={2} rows={rows} />
       <div className="country-record__method">
-        <SourceLine notes={cite(...used)} />
-        {[...compared].some((key) => RECORD_FACT_KEYS.includes(key)) ? (
-          <p>
-            Figures held by several publishers are chosen by <Link href="/country/methodology/reconciliation#how-civica-chooses">Civica’s methodology, {method}</Link>. Select a figure to see every source.
-          </p>
-        ) : null}
+        <SourceLine
+          notes={cite(...used)}
+          about={
+            [...compared].some((key) => RECORD_FACT_KEYS.includes(key)) ? (
+              <p>
+                Figures held by several publishers are chosen by{" "}
+                <Link href="/country/methodology/reconciliation#how-civica-chooses">Civica’s methodology, {method}</Link>. Select any figure to see every source.
+              </p>
+            ) : undefined
+          }
+          aboutLabel="About these figures"
+        />
       </div>
     </section>
   );
