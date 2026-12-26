@@ -52,9 +52,12 @@ export function partialDate(text: string): { date: string; about: string | null 
   const read = (): string | null => {
     const day = own.match(new RegExp(`^\\d{1,2} ${NAMED} (?:19|20)\\d\\d\\b`));
     if (day) return isoDateOf(day[0]);
-    // "30-31 August 2021" and "31 March and 21 April 2019": the month is sure, one day is not.
+    // "30-31 August 2021": the month is sure, one day is not.
     const days = own.match(new RegExp(`^\\d{1,2}(?:[-–]| and )\\d{1,2} ${NAMED} ((?:19|20)\\d\\d)\\b`));
     if (days) return `${days[2]}-${month(days[1])}`;
+    // "31 March and 21 April 2019" or "24 April and 8 May 2024": two rounds across two months; take the decisive month.
+    const twoMonths = own.match(new RegExp(`^\\d{1,2} ${NAMED}(?:[-–]| and )\\d{1,2} ${NAMED} ((?:19|20)\\d\\d)\\b`));
+    if (twoMonths) return `${twoMonths[3]}-${month(twoMonths[2])}`;
     const months = own.match(new RegExp(`^${NAMED} ((?:19|20)\\d\\d)\\b`));
     if (months) return `${months[2]}-${month(months[1])}`;
     const figures = own.match(/^(\d{1,2})\/((?:19|20)\d\d)\b/);

@@ -8,7 +8,7 @@ import type { ComparedPlace } from "@/lib/compare/compared";
 import { CONTESTS, latestContests, type ContestKind, type StoredChamber } from "@/lib/compare/contests";
 import type { QualifiedElection } from "@/lib/db/queries-elections";
 import { APPOINTED, isRenewal, monthOnly, remarkOn, unsettledInWords, votesInWords, votingDays, whenInWords, type CountryElections, type ElectionLine } from "@/lib/country/elections";
-import { DATE_PASSED_LABEL } from "@/lib/elections/date-status";
+import { passedVotesHeading } from "@/lib/elections/date-status";
 import { borrowedTurnouts } from "@/lib/elections/turnout";
 import { formatPublicDate } from "@/lib/i18n/presentation";
 import { seatCountLabel } from "@/lib/legislatures/seat-attribution";
@@ -148,10 +148,13 @@ export function CompareElections({ countries }: CompareElectionsProps) {
           )),
           ...(known.some(({ passed }) => passed.length > 0)
             ? [
-                row("passed", DATE_PASSED_LABEL, ({ passed }) =>
-                  passed.length > 0
-                    ? passed.map((day) => <VotingDay key={day[0].id} day={day} />)
-                    : <span className="compare-absent">None.</span>,
+                row(
+                  "passed",
+                  passedVotesHeading(known.flatMap(({ passed }) => passed.flat())),
+                  ({ passed }) =>
+                    passed.length > 0
+                      ? passed.map((day) => <VotingDay key={day[0].id} day={day} />)
+                      : <span className="compare-absent">None.</span>,
                 ),
               ]
             : []),

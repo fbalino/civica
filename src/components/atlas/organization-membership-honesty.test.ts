@@ -6,6 +6,7 @@ import { createElement, type ComponentProps } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import { CompareInternational } from "@/components/compare/CompareInternational";
+import { mergeInternationalMemberships } from "@/lib/db/queries-organizations";
 import { getOrganizationBySlug } from "@/lib/data/international-organizations";
 import { organizationRoster } from "@/lib/organizations/roster";
 import { membershipSummary, OrganizationDirectory } from "./OrganizationDirectory";
@@ -129,7 +130,10 @@ function compareCells(
   memberships: ReturnType<typeof stored>[] = [],
 ): Map<string, string[]> {
   const markup = renderToStaticMarkup(
-    createElement(CompareInternational, { countries, memberships }),
+    createElement(CompareInternational, {
+      countries,
+      memberships: mergeInternationalMemberships(countries, memberships),
+    }),
   );
   const rows = [...markup.matchAll(/<tr data-row[^>]*>(.*?)<\/tr>/g)];
   return new Map(
@@ -169,8 +173,21 @@ test("Compare shows a joined, a former and an observing country as what they are
   assert.match(oas.get("OIF")![1], /^Observer · 2014/);
 });
 
+test("Compare keeps a stored disputed flag visible even when a checked roster overlays the organization", () => {
+  const disputedOas = { ...stored("oas", "nicaragua"), disputed: true };
+  const cells = compareCells(
+    [country("nicaragua", "NIC"), country("mexico", "MEX")],
+    [disputedOas],
+  );
+  assert.deepEqual(cells.get("oas"), [
+    "Withdrawn · 1948–2023 · disputed · Source",
+    "Member · 1948 · Source",
+  ]);
+});
+
 test("Compare folds away only the organizations where every country is a full member", () => {
-  const markup = renderToStaticMarkup(createElement(CompareInternational, { countries: [country("france", "FRA"), country("algeria", "DZA")], memberships: [] }));
+  const countries = [country("france", "FRA"), country("algeria", "DZA")];
+  const markup = renderToStaticMarkup(createElement(CompareInternational, { countries, memberships: mergeInternationalMemberships(countries, []) }));
   const [open, folded, unsettled] = markup.split("<details");
   assert.match(open, /class="compare-org">EU</);
   assert.match(folded, /class="compare-org">UN</);

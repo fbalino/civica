@@ -10,10 +10,10 @@ test("Compare isolates election availability and discloses date-only semantics",
 
   // Each section is read on its own, so an election outage hides no other
   // section and is never shown as an empty record.
-  assert.match(
-    read("src/lib/compare/load-comparison.ts"),
-    /section\("elections", async \(\) => \{[\s\S]*getQualifiedElections\(\{ jurisdictionIds: ids \}\)/,
-  );
+  const loader = read("src/lib/compare/load-comparison.ts");
+  assert.match(loader, /electionRowsPromise = getQualifiedElections\(\{ jurisdictionIds: ids \}\)/);
+  assert.match(loader, /section\("elections", async \(\) => \{\s*const \[rows, outlooks\] = await Promise\.all\(\[electionRowsPromise, outlooksPromise\]\)/);
+  assert.match(loader, /electionRowsPromise\.catch\(/);
   assert.match(page, /status: "temporarily_unavailable"/);
   assert.match(component, /CompareElectionAvailability/);
   assert.match(

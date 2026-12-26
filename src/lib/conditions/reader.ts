@@ -7,6 +7,7 @@ import type { CoverageMatrixProps } from "@/components/charts/world/CoverageMatr
 import type { ChartRamp } from "@/lib/charts/palette";
 import { formatChartValue, type ValueFormat } from "@/lib/charts/format";
 import { joinWords } from "@/lib/charts/words";
+import { lowerFirst } from "@/lib/text/case";
 import type { ConditionsPublicCalculation, ConditionsPublicComponent, ConditionsPublicRelease } from "./public-release";
 
 export interface ConditionsMeasure {
@@ -157,11 +158,13 @@ export function measureFinding(measure: ConditionsMeasure, figures: readonly Mea
   if (figures.length === 0) return `${measure.label}: no figures in this release`;
   const sorted = [...figures].sort((a, b) => a.value - b.value);
   const print = (value: number) => formatChartValue(value, measure.format);
-  const middle = sorted[Math.ceil(sorted.length / 2) - 1].value;
+  // The same middle the chart draws: between the two middle figures when their number is even.
+  const half = (sorted.length - 1) / 2;
+  const middle = (sorted[Math.floor(half)].value + sorted[Math.ceil(half)].value) / 2;
   const end = (at: MeasuredReleaseCountry) => `${print(at.value)} in ${at.name}`;
   const finding = measure.finding(print(middle), end(sorted[0]), end(sorted[sorted.length - 1]));
   if (figures.length >= states * SPEAKS_FOR_ALL) return finding;
-  return `${finding} (${figures.length} of ${states} states)`;
+  return `Among the ${figures.length} of ${states} states with a figure, ${lowerFirst(finding)}`;
 }
 
 /** The stored note of an edition, without the pipeline's shorthand. The checksum keeps enough to find the file. */

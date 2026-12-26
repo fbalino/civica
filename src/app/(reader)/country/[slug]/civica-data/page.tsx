@@ -22,7 +22,7 @@ import { getConditionsForJurisdictions, getConditionsWorld } from "@/lib/db/quer
 import { getCountrySourceDates } from "@/lib/db/queries-country-source-dates";
 import { getGovernanceEvidence } from "@/lib/db/queries-governance-evidence";
 import { getGovernanceEvidenceWorld } from "@/lib/db/queries-governance-evidence-world";
-import { getLeaderTimeline } from "@/lib/db/queries-government";
+import { getLeaderTermCount } from "@/lib/db/queries-government";
 import { getIndicatorHistoryForCountry, getIndicatorWorld } from "@/lib/db/queries-indicators";
 import { getJurisdictionBySlug } from "@/lib/db/queries-jurisdictions";
 import { getCountryOrganizationsData } from "@/lib/db/queries-organizations";
@@ -167,7 +167,7 @@ export default async function CountryCivicaDataTab({
     read(() => getCanonicalFactsForJurisdiction(jurisdiction.id, COUNTRY_EVIDENCE_SUPPORTED_FACT_KEYS)),
     read(() => getIndicatorHistoryForCountry(slug)),
     // Only for how many there are to download.
-    read(() => getLeaderTimeline(jurisdiction.id)),
+    read(() => getLeaderTermCount(jurisdiction.id)),
     // This country's own latest retrieval per source (APR-D179), so the cached
     // page changes only when this country's data does.
     getCountrySourceDates(jurisdiction.id).catch(fallbackWithoutDatabase(() => new Map<string, Date>())),
@@ -201,7 +201,7 @@ export default async function CountryCivicaDataTab({
   const isUncompared = [conditionsResult, conditionsWorldResult].some(({ status }) => status === "unavailable");
 
   const factsHeld = Object.values(facts ?? {}).filter(({ canonical }) => canonical).length;
-  const files = countryFiles({ slug, facts: factsHeld, evidence: evidence !== null, series: history, officeholders: atlasSurfaceQueryValue(leadersResult)?.length ?? 0 });
+  const files = countryFiles({ slug, facts: factsHeld, evidence: evidence !== null, series: history, officeholders: atlasSurfaceQueryValue(leadersResult) ?? 0 });
   const scales = evidence ? scalesOf(slug, states).length : 0;
   const measures = conditionsOf(slug, world).length;
   const memberships = organizations?.memberships.filter(({ status }) => status === "current").length ?? 0;

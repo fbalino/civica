@@ -32,8 +32,8 @@ test("the years of the figures are stated, the commonest first", () => {
   assert.equal(yearsHeld(heldFigures(countries, "hdi")), "All figures are for 2023.");
 });
 
-test("a finding holds for at least half of the countries, ends included", () => {
-  assert.equal(measureFinding(measure("unemployment"), heldFigures(countries, "unemployment"), 3), "In half of the countries 7.0% of the labor force or less is out of work");
+test("a finding names the median the chart draws", () => {
+  assert.equal(measureFinding(measure("unemployment"), heldFigures(countries, "unemployment"), 3), "Median unemployment is 7.0%");
   assert.equal(measureFinding(measure("global_peace_index"), [], 3), "Global Peace Index: no figures in this release");
 });
 
@@ -54,7 +54,7 @@ test("an edition is named without the pipeline's shorthand", () => {
 
 test("a finding from a part of the world says how large the part is", () => {
   const figures = heldFigures(countries, "inflation");
-  assert.equal(measureFinding(measure("inflation"), figures, 3), "Among the 2 of 3 states with a figure, in half of the countries prices rose by 0.0% or less");
+  assert.equal(measureFinding(measure("inflation"), figures, 3), "Among the 2 of 3 states with a figure, median inflation is 1.0%");
   assert.doesNotMatch(measureFinding(measure("inflation"), figures, 2), /Among/);
 });
 
