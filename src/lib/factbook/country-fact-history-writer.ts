@@ -178,7 +178,7 @@ export function buildCountryFactHistoryStatement(
         ${values.valueStatusReason},
         ${values.asOf},
         ${values.dataVintageYear},
-        ${values.retrievedAt},
+        ${values.retrievedAt.toISOString()}::timestamp,
         ${values.upstreamVintageLabel},
         ${values.methodologyVersion},
         ${values.status},
