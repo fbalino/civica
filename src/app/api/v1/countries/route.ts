@@ -24,7 +24,11 @@ import {
   CORS_HEADERS,
 } from "@/lib/api/helpers";
 import { db } from "@/lib/db";
-import { buildGovernmentClassificationMap } from "@/lib/db/government-taxonomy";
+import {
+  buildGovernmentClassificationMap,
+  buildPeerLensCondition,
+  type ExtendedTaxonomy,
+} from "@/lib/db/government-taxonomy";
 import { jurisdictions } from "@/lib/db/schema";
 import { sql, asc, desc } from "drizzle-orm";
 import type { GovernmentTaxonomyLens } from "@/lib/government-taxonomy";
@@ -202,47 +206,6 @@ async function resolveListDisplayFacts(
     values: out,
     metadata: metadataFromResolutions(selection, flatResolutions),
   };
-}
-
-type ExtendedTaxonomy =
-  GovernmentTaxonomyLens | "region" | "income" | "vdem" | "cgv" | "monarchy";
-
-const PEER_LENS_FACT_KEY: Partial<Record<ExtendedTaxonomy, string>> = {
-  region: "world_bank_region",
-  income: "world_bank_income_group",
-  vdem: "vdem_row",
-  monarchy: "monarchy_status",
-};
-
-function buildPeerLensCondition(
-  taxonomy: ExtendedTaxonomy,
-  value: string,
-  selection: AtlasReadSelection,
-) {
-  if (taxonomy === "cgv") {
-    return sql`EXISTS (
-      SELECT 1 FROM government_taxonomies gt
-      WHERE gt.jurisdiction_id = ${jurisdictions.id}
-        AND gt.regime_type_cgv = ${value}
-    )`;
-  }
-  const factKey = PEER_LENS_FACT_KEY[taxonomy];
-  if (!factKey) return null;
-  if (selection.mode === "vintage")
-    return sql`EXISTS (
-    SELECT 1 FROM country_fact_vintages v
-    WHERE v.jurisdiction_id = ${jurisdictions.id}
-      AND v.fact_key = ${factKey}
-      AND v.vintage_label = ${selection.asOf}
-      AND v.value_text = ${value}
-  )`;
-  return sql`EXISTS (
-    SELECT 1 FROM country_facts cf
-    WHERE cf.jurisdiction_id = ${jurisdictions.id}
-      AND cf.fact_key = ${factKey}
-      AND cf.status = 'active'
-      AND cf.fact_value = ${value}
-  )`;
 }
 
 export async function GET(request: Request) {

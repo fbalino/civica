@@ -3,9 +3,11 @@ import {
   buildGovernmentClassification,
   DEFAULT_GOVERNMENT_TAXONOMY_VERSION,
   type GovernmentClassification,
+  type GovernmentTaxonomyLens,
 } from "@/lib/government-taxonomy";
+import type { AtlasReadSelection } from "@/lib/factbook/read-selection";
 import { db } from "./index";
-import { governmentTaxonomies } from "./schema";
+import { governmentTaxonomies, jurisdictions } from "./schema";
 
 export interface JurisdictionTaxonomyInput {
   id: string;
@@ -69,4 +71,58 @@ export async function buildGovernmentClassificationMap(
       ),
     ]),
   );
+}
+
+export type ExtendedTaxonomy =
+  | GovernmentTaxonomyLens
+  | "region"
+  | "income"
+  | "vdem"
+  | "cgv"
+  | "monarchy";
+
+export const PEER_LENS_FACT_KEY: Partial<Record<ExtendedTaxonomy, string>> = {
+  region: "world_bank_region",
+  income: "world_bank_income_group",
+  vdem: "vdem_row",
+  monarchy: "monarchy_status",
+};
+
+/**
+ * Shared SQL predicate for filtering jurisdictions by a peer-grouping lens.
+ * Always pins `government_taxonomies.taxonomy_version` for the `cgv` lens so
+ * older taxonomy versions cannot leak into current filter results.
+ */
+export function buildPeerLensCondition(
+  taxonomy: ExtendedTaxonomy,
+  value: string,
+  selection: AtlasReadSelection,
+  taxonomyVersion = DEFAULT_GOVERNMENT_TAXONOMY_VERSION,
+) {
+  if (taxonomy === "cgv") {
+    return sql`EXISTS (
+      SELECT 1 FROM government_taxonomies gt
+      WHERE gt.jurisdiction_id = ${jurisdictions.id}
+        AND gt.taxonomy_version = ${taxonomyVersion}
+        AND gt.regime_type_cgv = ${value}
+    )`;
+  }
+  const factKey = PEER_LENS_FACT_KEY[taxonomy];
+  if (!factKey) return null;
+  if (selection.mode === "vintage") {
+    return sql`EXISTS (
+      SELECT 1 FROM country_fact_vintages v
+      WHERE v.jurisdiction_id = ${jurisdictions.id}
+        AND v.fact_key = ${factKey}
+        AND v.vintage_label = ${selection.asOf}
+        AND v.value_text = ${value}
+    )`;
+  }
+  return sql`EXISTS (
+    SELECT 1 FROM country_facts cf
+    WHERE cf.jurisdiction_id = ${jurisdictions.id}
+      AND cf.fact_key = ${factKey}
+      AND cf.status = 'active'
+      AND cf.fact_value = ${value}
+  )`;
 }
