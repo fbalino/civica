@@ -1,9 +1,8 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import path from "node:path";
 
 import { neon } from "@neondatabase/serverless";
-import { loadLocalEnv } from "./lib/script-utils";
+import { loadLocalEnv, requireFragments as checkFragments } from "./lib/script-utils";
 
 import {
   PULSE_DECISION_KINDS,
@@ -14,19 +13,8 @@ import { CURRENT_PULSE_RUNTIME_METHOD } from "../src/lib/pulse/v2/runtime-contra
 const ROOT = process.cwd();
 const live = process.argv.includes("--live");
 
-function read(relativePath: string): string {
-  return readFileSync(path.join(ROOT, relativePath), "utf8");
-}
-
-function requireFragments(relativePath: string, fragments: readonly string[]) {
-  const source = read(relativePath);
-  for (const fragment of fragments) {
-    assert.ok(
-      source.includes(fragment),
-      `${relativePath} is missing ${fragment}`,
-    );
-  }
-}
+const requireFragments = (relativePath: string, fragments: readonly string[]) =>
+  checkFragments(relativePath, fragments, { root: ROOT });
 
 async function main() {
   assert.equal(PULSE_DECISION_LEDGER_VERSION, "pulse-decision-ledger/v1");

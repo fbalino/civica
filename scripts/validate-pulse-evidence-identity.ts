@@ -1,4 +1,6 @@
 import { readFileSync } from "node:fs";
+
+import { fail as scriptFail } from "./lib/script-utils";
 import { loadLocalEnv } from "./lib/script-utils";
 import { neon } from "@neondatabase/serverless";
 
@@ -60,9 +62,8 @@ const requiredFragments: Record<string, string[]> = {
   ],
 };
 
-function fail(message: string): never {
-  throw new Error(`PUL-005 evidence-identity validation failed: ${message}`);
-}
+const fail = (message: string): never =>
+  scriptFail("PUL-005 evidence-identity validation failed", message);
 
 for (const [path, fragments] of Object.entries(requiredFragments)) {
   const source = readFileSync(path, "utf8");

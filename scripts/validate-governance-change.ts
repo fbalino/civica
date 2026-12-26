@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { requireFragments as checkFragments } from "./lib/script-utils";
 
 import {
   GOVERNANCE_CHANGE_CONTRACT,
@@ -8,15 +8,8 @@ import {
 
 const errors: string[] = [];
 
-function requireFragments(path: string, fragments: string[]) {
-  const source = readFileSync(path, "utf8");
-  for (const fragment of fragments) {
-    if (!source.includes(fragment)) {
-      errors.push(`${path} lacks ${fragment}`);
-    }
-  }
-  return source;
-}
+const requireFragments = (file: string, fragments: string[]) =>
+  checkFragments(file, fragments, { onMissing: (message) => errors.push(message) });
 
 if (GOVERNANCE_CHANGE_CONTRACT !== "source-native-governance-change/v1") {
   errors.push("governance-change contract version drifted");

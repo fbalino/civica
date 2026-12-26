@@ -23,6 +23,7 @@ loadLocalEnv();
 
 import { readFile } from "node:fs/promises";
 import { sql, eq } from "drizzle-orm";
+import { resultRows } from "../src/lib/db/rows";
 import { rawEvents } from "../src/lib/db/schema";
 import { createDb } from "../src/lib/pulse/v2/ingest";
 import {
@@ -63,11 +64,6 @@ interface Decision {
 
 const arg = (k: string) =>
   process.argv.find((a) => a.startsWith(k))?.slice(k.length);
-const rows = (r: unknown) =>
-  (Array.isArray(r) ? r : ((r as { rows?: unknown[] }).rows ?? [])) as Record<
-    string,
-    unknown
-  >[];
 
 async function main() {
   const db = createDb();
@@ -97,7 +93,7 @@ async function main() {
   await startPulsePipelineRun(db, classificationRun);
 
   const iso3Map = new Map<string, string>();
-  for (const j of rows(
+  for (const j of resultRows(
     await db.execute(
       sql`SELECT id, iso3 FROM jurisdictions WHERE iso3 IS NOT NULL`,
     ),

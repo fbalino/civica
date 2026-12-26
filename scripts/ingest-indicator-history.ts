@@ -1,3 +1,4 @@
+import { parseArgs as parseCliArgs } from "node:util";
 import { loadLocalEnv } from "./lib/script-utils";
 loadLocalEnv();
 
@@ -30,15 +31,18 @@ const db = createDb();
 // Neon HTTP has a per-request size ceiling; keep batches modest. Each row is
 // ~10 small columns, so 1000 rows/insert is comfortably under the limit.
 function parseArgs(argv: string[]): { dryRun: boolean; source: string | null } {
-  let dryRun = false;
-  let source: string | null = null;
-  for (let i = 0; i < argv.length; i++) {
-    const a = argv[i];
-    if (a === "--dry-run") dryRun = true;
-    else if (a === "--source") source = argv[++i] ?? null;
-    else if (a.startsWith("--source=")) source = a.slice("--source=".length);
-  }
-  return { dryRun, source };
+  const { values } = parseCliArgs({
+    args: argv,
+    options: {
+      "dry-run": { type: "boolean", default: false },
+      source: { type: "string" },
+    },
+    strict: false,
+  });
+  return {
+    dryRun: values["dry-run"] === true,
+    source: typeof values.source === "string" ? values.source : null,
+  };
 }
 
 interface AdapterSummary {

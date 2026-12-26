@@ -1,18 +1,15 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import path from "node:path";
 import { neon } from "@neondatabase/serverless";
-import { loadLocalEnv } from "./lib/script-utils";
+import { loadLocalEnv, requireFragments as checkFragments } from "./lib/script-utils";
 import { PULSE_CANDIDATE_OUTCOMES, PULSE_CANDIDATE_OUTCOME_VERSION } from "../src/lib/pulse/v2/candidate-outcome";
 
 const ROOT = process.cwd();
 const live = process.argv.includes("--live");
 const decisionKey = "pulse-decision/sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd";
 
-function requireFragments(relativePath: string, fragments: readonly string[]) {
-  const source = readFileSync(path.join(ROOT, relativePath), "utf8");
-  for (const fragment of fragments) assert.ok(source.includes(fragment), `${relativePath} is missing ${fragment}`);
-}
+const requireFragments = (relativePath: string, fragments: readonly string[]) =>
+  checkFragments(relativePath, fragments, { root: ROOT });
 
 async function main() {
   assert.equal(PULSE_CANDIDATE_OUTCOME_VERSION, "pulse-candidate-outcome/v1");

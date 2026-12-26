@@ -39,11 +39,11 @@ import {
   zEntityCitation,
   type EntityType,
 } from "../src/lib/citations/stable-identity";
+import { fail as scriptFail } from "./lib/script-utils";
 import { RESEARCH_EVIDENCE_RETENTION_VERSION } from "../src/lib/research/evidence-retention";
 
-function fail(message: string): never {
-  throw new Error(`ATL-019 stable-identifier validation failed: ${message}`);
-}
+const fail = (message: string): never =>
+  scriptFail("ATL-019 stable-identifier validation failed", message);
 
 // ── Minimal runtime shape for a Drizzle column (mirrors the cast pattern
 //    already used by `src/lib/data-dictionary/build.ts`). ──

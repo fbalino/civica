@@ -41,6 +41,7 @@
  * the helper.
  */
 
+import { maskComments } from "./lib/script-utils";
 import { promises as fs } from "node:fs";
 import path from "node:path";
 
@@ -91,98 +92,6 @@ function parseArgs(argv: string[]): void {
 // ─────────────────────────────────────────────────────────────────────
 // Lightweight source masking + scanning
 // ─────────────────────────────────────────────────────────────────────
-
-/**
- * Replace comments with spaces (preserving newlines + length so line
- * numbers stay accurate) while keeping string / template contents
- * intact. String contents are preserved because raw-SQL `last_sync_at`
- * writes live inside template literals and must still be detectable.
- */
-function maskComments(src: string): string {
-  let out = "";
-  let i = 0;
-  const n = src.length;
-  type Mode = "code" | "line" | "block" | "sq" | "dq" | "tpl";
-  let mode: Mode = "code";
-
-  while (i < n) {
-    const c = src[i];
-    const c2 = src[i + 1];
-
-    if (mode === "code") {
-      if (c === "/" && c2 === "/") {
-        mode = "line";
-        out += "  ";
-        i += 2;
-        continue;
-      }
-      if (c === "/" && c2 === "*") {
-        mode = "block";
-        out += "  ";
-        i += 2;
-        continue;
-      }
-      if (c === "'") {
-        mode = "sq";
-        out += c;
-        i++;
-        continue;
-      }
-      if (c === '"') {
-        mode = "dq";
-        out += c;
-        i++;
-        continue;
-      }
-      if (c === "`") {
-        mode = "tpl";
-        out += c;
-        i++;
-        continue;
-      }
-      out += c;
-      i++;
-      continue;
-    }
-
-    if (mode === "line") {
-      if (c === "\n") {
-        mode = "code";
-        out += c;
-      } else {
-        out += c === "\t" ? "\t" : " ";
-      }
-      i++;
-      continue;
-    }
-
-    if (mode === "block") {
-      if (c === "*" && c2 === "/") {
-        mode = "code";
-        out += "  ";
-        i += 2;
-        continue;
-      }
-      out += c === "\n" ? "\n" : c === "\t" ? "\t" : " ";
-      i++;
-      continue;
-    }
-
-    // String / template modes: preserve content; honour escapes.
-    out += c;
-    if (c === "\\") {
-      out += src[i + 1] ?? "";
-      i += 2;
-      continue;
-    }
-    if (mode === "sq" && c === "'") mode = "code";
-    else if (mode === "dq" && c === '"') mode = "code";
-    else if (mode === "tpl" && c === "`") mode = "code";
-    i++;
-  }
-
-  return out;
-}
 
 /** 1-based line number for a character index. */
 function lineOf(content: string, index: number): number {

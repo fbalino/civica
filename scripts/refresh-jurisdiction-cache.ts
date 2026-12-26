@@ -15,6 +15,7 @@
 import { loadLocalEnv } from "./lib/script-utils";
 loadLocalEnv();
 
+import { parseArgs as parseCliArgs } from "node:util";
 import { db } from "../src/lib/db";
 import { refreshJurisdictionCache } from "../src/lib/factbook/reconcile/cache";
 
@@ -23,14 +24,12 @@ interface CliArgs {
 }
 
 function parseArgs(): CliArgs {
-  const args = process.argv.slice(2);
-  let jurisdictionId: string | undefined;
-  for (const a of args) {
-    if (a.startsWith("--jurisdiction-id=")) {
-      jurisdictionId = a.slice("--jurisdiction-id=".length);
-    }
-  }
-  return { jurisdictionId };
+  const { values } = parseCliArgs({
+    options: { "jurisdiction-id": { type: "string" } },
+    strict: false,
+  });
+  const id = values["jurisdiction-id"];
+  return { jurisdictionId: typeof id === "string" ? id : undefined };
 }
 
 async function main() {

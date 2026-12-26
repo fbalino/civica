@@ -1,13 +1,12 @@
-import { loadLocalEnv } from "./lib/script-utils";
+import { fail as scriptFail, loadLocalEnv } from "./lib/script-utils";
 import { readFileSync } from "node:fs";
 import { neon } from "@neondatabase/serverless";
 import { PULSE_DELTA_ALGORITHM_VERSION } from "../src/lib/pulse/v2/versioning";
 
 loadLocalEnv();
 
-function fail(message: string): never {
-  throw new Error(`PUL-031 incident validation failed: ${message}`);
-}
+const fail = (message: string): never =>
+  scriptFail("PUL-031 incident validation failed", message);
 
 const schema = readFileSync("src/lib/db/schema.ts", "utf8");
 const cluster = readFileSync("src/lib/pulse/v2/cluster.ts", "utf8");
