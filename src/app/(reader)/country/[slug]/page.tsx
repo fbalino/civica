@@ -285,7 +285,7 @@ export default async function CountryFactbookTab({ params }: { params: Promise<{
       {record}
       {parts.map((part, i) => <div key={i}>{part}</div>)}
 
-      <CountrySection id="factbook" title="Almanac" dek={related.length > 0 ? <p>The CIA World Factbook does not publish a combined entry for {name}, so it covers <PlaceLinks places={related} /> on separate pages.</p> : <p>Full CIA World Factbook reference entry for {name}, archived in January 2026.</p>}>
+      <CountrySection id="factbook" title="Almanac" dek={related.length > 0 ? <p>The CIA World Factbook does not publish a combined entry for {name}. It covers <PlaceLinks places={related} /> on separate pages.</p> : <p>Full CIA World Factbook reference entry for {name}, archived in January 2026.</p>}>
         {sectionsResult.status === "unavailable" ? (
           <Notice tone="warning">
             Factbook sections are temporarily unavailable. This is a loading

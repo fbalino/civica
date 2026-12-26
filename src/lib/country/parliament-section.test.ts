@@ -18,7 +18,7 @@ const PLACES: Record<string, { government: Record<string, unknown> | null }> = J
 /** The Legislature section of a place, with or without seats by party. */
 const drawn = (slug: string, chambers: readonly Chamber[] = []) =>
   renderToStaticMarkup(
-    createElement(Fragment, null, legislatureSection({ name: slug, slug, hasBills: false, chambers, governing: [], seatSources: [], seatPages: [], sizes: [], sizesBy: () => "", partyList: null, factbook: chambersOf(PLACES[slug].government), held: [], facts: null }, () => [])),
+    createElement(Fragment, null, legislatureSection({ name: slug, slug, hasBills: false, chambers, governing: [], seatSources: [], seatPages: [], sizes: [], sizesBy: () => "", partyList: null, factbook: chambersOf(PLACES[slug].government), held: [], facts: null }, (...keys) => keys.map((key) => ({ kind: "calculation", id: `note-${key}`, mark: "a", name: key })))),
   );
 const hasFactbookChambers = (slug: string) => chambersOf(PLACES[slug].government).length > 0;
 

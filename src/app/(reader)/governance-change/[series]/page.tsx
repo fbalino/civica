@@ -22,10 +22,10 @@ type Props = { params: Promise<{ series: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const series = governanceChangeSeries((await params).series);
-  if (!series) return { title: "Series Not Found" };
+  if (!series) return { title: "Measure not found" };
   return {
-    title: `Governance Change — ${series.shortLabel}`,
-    description: `Compare source-native changes in the ${series.label} across exact time windows, with endpoint sensitivity and honest no-ranking states.`,
+    title: `${series.shortLabel}: change over time`,
+    description: `How each country’s ${series.label} figure changed between two years.`,
     alternates: { canonical: absoluteUrl(governanceChangePath(series)) },
   };
 }

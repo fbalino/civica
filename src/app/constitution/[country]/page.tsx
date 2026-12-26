@@ -41,10 +41,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     getJurisdictionRow(slug),
     loadConstitution(slug),
   ]);
-  if (!country) return { title: "Country Not Found" };
+  if (!country) return { title: "Country not found" };
   if (!constitution) {
     return {
-      title: `No constitution on file for ${country.name}`,
+      title: `No constitution text for ${country.name}`,
       description: `Civica has no full-text constitution for ${country.name}.`,
       robots: { index: false, follow: true },
     };
@@ -89,7 +89,7 @@ export default async function ConstitutionReaderPage({ params }: Props) {
       <PageHeader
         breadcrumbs={[{ label: "Constitutions", href: "/constitution" }, { label: constitution.name }]}
         title={`Constitution of ${inSentence(constitution.name)}`}
-        description="Read the constitution in full, or take one of its topics and see what other countries say about the same thing."
+        description="Read the full text, or pick a topic and compare it with other countries."
       />
       <EditorialPage width="full">
         <ConstitutionExplorer

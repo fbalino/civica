@@ -36,7 +36,7 @@ const FOOTER_COLUMNS: { title: string; links: readonly FooterLink[] }[] = [
   {
     title: "Evidence",
     links: [
-      { label: "Evidence dashboard", href: "/governance-evidence" },
+      { label: "Governance evidence", href: "/governance-evidence" },
       { label: "Governance change", href: "/governance-change" },
       { label: "Pulse changelog", href: "/civica-index/pulse-changelog" },
       { label: "Replication", href: "/civica-index/replication" },

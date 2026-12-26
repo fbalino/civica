@@ -30,7 +30,7 @@ test("both offices stand on one line, and a start that differs or is missing is 
   const [state] = entry({}).offices;
   const text = words([entry({ offices: [state, { ...state, type: "head_of_government", startDate: "2021-03-04" }] })]);
   assert.match(text, /President of Aland Head of state and of government January 2, 2020 Head of government since March 4, 2021/);
-  assert.match(words([entry({ offices: [state, { ...state, type: "head_of_government", startDate: undefined }] })]), /Start as head of government not on record/);
+  assert.match(words([entry({ offices: [state, { ...state, type: "head_of_government", startDate: undefined }] })]), /Start date as head of government unknown/);
 });
 
 test("an unknown start is an absence, and an interim title or a shared office is marked", () => {

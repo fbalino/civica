@@ -36,7 +36,7 @@ export function evidenceSection({ name, slug, series, intervalYear }: { name: st
         description={
           <>
             {finding?.rest ? <p>{finding.rest}<SourceMark notes={cite("decade")} /></p> : null}
-            <p>Each indicator is plotted on its publisher’s full native scale without rescaling or aggregation, so the five series remain directly comparable to their source publications.{!finding?.rest && finding ? <SourceMark notes={cite("decade")} /> : null}</p>
+            <p>Each indicator is drawn on its publisher’s own scale, from end to end. Civica does not rescale the figures or combine them.{!finding?.rest && finding ? <SourceMark notes={cite("decade")} /> : null}</p>
           </>
         }
         countries={[{ key: slug, label: name }]}
@@ -64,11 +64,11 @@ export function evidenceSection({ name, slug, series, intervalYear }: { name: st
           <>
             {bars.length > 0 ? (
               <p>
-                The shaded bar at {intervalYear} shows the publisher’s reported uncertainty interval for that year ({joinWords(bars.map(({ publisher }) => publisher))}), which indicates the range of plausible estimates rather than a single point value.
+                The shaded bar at {intervalYear} shows the publisher’s interval for that year ({joinWords(bars.map(({ publisher }) => publisher))}), which is the range of values the publisher considers plausible around its estimate.
                 {revised.length > 0 ? ` ${joinWords(revised.map(({ publisher }) => publisher))} published the interval in an earlier edition than the trend line, so its bounds reflect that prior release.` : null}
               </p>
             ) : null}
-            {decadeNote ? <p>Ten-year headline rule: {decadeNote.name}</p> : null}
+            {decadeNote ? <p>The headline compares two years ten years apart. {decadeNote.name}</p> : null}
             <p>
               Inspect <IntentLink href={`/country/${slug}/civica-data#downloads`}>series definitions, breaks in comparability, and downloadable files</IntentLink>.
             </p>

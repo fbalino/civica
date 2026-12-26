@@ -30,7 +30,7 @@ export function differSection({ name, panels }: { name: string; panels: readonly
       more={<Link href="/country/methodology/reconciliation#how-civica-chooses">How Civica chooses</Link>}
       dek={
         <p>
-          Multiple publishers report {panels.length === 1 ? "one indicator" : `${panels.length} indicators`} on this page, and{" "}
+          Multiple publishers report {panels.length === 1 ? "one figure" : `${panels.length} of the figures`} on this page, and{" "}
           {apart.length === 0 ? "none diverges for the same reference year." : `${apart.length === 1 ? "one diverges" : `${apart.length} diverge`} for the same reference year.`}
         </p>
       }

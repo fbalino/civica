@@ -145,7 +145,7 @@ export function electionsSection({ name, appointed, chambers, votes, unread, dat
               notes={cite(...new Set([...electionNotes(lines), ...(open ? (["cia"] as const) : [])]), ...(lines.some(({ turnout }) => turnout !== null) ? (["idea"] as const) : []))}
               about={
                 <p>
-                  Scheduled dates reflect published election calendars and may change, whereas estimated dates give only a projected year based on the statutory term length rather than an official timetable.
+                  No date here is an official timetable, and none has a time of day. An estimate gives only a year, which Civica derives from the last election and the length of a term.
                   {lines.some((line) => line.how !== null && !isRenewal(line)) ? " Indirect elections are decided by a legislature or electoral college rather than by popular vote." : null}
                 </p>
               }

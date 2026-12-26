@@ -31,10 +31,10 @@ export interface MembershipMapProps extends Omit<FigureText, "description"> {
 }
 
 const WORDING = {
-  members: { complete: { member: "Member", absent: "Not a member" }, partial: { member: "Member on record", absent: "Not recorded" } },
+  members: { complete: { member: "Member", absent: "Not a member" }, partial: { member: "Listed member", absent: "Unknown" } },
   "members and observers": {
     complete: { member: "Member or observer", absent: "Neither" },
-    partial: { member: "Member or observer on record", absent: "Not recorded" },
+    partial: { member: "Listed member or observer", absent: "Unknown" },
   },
 } as const;
 
@@ -56,8 +56,8 @@ export function MembershipMap({ description, source, notes, countries, scopeLabe
           {partial ? (
             <p className="world-coverage">
               {roster.publishedCount === undefined
-                ? `Part of the roster: ${roster.members.length} ${noun} are on record here.`
-                : `Part of the roster: ${roster.members.length} of ${roster.publishedCount} ${noun} are on record here.`}{" "}
+                ? `The list is partial: ${roster.members.length} ${noun}.`
+                : `The list is partial: ${roster.members.length} of ${roster.publishedCount} ${noun}.`}{" "}
               A hatched country may be a member too.
             </p>
           ) : null}

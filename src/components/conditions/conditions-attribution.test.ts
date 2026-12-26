@@ -192,7 +192,7 @@ test("the compare view keeps its banner true: components only, never normalized"
       }),
     ),
   );
-  assert.match(markup, /Reference years can differ across countries or conditions; Civica does\s+not normalize, rank, or combine them here\./);
+  assert.match(markup, /Years can differ between countries and measures\. Civica does not rescale,\s+rank or combine these figures\./);
   assert.equal(markup.includes("/ 100"), false);
   assert.equal(markup.includes("Civica calculation"), false);
   // The publisher's figure, its year, its unit, and who published it.

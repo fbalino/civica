@@ -228,10 +228,6 @@ export default async function BlogPostPage({
       </article>
 
       <footer className="record-end">
-        <p>
-          {post.author} contributes to The Record at Civica, covering governance, political systems, and the architecture
-          of public life.
-        </p>
         <ShareButtons url={`${SITE_URL}/blog/${post.slug}`} title={post.title} />
       </footer>
 

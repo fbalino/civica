@@ -18,22 +18,22 @@ import {
 /** What one measure says about one country, in a sentence or two. */
 function reading(measure: EvidenceMeasure, name: string, own: EvidenceValue, world: readonly EvidenceValue[]): ReactNode {
   const others = alike(world, own.key);
-  if (others === null) return <>The release has no interval for {name}, so it cannot be told how close it is to its neighbors.</>;
+  if (others === null) return <>No interval is given for {name}, so it is unclear how close it is to other states.</>;
   const states = others === 1 ? "1 other state" : `${others} other states`;
   if (own.interval && measure.interval) {
     return (
       <>
         {measure.interval} from {evidenceText(measure, own.interval.low)} to {evidenceText(measure, own.interval.high)}.{" "}
         {others === 0
-          ? `No other state’s interval meets it, by Civica’s count.`
-          : `The intervals of ${states} meet it, by Civica’s count, so the order among them is uncertain.`}
+          ? `No other state’s interval overlaps it, by Civica’s count.`
+          : `The intervals of ${states} overlap it, by Civica’s count, so their order is uncertain.`}
       </>
     );
   }
   return (
     <>
       {measure.publisher} gives no interval for a country.{" "}
-      {others === 0 ? `No other state has the figure ${name} has, by Civica’s count.` : `By Civica’s count ${states} ${others === 1 ? "has" : "have"} the same figure.`}
+      {others === 0 ? `No other state has the same figure as ${name}, by Civica’s count.` : `By Civica’s count ${states} ${others === 1 ? "has" : "have"} the same figure.`}
     </>
   );
 }
@@ -113,7 +113,7 @@ export function EvidenceCurve({ measure, world, states, country, row, retrievedA
       selected={country?.slug}
       population={{ count: states, name: "sovereign states" }}
       readable={named ? "all" : "selected"}
-      table={worldHref ? { href: worldHref, label: country ? "See the whole world on this measure" : "Open a country for its figures" } : undefined}
+      table={worldHref ? { href: worldHref, label: country ? "See all countries on this measure" : "Open a country for its figures" } : undefined}
     />
   );
 }

@@ -14,7 +14,7 @@ export type AtlasLayerKey = (typeof ATLAS_LAYER_KEYS)[number];
 /** What a country without a value means, for each layer. */
 export const ATLAS_LAYER_MISSINGNESS: Record<AtlasLayerKey, string> = {
   regime:
-    "Hatched countries have no V-Dem class on record. That is a gap, not a class.",
+    "Hatched countries have no V-Dem class, which is a gap in the data rather than a further class.",
   income:
     "A country the World Bank gives no income group is hatched too.",
 };

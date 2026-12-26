@@ -38,7 +38,7 @@ export interface ElectionCalendarProps extends FigureText {
   outside?: "list" | "table";
 }
 
-const BRANCH_NAMES = { executive: "With a vote for the top of the executive", legislative: "Legislature only" } as const;
+const BRANCH_NAMES = { executive: "Includes a vote for president or prime minister", legislative: "Legislature only" } as const;
 
 const start = ({ date }: Contest) => chartDateInterval(date).start;
 const byDate = (a: Contest, b: Contest) =>
@@ -89,7 +89,7 @@ function Month({ month, votes, elsewhere, several, most, first, marker }: {
         <b className="world-month__long">{formatPublicDate(start, { month: "long" })}</b>
         <span className="world-month__short">{formatPublicDate(start, { month: "short" })}</span>
         <span className="world-month__year">{month.slice(0, 4)}</span>
-        {votes.length > 0 ? <span className="world-month__count">{votes.length}<span className="sr-only"> {votes.length === 1 ? "vote" : "votes"}</span></span> : null}
+        {votes.length > 0 ? <span className="world-month__count">{votes.length}<span className="sr-only"> {votes.length === 1 ? "election" : "elections"}</span></span> : null}
       </div>
       <svg className="chart-svg world-month__bar" width="100%" aria-hidden="true" focusable="false">
         {votes.toSorted((a, b) => Number(b.contest.branch === "executive") - Number(a.contest.branch === "executive")).map((vote, i) => (
@@ -98,7 +98,7 @@ function Month({ month, votes, elsewhere, several, most, first, marker }: {
       </svg>
       <div className="world-month__votes">
         {marker ? <p className="world-soft">{marker}</p> : null}
-        {votes.length + elsewhere.length === 0 ? <p className="world-soft">None on record</p> : null}
+        {votes.length + elsewhere.length === 0 ? <p className="world-soft">None known</p> : null}
         <ul>
           {/* A month comes after its days: it may be any of them. */}
           {votes.toSorted((a, b) => Number(a.month) - Number(b.month)).map((vote) => (
@@ -160,7 +160,7 @@ export function ElectionCalendar({ contests, from, to, marker, outside = "list",
   const months = monthsBetween(from, to);
   const several = new Set([...Map.groupBy(drawn, ({ contest }) => contest.country)].flatMap(([country, { length }]) => (length > 1 ? [country] : [])));
   const keyOf = (month: boolean, open: boolean): LegendItem => ({
-    label: `${month ? "Month" : "Day"} on record${open ? ", tentative" : ""}`,
+    label: `${month ? "Month only" : "Day"}${open ? ", tentative" : ""}`,
     shape: keyShape({ month, open }),
     color: CHART_NEUTRAL,
   });
@@ -173,7 +173,7 @@ export function ElectionCalendar({ contests, from, to, marker, outside = "list",
       // Contests that are named after what is elected share a color, so the key names the branch.
       return names.size === 0 ? [] : [{ label: names.size === 1 ? [...names][0] : BRANCH_NAMES[branch], shape: "box", color: BRANCH_COLORS[branch] }];
     }),
-    ...(marker && drawn.some(({ past }) => past) ? [{ label: "Past when read", color: CHART_CONTEXT, shape: drawn.every(({ past, open }) => open || !past) ? ("ring" as const) : ("dot" as const) }] : []),
+    ...(marker && drawn.some(({ past }) => past) ? [{ label: "Already past", color: CHART_CONTEXT, shape: drawn.every(({ past, open }) => open || !past) ? ("ring" as const) : ("dot" as const) }] : []),
     ...(drawn.some(({ others }) => others.length > 0) ? [{ label: "Another source’s date", shape: "tick" as const, color: CHART_NEUTRAL }] : []),
   ];
   const saidElsewhere = ({ elsewhere = [] }: Contest) => elsewhere.map(({ date, source: by }) => `${by}: ${formatChartDate(date)}`).join(". ");
@@ -185,7 +185,7 @@ export function ElectionCalendar({ contests, from, to, marker, outside = "list",
       legend={<Legend items={legend} />}
       offChart={(outside === "list" ? listed.length : 0) + doubted.length > 0 ? <OffCalendar listed={outside === "list" ? listed : []} doubted={doubted} said={saidElsewhere} /> : undefined}
       table={{
-        columns: [{ label: "Country" }, { label: "Contest" }, { label: "Date" }, { label: "How it is known" }],
+        columns: [{ label: "Country" }, { label: "Election" }, { label: "Date" }, { label: "Source" }],
         rows: sorted.map((contest) => ({
           id: contest.id,
           cells: [contest.country, contest.contest, formatChartDate(contest.date), known(contest)],
@@ -257,7 +257,7 @@ function OffCalendar({ listed, doubted, said }: { listed: readonly Contest[]; do
           <ul className="world-doubts">
             {doubted.map((contest) => (
               <li key={contest.id}>
-                {contest.country}, {insideSentence(contest.contest)}: drawn at {formatChartDate(contest.date)} ({contest.basis}). {said(contest)}.
+                {contest.country}, {insideSentence(contest.contest)}: {formatChartDate(contest.date)} ({contest.basis}). {said(contest)}.
               </li>
             ))}
           </ul>

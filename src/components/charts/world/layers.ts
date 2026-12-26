@@ -41,7 +41,7 @@ export const regimeLayer = (data: LayerData): MapLayer => ({
   label: "Regime, V-Dem",
   subject: "Regime",
   classes: REGIME_CLASSES.map((each) => ({ ...each, round: /democracy$/i.test(each.key) })),
-  missingLabel: "No class on record",
+  missingLabel: "No class",
   ...data,
 });
 

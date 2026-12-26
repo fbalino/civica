@@ -52,7 +52,7 @@ test("a topic leads to its place and to the comparison with other countries", ()
 });
 
 test("the index of topics never claims to be complete", () => {
-  assert.match(render(), /It misses some that stand inside numbered clauses/);
+  assert.match(render(), /misses some that sit inside numbered clauses/);
 });
 
 test("the document's facts are the publisher's, and Civica's counts say so", () => {
@@ -61,7 +61,7 @@ test("the document's facts are the publisher's, and Civica's counts say so", () 
   assert.match(html, /Last amendment in this text<\/dt><dd>2010/);
   assert.match(html, /<dd>2<\/dd><dd class="stat-pair__note">Counted by Civica from the headings/);
   assert.match(html, /CC BY-NC 3\.0/);
-  assert.match(render({ year: null, yearUpdated: null }), /Enacted<\/dt><dd>Not on record/);
+  assert.match(render({ year: null, yearUpdated: null }), /Enacted<\/dt><dd>Unknown/);
 });
 
 test("the British collection is not shown as one text enacted in 1215", () => {

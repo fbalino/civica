@@ -27,7 +27,7 @@ const ALL = "all";
 /** Rows drawn at first: the full list is close to a thousand. */
 const PAGE_SIZE = 25;
 
-const NO_SOURCE = <DataValueState status="missing" label="Not recorded" reason="Composition source not recorded" />;
+const NO_SOURCE = <DataValueState status="missing" label="Unknown" reason="The source of these seats is unknown." />;
 
 /**
  * Who published this party's seats, read from the record of the chamber and
@@ -62,7 +62,7 @@ function Position({ party, children }: { party: BrowserPartyRow; children: React
     </>
   );
 }
-const NOT_RECORDED = <DataValueState status="not_observed" label="Not recorded" />;
+const NOT_RECORDED = <DataValueState status="not_observed" label="Unknown" />;
 
 const COLUMNS: Column<BrowserPartyRow>[] = [
   {
@@ -113,7 +113,7 @@ const COLUMNS: Column<BrowserPartyRow>[] = [
     cell: (party) => (
       <Position party={party}>
         {party.position ? formatChartValue(party.position.economicLR, { digits: 2 }) : null}
-        <span className="data-table__meta">{`coded ${party.position?.codedYear}`}</span>
+        <span className="data-table__meta">{`rated ${party.position?.codedYear}`}</span>
       </Position>
     ),
   },
@@ -183,7 +183,7 @@ export function PartyExplorer({ model }: { model: PartyBrowserModel }) {
         />
         <Select label="Country" value={country} options={[{ value: ALL, label: "All countries" }, ...inRegion.map(({ slug, name }) => ({ value: slug, label: name }))]} onValueChange={setCountry} />
         <Checkbox label="With a V-Party position" checked={placed} onChange={(event) => setPlaced(event.target.checked)} />
-        <Checkbox label="Recorded in government" checked={governing} onChange={(event) => setGoverning(event.target.checked)} />
+        <Checkbox label="In government" checked={governing} onChange={(event) => setGoverning(event.target.checked)} />
       </Filters>
       <p className="politics-count" role="status">
         Showing {formatPublicNumber(shown.length)} of {formatPublicNumber(parties.length)} rows: {plural(shown.length - groups, "party", "parties")}
@@ -212,8 +212,8 @@ export function PartyExplorer({ model }: { model: PartyBrowserModel }) {
       <div className="politics-notes">
         <Note>
           <p>
-            A governing party is recorded in {formatPublicNumber(facets.chambersWithGovernment)} of {formatPublicNumber(facets.chambers)} chambers.
-            Elsewhere the role is not on record, which does not mean opposition.
+            Civica knows which parties govern in {formatPublicNumber(facets.chambersWithGovernment)} of {formatPublicNumber(facets.chambers)} chambers, so
+            &ldquo;Unknown&rdquo; in the others does not mean that a party is in opposition.
           </p>
         </Note>
         <WithheldChambers chambers={withheldChambers} />
@@ -230,8 +230,8 @@ function WithheldChambers({ chambers }: { chambers: PartyBrowserModel["withheldC
       look="line"
       summary={
         <>
-          {formatPublicNumber(chambers.length)} {chambers.length === 1 ? "chamber is" : "chambers are"} left out: nobody has signed the seats by party, or they cannot be the chamber&rsquo;s
-          members today
+          {formatPublicNumber(chambers.length)} {chambers.length === 1 ? "chamber is" : "chambers are"} left out, because no publisher can be named for their seats by party or because the figures cannot describe the
+          current members
         </>
       }
     >
@@ -241,7 +241,7 @@ function WithheldChambers({ chambers }: { chambers: PartyBrowserModel["withheldC
             <strong>
               {entry.country}, {entry.chamber}.
             </strong>{" "}
-            {entry.reason} Source: {entry.sourceId ? sourceLabel(entry.sourceId) : "not recorded"}.
+            {entry.reason} Source: {entry.sourceId ? sourceLabel(entry.sourceId) : "unknown"}.
           </li>
         ))}
       </ul>

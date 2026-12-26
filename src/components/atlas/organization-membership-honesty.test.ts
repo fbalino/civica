@@ -28,25 +28,26 @@ const words = (markup: string) => markup.replace(/<[^>]+>/g, " ").replace(/\s+/g
 
 test("a partial roster says so, calls nobody a non-member, and calculates no share", () => {
   const text = words(html("nato"));
-  assert.match(text, /7 of 32 members are on record here A country that is not listed may still be a member/);
+  assert.match(text, /7 of 32 members are listed here A country that is not listed may still be a member/);
   assert.match(text, /A hatched country may be a member too/);
-  assert.match(text, /Not recorded/);
+  assert.match(text, /Unknown/);
   assert.doesNotMatch(text, /Not a member/);
   assert.doesNotMatch(text.slice(text.indexOf("7 of 32")), /\d%/);
 });
 
 test("a complete roster maps non-members, dates its claim, and shows regional shares", () => {
   const text = words(html("un"));
-  assert.match(text, /The list names every member on July 10, 2026/);
+  assert.match(text, /The list was complete on July 10, 2026/);
   assert.match(text, /Not a member/);
   assert.match(text, /193 .*?\d+%/);
-  assert.doesNotMatch(text, /Not recorded|every current member/i);
+  assert.doesNotMatch(text, /Unknown/);
+  assert.doesNotMatch(text, /every current member/i);
 });
 
 test("observers are not called members", () => {
   const text = words(html("oif"));
-  assert.match(text, /7 of 88 members and observers are on record/);
-  assert.match(text, /Member or observer on record/);
+  assert.match(text, /7 of 88 members and observers are listed here/);
+  assert.match(text, /Listed member or observer/);
   assert.doesNotMatch(text, /of 88 members are/);
 });
 
@@ -61,14 +62,14 @@ test("a partial list leads with its names, and the map is folded under them", ()
 test("one country's memberships are summed up with what is not known, never as a bare count", () => {
   const lines = organizationLines();
   const count = (iso3: string, summary = membershipSummary("It", iso3, lines)) => [...summary.matchAll(/\d+/g)].map(([number]) => Number(number));
-  assert.match(membershipSummary("Switzerland", "CHE", lines), /^Switzerland: on record as a member of \d+ of these 23 organizations, not a member of \d+, not recorded for \d+\.$/);
+  assert.match(membershipSummary("Switzerland", "CHE", lines), /^Switzerland: member of \d+ of these 23 organizations, not a member of \d+, unknown for \d+\.$/);
   // Taiwan is in the WTO, whose list here is partial.
-  assert.match(membershipSummary("Taiwan", "TWN", lines), /not recorded for 1\d\./);
+  assert.match(membershipSummary("Taiwan", "TWN", lines), /unknown for 1\d\./);
   const [member, all, no, unknown] = count("CHE");
   assert.equal(member + no + unknown, all);
   assert.match(membershipSummary("Mali", "MLI", lines), /former member of 1/);
   assert.match(membershipSummary("Mexico", "MEX", lines), /observer in 1/);
-  assert.equal(membershipSummary("Greenland", null, lines), "These lists are kept by state, so they do not say what Greenland belongs to.");
+  assert.equal(membershipSummary("Greenland", null, lines), "These lists cover states only, so there is no data for Greenland.");
 });
 
 test("a withdrawn member keeps its years and is neither mapped nor counted", () => {
@@ -84,7 +85,7 @@ test("a withdrawn member keeps its years and is neither mapped nor counted", () 
 test("a membership note says only what the record has", () => {
   assert.equal(membershipNote({ joinYear: null, role: null, status: "current", endYear: null }), "");
   assert.equal(membershipNote({ joinYear: 1995, role: null, status: "current", endYear: null }), "Since 1995");
-  assert.equal(membershipNote({ joinYear: null, role: null, status: "withdrawn", endYear: 2023 }), "Withdrawn, Start not on record–2023");
+  assert.equal(membershipNote({ joinYear: null, role: null, status: "withdrawn", endYear: 2023 }), "Withdrawn, start unknown–2023");
 });
 
 test("nobody on a roster is dropped when a region is missing", () => {
@@ -94,14 +95,14 @@ test("nobody on a roster is dropped when a region is missing", () => {
   const markup = renderToStaticMarkup(
     createElement(AppRouterContext.Provider, { value: router }, createElement(OrgDetailPanel, { organization: getOrganizationBySlug("un")!, roster, members })),
   );
-  assert.match(words(markup), /All 193 members are on record here/);
+  assert.match(words(markup), /All 193 members are listed here/);
 });
 
 test("the list of organizations says which rosters are complete", () => {
   const markup = renderToStaticMarkup(createElement(AppRouterContext.Provider, { value: router }, createElement(OrganizationDirectory, { lines: organizationLines() })));
   assert.match(words(markup), /IMF International Monetary Fund 191 Economy and trade 1944 23 of 191/);
   assert.match(words(markup), /Francophonie 88 members and observers Language/);
-  assert.match(words(markup), /ECOWAS Economic Community of West African States 12 Regional organizations 1975 Every member/);
+  assert.match(words(markup), /ECOWAS Economic Community of West African States 12 Regional organizations 1975 All/);
 });
 
 const country = (id: string, iso3: string) => ({ id, slug: id, name: id, iso2: null, iso3, color: "var(--series-1)" });
@@ -142,7 +143,7 @@ function compareCells(
 test("Compare separates non-membership from an unrecorded membership", () => {
   const cells = compareCells([country("france", "FRA"), country("algeria", "DZA")]);
   assert.deepEqual(cells.get("EU"), ["Member · 1958 · Source", "Not a member"]);
-  assert.deepEqual(cells.get("WHO"), ["Member · Source", "Not recorded"]);
+  assert.deepEqual(cells.get("WHO"), ["Member · Source", "Unknown"]);
 });
 
 test("Compare lists the UN even when no compared country has a stored row", () => {
@@ -175,7 +176,7 @@ test("Compare folds away only the organizations where every country is a full me
   assert.match(folded, /class="compare-org">UN</);
   assert.match(folded, /Both are current members/);
   // A list held in part cannot show a difference, so it is not among them.
-  assert.doesNotMatch(open, /Not recorded/);
-  assert.match(unsettled, /Not enough on record to compare/);
+  assert.doesNotMatch(open, /Unknown/);
+  assert.match(unsettled, /Incomplete member lists/);
   assert.match(unsettled, /class="compare-org">WHO</);
 });
