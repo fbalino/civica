@@ -1,5 +1,6 @@
 import { SourceDot, SourceDotLegend } from "@/components/SourceDot";
 import { Table } from "@/components/editorial/DataTable";
+import { InfoNote } from "@/components/sources/InfoNote";
 import { SourceCard } from "@/components/sources/SourceCard";
 import { SourceComparison, SourceComparisonList } from "@/components/sources/SourceComparison";
 import { SourceSteps } from "@/components/sources/SourceSteps";
@@ -138,10 +139,32 @@ export const sources: RegistryGroup = {
       ],
     },
     {
+      name: "InfoNote",
+      file: "src/components/sources/InfoNote.tsx",
+      purpose: "An icon button that holds definitions, calculations, and method links one press away.",
+      rule: "Use for notes that explain how a chart or figure works without crowding the page. Keep what changes how a number is read (missing years, broken lines, forecasts, clipped axes) visible. Opens the shared Popover (a Sheet on a phone), falls back to a Disclosure without scripts, and prints in full on paper.",
+      examples: [
+        {
+          state: "About a chart, beside short publisher names",
+          show: (
+            <div className="ds-row">
+              <span>World Bank, V-Dem</span>
+              <InfoNote label="About this chart">
+                <p>The bar shows the publisher’s interval for 2024. Each publisher uses its own full scale.</p>
+                <p>
+                  <a href="/methodology">How Civica reads published series</a>
+                </p>
+              </InfoNote>
+            </div>
+          ),
+        },
+      ],
+    },
+    {
       name: "SourceMark",
       file: "src/components/sources/SourceMark.tsx",
       purpose: "The number of a publisher's note, or the letter of a Civica calculation, after a value or a sentence.",
-      rule: "A page with notes marks every value that is not a SourceCard. Numbers are given in reading order by createSourceNotes, so none is ever typed. A number Civica worked out always carries a letter.",
+      rule: "A page with notes marks every value that is not a SourceCard. Hovering, pressing, or activating a mark opens its source card in place (a Sheet on a phone) with a link to all sources and a way back. Without scripts it remains a link to the foot of the page. Neighbouring marks keep at least a 24px hit target each.",
       examples: [
         {
           state: "One publisher; two and a calculation",
@@ -159,8 +182,8 @@ export const sources: RegistryGroup = {
       name: "SourceNotes",
       covers: ["SourceLine"],
       file: "src/components/sources/SourceNotes.tsx",
-      purpose: "The notes themselves: all of them at the foot of the page, or a line of them under one figure.",
-      rule: "One SourceNotes on a page, last. With more than about six sources, fold it on phones. SourceLine goes under a figure or a section and repeats only the notes used there.",
+      purpose: "The notes themselves: all of them at the foot of the page, or one compact row of short publisher names under a figure.",
+      rule: "One SourceNotes on a page, last. With more than about six sources, fold it on phones. SourceLine goes under a figure or a section with short clickable publisher names that open their source cards, plus an optional InfoNote for calculations or extra notes.",
       examples: [
         { state: "SourceLine, under a figure", show: <SourceLine notes={cited.figure} /> },
         { state: "SourceNotes, folded on a phone", wide: true, show: <SourceNotes notes={{ publishers: listed.publishers.map((note) => ({ ...note, id: `fold-${note.id}` })), calculations: [] }} headingLevel={4} fold /> },

@@ -177,8 +177,7 @@
     }
   }
 
-  .chart-figure__notes,
-  .chart-figure__source {
+  .chart-figure__notes {
     margin-top: var(--s-3);
     max-width: var(--width-note);
     font-size: var(--text-13);
@@ -194,8 +193,26 @@
     margin-top: var(--s-1);
   }
 
-  .chart-figure__notes + .chart-figure__source {
-    margin-top: var(--s-1);
+  /* One quiet row under a figure: publishers, info button, and table toggle. */
+  .chart-figure__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-1) var(--s-4);
+    margin-top: var(--s-3);
+    font-size: var(--text-13);
+    line-height: var(--lead-small);
+    color: var(--ink-3);
+  }
+
+  .chart-figure__notes + .chart-figure__foot {
+    margin-top: var(--s-2);
+  }
+
+  .chart-figure__source {
+    margin: 0;
+    min-width: 0;
+    font-size: inherit;
   }
 
   .chart-figure__off {
@@ -203,8 +220,28 @@
   }
 
   .chart-figure__table-link {
-    margin: var(--s-2) 0 0;
-    font-size: var(--text-13);
+    margin: 0;
+    font-size: inherit;
+  }
+
+  .chart-figure__table {
+    flex: 0 0 auto;
+  }
+
+  .chart-figure__table > summary {
+    padding-block: var(--s-1);
+  }
+
+  .chart-figure__table[open],
+  .chart-figure__foot > .info-note:has(> details[open]) {
+    flex: 1 0 100%;
+  }
+
+  @media print {
+    .chart-figure__table,
+    .chart-figure__foot > .info-note {
+      flex: 1 0 100%;
+    }
   }
 
   .chart-absence {
