@@ -176,7 +176,7 @@ export default async function CountryFactbookTab({ params }: { params: Promise<{
   const structure = atlasSurfaceQueryValue(postsResult);
   const rosterDate = roster?.rosterUpdated ? formatPublicDate(roster.rosterUpdated, "long") : null;
   // The heads can come from a later list than the stored cabinet.
-  const rosterDays = [...new Set([roster?.rosterUpdated, ...Object.values(posts).map((post) => post?.list?.listedOn)].filter((day) => day != null))].sort();
+  const rosterDays = [...new Set([roster?.rosterUpdated, ...Object.values(posts).flatMap((post) => [post?.list?.listedOn, post?.refuted?.listedOn])].filter((day) => day != null))].sort();
 
   const legislature = atlasSurfaceQueryValue(legislatureResult) ?? null;
   const chambers = chambersOfLegislature(legislature);

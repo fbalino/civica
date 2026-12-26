@@ -1,9 +1,9 @@
 import type { ChartDate } from "@/lib/charts/dates";
 import { comparePublicLabels } from "@/lib/i18n/presentation";
 import type { LeaderDirectoryRow } from "@/lib/leaders/directory";
-import { isBody, officeTitle } from "@/lib/country/leaders";
+import { officeTitle } from "@/lib/country/leaders";
 import type { HeadsList } from "@/lib/factbook/listed-heads";
-import { lapsedPosts, namedByCia, startInPost, topPosts, type TopPost, type TopPosts } from "@/lib/country/top-posts";
+import { lapsedPosts, namedByCia, startInPost, topPosts, underGivenNames, type TopPost, type TopPosts } from "@/lib/country/top-posts";
 
 type Row = Pick<LeaderDirectoryRow, "personId" | "personName" | "officeName" | "officeType" | "startDate" | "jurisdictionId" | "jurisdictionName" | "jurisdictionSlug" | "jurisdictionStatus">;
 
@@ -32,15 +32,13 @@ export function officeRecords(rows: readonly Row[], factbook: ReadonlyMap<string
     for (const post of Object.keys(posts) as TopPost[]) if (namedByCia(posts[post])) contradicted.add(`${id} ${post}`);
     for (const { type } of lapsedPosts(posts, factbook.get(id)?.government, today)) over.add(`${id} ${type}`);
   }
+  const given = [...Map.groupBy(rows, ({ jurisdictionId }) => jurisdictionId)].flatMap(([id, own]) => underGivenNames(own, postsOf.get(id)!, { councils: true }));
   // Somebody whose term is over holds no office, and nobody on record followed.
-  return rows.filter(({ jurisdictionId, officeType }) => !over.has(`${jurisdictionId} ${officeType}`)).map(({ startDate, ...row }) => {
-    const post = postsOf.get(row.jurisdictionId)?.[row.officeType] ?? null;
-    const holder = post?.body && isBody(row.personName) ? post.holder : null;
-    const since = holder ? holder.since : startInPost(post, { personName: row.personName, startDate }).since;
+  return given.filter(({ jurisdictionId, officeType }) => !over.has(`${jurisdictionId} ${officeType}`)).map(({ startDate, byCia: _, ...row }) => {
+    const { since } = startInPost(postsOf.get(row.jurisdictionId)?.[row.officeType] ?? null, { personName: row.personName, startDate });
     return {
       ...row,
-      personName: holder?.person ?? row.personName,
-      officeName: holder?.post ?? officeTitle(row.officeName, row.officeType),
+      officeName: officeTitle(row.officeName, row.officeType),
       start: since?.length === 4 ? Number(since) : since,
       contradicted: contradicted.has(`${row.jurisdictionId} ${row.officeType}`),
     };

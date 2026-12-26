@@ -32,11 +32,11 @@ export function leadersFigure({ slug, principals, posts, readOn }: {
 }, cite: Cite): ReactNode {
   if (principals.length === 0) return null;
   const held = Object.values(posts).filter((post) => post !== null);
-  const sources = new Set<PublisherKey>(held.flatMap(({ source, datedBy, other, body, contested, instead }) => [source, datedBy, ...(other ? [other.source] : []), ...(body ? (["wikidata"] as const) : []), ...(contested || instead ? (["cia"] as const) : [])]));
+  const sources = new Set<PublisherKey>(held.flatMap(({ source, datedBy, other, body, contested, instead, refuted }) => [source, datedBy, ...(other ? [other.source] : []), ...(body ? (["wikidata"] as const) : []), ...(refuted ? (["wikidata", "roster"] as const) : []), ...(contested || instead ? (["cia"] as const) : [])]));
   const byCia = cite(...(["cia", "roster"] as const).filter((key) => sources.has(key)));
   const named = ciaNames(posts);
   const contested = (Object.keys(posts) as TopPost[]).flatMap((type) => (posts[type] && contestedInWords(posts[type], POST_WORDS[type])) ?? []);
-  const differ = named.filter(({ type }) => !posts[type]?.body);
+  const differ = named.filter(({ type }) => !posts[type]?.body && !posts[type]?.refuted);
   const dated = principals.flatMap(({ name, since }) => (since ? [{ name, start: since }] : []));
   // Two people for one post are no pair to compare: each is in office by one source alone.
   const isTimed = principals.length > 1 && !principals.some((person) => person.named) && dated.length === principals.length;

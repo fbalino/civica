@@ -17,7 +17,7 @@ import {
   type LeaderDirectoryRow,
 } from "@/lib/leaders/directory";
 import { getHeadsLists } from "@/lib/factbook/heads-lists";
-import { ciaNames, contestedInWords, lapsedInWords, lapsedPosts, outdatedInWords, POST_WORDS, startInPost, topPosts } from "@/lib/country/top-posts";
+import { ciaNames, contestedInWords, lapsedInWords, lapsedPosts, outdatedInWords, POST_WORDS, startInPost, topPosts, underGivenNames } from "@/lib/country/top-posts";
 import { getFactbookGovernmentTexts } from "@/lib/db/queries-factbook-government";
 import { calendarDate } from "@/lib/elections/date-status";
 import { joinWords } from "@/lib/charts/words";
@@ -66,10 +66,11 @@ export default async function WorldLeadersDirectoryPage() {
   // Somebody whose term is over leads nobody: the country is named under the list instead.
   const lapsed = read.filter((place) => place.lapsed.length > 0);
   const older = new Map(read.flatMap(({ id, posts }) => (posts.head_of_state?.outdated ? [[id, posts.head_of_state.outdated] as const] : [])));
-  const inOffice = rows.filter(({ jurisdictionId, officeType }) => !(officeType === "head_of_government" && older.has(jurisdictionId)) && !lapsed.some((place) => place.id === jurisdictionId && place.lapsed.some(({ type }) => type === officeType)));
-  const counts = leaderDirectoryCountSummary(inOffice);
   const jurisdictionOf = new Map(read.map(({ id, slug }) => [slug, id]));
   const postsOf = new Map(read.map(({ id, posts }) => [id, posts]));
+  const given = [...Map.groupBy(rows, ({ jurisdictionId }) => jurisdictionId)].flatMap(([id, own]) => underGivenNames(own, postsOf.get(id)!, { councils: false }));
+  const inOffice = given.filter(({ jurisdictionId, officeType }) => !(officeType === "head_of_government" && older.has(jurisdictionId)) && !lapsed.some((place) => place.id === jurisdictionId && place.lapsed.some(({ type }) => type === officeType)));
+  const counts = leaderDirectoryCountSummary(inOffice);
   const postOf = ({ jurisdictionId, officeType }: Pick<LeaderDirectoryRow, "jurisdictionId" | "officeType">) => postsOf.get(jurisdictionId)?.[officeType] ?? null;
   const entries = leaderDirectoryEntries(inOffice, (row) => startInPost(postOf(row), row), (row) => Boolean(postOf(row)?.other)).map((entry) => {
     const otherwise = [...new Set(named.get(entry.jurisdictionSlug)?.filter(({ type }) => entry.offices.some((office) => office.type === type)).map(({ words }) => words) ?? [])];

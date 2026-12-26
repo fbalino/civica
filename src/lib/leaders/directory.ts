@@ -1,5 +1,8 @@
 import { isBody, officeTitle, sharedTitle, startAsKnown } from "@/lib/country/leaders";
 import type { PostStart } from "@/lib/country/top-posts";
+import { CIA_FACTBOOK_RETRIEVED_AT } from "@/lib/data/sources";
+
+const CIA_FACTBOOK_URL = "https://www.cia.gov/the-world-factbook/";
 
 export const PRINCIPAL_LEADER_OFFICE_TYPES = [
   "head_of_state",
@@ -89,9 +92,11 @@ const otherForms = (shown: string, forms: readonly LeaderNameForm[] = []): Entry
 export interface LeaderEntry
   extends Pick<
     LeaderDirectoryRow,
-    "personId" | "personName" | "jurisdictionName" | "jurisdictionSlug" | "continent" | "sourceId" | "sourceUrl" | "sourceRetrievedAt"
+    "personId" | "personName" | "jurisdictionName" | "jurisdictionSlug" | "continent" | "sourceUrl" | "sourceRetrievedAt"
   > {
   key: string;
+  /** The CIA World Factbook where the record's own name is refuted. */
+  sourceId: "wikidata" | "cia_factbook";
   personNameForms?: EntryNameForm[];
   coLeadership?: true;
   /** Head of state first. */
@@ -109,16 +114,16 @@ const byRecordAlone = ({ startDate }: LeaderDirectoryRow): PostStart => ({ since
  * `isDisputed` says whether another source has somebody else in its office.
  * Without the Factbook a first of January is only a year.
  */
-export function leaderDirectoryEntries(rows: readonly LeaderDirectoryRow[], startOf: (row: LeaderDirectoryRow) => PostStart = byRecordAlone, isDisputed: (row: LeaderDirectoryRow) => boolean = () => false): LeaderEntry[] {
+export function leaderDirectoryEntries(rows: readonly (LeaderDirectoryRow & { byCia?: true })[], startOf: (row: LeaderDirectoryRow) => PostStart = byRecordAlone, isDisputed: (row: LeaderDirectoryRow) => boolean = () => false): LeaderEntry[] {
   const people = Map.groupBy(rows, ({ jurisdictionId, personId }) => `${jurisdictionId} ${personId}`);
   return [...people.values()].map((terms) => {
-    const [row] = terms;
+    const row = terms.find(({ byCia }) => !byCia) ?? terms[0];
     const offices = terms
       .map((term) => ({ term, start: startOf(term) }))
       .map(({ term, start }) => ({
         type: term.officeType,
         name: term.coLeadership ? sharedTitle(officeTitle(term.officeName, term.officeType)) : officeTitle(term.officeName, term.officeType),
-        nameForms: otherForms(term.officeName, term.officeNameForms),
+        nameForms: term.byCia ? undefined : otherForms(term.officeName, term.officeNameForms),
         startDate: start.since ?? undefined,
         byFactbook: start.byFactbook || undefined,
         capacity: term.leadershipCapacity === "source_not_specified" ? undefined : term.leadershipCapacity,
@@ -129,13 +134,13 @@ export function leaderDirectoryEntries(rows: readonly LeaderDirectoryRow[], star
       key: `${row.jurisdictionSlug} ${row.personId.slice(0, 8)}`,
       personId: row.personId,
       personName: row.personName,
-      personNameForms: otherForms(row.personName, row.personNameForms),
+      personNameForms: row.byCia ? undefined : otherForms(row.personName, row.personNameForms),
       jurisdictionName: row.jurisdictionName,
       jurisdictionSlug: row.jurisdictionSlug,
       continent: row.continent,
-      sourceId: row.sourceId,
-      sourceUrl: row.sourceUrl,
-      sourceRetrievedAt: row.sourceRetrievedAt,
+      ...(row.byCia
+        ? { sourceId: "cia_factbook" as const, sourceUrl: CIA_FACTBOOK_URL, sourceRetrievedAt: CIA_FACTBOOK_RETRIEVED_AT }
+        : { sourceId: row.sourceId, sourceUrl: row.sourceUrl, sourceRetrievedAt: row.sourceRetrievedAt }),
       coLeadership: terms.some((term) => term.coLeadership) || undefined,
       offices,
       since: offices.flatMap(({ startDate }) => startDate ?? []).sort()[0],

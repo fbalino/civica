@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import { ciaNames, startInPost, topPosts, underGivenNames } from "@/lib/country/top-posts";
 import {
   annotateLeaderDirectory,
   leadershipCapacityFromSourceLabel,
@@ -38,6 +39,9 @@ const input = (
   sourceLastSyncAt: "2026-07-01T00:00:00.000Z",
   ...overrides,
 });
+
+/** A row as the rule of the two posts takes it. */
+const leader = (row: LeaderDirectoryInput) => ({ ...row, partyName: null, endDate: null, isCurrent: true });
 
 test("capacity labels are derived only from explicit source wording", () => {
   assert.equal(
@@ -132,4 +136,27 @@ test("a first day of the Factbook's is marked as its own, and a council on recor
   const entries = leaderDirectoryEntries(rows, ({ personId }) => (personId === "ana" ? { since: "2013-09-10", byFactbook: true } : { since: null, byFactbook: false }));
   assert.deepEqual(entries.map(({ since, offices }) => [since, offices[0].byFactbook]), [["2013-09-10", true], [undefined, undefined]]);
   assert.deepEqual(leadersOnce(entries).map(({ name }) => name), ["ana"]);
+});
+
+test("a name the CIA's list refutes is no line of the list: its holder stands in, by the Factbook's word", () => {
+  const rows = annotateLeaderDirectory([
+    input("ana", "head_of_state", { personName: "Ana Sample", startDate: "2020-08-02" }),
+    input("vandal", "head_of_government", { personName: "Mickey Vandal", startDate: "2020-08-02", personNameForms: [{ value: "Leo Premier", languageTag: "en", languageLabel: "English", nameRole: "native" }] }),
+    input("other", "head_of_government", { personName: "Nobody Known", startDate: "2023-11-04", jurisdictionId: "j-2" }),
+  ]);
+  const list = (name: string, listedOn = "2025-09-25") => ({ listedOn, readOn: "2026-12-25", heads: [{ title: "Prime Min.", name }] });
+  const factbook = (state: string, head: string) => ({ "Executive branch": { "chief of state": { text: state }, "head of government": { text: head } } });
+  const places = {
+    // The Factbook has the president lead the government, and the list has another prime minister.
+    "j-1": topPosts([rows[0], rows[1]].map(leader), factbook("President Ana SAMPLE (since 2 August 2020)", "President Ana SAMPLE (since 2 August 2020)"), "2026-12-25", list("Leo PREMIER")),
+    // One change of hands under two names.
+    "j-2": topPosts([rows[2]].map(leader), factbook("", "Prime Minister Mia EXAMPLE (since 6 November 2023)"), "2026-12-25", list("Mia EXAMPLE", "2024-06-24")),
+  };
+  const entries = leaderDirectoryEntries(["j-1", "j-2"].flatMap((id) => underGivenNames(rows.filter(({ jurisdictionId }) => jurisdictionId === id), places[id as keyof typeof places], { councils: false })), (row) => startInPost(places[row.jurisdictionId as keyof typeof places][row.officeType], row));
+  assert.doesNotMatch(JSON.stringify([entries, Object.values(places).map(ciaNames)]), /Vandal|Nobody/);
+  assert.deepEqual(entries.map(({ personName, sourceId, offices, since }) => [personName, sourceId, offices.map(({ type, disputed }) => [type, disputed]), since]), [
+    ["Ana Sample", "wikidata", [["head_of_state", undefined], ["head_of_government", undefined]], "2020-08-02"],
+    ["Mia Example", "cia_factbook", [["head_of_government", undefined]], "2023-11-06"],
+  ]);
+  assert.match(ciaNames(places["j-1"])[0].words, /The name Wikidata gives for the prime minister is not shown, because the CIA’s list of world leaders of September 25, 2025 names Leo Premier in that post\./);
 });

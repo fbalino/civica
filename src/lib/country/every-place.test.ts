@@ -19,6 +19,7 @@ import { cabinetOf, highestOf, lastChange, type LeaderRow } from "./leaders";
 import { officialNames } from "./names";
 import { governmentFinding, readGovernment } from "./powers";
 import { womenInWords } from "./members";
+import { principalsOf } from "./principals";
 import { remarksOn } from "./remarks";
 import { latestLists } from "@/lib/factbook/heads-lists";
 import { headKind } from "@/lib/factbook/listed-heads";
@@ -89,7 +90,8 @@ test("everybody the record has in one of the two highest posts today is named, u
   none("left out", ({ slug, leaders, head, state }) => {
     // San Marino's captains served a term that is over, and Benin has a newer president than its head of government on record.
     if (slug === "san-marino") return false;
-    const told = [...highestOf([head, state]).map(({ person }) => person), state?.outdated?.holder.person, head?.body, state?.body, ...[head, state].flatMap((post) => (post ? [post.holder.person] : []))].join(" | ");
+    const withheld = [head, state].flatMap((post) => post?.refuted?.record.person ?? []);
+    const told = [...withheld, ...highestOf([head, state]).map(({ person }) => person), state?.outdated?.holder.person, head?.body, state?.body, ...[head, state].flatMap((post) => (post ? [post.holder.person] : []))].join(" | ");
     return leaders.filter(({ isCurrent, personName }) => isCurrent && !/Council/.test(personName)).map(({ personName }) => personName.replace(/ of (?:the )?\p{Lu}[\p{L}' -]+$/u, "")).filter((name) => !told.includes(name)).join(", ");
   });
 });
@@ -106,6 +108,27 @@ test("nobody is named alone in a post where a newer list of the CIA has somebody
       return listed.length === 1 && listed[0].name !== SPELLINGS[slug] && (post!.holder.since ?? "") < list.listedOn && !surname(listed[0].name).some((word) => surname(post!.holder.person).includes(word)) ? [`${post!.holder.person}, and the list has ${listed[0].name}`] : [];
     }).join("; ");
   });
+});
+
+test("Guyana, Eswatini and Tuvalu: a name the CIA's list refutes is on no page, and the page says that one is left out", () => {
+  const left = places.flatMap(({ slug, head, state }) => [head, state].flatMap((post) => (post?.refuted ? [slug] : [])));
+  // Nowhere else. A stale record of a real person is no such name: it stands beside the CIA's.
+  assert.deepEqual(left, ["eswatini", "guyana", "tuvalu"]);
+  const holders = { eswatini: ["Russell Dlamini", "Prime Minister", "2023-11-06"], guyana: ["Irfaan Ali", "President", "2020-08-02"], tuvalu: ["Feleti Penitala Teo", "Prime Minister", "2024-02-27"] };
+  for (const [slug, [person, post, since]] of Object.entries(holders)) {
+    const posts = postsOf(slug);
+    const head = posts.head_of_government!;
+    assert.deepEqual([head.holder.person, head.holder.post, head.holder.since, head.other], [person, post, since, null]);
+    const rows = PLACES[slug].leaders.map((row) => ({ partyColor: null, photoUrl: null, dateOfBirth: null, photoLicense: null, photoCredit: null, ...row }));
+    const { principals } = principalsOf({ rows, posts, government: PLACES[slug].government, rosterDay: null, today: TODAY });
+    const said = JSON.stringify([principals, ciaNames(posts), postsFinding(posts)]);
+    assert.doesNotMatch(said, new RegExp(head.refuted!.record.person));
+    assert.match(said, /The name Wikidata gives for the prime minister is not shown, because the CIA’s list of world leaders of/);
+    assert.ok(principals.some(({ name }) => name === person));
+  }
+  // Once the record has the right name, nothing is left out: Guyana's sources still differ on which post leads the government.
+  const mended = topPosts(PLACES.guyana.leaders.map((row) => (row.officeType === "head_of_government" ? { ...row, personName: "Mark Phillips" } : row)), PLACES.guyana.government, TODAY, LISTS.get("guyana")!);
+  assert.deepEqual([mended.head_of_government?.refuted, mended.head_of_government?.other?.holder.person], [undefined, "Mark Phillips"]);
 });
 
 test("Iraq: the prime minister of the newer list is named beside Wikidata's, and the president has no first day", () => {

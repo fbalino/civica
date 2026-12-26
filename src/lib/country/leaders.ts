@@ -171,6 +171,8 @@ export interface PostToday {
   contested?: { since: string; named: Holder };
   /** The body Wikidata records in the post, where the Factbook names a person: "Swiss Federal Council". */
   body?: string;
+  /** Wikidata's holder, whose name a list of the CIA refutes: it has somebody else in that post after the record's first day. No page prints the name. */
+  refuted?: { record: Holder; listed: string; listedOn: string; readOn: string };
 }
 
 const inOrder = (names: readonly string[]) => (names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`);
@@ -267,6 +269,26 @@ function onList(list: HeadsList, titles: readonly string[]): Holder | null {
 }
 
 /**
+ * A post without a name on record that a list of the CIA rules out, whatever
+ * the age of the list. The list has somebody else in the record's own post on
+ * a day by which the record says its holder had taken it. That alone can mean
+ * a term with a gap, and then both names stand. It rules the name out where
+ * nothing else could be meant: the Factbook's holder of the same post took it
+ * in the same days, so one change of hands has two names; or the Factbook
+ * gives the post to a president, so nobody but the record speaks for the
+ * premier it names.
+ */
+export function withoutRefuted(post: PostToday | null, list: HeadsList | null): PostToday | null {
+  if (!post?.other || !list || post.each) return post;
+  const [record, printed] = post.source === "wikidata" ? [post.holder, post.other.holder] : [post.other.holder, post.holder];
+  const [kind, printedKind] = [headKind(record.post), headKind(printed.post)];
+  const listed = kind && onList(list, [record.post]);
+  if (!listed || !printedKind || record.since === null || record.since >= list.listedOn || samePerson(record, listed)) return post;
+  if (kind === printedKind && !(sameDays(record.since, printed.since) && samePerson(printed, listed))) return post;
+  return { holder: printed, source: "cia", datedBy: "cia", other: null, before: null, refuted: { record, listed: listed.person, listedOn: list.listedOn, readOn: list.readOn } };
+}
+
+/**
  * A post read beside the CIA's list of world leaders. A list newer than the
  * archived Factbook is the CIA's later word and stands in the Factbook's
  * place. Where it names somebody else than Wikidata, who by the record took
@@ -287,7 +309,7 @@ export function besideList(post: PostToday | null, factbook: FactbookPost | null
   // The Factbook had the same person in the same post, and with a first day. An acting president since confirmed holds another.
   const isPrinted = printed !== null && samePerson(printed, listed) && ACTING.test(printed.post) === ACTING.test(listed.post);
   const named: Holder = isPrinted ? printed : listed;
-  if (!record) return isPrinted ? post : { holder: listed, source: "roster", datedBy: "roster", other: null, before: null, list: day, ...(post?.body ? { body: post.body } : null) };
+  if (!record) return isPrinted ? post : { holder: listed, source: "roster", datedBy: "roster", other: null, before: null, list: day, ...(post?.body ? { body: post.body } : null), ...(post?.refuted ? { refuted: post.refuted } : null) };
   // One source has the president as head of government and the other the prime minister: a list with both in office settles nothing.
   const [printedKind, recordKind] = [printed && headKind(printed.post), headKind(record.post)];
   if (isPrinted && printedKind && recordKind && printedKind !== recordKind) return post;

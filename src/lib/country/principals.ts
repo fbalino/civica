@@ -4,7 +4,7 @@ import { buildOtherOfficeBranches, OFFICE_RANK, type OfficeStint, type PersonGro
 import { titleCaseTitle } from "@/lib/text/title-case";
 import { highestOf, isOvertaken, officeTitle, partyInOffice, roleInWords, rosterName, sameName, samePerson, sharedTitle } from "./leaders";
 import { joinWords } from "@/lib/charts/words";
-import { lapsedPosts, POST_WORDS, startInPost, type TopPost, type TopPosts } from "./top-posts";
+import { isRefuted, lapsedPosts, POST_WORDS, startInPost, type TopPost, type TopPosts } from "./top-posts";
 
 type OfficeRow = Awaited<ReturnType<typeof getLeaderTimeline>>[number];
 
@@ -64,6 +64,7 @@ export function principalsOf({ rows, posts, government, rosterDay, today }: {
   const isGone = (row: OfficeRow) =>
     (row.officeType === "head_of_government" && posts.head_of_state?.outdated !== undefined) ||
     printed.some(({ type, body }) => type === row.officeType && body === row.personName) ||
+    (isTop(row.officeType) && isRefuted(posts[row.officeType], row.personName)) ||
     isOvertaken(row, highest, rosterDay);
   const people = byPerson([
     ...printed.map(({ type, holder }): OfficeRow => ({ personName: holder.person, officeName: holder.post, officeType: type, partyName: null, partyColor: null, startDate: holder.since, endDate: null, isCurrent: true, photoUrl: null, dateOfBirth: null, photoLicense: null, photoCredit: null })),

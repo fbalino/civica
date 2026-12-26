@@ -108,9 +108,11 @@ const columnsFor = (oneReading: boolean): Column<LeaderListEntry>[] => [
       <>
         {/* On two lines the links would stand too close to touch. */}
         <span className="nowrap">
-          <a href={sourceUrl}>Wikidata</a> <SourceDot source={sourceId} retrievedAt={sourceRetrievedAt} legendScope={SOURCE_SCOPE} /> <a href={`/api/citations/person/${personId}`}>cite</a>
+          <a href={sourceUrl}>{sourceId === "wikidata" ? "Wikidata" : "CIA World Factbook"}</a> <SourceDot source={sourceId} retrievedAt={sourceRetrievedAt} legendScope={SOURCE_SCOPE} />{" "}
+          {/* The citation is of the record, under the record's own name. */}
+          {sourceId === "wikidata" ? <a href={`/api/citations/person/${personId}`}>cite</a> : null}
         </span>
-        {oneReading ? null : <span className="data-table__meta">read {formatPublicDate(sourceRetrievedAt, "long")}</span>}
+        {oneReading || sourceId !== "wikidata" ? null : <span className="data-table__meta">read {formatPublicDate(sourceRetrievedAt, "long")}</span>}
       </>
     ),
   },
@@ -129,7 +131,7 @@ export function WorldLeadersDirectoryClient({ entries }: { entries: readonly Lea
   const [continent, setContinent] = useState(ALL);
   const texts = useMemo(() => new Map(entries.map((entry) => [entry.key, searchText(entry)])), [entries]);
   const continents = useMemo(() => [...new Set(entries.flatMap((entry) => entry.continent ?? []))].sort(comparePublicLabels), [entries]);
-  const columns = useMemo(() => columnsFor(new Set(entries.map(({ sourceRetrievedAt }) => sourceRetrievedAt.slice(0, 10))).size === 1), [entries]);
+  const columns = useMemo(() => columnsFor(new Set(entries.flatMap(({ sourceId, sourceRetrievedAt }) => (sourceId === "wikidata" ? [sourceRetrievedAt.slice(0, 10)] : []))).size === 1), [entries]);
   const shown = useMemo(() => {
     const words = plain(query.trim()).split(/\s+/);
     return entries.filter(
