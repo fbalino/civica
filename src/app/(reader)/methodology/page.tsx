@@ -84,6 +84,20 @@ const SECTIONS: MethodologySection[] = [
     ],
   },
   {
+    id: "conditions",
+    heading: "Material indicators — Civica Conditions",
+    intro:
+      "Human development, peace and security, and economic indicators live on a separate companion layer from governance measures.",
+    entries: [
+      {
+        href: "/civica-conditions/methodology",
+        title: "Civica Conditions codebook",
+        blurb:
+          "Definitions, source-native inputs, same-year alignment rules, missingness states, and reproduction commands for Civica Conditions.",
+      },
+    ],
+  },
+  {
     id: "scoring",
     heading: "Preserved scoring research — the Civica Index",
     intro:
@@ -101,6 +115,13 @@ const SECTIONS: MethodologySection[] = [
         title: "PCA appendix",
         blurb:
           "The mathematical derivation of the Index weights from principal component analysis on the indicator basket.",
+        beta: true,
+      },
+      {
+        href: "/civica-index/methodology/power-transfer-ledger",
+        title: "Power and Transfer Ledger rulebook",
+        blurb:
+          "Coding rules, evidence requirements, and validation gates for an experimental prototype covering current executive tenure.",
         beta: true,
       },
     ],
@@ -167,6 +188,7 @@ const SIDEBAR_ITEMS: ReaderSidebarItem[] = [
   { id: "start-here", label: "Start here" },
   { id: "reconciliation", label: "Reconciliation" },
   { id: "coverage", label: "Coverage audits" },
+  { id: "conditions", label: "Civica Conditions" },
   { id: "scoring", label: "Civica Index" },
   { id: "pulse", label: "Civica Pulse" },
   { id: "peer-grouping", label: "Peer grouping" },

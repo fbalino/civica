@@ -41,23 +41,25 @@ Civica integrates {{stats.activeSources | "multiple"}} source orchestrators — 
 - **Knowledge spine:** Wikidata.
 - **National statistics offices:** rolling out in waves — {{ctx.nsoActiveNamesProse}} in the first in-progress wave of {{ctx.nsoActiveCount}}.
 
-Each source has a dedicated sync orchestrator that pulls fresh data on a documented cadence (quarterly for most Tier-1 publishers, annually for some classification sources, and a daily schedule for the Pulse event pipeline). A configured schedule does not imply that every run succeeded; reader surfaces use the most recent completed computation. Fact-oriented syncs write source rows into a single canonical table called `country_facts`, retaining the available source, observation date, license, fact-key, and measurement-or-forecast metadata on those rows.
+Each source has a dedicated sync orchestrator on a documented schedule: quarterly for most Tier-1 publishers (twice a year for IMF WEO, annually for ILO), monthly or quarterly for national statistics offices, annually each July for country classifications, and daily for legislative bills, CIA cabinets, and the Pulse event pipeline. A configured schedule does not prove every run succeeded; reader surfaces show the most recent completed computation. Fact-oriented syncs write rows into a single table (`country_facts`), keeping the available source, observation date, license, fact key, and measurement-or-forecast metadata on each row.
 
-For a live count of facts, fact-keys, and multi-sourced coverage, see the [about page](/about#sources). The dataset is growing as new sources land and existing sources publish new vintages.
+For generated counts of facts, fact keys, and multi-sourced depth, see [fact provenance coverage](/methodology/provenance-coverage); for freshness across the nine Atlas domains, see [source coverage by domain](/methodology/source-coverage).
 
 ## What happens when sources disagree {#disagree}
 
-When the World Bank says one number and the IMF says another, Civica does not silently pick one. The reconciliation resolver applies a documented rule set.
+When two publishers report different numbers for the same country and fact, Civica runs six fixed rules in order and keeps every unchosen figure visible beside the result.
 
-**Freshness as the default tiebreaker.** When two sources publish a value for the same country and indicator, the source with the more recent measurement date wins canonical, unless overridden by an editorial assertion. This handles the most common case — both publishers measured the same thing, one did it more recently, the recent measurement is canonical.
+### How the rules handle ties, forecasts, and disputes {#disagree-rules}
 
-**Editorial assertions for domain canonicality.** Some publishers are canonical for some domains. The World Bank is canonical for most material indicators. V-Dem is canonical for democratic-quality measures. UNESCO is canonical for literacy and education. UNDP is canonical for the Human Development Index. These assertions are recorded as `civicaRole` metadata on each row. The resolver consults them when two sources have similar freshness.
+**Freshness for fast-changing numbers.** For quantitative facts such as population, GDP, inflation, or unemployment, the most recent measurement from an allow-listed source wins. Slow-changing identity and categorical facts keep CIA World Factbook wording unless CIA is empty or a human reviewer resolves a dispute.
 
-**Forecasts vs measurements.** The IMF World Economic Outlook publishes both historical measurements and projections out to 2030. The ILO publishes nowcasts that extend beyond the current year. Civica tags rows distinctly: `value_type = 'measured'` for actuals and `value_type = 'projected'` for forecasts. The resolver requires canonical = measured whenever any measured row exists. Forecasts only win canonical when no measurement exists.
+**Tiebreaks and editorial tags.** On equal measurement dates, the resolver breaks ties deterministically: a country's own national statistical office comes first, then primary producers (and UN Data for UN demographic series) ahead of republishers, compilations, Wikidata, and the archived CIA Factbook. Editorial domain tags (`civicaRole`) are stored and displayed for context — they are not a resolver input.
 
-**Multi-canonical with scope predicate.** When several publishers are designated canonical for different documented scopes — for example, Eurostat for European Union public debt and the IMF globally — the system preserves the scoped observations (Eurostat + IMF + OECD) instead of forcing one into an undifferentiated alternate role. Readers see the available observations; the methodology page explains the scope rules.
+**Forecasts vs measurements.** The IMF World Economic Outlook publishes both historical measurements and forward projections, and the ILO publishes nowcasts extending past the current year. Civica tags rows as `measured` or `projected`. Whenever a measured row exists, a forecast cannot win canonical; forecasts win only when no measurement exists.
 
-**Disputes when sources materially disagree.** When two sources disagree by more than a configurable threshold, the resolver creates a dispute record routed to a human review queue. This protects against typos, unit-confusion bugs (a "$440B vs $4,400B" mistake), and methodology mismatches (CIA's central-government debt vs IMF's general-government debt) without silently picking one.
+**Scoped authorities.** When different publishers cover different scopes — for example, Eurostat for European Union public debt, OECD for OECD members, and the IMF globally — Civica preserves every observation and labels its scope so readers can inspect them side by side.
+
+**Disputes.** When a fresher source differs from the prior figure by more than a per-fact plausibility threshold, the resolver opens a dispute record for human review rather than silently swapping values. This catches unit mistakes (such as a factor-of-ten error) and genuine definitional splits (such as central-government versus general-government debt).
 
 ## What you see on reader pages {#reader-pages}
 
@@ -70,7 +72,7 @@ On supported resolver-backed rows in the country factbook, the figure itself ope
 - **Source marks.** A filled square is a source that is still updated; an open one is a fixed edition such as the CIA Factbook archive.
 - **A dispute marker** when sources materially disagree on the value.
 
-Multi-year values (inflation, public debt, GDP variants, unemployment, military expenditure, current-account balance, exports, imports) get a "Civica canonical (reconciled)" row prepended above the CIA's per-year prose. The CIA's historical context is preserved; the reconciled current canonical sits at the top.
+For multi-year series in the country Almanac (such as inflation, public debt, GDP, unemployment, trade, and military expenditure), the reconciled figure leads the row with its publisher and year, and the CIA World Factbook's figure and year-by-year run appear beneath it so historical context stays intact.
 
 <!-- PUBLIC_CLAIM: methodology.provenance-coverage -->
 **Measured compact-surface coverage.** Across the {{ctx.provenanceCoverageTotal}} distinct compact rendering contracts registered for the homepage, Atlas, rankings, and embeds, {{ctx.provenanceCoverageComplete}} ({{ctx.provenanceCoveragePercent}}%) currently expose source, date or vintage, and rights context on the compact surface itself. Machine-readable source and rights metadata count for the space-constrained fixed embeds. Complete today: {{ctx.provenanceCoverageCompleteLabels}}. Named exceptions: {{ctx.provenanceCoverageExceptions}}.
@@ -81,36 +83,27 @@ This is **renderer-class coverage**, not a percentage of Civica's database rows 
 
 ## What "BETA" means here {#beta}
 
-The data layer and reconciliation logic are real and load-bearing. The reader pages render real data, computed by the real resolver, against real sources.
-
-Some surfaces still carry a BETA marker. This means one of two things.
-
-The archived **Civica Index** composite methodology uses {{state.civicaIndex.dimensionCount}} governance inputs and weights informed by a limited 2023 cross-section. It remains preserved research and is not Civica&rsquo;s selected public comparison product. The **Civica Pulse** includes {{state.pulse.backtest.cases.length}} hand-curated historical smoke-test scenarios, but the displayed run predates the current production ensemble and is not representative validation. **Reconciliation rules** are documented and live but the public-facing methodology page is being expanded as v1 closes out.
-
-External methodologies that Civica cites — V-Dem Regimes of the World, World Bank country classifications, Bjørnskov-Rode regime taxonomy, the Cheibub-Gandhi-Vreeland classification — do not carry a BETA marker. They inherit the source institution's standing.
-
-The honest framing: where Civica is asserting a novel methodology, BETA stays on until external review. Where Civica is republishing externally-attested classifications, the source's standing applies.
+Civica's own methodologies — reconciliation rules, the archived {{state.civicaIndex.dimensionCount}}-dimension Civica Index, and Civica Pulse (whose {{state.pulse.backtest.cases.length}} historical smoke-test cases predate the current classifier) — keep a BETA label until external review. External standards Civica cites (V-Dem, World Bank classifications, Bjørnskov-Rode / CGV) keep their publisher's standing. See [What "BETA" means](/methodology#beta-meaning) for the full distinction.
 
 ## What's still rolling out {#rolling-out}
 
-Civica is in pre-launch. The reconciliation v1 milestone (full Tier-1 publisher integration plus the first national-statistics-office wave) is in active execution. The methodology page rewrite is the v1 capstone.
+The {{ctx.tier1ShippedCount}} Tier-1 multilateral publishers, the {{ctx.nsoActiveCount}} active Wave-1 national statistics offices, and the [reconciliation specification](/country/methodology/reconciliation) are live. Several gaps remain while external review is pending:
 
-Things you may notice as the rollout progresses:
-
-- **Some fact-keys are single-sourced.** {{stats.singleSourcedFactKeys | "Many"}} of {{stats.distinctFactKeys | "many"}} declared fact-keys currently have only one publisher. Reconciliation requires two sources to compare; supported resolver-backed rows can show provenance but have no alternates when only one publisher is present. As the NSO wave lands, single-sourced fact-keys gain second sources.
-- **Some methodology pages are still being written.** Specifically, the reconciliation methodology page is being expanded as the rules formalize. Read the [methodology hub](/methodology) for the current state.
-- **Some methodology resolutions are not yet public.** Civica has {{state.adoptedResolutionCount}}+ adopted internal resolution documents covering specific decisions. Public publication of a curated subset is on the roadmap.
+- **Single-sourced fact keys.** {{stats.singleSourcedFactKeys | "Many"}} of {{stats.distinctFactKeys | "many"}} declared fact keys currently have only one publisher. Those rows still show source provenance, but they have no alternate source to compare until additional publishers or national offices cover them.
+- **Unpublished working records.** Civica holds {{state.adoptedResolutionCount}}+ internal methodology resolution documents behind specific implementation decisions. A curated subset may be published in a later release.
 
 ## Where to dig deeper {#dig-deeper}
 
 - Full reconciliation specification: [/country/methodology/reconciliation](/country/methodology/reconciliation)
-- Civica Index composite scoring: [/civica-index/methodology](/civica-index/methodology)
-- Civica Pulse event classification: [/civica-index/methodology/pulse](/civica-index/methodology/pulse)
-- Peer grouping and country comparison: [/civica-index/methodology/peer-grouping](/civica-index/methodology/peer-grouping)
-- Index of all methodology pages: [/methodology](/methodology)
-- Data sources, licenses, last-sync timestamps: [/about](/about#sources)
+- Fact provenance coverage: [/methodology/provenance-coverage](/methodology/provenance-coverage)
+- Source coverage by domain: [/methodology/source-coverage](/methodology/source-coverage)
+- Civica Conditions codebook: [/civica-conditions/methodology](/civica-conditions/methodology)
+- Civica Index methodology: [/civica-index/methodology](/civica-index/methodology)
+- Civica Pulse methodology: [/civica-index/methodology/pulse](/civica-index/methodology/pulse)
+- Peer grouping: [/civica-index/methodology/peer-grouping](/civica-index/methodology/peer-grouping)
+- Data sources and terms: [/about#sources](/about#sources)
 - API documentation: [/api-docs](/api-docs)
 
 ## Get in touch {#contact}
 
-If you spot a data error, a methodological gap, or a documentation inconsistency, please [contact us](/contact). External feedback is load-bearing because the project has not yet completed independent review.
+To report a wrong figure or record, use the [data issue form](/report-data-issue). For methodology questions or external review, use the [contact page](/contact).

@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { MethodologyLayout } from "@/components/editorial/MethodologyLayout";
+import { Disclosure } from "@/components/editorial/Disclosure";
 import type { ReaderSidebarItem } from "@/components/editorial/ReaderSidebar";
 import { CiteAccordion } from "@/components/cite/CiteAccordion";
 import { MarkdownContent } from "@/components/content/MarkdownContent";
+import { SourceSteps } from "@/components/sources/SourceSteps";
+import { STEPS_IN_BRIEF } from "@/lib/factbook/reconcile/reader-language";
 import { getSiteStats, type SiteStats } from "@/lib/content/site-stats";
 import {
   tier1Publishers,
@@ -108,15 +111,33 @@ export default async function ApproachPage() {
       items={SIDEBAR_ITEMS}
     >
       {/* Markdown body — prose source of truth lives in
-            content/data-approach.md. Wrapped in `.editorial-section`
-            so descendant <h2>/<p>/<ul>/etc. inherit the editorial
-            typography from src/app/styles/shells.css automatically. */}
+            content/data-approach.md. The six-step SourceSteps visual sits
+            inside #disagree so readers see how a figure is chosen at a glance,
+            with the detailed rules folded one click away. */}
         <section className="editorial-section">
           <MarkdownContent
             file="content/data-approach.md"
             stats={stats as unknown as Record<string, unknown> | null}
             state={state as unknown as Record<string, unknown>}
             ctx={ctx}
+            slice={{ to: "disagree-rules" }}
+          />
+          <SourceSteps steps={[...STEPS_IN_BRIEF]} />
+          <Disclosure summary="Freshness, tiebreaks, forecasts, scopes, and disputes">
+            <MarkdownContent
+              file="content/data-approach.md"
+              stats={stats as unknown as Record<string, unknown> | null}
+              state={state as unknown as Record<string, unknown>}
+              ctx={ctx}
+              slice={{ from: "disagree-rules", to: "reader-pages" }}
+            />
+          </Disclosure>
+          <MarkdownContent
+            file="content/data-approach.md"
+            stats={stats as unknown as Record<string, unknown> | null}
+            state={state as unknown as Record<string, unknown>}
+            ctx={ctx}
+            slice={{ from: "reader-pages" }}
           />
         </section>
 
