@@ -98,6 +98,16 @@ test("a vote that filled more seats than the chamber is recorded with draws ever
   assert.equal(seatsIn(over.art), readChamber(chambersOfLegislature({ lower: lower({ total: 99, last: { votedOn: "2025-10-26", covers: "whole", newer: null, seats: 101, parties: [party("Green", 101)], source: null } }), upper: null })[0]).total);
 });
 
+test("where the section can only give the Factbook's figures, the dots are those", () => {
+  const factbook = [{ slot: "only" as const, name: "National People's Congress", seats: 2977 }] as never;
+  const header = headerArt({ legislature: { lower: lower({ total: 3000, source: null }), upper: null }, factbook, iso3: "CHN" });
+  assert.equal(seatsIn(header.art), 2977);
+  assert.deepEqual(header.note, { words: "National People's Congress: 2,977 seats, one dot each", source: "CIA World Factbook, January 2026" });
+  // One chamber with parties is enough for the section to draw the record of both.
+  const drawnUpper = lower({ id: "upper", slot: "upper", name: "Senate", total: 10, parties: [party("Green", 10)] });
+  assert.equal(seatsIn(headerArt({ legislature: { lower: lower({ total: 3000 }), upper: drawnUpper }, factbook, iso3: "CHN" }).art), 3000);
+});
+
 test("a chamber on record without a size gives way to the Factbook's count", () => {
   const factbook = [{ slot: "only" as const, name: "Council", seats: 30 }] as never;
   const header = headerArt({ legislature: { lower: lower({ total: 0, parties: [party("Green", 3)] }), upper: null }, factbook, iso3: "URY" });
