@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { governmentBodies, jurisdictions, offices, persons, statements, terms } from "@/lib/db/schema";
 import {
+  partyChange,
+  readMemberships,
   resolveOfficeholderBindings,
   syncFactbookOfficeholders,
   type EnrichmentPlan,
@@ -18,7 +20,7 @@ const binding = {
 
 const emptyPlan: EnrichmentPlan = {
   titles: [], parties: [], portraits: [], birthdates: [], skippedPortraits: [], noImage: [], stayGeneric: [],
-  stats: { spineRows: 0, titleResolved: 0, titleStaysGeneric: 0, partylessConsidered: 0, partyResolved: 0, colorFromWikidata: 0, colorFromLegislature: 0, colorMissing: 0, mediaPersons: 0, portraitFound: 0, portraitFree: 0, portraitSkippedNonFree: 0, portraitNoImage: 0, portraitAlreadyCurrent: 0, dobFound: 0, dobAlreadyCurrent: 0 },
+  stats: { spineRows: 0, titleResolved: 0, titleStaysGeneric: 0, partiesConsidered: 0, partyResolved: 0, partyCleared: 0, colorFromWikidata: 0, colorFromLegislature: 0, colorMissing: 0, mediaPersons: 0, portraitFound: 0, portraitFree: 0, portraitSkippedNonFree: 0, portraitNoImage: 0, portraitAlreadyCurrent: 0, dobFound: 0, dobAlreadyCurrent: 0 },
 };
 
 function harness() {
@@ -138,6 +140,7 @@ const personPass = async () => ({
 });
 const options = {
   bindings: [binding] as never,
+  personNames: new Map(),
   findJurisdictionId: async () => "jurisdiction-1",
   enrichmentPlan: emptyPlan,
   enrichPersons: personPass as never,
@@ -422,4 +425,49 @@ test("a failed wider person backfill reports partial and never advances freshnes
   assert.ok(summary.totalRowsWritten > 0);
   assert.equal(summary.freshnessStamped, false);
   assert.deepEqual(stamped, []);
+});
+
+test("a label the rest of the item contradicts is not stored, is reported, and mends a name stored before", async () => {
+  const state = harness();
+  const vandalised = { ...binding, headOfStateLabel: { type: "literal", value: "Mickey Vandal" } };
+  const lines: string[] = [];
+  const run = (personNames: ReadonlyMap<string, { title: string | null; labels: string[] }>) =>
+    syncFactbookOfficeholders({ ...options, bindings: [vandalised] as never, personNames, db: state.db, entityWriters: state.entityWriters, onProgress: (line) => lines.push(line) });
+  assert.equal((await run(new Map())).labelsRefused, 0);
+  assert.equal(state.rows.get(persons)?.[0].name, "Mickey Vandal");
+  const summary = await run(new Map([["Q100", { title: "Jane Doe (politician)", labels: ["Jane Doe"] }]]));
+  assert.equal(summary.labelsRefused, 1);
+  assert.deepEqual([state.rows.get(persons)?.[0].name, state.rows.get(statements)?.[0].objectValue], ["Jane Doe", "Jane Doe"]);
+  assert.ok(lines.some((line) => line.startsWith("!") && /Canada: English label "Mickey Vandal" of Q100 refused; .*"Jane Doe"/.test(line)));
+});
+
+test("a stored party is replaced by the one of today, or cleared where nobody can say which that is", () => {
+  const literal = (value: string) => ({ type: "literal" as const, value });
+  const membership = (party: string, more: Record<string, unknown> = {}) => ({ person: { type: "uri" as const, value: "http://www.wikidata.org/entity/Q100" }, party: { type: "uri" as const, value: `http://www.wikidata.org/entity/${party}` }, partyLabel: literal(party), rank: rank("NormalRank"), ...more });
+  const change = (stored: string | null, rows: unknown[], seated: string[] = []) => partyChange(stored, readMemberships(rows as never).memberships.get("Q100") ?? [], "2026-12-25", (party) => seated.includes(party));
+  const [old, now] = [membership("Old Party"), membership("New Party", { rank: rank("PreferredRank"), start: literal("2013-10-11T00:00:00Z"), color: literal("AA0000") })];
+  // The old one came first and stood stored: a later run could not correct it.
+  assert.deepEqual([change("Old Party", [old, now]), change("New Party", [old, now]), change(null, [now, old])], [{ party: "New Party" }, null, { party: "New Party" }]);
+  assert.equal(readMemberships([old, now] as never).colors.get("New Party"), "#AA0000");
+  const undated = [old, membership("Other Party")];
+  assert.deepEqual([change("Old Party", undated), change(null, undated), change("Old Party", undated, ["Other Party"])], [{ party: null }, null, { party: "Other Party" }]);
+  assert.deepEqual(change("Old Party", [membership("Old Party", { end: literal("t123") })]), { party: null });
+  assert.deepEqual(change("Old Party", [membership("Old Party", { partyEnd: literal("2012-01-01T00:00:00Z") })]), { party: null });
+  // A deprecated statement counts for nothing, a party without an English name is not printed, and one entered by hand stays.
+  assert.equal(change(null, [membership("Wrong Party", { rank: rank("DeprecatedRank") })]), null);
+  assert.equal(change("Old Party", [membership("Q999")]), null);
+  assert.equal(change("Entered by Hand", undated), null);
+});
+
+test("an apply can clear a stored party, and a dry run writes nothing", async () => {
+  const cleared = { country: "Canada", person: "Jane Doe", role: "head_of_state", termId: "row-1", replaced: "Old Party", party: null, color: null, colorSource: "none" as const };
+  const plan: EnrichmentPlan = { ...emptyPlan, parties: [cleared] };
+  const state = harness();
+  await syncFactbookOfficeholders({ ...options, db: state.db, entityWriters: state.entityWriters });
+  Object.assign(state.rows.get(terms)![0], { partyName: "Old Party", partyColor: "#000000" });
+  const before = state.writes();
+  assert.equal((await syncFactbookOfficeholders({ ...options, enrichmentPlan: plan, db: state.db, entityWriters: state.entityWriters, dryRun: true })).partiesWritten, 1);
+  assert.deepEqual([state.writes(), state.rows.get(terms)?.[0].partyName], [before, "Old Party"]);
+  await syncFactbookOfficeholders({ ...options, enrichmentPlan: plan, db: state.db, entityWriters: state.entityWriters });
+  assert.deepEqual([state.rows.get(terms)?.[0].partyName, state.rows.get(terms)?.[0].partyColor], [null, null]);
 });

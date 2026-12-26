@@ -90,7 +90,11 @@ export const SCHEDULED_PRODUCTION_ADAPTERS: readonly ScheduledProductionAdapter[
       route: "/api/cron/factbook/sync-officeholders",
       inputKind: "external",
       sources: ["wikidata"],
-      implementationPaths: ["src/lib/factbook/officeholders-sync.ts"],
+      implementationPaths: [
+        "src/lib/factbook/officeholders-sync.ts",
+        "src/lib/factbook/party-membership.ts",
+        "src/lib/factbook/person-label.ts",
+      ],
     },
     {
       id: "factbook.cia-cabinets",

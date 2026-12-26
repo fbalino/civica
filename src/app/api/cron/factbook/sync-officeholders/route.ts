@@ -67,6 +67,7 @@ async function handler(request: Request) {
     durationSec: Math.round(summary.durationMs / 1000),
     countriesSynced: summary.countriesSynced,
     countriesSkipped: summary.countriesSkipped,
+    labelsRefused: summary.labelsRefused,
     qidNamesResolved: summary.qidNamesResolved,
     titlesWritten: summary.titlesWritten,
     partiesWritten: summary.partiesWritten,

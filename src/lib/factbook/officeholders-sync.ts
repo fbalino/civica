@@ -35,6 +35,8 @@ import {
   type SparqlBinding,
 } from "@/lib/factbook/reconcile/wikidata-client";
 import { fetchPublisher, publisherPause } from "@/lib/net/publisher-fetch";
+import { currentParty, type PartyMembership } from "@/lib/factbook/party-membership";
+import { believedName, COMPARED_LANGUAGES, type PersonNames } from "@/lib/factbook/person-label";
 import { markSourcesSynced } from "@/lib/db/source-freshness";
 import { resolveAtlasReleaseId } from "@/lib/factbook/country-fact-history-writer";
 import {
@@ -66,6 +68,8 @@ export interface OfficeholderSyncOptions {
   onProgress?: (line: string) => void;
   dryRun?: boolean;
   bindings?: Awaited<ReturnType<typeof sparqlQuery>>;
+  /** What else each person is called, by Q-ID, to hold the English label against. Read from Wikidata by default. */
+  personNames?: ReadonlyMap<string, PersonNames>;
   findJurisdictionId?: typeof findJurisdiction;
   enrichmentPlan?: EnrichmentPlan;
   enrichPersons?: typeof enrichPersonPortraits;
@@ -87,11 +91,13 @@ export interface OfficeholderSyncSummary {
   countriesSkipped: number;
   /** Previously-current principal terms retired after full-set reconciliation. */
   termsRetired: number;
+  /** English labels not used, because the item's Wikipedia title and other languages name somebody else. */
+  labelsRefused: number;
   /** Unresolved `Q…`-as-name persons that were resolved to real labels. */
   qidNamesResolved: number;
   /** Real office titles (P39) written over generic names. */
   titlesWritten: number;
-  /** Current terms that gained a party (P102) affiliation. */
+  /** Current terms whose party (P102) was set, replaced, or cleared where the record no longer says which it is. */
   partiesWritten: number;
   /** Persons that gained/changed a Commons portrait (P18) filename. */
   portraitsWritten: number;
@@ -297,6 +303,64 @@ export function resolveOfficeholderBindings(
       };
     })
     .sort((a, b) => a.stateQid.localeCompare(b.stateQid));
+}
+
+/** The title of each person's English Wikipedia article, and their labels in other languages. */
+function personNamesQuery(qids: string[]): string {
+  const values = qids.map((q) => `wd:${q}`).join(" ");
+  return `
+SELECT ?person ?title ?label WHERE {
+  VALUES ?person { ${values} }
+  {
+    ?article schema:about ?person ; schema:isPartOf <https://en.wikipedia.org/> ; schema:name ?title .
+  } UNION {
+    ?person rdfs:label ?label .
+    FILTER(LANG(?label) IN (${COMPARED_LANGUAGES.map((language) => `"${language}"`).join(", ")}))
+  }
+}
+`;
+}
+
+async function readPersonNames(qids: string[]): Promise<Map<string, PersonNames>> {
+  const names = new Map<string, { title: string | null; labels: string[] }>();
+  for (const batch of chunk(qids, 60)) {
+    for (const { person, title, label } of await sparqlQuery(personNamesQuery(batch))) {
+      const qid = extractQid(person.value);
+      const own = names.get(qid) ?? { title: null, labels: [] };
+      if (title) own.title = title.value;
+      if (label) own.labels.push(label.value);
+      names.set(qid, own);
+    }
+    await publisherPause(700);
+  }
+  return names;
+}
+
+/** Gives every officeholder a name the rest of the item bears out, and reports each label it does not use. */
+export function withBelievedNames(
+  states: readonly ResolvedOfficeholderState[],
+  names: ReadonlyMap<string, PersonNames>,
+  log: (line: string) => void = () => {},
+): { states: ResolvedOfficeholderState[]; refused: number } {
+  const refused = new Set<string>();
+  const check = (stateName: string) => (candidate: ResolvedOfficeholderCandidate): ResolvedOfficeholderCandidate => {
+    const { personQid, personName } = candidate;
+    const known = names.get(personQid);
+    if (!known || /^Q\d+$/.test(personName)) return candidate;
+    const { name, refused: label } = believedName(personName, known);
+    if (label === null) return candidate;
+    if (!refused.has(personQid)) log(`! ${stateName}: English label "${label}" of ${personQid} refused; its Wikipedia title and other languages have "${name}", which is stored instead. The label needs a correction in Wikidata.`);
+    refused.add(personQid);
+    return { ...candidate, personName: name };
+  };
+  return {
+    states: states.map((state) => ({
+      ...state,
+      headOfState: state.headOfState.map(check(state.stateName)),
+      headOfGovernment: state.headOfGovernment.map(check(state.stateName)),
+    })),
+    refused: refused.size,
+  };
 }
 
 const WIKIDATA_TO_SLUG: Record<string, string> = {
@@ -617,7 +681,8 @@ async function upsertStatement(
 //   - the person's current "position held" (P39) statements and picks the one
 //     that is the head-of-state / head-of-government office FOR THAT COUNTRY,
 //     using the position label → `offices.name` (replacing the generic string);
-//   - the person's current "member of political party" (P102) → `terms.partyName`,
+//   - the person's "member of political party" (P102) of today, by the rule in
+//     `party-membership.ts` → `terms.partyName`,
 //     plus the party color (P462→P465) → `terms.partyColor`, with a fallback to
 //     a matching `legislature_parties` color by exact (country, name) match.
 //
@@ -637,9 +702,42 @@ interface PositionMeta {
   isHoG: boolean; // P279* head of government
 }
 
-interface PartyInfo {
-  name: string;
-  color: string | null;
+/** The memberships of each person as `currentParty` reads them, and the color of each party that has one. */
+export function readMemberships(bindings: readonly SparqlBinding[]): { memberships: Map<string, PartyMembership[]>; colors: Map<string, string> } {
+  const memberships = new Map<string, PartyMembership[]>();
+  const colors = new Map<string, string>();
+  for (const { person, party, partyLabel, color, rank, start, end, partyEnd } of bindings) {
+    if (statementRank(rank?.value) === "deprecated") continue;
+    const qid = extractQid(person.value);
+    const name = partyLabel?.value ?? extractQid(party.value);
+    if (color && !colors.has(name)) colors.set(name, `#${color.value}`);
+    memberships.set(qid, [
+      ...(memberships.get(qid) ?? []),
+      {
+        party: name,
+        ...(statementRank(rank?.value) === "preferred" ? { preferred: true } : null),
+        ...(start ? { from: start.value.slice(0, 10) } : null),
+        // An end whose day nobody knows is an end.
+        ...(end ? { until: parseWikidataDate(end.value) ?? "unknown" } : null),
+        ...(partyEnd && parseWikidataDate(partyEnd.value) ? { partyEnded: parseWikidataDate(partyEnd.value)! } : null),
+      },
+    ]);
+  }
+  return { memberships, colors };
+}
+
+/**
+ * What to store as somebody's party, or null where the stored one stands. A
+ * stored party that Wikidata no longer gives as today's is replaced, and
+ * cleared where Wikidata does not say which one is. One that Wikidata never
+ * had came from elsewhere and is only replaced by a known one.
+ */
+export function partyChange(stored: string | null, memberships: readonly PartyMembership[], today: string, hasSeats: (party: string) => boolean): { party: string | null } | null {
+  const party = currentParty(memberships, today, hasSeats);
+  // A party without a name in English cannot be printed.
+  if (party !== null && /^Q\d+$/.test(party)) return null;
+  if (party === stored) return null;
+  return party !== null || memberships.some((membership) => membership.party === stored) ? { party } : null;
 }
 
 /** A generic "Head of State of X" label — real but less specific; deprioritise. */
@@ -689,15 +787,17 @@ SELECT ?position ?positionLabel ?juris ?of ?country ?isHoS ?isHoG WHERE {
 `;
 }
 
-/** Current (P582-absent) party membership + party color per person. */
+/** Every party membership with what tells whether it is of today, and the party's color. */
 function partyQuery(qids: string[]): string {
   const values = qids.map((q) => `wd:${q}`).join(" ");
   return `
-SELECT ?person ?party ?partyLabel ?color WHERE {
+SELECT ?person ?party ?partyLabel ?color ?rank ?start ?end ?partyEnd WHERE {
   VALUES ?person { ${values} }
   ?person p:P102 ?st .
-  ?st ps:P102 ?party .
-  FILTER NOT EXISTS { ?st pq:P582 ?end . }
+  ?st ps:P102 ?party ; wikibase:rank ?rank .
+  OPTIONAL { ?st pq:P580 ?start . }
+  OPTIONAL { ?st pq:P582 ?end . }
+  OPTIONAL { ?party wdt:P576 ?partyEnd . }
   OPTIONAL { ?party wdt:P462 ?ce . ?ce wdt:P465 ?color . }
   SERVICE wikibase:label { bd:serviceParam wikibase:language "en". }
 }
@@ -741,7 +841,7 @@ interface EnrichmentRow {
   personName: string;
   personQid: string | null;
   termId: string | null;
-  hasParty: boolean;
+  partyName: string | null;
   // Current person-level media state (drives idempotent portrait/DOB updates).
   hasPhoto: boolean;
   currentPhotoFile: string | null;
@@ -763,7 +863,10 @@ interface ProposedParty {
   person: string;
   role: string;
   termId: string | null;
-  party: string;
+  /** What was stored. */
+  replaced: string | null;
+  /** Null clears a stored party that is not known to be today's. */
+  party: string | null;
   color: string | null;
   colorSource: "wikidata" | "legislature_parties" | "none";
 }
@@ -810,8 +913,9 @@ export interface EnrichmentPlan {
     spineRows: number;
     titleResolved: number;
     titleStaysGeneric: number;
-    partylessConsidered: number;
+    partiesConsidered: number;
     partyResolved: number;
+    partyCleared: number;
     colorFromWikidata: number;
     colorFromLegislature: number;
     colorMissing: number;
@@ -848,7 +952,7 @@ export async function computeEnrichmentPlan(
            gb.id AS body_id, o.id AS office_id, o.office_type, o.name AS office_name,
            p.id AS person_id, p.name AS person_name, p.wikidata_qid AS person_qid,
            p.photo_url AS current_photo, p.date_of_birth AS current_dob,
-           t.id AS term_id, (t.party_name IS NOT NULL) AS has_party
+           t.id AS term_id, t.party_name AS party_name
     FROM terms t
     JOIN offices o ON t.office_id = o.id
     JOIN government_bodies gb ON o.body_id = gb.id
@@ -873,7 +977,7 @@ export async function computeEnrichmentPlan(
     personName: String(r.person_name),
     personQid: r.person_qid ? String(r.person_qid) : null,
     termId: r.term_id ? String(r.term_id) : null,
-    hasParty: r.has_party === true || r.has_party === "true",
+    partyName: r.party_name != null ? String(r.party_name) : null,
     hasPhoto: r.current_photo != null,
     currentPhotoFile: r.current_photo != null ? String(r.current_photo) : null,
     currentDob: r.current_dob != null ? String(r.current_dob).split("T")[0] : null,
@@ -927,23 +1031,13 @@ export async function computeEnrichmentPlan(
     await publisherPause(800);
   }
 
-  // 3. Party + color per person.
-  const partyByPerson = new Map<string, PartyInfo>();
+  // 3. Every party of each person, and the color of each party.
+  const partyBindings: SparqlBinding[] = [];
   for (const batch of chunk(personQids, 50)) {
-    const bindings = await sparqlQuery(partyQuery(batch));
-    for (const b of bindings) {
-      const person = extractQid(b.person.value);
-      const name = b.partyLabel?.value ?? extractQid(b.party.value);
-      if (/^Q\d+$/.test(name)) continue;
-      const color = b.color?.value ? `#${b.color.value}` : null;
-      const existing = partyByPerson.get(person);
-      // Prefer a value that carries a color; otherwise first seen wins.
-      if (!existing || (!existing.color && color)) {
-        partyByPerson.set(person, { name, color });
-      }
-    }
+    partyBindings.push(...(await sparqlQuery(partyQuery(batch))));
     await publisherPause(800);
   }
+  const { memberships, colors } = readMemberships(partyBindings);
 
   // 4. legislature_parties color dictionary, keyed (jurisdictionId, lower(name)).
   //    Exact-name match only — fuzzy matching risks assigning the wrong colour,
@@ -959,12 +1053,12 @@ export async function computeEnrichmentPlan(
       governmentBodies,
       eq(legislatureParties.bodyId, governmentBodies.id)
     )
-    .where(
-      sql`${legislatureParties.partyColor} IS NOT NULL
-        AND ${legislatureParties.isCurrent} = true`,
-    );
+    .where(eq(legislatureParties.isCurrent, true));
   const legColor = new Map<string, string>();
+  const seated = new Set<string>();
   for (const r of legColorRows) {
+    seated.add(`${r.jurisdictionId}|${r.partyName.toLowerCase()}`);
+    seated.add(`${r.jurisdictionId}|${r.partyName.replace(/\s*\([^)]*\)$/, "").toLowerCase()}`);
     if (r.partyColor) {
       legColor.set(`${r.jurisdictionId}|${r.partyName.toLowerCase()}`, r.partyColor);
     }
@@ -1051,8 +1145,9 @@ export async function computeEnrichmentPlan(
       spineRows: spine.length,
       titleResolved: 0,
       titleStaysGeneric: 0,
-      partylessConsidered: 0,
+      partiesConsidered: 0,
       partyResolved: 0,
+      partyCleared: 0,
       colorFromWikidata: 0,
       colorFromLegislature: 0,
       colorMissing: 0,
@@ -1097,27 +1192,32 @@ export async function computeEnrichmentPlan(
       }
     }
 
-    // PARTY — only propose where the current term has no party yet.
-    if (!row.hasParty) {
-      plan.stats.partylessConsidered++;
-      const party = row.personQid ? partyByPerson.get(row.personQid) : undefined;
-      if (party) {
-        plan.stats.partyResolved++;
-        let color = party.color;
+    // PARTY — the one of today, in place of whatever is stored.
+    if (row.personQid) {
+      const change = partyChange(row.partyName, memberships.get(row.personQid) ?? [], new Date().toISOString().slice(0, 10), (party) => seated.has(`${row.jurisdictionId}|${party.toLowerCase()}`));
+      plan.stats.partiesConsidered++;
+      if (change) {
+        const { party } = change;
+        let color = party === null ? null : (colors.get(party) ?? null);
         let colorSource: ProposedParty["colorSource"] = "none";
-        if (color) {
-          colorSource = "wikidata";
-          plan.stats.colorFromWikidata++;
+        if (party === null) {
+          plan.stats.partyCleared++;
         } else {
-          const legc = legColor.get(
-            `${row.jurisdictionId}|${party.name.toLowerCase()}`
-          );
-          if (legc) {
-            color = legc;
-            colorSource = "legislature_parties";
-            plan.stats.colorFromLegislature++;
+          plan.stats.partyResolved++;
+          if (color) {
+            colorSource = "wikidata";
+            plan.stats.colorFromWikidata++;
           } else {
-            plan.stats.colorMissing++;
+            const legc = legColor.get(
+              `${row.jurisdictionId}|${party.toLowerCase()}`
+            );
+            if (legc) {
+              color = legc;
+              colorSource = "legislature_parties";
+              plan.stats.colorFromLegislature++;
+            } else {
+              plan.stats.colorMissing++;
+            }
           }
         }
         plan.parties.push({
@@ -1125,8 +1225,9 @@ export async function computeEnrichmentPlan(
           person: row.personName,
           role: row.officeType,
           termId: row.termId,
-          party: party.name,
-          color: color ?? null,
+          replaced: row.partyName,
+          party,
+          color,
           colorSource,
         });
       }
@@ -1221,7 +1322,8 @@ export function reportEnrichmentPlan(
     )}%)`
   );
   log(`  → stay generic (no head-title P39): ${s.titleStaysGeneric} (kept honest)`);
-  log(`  Partyless current terms considered: ${s.partylessConsidered}`);
+  log(`  Parties considered:                 ${s.partiesConsidered}`);
+  log(`  → stored party cleared (undecided):  ${s.partyCleared}`);
   log(`  → would get a party (P102):          ${s.partyResolved}`);
   log(`     · with colour from Wikidata:     ${s.colorFromWikidata}`);
   log(`     · with colour from legislature:  ${s.colorFromLegislature}`);
@@ -1260,6 +1362,11 @@ export function reportEnrichmentPlan(
     );
   }
 
+  log("\nPARTIES REPLACED OR CLEARED (country · officeholder · stored → proposed)");
+  for (const p of plan.parties.filter(({ replaced }) => replaced !== null)) {
+    log(`  ${p.country} · ${p.person} · ${p.replaced} → ${p.party ?? "none, because the record does not say which"}`);
+  }
+
   log("\nPARTY SAMPLE (country · officeholder · party · colour)");
   for (const p of sample(
     plan.parties.filter((p) => p.color),
@@ -1267,7 +1374,7 @@ export function reportEnrichmentPlan(
   )) {
     log(`  ${p.country} · ${p.person} · ${p.party} · ${p.color} [${p.colorSource}]`);
   }
-  const noColorParties = plan.parties.filter((p) => !p.color);
+  const noColorParties = plan.parties.filter((p) => p.party !== null && !p.color);
   log(
     `  …and ${noColorParties.length} parties with a name but NO colour (renders as a label, no dot). e.g.:`
   );
@@ -1350,7 +1457,9 @@ export async function syncFactbookOfficeholders(
       "Wikidata officeholder primary feed returned no usable bindings",
     );
   }
-  const resolvedStates = resolveOfficeholderBindings(bindings);
+  const readStates = resolveOfficeholderBindings(bindings);
+  const personNames = options.personNames ?? (await readPersonNames([...new Set(readStates.flatMap(({ headOfState, headOfGovernment }) => [...headOfState, ...headOfGovernment].map(({ personQid }) => personQid)))]));
+  const { states: resolvedStates, refused: labelsRefused } = withBelievedNames(readStates, personNames, log);
   if (
     !resolvedStates.some(
       (state) =>
@@ -1743,6 +1852,7 @@ export async function syncFactbookOfficeholders(
     countriesSynced: synced,
     countriesSkipped: skipped,
     termsRetired: retiredTerms,
+    labelsRefused,
     qidNamesResolved,
     titlesWritten,
     partiesWritten,
