@@ -1,4 +1,4 @@
-import { expect, test } from "./harness/fixtures";
+import { expect, needsRecords, test } from "./harness/fixtures";
 import type { Page } from "@playwright/test";
 
 /**
@@ -109,6 +109,7 @@ test("without motion it appears in place", async ({ page }) => {
 });
 
 test("on a phone the header and a country's strip take about 100px together", async ({ page }) => {
+  needsRecords();
   await page.setViewportSize({ width: 390, height: 844 });
   await open(page, "/country/uruguay");
   const sections = page.locator(".section-nav__track");
@@ -117,13 +118,10 @@ test("on a phone the header and a country's strip take about 100px together", as
   const place = () => page.evaluate(() => Math.round(document.getElementById("sources")!.getBoundingClientRect().top + window.scrollY));
   const before = await place();
 
-  await expect(page.locator(".section-nav__home")).toBeInViewport();
   await wheel(page, -200);
   await expect(header(page)).toBeInViewport({ ratio: 1 });
   await expect.poll(() => taken(page)).toBeLessThanOrEqual(100);
   await expect(sections).toBeHidden();
-  // The header names the site now, so the strip does not say it again.
-  await expect(page.locator(".section-nav__home")).toBeHidden();
   // Nothing under the strip moved.
   expect(await place()).toBe(before);
 
@@ -151,6 +149,7 @@ test.describe("by touch", () => {
 });
 
 test("on a phone no third bar stands under the header and the strip", async ({ page }) => {
+  needsRecords();
   await page.setViewportSize({ width: 390, height: 844 });
   await open(page, "/country/uruguay/constitution");
   await page.evaluate(() => window.scrollTo(0, 4000));

@@ -58,7 +58,9 @@ test.describe("EXP-027 — research visualization equivalents", () => {
     await page.locator("summary", { hasText: "The same list on a map" }).press("Enter");
     const figure = page.getByRole("figure", { name: "Listed members" });
     await expect(figure).toContainText("A hatched country may be a member too.");
-    await expect(figure.getByRole("link", { name: "source-rights policy" })).toHaveAttribute("href", "/licensing#rights-manifest");
+    await figure.getByRole("button", { name: "About this chart" }).click();
+    await expect(page.getByRole("dialog", { name: "About this chart" }).getByRole("link", { name: "source-rights policy" })).toHaveAttribute("href", "/licensing#rights-manifest");
+    await page.keyboard.press("Escape");
     await figure.locator("summary", { hasText: "Show this chart as a table" }).press("Enter");
     await expect(figure.getByRole("row", { name: /^Canada Listed member/ })).toBeVisible();
     await expect(figure.getByRole("row", { name: /^Brazil Unknown/ })).toBeVisible();
@@ -70,7 +72,9 @@ test.describe("EXP-027 — research visualization equivalents", () => {
     await page.goto("/parties", { waitUntil: "networkidle" });
     const figure = page.getByRole("figure", { name: /experts placed parties/ });
     await expect(figure).toContainText("cannot be downloaded here");
-    await expect(figure.getByRole("link", { name: "source-rights policy" })).toHaveAttribute("href", "/licensing#rights-manifest");
+    await figure.getByRole("button", { name: "About this chart" }).click();
+    await expect(page.getByRole("dialog", { name: "About this chart" }).getByRole("link", { name: "source-rights policy" })).toHaveAttribute("href", "/licensing#rights-manifest");
+    await page.keyboard.press("Escape");
     await figure.locator("summary", { hasText: "Show this chart as a table" }).press("Enter");
     await expect(figure.getByRole("table")).toContainText(/No, last rated in \d{4}/);
     expect(errors.hardFailures(), errors.hardFailures().join("\n")).toEqual([]);

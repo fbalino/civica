@@ -18,6 +18,7 @@ export const WAITING_SPECS: Readonly<Record<string, string>> = {
   "e2e/atl-020-change-history.spec.ts": RECORDS,
   "e2e/country-data-page.spec.ts": RECORDS,
   "e2e/country-page.spec.ts": RECORDS,
+  "e2e/country-strip.spec.ts": RECORDS,
   "e2e/exp-023-accessible-names.spec.ts": RECORDS,
   "e2e/exp-033-atlas-accessibility.spec.ts": RECORDS,
   "e2e/exp-044-design-composition.spec.ts": RECORDS,

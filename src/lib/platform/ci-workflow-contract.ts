@@ -71,7 +71,7 @@ const REQUIRED_CHECKS: readonly { script: string; runs: string; command?: string
   },
   {
     script: "test:e2e:readers",
-    runs: "playwright test --project=chromium e2e/atl-018-data-states.spec.ts e2e/blog-metadata.spec.ts e2e/cite-access-date.spec.ts e2e/exp-014-explore-concepts.spec.ts e2e/exp-015-explore-dropdown.spec.ts e2e/exp-021-contrast.spec.ts e2e/exp-022-reduced-motion.spec.ts e2e/exp-024-stacking.spec.ts e2e/exp-027-visualization-equivalents.spec.ts e2e/exp-030-retired-embed.spec.ts e2e/exp-035-provenance-controls.spec.ts e2e/exp-038-copy-and-disclosure.spec.ts e2e/layout-system.spec.ts e2e/plt-028-disputes-server-pagination.spec.ts e2e/plt-028-server-pagination.spec.ts e2e/politics-pages.spec.ts e2e/qa-010-reader-journeys-access.spec.ts e2e/qa-010-reader-journeys-content.spec.ts e2e/reading-pages.spec.ts e2e/responsive-matrix.spec.ts",
+    runs: "playwright test --project=chromium e2e/atl-018-data-states.spec.ts e2e/blog-metadata.spec.ts e2e/cite-access-date.spec.ts e2e/exp-014-explore-concepts.spec.ts e2e/exp-015-explore-dropdown.spec.ts e2e/exp-021-contrast.spec.ts e2e/exp-022-reduced-motion.spec.ts e2e/exp-024-stacking.spec.ts e2e/exp-027-visualization-equivalents.spec.ts e2e/exp-030-retired-embed.spec.ts e2e/exp-035-provenance-controls.spec.ts e2e/exp-038-copy-and-disclosure.spec.ts e2e/header-on-scroll.spec.ts e2e/layout-system.spec.ts e2e/plt-028-disputes-server-pagination.spec.ts e2e/plt-028-server-pagination.spec.ts e2e/politics-pages.spec.ts e2e/qa-010-reader-journeys-access.spec.ts e2e/qa-010-reader-journeys-content.spec.ts e2e/reading-pages.spec.ts e2e/responsive-matrix.spec.ts",
   },
 ];
 
