@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
+import "./unfold.css";
 
 const REVEAL = "civica:reveal";
 
@@ -57,10 +58,11 @@ export function LongText({ children, name }: { children: ReactNode; /** What the
 /**
  * Part of a page that opens on request, under a button that says what is in it.
  * `when="narrow"` folds it only on phones and tablets, where one column makes a
- * long page twice as long. Without scripts and on paper it is open.
+ * long page twice as long, and `when="phone"` only on phones. Without scripts
+ * and on paper it is open.
  */
 export function Unfold({ when = "always", heading, name, closedLabel, openLabel = closedLabel, about, children }: {
-  when?: "always" | "narrow";
+  when?: "always" | "narrow" | "phone";
   /** The heading level of the part, when the button is its heading. */
   heading?: 4 | 5;
   /** That heading alone, without the count beside it, for a search. */

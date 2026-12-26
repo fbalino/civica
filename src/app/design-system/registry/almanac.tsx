@@ -46,7 +46,7 @@ export const almanac: RegistryGroup = {
       name: "Unfold",
       file: "src/components/almanac/Unfold.tsx",
       purpose: "A part of a page that opens on request.",
-      rule: "Say in the button, or in the line under it, what is inside. Use when=\"phone\" for parts that are open on a wide page.",
+      rule: "Say in the button, or in the line under it, what is inside. Use when=\"narrow\" for a part that is open on a wide page, and when=\"phone\" where a tablet has room for it too.",
       examples: [
         {
           state: "A heading with a line about its contents",
@@ -57,6 +57,14 @@ export const almanac: RegistryGroup = {
                 <p>The contents.</p>
               </Unfold>
             </div>
+          ),
+        },
+        {
+          state: "Open here, and a button on a phone",
+          show: (
+            <Unfold when="phone" closedLabel="Read about them" openLabel="Fold them">
+              <p>The contents.</p>
+            </Unfold>
           ),
         },
       ],

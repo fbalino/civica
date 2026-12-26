@@ -167,7 +167,7 @@ test("on a phone a country opens at its name, and its tabs keep to the strip", a
   await expect(page.getByRole("heading", { level: 1 })).toBeInViewport();
 
   const strip = page.getByRole("navigation", { name: "Country sections" });
-  await strip.getByRole("link", { name: "Civica Data" }).click();
+  await strip.getByRole("link", { name: "Among all states" }).click();
   await page.waitForURL("**/civica-data");
   await expect(strip).toBeInViewport();
   expect(await top()).toBeGreaterThan(0);

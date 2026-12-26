@@ -67,7 +67,7 @@ export async function generateMetadata({
   // "not found" title for a real country.
   const jurisdiction = await getJurisdictionBySlug(slug);
   if (!jurisdiction) return { title: "Country Not Found" };
-  const title = `${jurisdiction.name} — Governance Evidence & Country Data`;
+  const title = `${jurisdiction.name} among all states`;
   const description = `Where ${jurisdiction.name} stands among all sovereign states on published measures of governance, the economy and development, with its bills, international memberships, evidence coverage, and downloads.`;
   const url = `https://civicaatlas.org/country/${slug}/civica-data`;
   return {
@@ -83,7 +83,7 @@ export async function generateMetadata({
   };
 }
 
-// Civica Data tab of the unified /country/[slug] page. It has one job: how the
+// The "Among all states" tab of the unified /country/[slug] page. It has one job: how the
 // country compares with all others, and what Civica holds on it. Who governs
 // it, its elections and each measure over the years are on the first tab.
 //
@@ -282,7 +282,7 @@ export default async function CountryCivicaDataTab({
       <div id="cite" className="country-cite">
         <CiteAccordion
           subject={`Civica Atlas — ${name}`}
-          pageTitle="Civica Data"
+          pageTitle="Among all states"
           url={`https://civicaatlas.org/country/${slug}/civica-data`}
           downloadSlug={slug}
           // The vintage of the page is the year its comparison is of.

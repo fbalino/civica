@@ -35,7 +35,7 @@ export function CountryTabBar({ slug, name, mark, ask = false }: {
   const base = `/country/${slug}`;
   const tabs = [
     { href: base, label: "Factbook", active: pathname === base },
-    { href: `${base}/civica-data`, label: "Civica Data", active: pathname.startsWith(`${base}/civica-data`) },
+    { href: `${base}/civica-data`, label: "Among all states", active: pathname.startsWith(`${base}/civica-data`) },
     { href: `${base}/constitution`, label: "Constitution", active: pathname.startsWith(`${base}/constitution`) },
   ];
 

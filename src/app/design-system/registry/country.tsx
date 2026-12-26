@@ -116,7 +116,7 @@ export const country: RegistryGroup = {
       name: "AnswerStrip",
       file: "src/components/country/AnswerStrip.tsx",
       purpose: "The four things a reader most often comes for, before anything else.",
-      rule: "Directly under the masthead, always four, always in this order: who governs, the last transfer of power, who controls the legislature, the next national election. An answer Civica does not hold says so. Where a head of state and a head of government are two people, both are named at one size. whoControls() in src/lib/country writes the third one. The people and parties here are invented.",
+      rule: "Directly under the masthead, always four, always in this order: who governs, the last transfer of power, who controls the legislature, the next national election. An answer Civica does not hold says so. Where a head of state and a head of government are two people, both are named at one size, the head of state first. That order holds in every card, table, chart and file (src/lib/country/post-order.ts). whoControls() in src/lib/country writes the third one. The people and parties here are invented.",
       examples: [
         {
           state: "All four",
@@ -144,7 +144,7 @@ export const country: RegistryGroup = {
           show: (
             <AnswerStrip
               answers={[
-                { question: "Who governs", answer: "Ana Sample", detail: "Prime Minister, Green List. Head of government since March 1, 2025.", also: { answer: "Leo Example", detail: "King. Head of state since June 4, 2001." } },
+                { question: "Who governs", answer: "Leo Example", detail: "King. Head of state since June 4, 2001.", also: { answer: "Ana Sample", detail: "Prime Minister, Green List. Head of government since March 1, 2025." } },
                 { question: "Last change at the top", answer: "March 1, 2025", detail: "Ana Sample became Prime Minister." },
                 {
                   question: "Who controls the Parliament",

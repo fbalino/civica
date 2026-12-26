@@ -20,13 +20,17 @@ export interface OfficeHolder {
 
 export type DatedHolder = OfficeHolder & { start: ChartDate };
 
-/** Longest in office first. People without a start date, or with one after `asOf`, stay off the axis. */
-export function sortHolders(people: readonly OfficeHolder[], asOf: string): { dated: DatedHolder[]; undated: OfficeHolder[]; upcoming: DatedHolder[] } {
+/**
+ * Longest in office first, or as given where the order says something of its
+ * own, such as the order of two posts. People without a start date, or with one
+ * after `asOf`, stay off the axis.
+ */
+export function sortHolders(people: readonly OfficeHolder[], asOf: string, order: "longest" | "given" = "longest"): { dated: DatedHolder[]; undated: OfficeHolder[]; upcoming: DatedHolder[] } {
   const now = chartDateInterval(asOf).start;
   const known = people.filter((person): person is DatedHolder => person.start !== null);
   const startOf = ({ start }: DatedHolder) => chartDateInterval(start).start;
   return {
-    dated: known.filter((person) => startOf(person) <= now).sort((a, b) => startOf(a) - startOf(b) || a.name.localeCompare(b.name, "en")),
+    dated: known.filter((person) => startOf(person) <= now).sort((a, b) => (order === "given" ? 0 : startOf(a) - startOf(b) || a.name.localeCompare(b.name, "en"))),
     undated: people.filter(({ start }) => start === null),
     upcoming: known.filter((person) => startOf(person) > now),
   };

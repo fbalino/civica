@@ -1,5 +1,6 @@
 import { readOfficeholders, type Officeholders } from "@/lib/country/officeholders";
 import type { LeaderRow } from "@/lib/country/leaders";
+import { inPostOrder, postPlace } from "@/lib/country/post-order";
 import { isRefuted } from "@/lib/country/top-posts";
 import { calendarDate } from "@/lib/elections/date-status";
 import { getCabinetRosterProvenance } from "@/lib/factbook/cabinet-roster-provenance";
@@ -43,11 +44,19 @@ export async function getGivenHierarchy(place: Place) {
   });
   const [{ bodies, offices, compositions, currentTerms }, { given, titleOf, remarks }] = await Promise.all([stored, readFor(place, rows)]);
   return {
-    bodies,
+    ...inStateFirstOrder(bodies, offices.map((office) => ({ ...office, name: titleOf(office.name, office.officeType) })), given),
     compositions,
-    offices: offices.map((office) => ({ ...office, name: titleOf(office.name, office.officeType) })),
-    terms: given,
     heldOffices: new Set(currentTerms.map(({ term }) => term.officeId)),
     remarks,
+  };
+}
+
+/** A file lists the two highest posts first, and the body that holds the head of state before the one that holds the head of government. */
+export function inStateFirstOrder<B extends { id: string }, O extends { bodyId: string; officeType: string | null }, T extends { officeType: string }>(bodies: readonly B[], offices: readonly O[], terms: readonly T[]) {
+  const placeOf = ({ id }: B) => Math.min(postPlace(null), ...offices.filter(({ bodyId }) => bodyId === id).map(({ officeType }) => postPlace(officeType)));
+  return {
+    bodies: bodies.toSorted((a, b) => placeOf(a) - placeOf(b)),
+    offices: inPostOrder(offices, ({ officeType }) => officeType),
+    terms: inPostOrder(terms, ({ officeType }) => officeType),
   };
 }

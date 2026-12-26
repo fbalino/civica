@@ -1,3 +1,4 @@
+import { postPlace } from "@/lib/country/post-order";
 import { cache } from "react";
 import { asc, desc, eq } from "drizzle-orm";
 import { db } from "./index";
@@ -88,8 +89,8 @@ export async function getLeaderTimeline(jurisdictionId: string) {
   // date within rank, so a recently confirmed cabinet member never sits above
   // the head of state.
   const OFFICE_RANK: Record<string, number> = {
-    head_of_state: 0,
-    head_of_government: 1,
+    head_of_state: postPlace("head_of_state"),
+    head_of_government: postPlace("head_of_government"),
     deputy_head: 2,
     cabinet: 3,
     legislative_leader: 4,

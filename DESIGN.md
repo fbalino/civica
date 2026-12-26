@@ -93,10 +93,12 @@ Every page sits on one grid: `--page` wide with `--margin` at each side, so its 
 | Only prose | `<EditorialPage>` | |
 
 - A long document shows what each section says and folds the rest: `fold` on `<MarkdownContent>`, `<ReadOn>` in a page, `<Disclosure>` for one item of a list. Every word stays in the page, a link into a fold opens it, and nothing a reader must know (a limit, a disclosure, a state) is folded away.
-- A country’s pages do not repeat each other. The first says who governs and what each publisher measures over the years. The data page says where the country stands among all others and what Civica holds on it. A section that moves keeps its id on a link to its new place (`MOVED` in the data page).
+- The two highest posts are always read head of state first, then head of government: answers, cards, charts, tables and downloaded files. The rule is `src/lib/country/post-order.ts`; a chart that would sort by date takes `order="given"`. One person in both posts is shown once.
+- A country’s pages do not repeat each other. The first says who governs and what each publisher measures over the years. The "Among all states" tab says where the country stands among all others and what Civica holds on it. A section that moves keeps its id on a link to its new place (`MOVED` in the data page).
 - Nothing goes above a page title but breadcrumbs, and nothing goes behind it.
 - The header scrolls away, and one strip at most is docked. A page that docks another bar, or a strip of another height, sets `--docked-bar-height` in `src/app/styles/base.css`; `scroll-padding-top` then clears it for anchors and for Tab.
 - Contents that stand beside a long text or its sections come back on a phone as a `<PlaceBar>`: the name of the place, and a sheet of the others.
+- The home page on a phone: each of the four countries is its name and class until tapped, and the six places to go wait under one button (`<Unfold when="phone">`). Both are folded by CSS from the first paint and open without scripts.
 - Breakpoints are 480, 640, 768, 960, 1200, and 1280px, or the 1px complement. Use a container query when the switch depends on the component.
 - Large type steps down on a phone by itself. Controls a finger uses are at least 44px.
 

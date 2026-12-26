@@ -3960,6 +3960,11 @@
      "note": "The day the record was read, \"2026-12-08\". Lines end here, not at today's date."
     },
     {
+     "name": "order",
+     "type": "\"longest\" | \"given\"",
+     "note": "\"given\" keeps the rows as passed: the two highest posts of one country, head of state first."
+    },
+    {
      "name": "named",
      "type": "number",
      "default": "8",
@@ -3985,6 +3990,11 @@
      "type": "string",
      "required": true,
      "note": "The day the record was read, \"2026-12-08\". Lines end here, not at today's date."
+    },
+    {
+     "name": "order",
+     "type": "\"longest\" | \"given\"",
+     "note": "\"given\" keeps the rows as passed: the two highest posts of one country, head of state first."
     }
    ],
    "figure": true
@@ -4160,7 +4170,7 @@
    "props": [
     {
      "name": "when",
-     "type": "\"always\" | \"narrow\"",
+     "type": "\"always\" | \"narrow\" | \"phone\"",
      "default": "\"always\""
     },
     {
