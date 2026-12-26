@@ -37,6 +37,6 @@ test("a missing, changed or unrecorded file and an unknown place fail", () => {
 
 test("a place without a photograph has none", () => {
   assert.equal(parliamentPhoto("pakistan"), null);
-  assert.equal(parliamentPhoto("uzbekistan"), null);
+  assert.equal(parliamentPhoto("uzbekistan")?.city, "Tashkent");
   assert.equal(parliamentPhoto("uruguay")?.city, "Montevideo");
 });

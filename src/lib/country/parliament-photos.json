@@ -3064,6 +3064,34 @@
   }
  },
  {
+  "slug": "uzbekistan",
+  "building": "Oliy Majlis building",
+  "city": "Tashkent",
+  "alt": "A wide glass building ringed by tall white columns, with a blue dome and flag, across a pond with an iron railing and autumn trees.",
+  "file": "File:Oliy Majlis parliament of Uzbekistan.JPG",
+  "page": "https://commons.wikimedia.org/wiki/File:Oliy_Majlis_parliament_of_Uzbekistan.JPG",
+  "author": "Bobyrr",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "original": {
+   "width": 3648,
+   "height": 2736
+  },
+  "cropped": true,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 853,
+    "sha256": "8bbde74fffbc0072cc9d7b8a410b3d5b35ac6e79ef47f879441acf005f83a46e"
+   },
+   "small": {
+    "width": 640,
+    "height": 427,
+    "sha256": "d2ab4c2ce5829b3683e133da720b51b45574d598f5e0957f78042fa01ebed841"
+   }
+  }
+ },
+ {
   "slug": "vanuatu",
   "building": "Parliament House of Vanuatu",
   "city": "Port Vila",
