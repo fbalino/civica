@@ -436,12 +436,6 @@ const V1_ROUTES = [
   "api/v1/countries/route.ts",
   "api/v1/elections/route.ts",
   "api/v1/government-types/route.ts",
-  "api/v1/index/[country_slug]/history/route.ts",
-  "api/v1/index/[country_slug]/route.ts",
-  "api/v1/index/by-government-type/route.ts",
-  "api/v1/index/compare/route.ts",
-  "api/v1/index/methodology/route.ts",
-  "api/v1/index/rankings/route.ts",
   "api/v1/peer-groupings/route.ts",
   "api/v1/pulse/[country_slug]/dimensions/route.ts",
   "api/v1/pulse/[country_slug]/events/route.ts",
@@ -449,6 +443,15 @@ const V1_ROUTES = [
   "api/v1/pulse/cluster-coverage/route.ts",
   "api/v1/pulse/methodology/route.ts",
   "api/v1/pulse/source-coverage/route.ts",
+] as const;
+
+const RETIRED_V1_INDEX_ROUTES = [
+  "api/v1/index/[country_slug]/history/route.ts",
+  "api/v1/index/[country_slug]/route.ts",
+  "api/v1/index/by-government-type/route.ts",
+  "api/v1/index/compare/route.ts",
+  "api/v1/index/methodology/route.ts",
+  "api/v1/index/rankings/route.ts",
 ] as const;
 
 /** Exact non-preflight GET exemptions; all other public GETs must be durable or platform-controlled. */
@@ -743,6 +746,19 @@ export const RATE_LIMIT_ROUTE_POLICIES: readonly RateLimitRoutePolicyMapping[] =
     // Versioned public API: GET is durable; fixed OPTIONS preflight is exempt.
     ...V1_ROUTES.flatMap((filePath) => [
       route(filePath, ["GET"], CONFIRMED_V1),
+      route(filePath, ["OPTIONS"], preflight()),
+    ]),
+    ...RETIRED_V1_INDEX_ROUTES.flatMap((filePath) => [
+      route(
+        filePath,
+        ["GET"],
+        durableDb(
+          ["public-api-v1"],
+          "source-confirmed",
+          "Shared retired-Index handler enforces the durable public-api-v1 rate limit before returning 410.",
+          "handleRetiredIndexGet(request)",
+        ),
+      ),
       route(filePath, ["OPTIONS"], preflight()),
     ]),
 

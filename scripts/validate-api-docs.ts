@@ -425,7 +425,10 @@ export function deprecationScopeMismatch(
 
 async function checkDeprecationConsistency(report: Report): Promise<void> {
   for (const route of API_ROUTES) {
-    const source = await readFile(route.filePath);
+    const rawSource = await readFile(route.filePath);
+    const source = rawSource.includes("handleRetiredIndexGet")
+      ? `${rawSource}\n${await readFile("src/lib/api/retired-index-route.ts")}`
+      : rawSource;
     const mismatch = deprecationMismatch(
       route.id,
       route.filePath,

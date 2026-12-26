@@ -961,6 +961,14 @@ const FIXED_RESPONSE_HELPERS = new Map<
     { module: "@/lib/api/deprecation", profileId: "error-no-store" },
   ],
   [
+    "handleRetiredIndexGet",
+    { module: "@/lib/api/retired-index-route", profileId: "error-no-store" },
+  ],
+  [
+    "handleRetiredIndexOptions",
+    { module: "@/lib/api/retired-index-route", profileId: "public-live" },
+  ],
+  [
     "retiredPulseScalarResponse",
     {
       module: "@/lib/api/pulse-scalar-retirement",

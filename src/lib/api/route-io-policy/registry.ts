@@ -244,6 +244,17 @@ export const REQUEST_CONTRACT_MAPPINGS: readonly RequestContractMapping[] = [
     ].map((filePath) => endpoint(filePath, ACTIVE_CRON_METHODS)),
   },
   {
+    contract: noInput("no-input/retired-index-v1"),
+    endpoints: [
+      "api/v1/index/[country_slug]/history/route.ts",
+      "api/v1/index/[country_slug]/route.ts",
+      "api/v1/index/by-government-type/route.ts",
+      "api/v1/index/compare/route.ts",
+      "api/v1/index/methodology/route.ts",
+      "api/v1/index/rankings/route.ts",
+    ].map((filePath) => endpoint(filePath, ["GET"])),
+  },
+  {
     contract: queryContract("cron/dry-run-v1", {
       query: "cron-dry-run-query/v1",
       header: "cron-idempotency/v1",
@@ -435,38 +446,6 @@ export const REQUEST_CONTRACT_MAPPINGS: readonly RequestContractMapping[] = [
     ],
     ["v1/conditions-v1", "api/v1/conditions/route.ts", "v1-conditions-query/v1"],
     ["v1/elections-v1", "api/v1/elections/route.ts", "v1-elections-query/v1"],
-    [
-      "v1/index-history-v1",
-      "api/v1/index/[country_slug]/history/route.ts",
-      "v1-index-history-query/v1",
-      "jurisdiction-slug-params/v1",
-    ],
-    [
-      "v1/index-country-v1",
-      "api/v1/index/[country_slug]/route.ts",
-      "v1-index-country-query/v1",
-      "jurisdiction-slug-params/v1",
-    ],
-    [
-      "v1/index-group-v1",
-      "api/v1/index/by-government-type/route.ts",
-      "v1-index-group-query/v1",
-    ],
-    [
-      "v1/index-compare-v1",
-      "api/v1/index/compare/route.ts",
-      "v1-index-compare-query/v1",
-    ],
-    [
-      "v1/index-methodology-v1",
-      "api/v1/index/methodology/route.ts",
-      "v1-index-methodology-query/v1",
-    ],
-    [
-      "v1/index-rankings-v1",
-      "api/v1/index/rankings/route.ts",
-      "v1-index-rankings-query/v1",
-    ],
     [
       "v1/pulse-changelog-v1",
       "api/v1/pulse/changelog/v2/route.ts",
