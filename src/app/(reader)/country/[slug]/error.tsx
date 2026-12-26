@@ -67,7 +67,7 @@ export default function CountryError({
 
   return (
     <ErrorPage title="This country page did not load" digest={error.digest} onRetry={reset}>
-      Something went wrong on our side. The country is in the atlas, so please try again in a moment.
+      Something went wrong on our side. Please try again in a moment.
     </ErrorPage>
   );
 }

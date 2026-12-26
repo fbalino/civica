@@ -125,7 +125,7 @@ export function AskCivicaPanel({ slug, name, asked, onTaken }: AskCivicaPanelPro
   return (
     <div ref={panelRef} className="ask-panel">
       <p className="ask-panel__scope">
-        Answers rest on a few facts Civica has on record about {name}: {joinWords(Object.values(ASK_CIVICA_SCOPE))}. Each question is answered on its own. An answer can be wrong, so check what matters against the sources on this page.{" "}
+        The assistant answers from a few facts about {name}: {joinWords(Object.values(ASK_CIVICA_SCOPE))}. It does not remember earlier questions. Answers can be wrong, so check anything important against the sources on this page.{" "}
         <IntentLink href="/privacy#ask-civica" data-close>
           What happens to a question
         </IntentLink>
@@ -158,7 +158,7 @@ export function AskCivicaPanel({ slug, name, asked, onTaken }: AskCivicaPanelPro
 
       {messages.length > 0 ? (
         <p className="ask-panel__kept">
-          Civica keeps this conversation only in this browser.{" "}
+          This conversation is saved only in your browser.{" "}
           <Button
             size="sm"
             variant="text"

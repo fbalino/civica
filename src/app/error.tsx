@@ -28,7 +28,7 @@ export default function Error({
 
   return (
     <ErrorPage title="This page did not load" digest={error.digest} onRetry={reset}>
-      Something went wrong on our side. The page exists, so please try again in a moment.
+      Something went wrong on our side. Please try again in a moment.
     </ErrorPage>
   );
 }

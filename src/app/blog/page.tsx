@@ -14,17 +14,17 @@ const SITE_URL = "https://civicaatlas.org";
 export const metadata: Metadata = {
   title: "The Record",
   description:
-    "Notes from the chambers — articles on governance, political systems, and the architecture of public life from the Civica desk.",
+    "Civica Atlas articles on governments and political systems.",
   alternates: { canonical: `${SITE_URL}/blog` },
   openGraph: withOg({
     title: "The Record · Civica Atlas",
     description:
-      "Notes from the chambers — articles on governance, political systems, and the architecture of public life from the Civica desk.",
+      "Civica Atlas articles on governments and political systems.",
     url: `${SITE_URL}/blog`,
   }),
 };
 
-const LEDE = "Articles on governance, political systems, and the architecture of public life.";
+const LEDE = "Articles on governments and political systems.";
 
 /** Articles that keep their picture here. The older ones are a list; their pictures wait inside. */
 const PICTURED = 4;
@@ -80,9 +80,7 @@ export default function BlogIndex() {
             ) : null}
           </>
         ) : (
-          <EmptyState title="No articles yet.">
-            <p>Check back soon.</p>
-          </EmptyState>
+          <EmptyState title="No articles yet." />
         )}
       </div>
     </>
