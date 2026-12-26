@@ -56,7 +56,7 @@ test("an estimated year is never given a day, and never stands on the calendar",
   const text = words(render(createElement(TermsEnding, { model: elections })));
   assert.match(text, /3 countries have an election with only a year, not a date/);
   assert.match(text, /2029 1 election Sri Lanka Legislative election .*Est\. 2028 2 elections Kenya Legislative election Zambia/);
-  assert.match(text, /No source gives a date for \d+ elections?\./);
+  assert.match(text, /No source gives a date for \d+ elections?, which Civica estimates from the length of the term\./);
   assert.equal(render(createElement(VoteCalendar, { today: TODAY, model: elections })), "");
 });
 
@@ -96,7 +96,7 @@ test("a vote no voter took part in has no missing turnout, and says how it was h
 test("a chamber whose members were appointed stands in the list and is counted as no vote", () => {
   const council = { id: "c", chamber: "Council", appointed: true as const };
   const text = words(page(model({ past: [past("Kenya", "2024-01-01"), past("Zambia", "2024-09-02", { appointed: true, contests: [council] }), past("Sri Lanka", "2023-06-15", { contests: [{ id: "l", chamber: "Assembly" }, council] })] })));
-  assert.match(text, /Past elections 2 elections, newest first/);
+  assert.match(text, /Past elections[\s\S]*\b2 elections, newest first/);
   assert.match(text, /2 past elections and 1 appointment of a chamber/);
   assert.match(text, /2024 1 election and 1 appointment January 1 .*?September 2 Zambia Council Members appointed \. Nobody voted on this date\. 2023 1 election/);
   // Of two chambers filled on one day, one was voted for.

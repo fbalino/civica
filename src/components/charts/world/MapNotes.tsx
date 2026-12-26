@@ -24,14 +24,4 @@ export function MapDrawingNote() {
   );
 }
 
-/** What every map owes its reader about how it was drawn. */
-export function MapNotes({ countries, strays = 0 }: { countries: readonly MapCountry[]; /** Entries with no shape to color. */ strays?: number }) {
-  return (
-    <>
-      <MapCaveats countries={countries} strays={strays} />
-      <MapDrawingNote />
-    </>
-  );
-}
-
 export const BOUNDARIES = "Boundaries: Natural Earth, public domain. They are not a position on any dispute.";

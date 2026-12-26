@@ -90,8 +90,8 @@ export function AtlasMap({ countries, layerData: { values, sources } }: { countr
         layers={[first, ...others]}
         notes={
           <p>
-            The map shows sovereign states only; territories and disputed areas are in the{" "}
-            <Link href="/country">country list</Link>. {ATLAS_LAYER_MISSINGNESS.regime} {ATLAS_LAYER_MISSINGNESS.income}
+            The map shows sovereign states only. Territories and disputed areas are in the{" "}
+            <Link href="/country">country list</Link>, each with its status. {ATLAS_LAYER_MISSINGNESS.regime} {ATLAS_LAYER_MISSINGNESS.income}
           </p>
         }
         about={

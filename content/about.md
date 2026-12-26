@@ -65,7 +65,7 @@ The site is free to read and needs no account. What you may reuse depends on who
 
 To cite a figure, name its publisher and year, and give the address of the Civica page and the date you read it. Methodology pages offer ready-made citations, and the [API documentation](/api-docs) describes how to retrieve data.
 
-Country page headers are drawn from data (parliamentary seats or a country outline), and country pages show real photographs of parliament buildings from Wikimedia Commons where available; see [photographs](/licensing#photographs). Landing and essay pages carry AI-assisted illustrations, which are not documentary photographs; see the [imagery policy](/licensing#imagery) for tools, records, review and reuse rights.
+Country pages show real photographs of parliament buildings from Wikimedia Commons, where one is available, under a header drawn from data; see [photographs](/licensing#photographs). Landing and essay pages carry AI-assisted illustrations, which are not documentary photographs; see the [imagery policy](/licensing#imagery) for tools, records, review and reuse rights.
 
 ## Report a mistake {#report}
 
