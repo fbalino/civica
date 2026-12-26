@@ -170,7 +170,7 @@ export const REDIRECTS: CivicaRedirect[] = [
     permanent: true,
   },
   // The country page flip — /country/[slug] is now the canonical
-  // per-country reader (Factbook · Civica Data · Constitution tabs).
+  // per-country reader (Factbook · Among all states · Constitution tabs).
   // The three legacy country surfaces (/factbook, /countries,
   // /civica-index/[slug]) retire into it.
   //
@@ -213,7 +213,7 @@ export const REDIRECTS: CivicaRedirect[] = [
     destination: "/country/:path*",
     permanent: true,
   },
-  // Legacy /civica-index/[slug] country detail → the Civica Data tab
+  // Legacy /civica-index/[slug] country detail → the Among all states tab
   // of the unified country page. The negative lookahead protects the
   // leaderboard sub-routes (methodology, government-types, widget,
   // pulse-changelog, corrections, replication, changelog) so they are

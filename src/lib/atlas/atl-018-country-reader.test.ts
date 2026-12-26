@@ -4,7 +4,7 @@ import test from "node:test";
 
 const read = (path: string) => readFileSync(path, "utf8");
 
-test("Civica Data keeps every documented module visible", () => {
+test("Among all states keeps every documented module visible", () => {
   const page = read("src/app/(reader)/country/[slug]/civica-data/page.tsx");
 
   assert.match(page, /const visibleSections = SECTION_PLAN;/);

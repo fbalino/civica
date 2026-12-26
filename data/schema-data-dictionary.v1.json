@@ -21406,7 +21406,7 @@
       "name": "page_cache_fingerprints",
       "exportName": "pageCacheFingerprints",
       "definition": "Content fingerprint of each country's cached pages at their last successful scheduled rebuild (APR-D179).",
-      "rowGrain": "One jurisdiction. The first half of the value covers its Factbook, Civica Data, Constitution, and Governance Evidence pages; the second half covers its Constitution Explorer page.",
+      "rowGrain": "One jurisdiction. The first half of the value covers its Factbook, Among all states, Constitution, and Governance Evidence pages; the second half covers its Constitution Explorer page.",
       "releaseScope": "internal_operational",
       "sourceOrDerivation": "Written only by operations.refresh-pages after the covered pages were regenerated: two truncated SHA-256 digests over MD5 digests of the database rows those pages render. No row content is stored.",
       "cadence": "Upserted nightly for countries whose content changed and rebuilt successfully; an unchanged or failed half keeps its previous value.",
@@ -21419,7 +21419,7 @@
         {
           "name": "fingerprint",
           "propertyName": "fingerprint",
-          "definition": "Fingerprint recorded for the jurisdiction. The first half of the value covers its Factbook, Civica Data, Constitution, and Governance Evidence pages; the second half covers its Constitution Explorer page.",
+          "definition": "Fingerprint recorded for the jurisdiction. The first half of the value covers its Factbook, Among all states, Constitution, and Governance Evidence pages; the second half covers its Constitution Explorer page.",
           "sqlType": "text",
           "nullable": false,
           "nullableMeaning": "Not nullable; every stored row must supply this field or a database default.",
@@ -21444,7 +21444,7 @@
         {
           "name": "fingerprint_version",
           "propertyName": "fingerprintVersion",
-          "definition": "Fingerprint version recorded for the jurisdiction. The first half of the value covers its Factbook, Civica Data, Constitution, and Governance Evidence pages; the second half covers its Constitution Explorer page.",
+          "definition": "Fingerprint version recorded for the jurisdiction. The first half of the value covers its Factbook, Among all states, Constitution, and Governance Evidence pages; the second half covers its Constitution Explorer page.",
           "sqlType": "text",
           "nullable": false,
           "nullableMeaning": "Not nullable; every stored row must supply this field or a database default.",
@@ -21469,7 +21469,7 @@
         {
           "name": "page_key",
           "propertyName": "pageKey",
-          "definition": "Page key recorded for the jurisdiction. The first half of the value covers its Factbook, Civica Data, Constitution, and Governance Evidence pages; the second half covers its Constitution Explorer page.",
+          "definition": "Page key recorded for the jurisdiction. The first half of the value covers its Factbook, Among all states, Constitution, and Governance Evidence pages; the second half covers its Constitution Explorer page.",
           "sqlType": "text",
           "nullable": false,
           "nullableMeaning": "Not nullable; every stored row must supply this field or a database default.",
@@ -21494,7 +21494,7 @@
         {
           "name": "rebuilt_at",
           "propertyName": "rebuiltAt",
-          "definition": "Rebuilt at recorded for the jurisdiction. The first half of the value covers its Factbook, Civica Data, Constitution, and Governance Evidence pages; the second half covers its Constitution Explorer page.",
+          "definition": "Rebuilt at recorded for the jurisdiction. The first half of the value covers its Factbook, Among all states, Constitution, and Governance Evidence pages; the second half covers its Constitution Explorer page.",
           "sqlType": "timestamp with time zone",
           "nullable": false,
           "nullableMeaning": "Not nullable; every stored row must supply this field or a database default.",

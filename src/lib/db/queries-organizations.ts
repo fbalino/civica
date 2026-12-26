@@ -10,7 +10,7 @@ import {
 
 // ---------------------------------------------------------------------------
 // Organizations (international memberships) — enriched read layer for the
-// Civica Data tab's Organizations section.
+// Among all states tab's Organizations section.
 //
 // The shared `getInternationalMemberships` below returns the
 // minimum a row needs (org id/name/type, role, joinDate). This section-local

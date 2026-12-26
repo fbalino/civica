@@ -185,7 +185,7 @@ export function CivicaIndexFilterBar({
         </div>
       </div>
 
-      {/* Jump straight to a country's scorecard (the Civica Data tab of
+      {/* Jump straight to a country's scorecard (the Among all states tab of
           the unified /country page). */}
       <div className="ci-filter-search">
         <CountrySearchCombobox

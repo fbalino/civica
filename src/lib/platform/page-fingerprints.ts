@@ -35,7 +35,7 @@ import { readCountryReadings } from "./page-clock";
  * A code or checked-in file change needs no fingerprint: every deployment
  * starts with an empty page cache.
  *
- * Country pages (layout + Factbook, Civica Data, and Constitution tabs, and
+ * Country pages (layout + Factbook, Among all states, and Constitution tabs, and
  * the country's Governance Evidence page):
  * jurisdictions, government_taxonomies, country_facts, data_disputes
  * (open/in review), entity_name_forms (current), country_factbook_sections,

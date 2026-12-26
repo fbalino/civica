@@ -211,7 +211,7 @@ export const NON_RESEARCH_VISUAL_SURFACES = [
       "src/components/factbook/FactbookOutcomesGraph.tsx",
     ],
     reason:
-      "Legacy peer-band implementation retained without a live import path; the current Civica Data surface does not render it.",
+      "Legacy peer-band implementation retained without a live import path; the current Among all states surface does not render it.",
   },
   {
     components: [

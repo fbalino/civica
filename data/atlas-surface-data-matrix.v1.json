@@ -55,7 +55,7 @@
         "e2e/atl-018-data-states.spec.ts"
       ],
       "testGap": null,
-      "owner": "Country Civica Data",
+      "owner": "Country, Among all states",
       "releaseRelation": "excluded_surface_only",
       "releaseReason": "The current export excludes bill rows."
     },
@@ -111,7 +111,7 @@
         "src/components/conditions/conditions-attribution.test.ts"
       ],
       "testGap": null,
-      "owner": "Country Civica Data",
+      "owner": "Country, Among all states",
       "releaseRelation": "excluded_experimental",
       "releaseReason": "Conditions remains a secondary research surface and is excluded from the frozen Atlas canonical-fact export."
     },
@@ -167,7 +167,7 @@
         "src/lib/indicators/history-catalog.test.ts"
       ],
       "testGap": null,
-      "owner": "Country Civica Data",
+      "owner": "Country, Among all states",
       "releaseRelation": "mixed_row_level_rights",
       "releaseReason": "The country download includes only source rows permitted by the rights manifest and names withheld series without redistributing their observations."
     },
@@ -221,7 +221,7 @@
         "src/lib/provenance/country-evidence-coverage.test.ts"
       ],
       "testGap": null,
-      "owner": "Country Civica Data",
+      "owner": "Country, Among all states",
       "releaseRelation": "excluded_surface_only",
       "releaseReason": "Evidence-audit metadata describes the reader surface and remains outside the frozen observation export."
     },
@@ -270,7 +270,7 @@
         "e2e/atl-018-data-states.spec.ts"
       ],
       "testGap": null,
-      "owner": "Country Civica Data",
+      "owner": "Country, Among all states",
       "releaseRelation": "excluded_surface_only",
       "releaseReason": "The current export excludes organizations and memberships."
     },
@@ -329,7 +329,7 @@
         "src/components/scores/scores-rankings-closure.test.ts"
       ],
       "testGap": null,
-      "owner": "Country Civica Data",
+      "owner": "Country, Among all states",
       "releaseRelation": "excluded_experimental",
       "releaseReason": "Research-panel observations, frozen Index release rows, and restricted publisher values are outside the Atlas canonical-fact export."
     },
@@ -2091,5 +2091,5 @@
       "releaseReason": "The operational report accompanies the release but is not part of the normalized export tables."
     }
   ],
-  "semanticSha256": "9e7a065ad04dd837c7fe055f1e2dd08906bbc61216c8a48b6b9793f39ea79d43"
+  "semanticSha256": "5187264b2ae2df9dbcc9cda5479f80e292cda7979390590ea794ff83e5d003b9"
 }

@@ -21,7 +21,7 @@ export interface CivicaDataSectionItem {
 }
 
 /**
- * The Civica Data tab: what it is for, a list of what it holds, each entry with
+ * The Among all states tab: what it is for, a list of what it holds, each entry with
  * its answer, then the sections under one another. The tabs at the edge of the page lead
  * through them, and on a phone a bar that opens the same list. Everything is
  * in the server's HTML; the browser only follows older addresses.

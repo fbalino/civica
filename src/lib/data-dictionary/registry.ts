@@ -1378,7 +1378,7 @@ export const TABLE_POLICIES: Readonly<Record<string, TablePolicy>> = {
     definition:
       "Content fingerprint of each country's cached pages at their last successful scheduled rebuild (APR-D179).",
     rowGrain:
-      "One jurisdiction. The first half of the value covers its Factbook, Civica Data, Constitution, and Governance Evidence pages; the second half covers its Constitution Explorer page.",
+      "One jurisdiction. The first half of the value covers its Factbook, Among all states, Constitution, and Governance Evidence pages; the second half covers its Constitution Explorer page.",
     releaseScope: "internal_operational",
     sourceOrDerivation:
       "Written only by operations.refresh-pages after the covered pages were regenerated: two truncated SHA-256 digests over MD5 digests of the database rows those pages render. No row content is stored.",

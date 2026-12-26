@@ -1221,7 +1221,7 @@ countryRows.push(
                   : []),
       ],
       testGap: null,
-      owner: "Country Civica Data",
+      owner: "Country, Among all states",
       releaseRelation: module.relation,
       releaseReason: module.reason,
     }),

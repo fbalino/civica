@@ -100,8 +100,8 @@ const inBox = ({ holder, other }: PostToday) => (other ? undefined : ((h: Holder
  * publishers measure there; then the whole CIA World Factbook as something to
  * look things up in, with the figures Civica reconciles in their place. The
  * masthead and the strip of pages live in the shared layout. How the country
- * compares with all others, its bills and its memberships are on the Civica
- * Data page.
+ * compares with all others, its bills and its memberships are on the Among all
+ * states page.
  */
 export default async function CountryFactbookTab({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;

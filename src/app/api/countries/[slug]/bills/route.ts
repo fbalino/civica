@@ -29,7 +29,7 @@ const SOURCE_TAG = BILLS_SOURCE_LABELS;
  * and the matching cron routes under `/api/cron/bills/*`.
  *
  * This is a public-read API route (see `src/lib/api/route-inventory/registry.ts`)
- * with no live UI caller today — `FactbookBills.tsx` on the Civica Data tab
+ * with no live UI caller today — `FactbookBills.tsx` on the Among all states tab
  * does its own direct DB query instead of fetching this route. It stays a
  * documented, correct contract for external API consumers.
  *

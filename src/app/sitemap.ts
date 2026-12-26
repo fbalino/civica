@@ -137,7 +137,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   );
 
   // /country/[slug] is the single canonical per-country reader (Factbook ·
-  // Civica Data · Constitution tabs). The legacy /factbook/[slug],
+  // Among all states · Constitution tabs). The legacy /factbook/[slug],
   // /countries/[slug], and legacy /civica-index/[slug] surfaces redirect here.
   // Each tab is a distinct indexable URL, so all three emit one entry per
   // country, sharing the same stored jurisdiction timestamp.

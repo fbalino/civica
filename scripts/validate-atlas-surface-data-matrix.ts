@@ -63,7 +63,7 @@ for (const row of ATLAS_SURFACE_DATA_MATRIX.rows.filter(({ id }) =>
   const id = row.id.split(".").at(-1)!;
   assert.ok(
     civicaPage.includes(`| "${id}"`) || civicaPage.includes(`id: "${id}"`),
-    `${id} is no longer a rendered Civica Data section`,
+    `${id} is no longer a rendered Among all states section`,
   );
 }
 

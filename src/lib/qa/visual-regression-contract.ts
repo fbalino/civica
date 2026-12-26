@@ -56,7 +56,7 @@ export const VISUAL_REGRESSION_SCENARIOS: readonly VisualRegressionScenario[] = 
   },
   {
     id: "country-civica-data",
-    label: "Country Civica Data",
+    label: "Country among all states",
     path: "/country/switzerland/civica-data",
     readySelector: "main",
     requiresFixtureDatabase: true,

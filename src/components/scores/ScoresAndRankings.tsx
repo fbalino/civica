@@ -1,6 +1,6 @@
 /**
  * `<ScoresAndRankings>` — two publisher measures in Civica's
- * frozen release, folded under "Among all states" on a country's data page
+ * frozen release, folded under the published scales on a country’s "Among all states" tab
  * (CLM-020, publisher-attribution/v1).
  *
  * A server-rendered `DataTable` of the two publisher measures held in the

@@ -5,7 +5,7 @@
  * design-system demo, the scores API, and the validators can use this module
  * without reaching the database.
  *
- * The country Civica Data "Rankings" section and
+ * The country Among all states "Rankings" section and
  * GET /api/countries/:slug/scores show the two publisher measures held in the
  * frozen Civica Index release (CURRENT_CI_RELEASE_ID):
  *
@@ -62,7 +62,7 @@ const CI_RELEASE_IDENTITY: ScoreRowRelease = Object.freeze({
 });
 
 /**
- * One publisher measure in the country Civica Data "Rankings" table
+ * One publisher measure in the country Among all states "Rankings" table
  * (country-publisher-scores/v2).
  *
  * The displayed value is the publisher's own figure (`publisher_published`)

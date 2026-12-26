@@ -318,7 +318,7 @@ export const PUBLISHER_ATTRIBUTION_SURFACES: readonly PublisherAttributionSurfac
   {
     id: "country-among-states.median",
     summary:
-      "Country Civica Data, Among all states and Conditions: every state's value is its publisher's own, with the publisher's own range around the country's; the median on each scale is Civica's and says so in the key and under a lettered note. No rank is printed.",
+      "The country tab Among all states, with its Conditions section: every state's value is its publisher's own, with the publisher's own range around the country's; the median on each scale is Civica's and says so in the key and under a lettered note. No rank is printed.",
     routes: [CIVICA_DATA],
     files: [
       `${CIVICA_DATA_SECTIONS_DIR}/among.tsx`,

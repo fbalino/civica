@@ -16,7 +16,7 @@
  *    unsupported country shows in place of its bills.
  *  - `src/components/factbook/FactbookBills.tsx` — the supported-zero-row
  *    coverage state, plus chamber/source details when
- *    tracked rows exist on the Civica Data → Bills section.
+ *    tracked rows exist on the Among all states → Bills section.
  *  - `src/app/api/countries/[slug]/bills/route.ts` — the public bills API;
  *    returns an explicit `coverage` object (not a bare empty array) for
  *    jurisdictions outside this list.
@@ -109,7 +109,7 @@ export const BILLS_STAGE_LABELS: readonly string[] = [
 /**
  * For an UNSUPPORTED jurisdiction: explains the gap instead of leaving a
  * bare empty bills list. Used by both the public API route's
- * `coverage.message` and the Civica Data Bills section.
+ * `coverage.message` and the Among all states Bills section.
  */
 export function billsCoverageMessage(countryName?: string): string {
   const names = BILLS_SUPPORTED_JURISDICTION_NAMES.join(", ");

@@ -1,5 +1,5 @@
 @layer routes {
-  /* The Civica Data tab of a country: what it holds, with each answer. */
+  /* The Among all states tab of a country: what it holds, with each answer. */
   .data-lead {
     max-width: var(--width-text);
     margin: var(--s-6) 0 0;

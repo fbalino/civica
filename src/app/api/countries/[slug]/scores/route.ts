@@ -13,7 +13,7 @@ import { cacheControlFor } from "@/lib/platform/cache-consistency";
 /**
  * GET /api/countries/:slug/scores — country-publisher-scores/v2 (CLM-020).
  *
- * The same two publisher measures as the country Civica Data "Rankings"
+ * The same two publisher measures as the country Among all states "Rankings"
  * table: V-Dem's own Liberal Democracy Index figure and the Freedom House
  * status produced by Freedom House's published rule, each with its publisher
  * edition, observation year, manifest retrieval time, and Civica release. No

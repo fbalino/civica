@@ -12,17 +12,17 @@
  *      source adapters' real `SOURCE_ID` constants — not a guess that could
  *      drift from what the crons actually sync.
  *   2. SOURCE / STATUS TAXONOMY / DATE SEMANTICS / CHAMBER / PAGINATION —
- *      `FactbookBills.tsx` (the live Civica Data → Bills renderer) and the
+ *      `FactbookBills.tsx` (the live Among all states → Bills renderer) and the
  *      public `/api/countries/[slug]/bills` route both publish: per-row
  *      source label with the number of its note, which gives the freshness, the 0–4 stage taxonomy AND the
  *      publisher's raw status text, BOTH `introducedDate` and
  *      `lastActionDate` (distinct semantics), a resolved chamber name where
  *      `bodyId` is populated (DE/FR/BR/CA), and a shown-vs-total count.
- *   3. UNSUPPORTED-COUNTRY EXPLANATION — both the public API and Civica Data
+ *   3. UNSUPPORTED-COUNTRY EXPLANATION — both the public API and Among all states
  *      tab publish the six-jurisdiction scope instead of treating a zero-row
  *      result as evidence that no legislative activity exists.
  *   4. INDEX CHANGE CONTROL — the one Atlas-only visibility line in the
- *      protected Civica Data page is normalized exactly; unrelated edits to
+ *      protected Among all states page is normalized exactly; unrelated edits to
  *      that page remain protected Index drift.
  *
  * Pure + source-backed: no DB, no network. Runs under `npm test`.
@@ -249,11 +249,11 @@ test("bills / government_bodies columns backing chamber and date semantics actua
   );
 });
 
-test("the Civica Data tab renders a Bills coverage state for valid zero-row jurisdictions", () => {
+test("the Among all states tab renders a Bills coverage state for valid zero-row jurisdictions", () => {
   const protectedPaths = new Set(INDEX_PROTECTED_FILES.map((f) => f.path));
   assert.ok(
     protectedPaths.has(CIVICA_DATA_PAGE),
-    "the shared Civica Data page remains protected",
+    "the shared Among all states page remains protected",
   );
   const pageSource = read(CIVICA_DATA_PAGE);
   assert.match(

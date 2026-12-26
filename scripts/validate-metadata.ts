@@ -25,7 +25,7 @@
  *      `openGraph.url: "./"`) is present in source.
  *   5. `src/app/sitemap.ts` still declares every required direct static route
  *      (`/constitution`, `/about/advisory-board/apply`, `/organizations`),
- *      and still emits all three per-country tabs (base, Civica Data,
+ *      and still emits all three per-country tabs (base, Among all states,
  *      Constitution) — removing an indexable route family is a regression.
  *   6. The generated sitemap (rendered by Next's own serializer, with no
  *      database) is well-formed XML: every `<loc>` escapes `&`, which the
