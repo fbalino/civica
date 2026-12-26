@@ -117,16 +117,49 @@ test("on a phone the header and a country's strip take about 100px together", as
   const place = () => page.evaluate(() => Math.round(document.getElementById("sources")!.getBoundingClientRect().top + window.scrollY));
   const before = await place();
 
-  // A wheel stands for the finger: the same rule decides both.
+  await expect(page.locator(".section-nav__home")).toBeInViewport();
   await wheel(page, -200);
   await expect(header(page)).toBeInViewport({ ratio: 1 });
   await expect.poll(() => taken(page)).toBeLessThanOrEqual(100);
   await expect(sections).toBeHidden();
-  await expect(page.locator(".section-nav__home")).toBeInViewport();
+  // The header names the site now, so the strip does not say it again.
+  await expect(page.locator(".section-nav__home")).toBeHidden();
   // Nothing under the strip moved.
   expect(await place()).toBe(before);
 
   await wheel(page, 200);
   await expect(sections).toBeVisible();
   expect(await place()).toBe(before);
+});
+
+test.describe("by touch", () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+
+  test("one finger that turns back brings the header", async ({ page }) => {
+    await open(page, "/glossary");
+    const touch = await page.context().newCDPSession(page);
+    const at = (type: "touchStart" | "touchMove" | "touchEnd", y?: number) =>
+      touch.send("Input.dispatchTouchEvent", { type, touchPoints: y === undefined ? [] : [{ x: 195, y }] });
+    /** Without lifting: up the glass by 240px, then back down by 120px. */
+    await at("touchStart", 600);
+    for (let y = 580; y >= 360; y -= 20) await at("touchMove", y);
+    expect(await state(page)).not.toBe("shown");
+    for (let y = 380; y <= 480; y += 20) await at("touchMove", y);
+    await at("touchEnd");
+    await expect.poll(() => state(page)).toBe("shown");
+  });
+});
+
+test("on a phone no third bar stands under the header and the strip", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page, "/country/uruguay/constitution");
+  await page.evaluate(() => window.scrollTo(0, 4000));
+  await wheel(page, -200);
+  await expect(header(page)).toBeInViewport({ ratio: 1 });
+  // Everything pinned near the top, whatever it is.
+  await expect.poll(() => page.evaluate(() => Math.max(...[...document.querySelectorAll("body *")]
+    .filter((element) => getComputedStyle(element).position === "sticky")
+    .map((element) => element.getBoundingClientRect())
+    .filter(({ top, height, width }) => height > 0 && width > 200 && top >= 0 && top < 160)
+    .map(({ bottom }) => Math.round(bottom))))).toBeLessThanOrEqual(100);
 });

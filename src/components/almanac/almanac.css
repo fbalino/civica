@@ -462,6 +462,13 @@
       background: var(--surface-page);
     }
 
+    /* Under the header and the strip these would be a third bar. They step back
+       into the page while the header shows, unless a search is on. */
+    html[data-header="shown"] .almanac-tools:not([data-seeking], :focus-within) {
+      position: relative;
+      top: 0;
+    }
+
     html:has(.almanac) {
       scroll-padding-top: calc(var(--docked-bar-height, 0px) + var(--almanac-tools) + var(--s-2));
     }

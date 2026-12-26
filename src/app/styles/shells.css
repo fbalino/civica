@@ -287,6 +287,11 @@
   width: var(--s-4);
 }
 
+/* The header says it while it shows. The place stays, so nothing moves. */
+html[data-header="shown"] .section-nav--country[data-stuck] > .section-nav__home {
+  visibility: hidden;
+}
+
 .section-nav--country > .section-nav__track {
   gap: var(--s-6);
   width: 100%;

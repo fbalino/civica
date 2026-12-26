@@ -93,12 +93,16 @@ export function HeaderReveal() {
     const onWheel = (event: WheelEvent) => {
       if (event.deltaY < 0 && !event.ctrlKey && !elsewhere(event.target)) reader();
     };
+    // The highest point the finger has reached since it last turned.
     const onTouchStart = (event: TouchEvent) => {
       fingerY = elsewhere(event.target) ? null : event.touches[0].clientY;
     };
     const onTouchMove = (event: TouchEvent) => {
+      if (fingerY === null) return;
+      const y = event.touches[0].clientY;
       // A finger going down takes the page back up.
-      if (fingerY !== null && event.touches[0].clientY - fingerY > DRAG_PX) reader();
+      if (y - fingerY > DRAG_PX) reader();
+      fingerY = Math.min(fingerY, y);
     };
     const onKeyDown = (event: KeyboardEvent) => {
       if ((UP_KEYS.has(event.key) || (event.key === " " && event.shiftKey)) && !elsewhere(event.target)) reader();

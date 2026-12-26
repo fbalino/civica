@@ -12,6 +12,8 @@
 @media screen {
   html[data-header] .site-header {
     position: sticky;
+    /* Its menus and search drop over the section index, which is on its layer. */
+    z-index: calc(var(--z-sticky) + 1);
     top: 0;
   }
 
@@ -24,17 +26,8 @@
   }
 
   /* What is docked moves with it. */
-  html:is([data-header="shown"], [data-header="away"]) :is(.section-nav, .methodology-sidebar, .country-directory__letters, .place-bar, .almanac-tools, .thumb-index, thead, thead th) {
+  html:is([data-header="shown"], [data-header="away"]) :is(.section-nav, .methodology-sidebar, .country-directory__letters, .place-bar, .almanac-tools, .thumb-index, .constitution-guide, .constitution-margin, .constitution-compare__topics, .figure-section__words, .glossary-letter > h2, thead, thead th) {
     transition: top var(--duration-base) var(--ease-out);
-  }
-}
-
-/* On a phone the almanac's tools would be a third bar under the header and the
-   strip. They step back into the page unless a search is on. */
-@media screen and (max-width: 767px) {
-  html[data-header="shown"] .almanac-tools:not([data-seeking], :focus-within) {
-    position: relative;
-    top: 0;
   }
 }
 
