@@ -40,7 +40,7 @@ const words = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/&#x27;/g,
 
 test("an election whose date has gone by is never called the next one", () => {
   const text = words(render(createElement(VoteCalendar, { today: TODAY, model: model({ upcoming: [dated("Kenya", "2027-08-10", "August 10, 2027")], datePassed: [dated("Zambia", "2026-08-13", "August 13, 2026")] }) })));
-  assert.match(text, /The next election with a date is in Kenya, on August 10, 2027: legislative election/);
+  assert.match(text, /The next election with a known date is in Kenya, on August 10, 2027: legislative election/);
   assert.match(text, /a day or a month for 1 upcoming election.*1 date has passed with no result in Civica’s data August 13, 2026, Zambia , legislative election/);
   assert.match(text, /Kenya Legislative election August 10, 2027 On record, may change/);
 });
@@ -134,7 +134,7 @@ test("the page says how many rows are held back, whose terms apply, and that sea
 test("the vote ahead names its office, and the calendar runs two years from the present month", () => {
   const both = [{ ...dated("Kenya", "2027-08-10", "August 10, 2027"), id: "p", votes: "Presidential election", branch: "executive" as const }, { ...dated("Zambia", "2027-08-10", "August 10, 2027"), id: "l" }];
   const html = render(createElement(VoteCalendar, { today: TODAY, model: model({ upcoming: [...both, dated("Sri Lanka", "2036-01-01", "January 1, 2036")] }) }));
-  assert.match(words(html), /The next election with a date is in Kenya, on August 10, 2027: presidential election/);
+  assert.match(words(html), /The next election with a known date is in Kenya, on August 10, 2027: presidential election/);
   const august = html.split('<li class="world-month"').find((cell) => cell.includes(">August</b>") && cell.includes(">2027<")) ?? "";
   assert.match(words(august), /2 elections 10 Kenya Presidential 10 Zambia Legislative/);
   // Every month from today's on, with a vote or without; one ten years out is in the table alone.

@@ -52,7 +52,7 @@ export function VoteCalendar({ model, today }: { model: ElectionsPageModel; toda
       arrival="on-load"
       title={
         next
-          ? `The next election with a date is in ${countries[next.country].name}, ${next.date.length === 10 ? "on" : "in"} ${next.when}: ${insideSentence(next.votes)}`
+          ? `The next election with a known date is in ${countries[next.country].name}, ${next.date.length === 10 ? "on" : "in"} ${next.when}: ${insideSentence(next.votes)}`
           : "No upcoming election has a date yet"
       }
       description={
