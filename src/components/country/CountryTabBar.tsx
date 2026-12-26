@@ -17,8 +17,8 @@ const PLACES = [TOP, ...COUNTRY_SECTIONS.map(({ id }) => id)];
 
 /**
  * The three pages of a country, in a strip that stays at the top edge and says
- * whose they are. It looks like `<SectionNav>` but moves between pages. The mark
- * that leads home, the name and the three pages never leave it, at any width. On the first page its
+ * whose they are. It looks like `<SectionNav>` but moves between pages. The name
+ * and the three pages never leave it, at any width; the mark that leads home joins them where there is a margin. On the first page its
  * sections follow in the same strip, and they alone slide when there is no room:
  * beside the pages on a wide window, in a line under them on a narrow one. At
  * its end stands what a reader can do with the country from any of the three:

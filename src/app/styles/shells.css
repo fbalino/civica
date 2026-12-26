@@ -365,25 +365,11 @@ html[data-header="shown"] .section-nav--country[data-stuck] > .section-nav__home
   }
 }
 
-/* A narrow margin has nothing to give: the longest names need all the rest.
-   The mark keeps to its outer edge, so the line still stands between it and
-   the country's own dot. */
+/* A phone's margin has no room for it, and there the header is one short swipe
+   away. */
 @media (max-width: 767px) {
   .section-nav a.section-nav__home {
-    justify-content: flex-start;
-    padding-inline-start: var(--s-half);
-    background-position: right var(--s-half) center;
-  }
-
-  /* A target 24px wide, reaching just past the margin. */
-  .section-nav__home::after {
-    content: "";
-    position: absolute;
-    inset: 0 calc(-1 * var(--s-1)) 0 0;
-  }
-
-  .section-nav__home > .brand-mark {
-    width: var(--s-3);
+    display: none;
   }
 }
 

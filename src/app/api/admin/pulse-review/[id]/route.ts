@@ -335,7 +335,7 @@ async function mutatePulseEvent(
   // event volume; revisit if pulse_events_v2 grows past ~10k rows.
   try {
     await calculateDimensionalDeltas(db);
-  } catch (err) {
+  } catch {
     // Don't fail the review action if scoring hiccups — the daily
     // cron will catch up. Log so the issue is visible.
     console.error("[pulse-review] delta_recompute_failed");
