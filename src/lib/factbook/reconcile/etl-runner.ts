@@ -13,7 +13,7 @@ import { eq, sql } from "drizzle-orm";
 
 import { db as defaultDb } from "@/lib/db";
 import { markSourcesSynced } from "@/lib/db/source-freshness";
-import { countryFacts, factSnapshots, jurisdictions } from "@/lib/db/schema";
+import { countryFacts, factSnapshots, jurisdictions, sources } from "@/lib/db/schema";
 import { resultRows } from "@/lib/db/rows";
 import {
   resolveAtlasReleaseId,
@@ -434,6 +434,21 @@ interface ExistingFactRecord {
   sourceNote: string | null;
   valueType: string;
   growthMethodology: string | null;
+  sourceLastSyncAt: Date | string | null;
+}
+
+function toTimestampMs(value: Date | string | null | undefined): number | null {
+  if (value == null) return null;
+  const date = value instanceof Date ? value : new Date(value);
+  const ms = date.getTime();
+  return Number.isFinite(ms) ? ms : null;
+}
+
+function hasPendingDisputePersistence(existing: ExistingFactRecord): boolean {
+  const retrievedMs = toTimestampMs(existing.retrievedAt);
+  if (retrievedMs === null) return false;
+  const lastSyncMs = toTimestampMs(existing.sourceLastSyncAt);
+  return lastSyncMs === null || retrievedMs > lastSyncMs;
 }
 
 function normalizeDateString(value: string | Date | null | undefined): string | null {
@@ -488,7 +503,7 @@ async function preloadExistingFactsForSource(
   sourceId: string,
 ): Promise<Map<string, ExistingFactRecord>> {
   const map = new Map<string, ExistingFactRecord>();
-  const query = db
+  const fromQuery = db
     .select({
       jurisdictionId: countryFacts.jurisdictionId,
       factKey: countryFacts.factKey,
@@ -513,11 +528,22 @@ async function preloadExistingFactsForSource(
       sourceNote: countryFacts.sourceNote,
       valueType: countryFacts.valueType,
       growthMethodology: countryFacts.growthMethodology,
+      sourceLastSyncAt: sources.lastSyncAt,
     })
-    .from(countryFacts)
+    .from(countryFacts);
+
+  // Minimal unit-test DB mocks implement only `.select().from().where().limit()`.
+  if (
+    !fromQuery ||
+    typeof (fromQuery as { leftJoin?: unknown }).leftJoin !== "function"
+  ) {
+    return map;
+  }
+
+  const query = fromQuery
+    .leftJoin(sources, eq(sources.id, countryFacts.sourceId))
     .where(eq(countryFacts.sourceId, sourceId));
 
-  // Minimal unit-test DB mocks return `{ limit }` rather than a thenable query.
   if (!query || typeof (query as PromiseLike<unknown>).then !== "function") {
     return map;
   }
@@ -613,6 +639,8 @@ export async function runFactbookSync<TExtra extends object>(
   const snapshotIdCache = new Map<string, string | null>();
   let totalWritten = 0;
   let rowsMutated = 0;
+  let recoveredDisputePairs = 0;
+  let maxFreshnessAtMs = runDate.getTime();
 
   const ctx: FactbookSyncContext & { earlyExit: (extra: TExtra) => never } = {
     db,
@@ -664,6 +692,14 @@ export async function runFactbookSync<TExtra extends object>(
         existing !== undefined && observationMatchesExisting(existing, input);
 
       if (unchanged && !shouldRenewRetrievedAt(existing.retrievedAt, now)) {
+        if (hasPendingDisputePersistence(existing)) {
+          touchedPairs.add(pairKey);
+          recoveredDisputePairs += 1;
+          const retrievedMs = toTimestampMs(existing.retrievedAt);
+          if (retrievedMs !== null && retrievedMs > maxFreshnessAtMs) {
+            maxFreshnessAtMs = retrievedMs;
+          }
+        }
         totalWritten += 1;
         return true;
       }
@@ -736,10 +772,14 @@ export async function runFactbookSync<TExtra extends object>(
           sourceNote: values.sourceNote,
           valueType: input.valueType ?? "measured",
           growthMethodology: input.growthMethodology ?? null,
+          sourceLastSyncAt: existing?.sourceLastSyncAt ?? null,
         });
+        if (now.getTime() > maxFreshnessAtMs) {
+          maxFreshnessAtMs = now.getTime();
+        }
         totalWritten += 1;
         rowsMutated += 1;
-        if (!unchanged) {
+        if (!unchanged || (existing !== undefined && hasPendingDisputePersistence(existing))) {
           touchedPairs.add(pairKey);
         }
         return true;
@@ -809,10 +849,13 @@ export async function runFactbookSync<TExtra extends object>(
     }
   }
 
+  const finalNowMs = nowFn().getTime();
+  const stampAt = new Date(Math.max(finalNowMs, maxFreshnessAtMs));
   await markExternalSourceSyncedAfterAggregateSuccess({
     sourceIds: sourceId,
-    rowsWritten: rowsMutated,
+    rowsWritten: rowsMutated + recoveredDisputePairs,
     dryRun: options.dryRun,
+    at: stampAt,
     executor: db,
     errors,
     markSynced: options.markSynced ?? markSourcesSynced,

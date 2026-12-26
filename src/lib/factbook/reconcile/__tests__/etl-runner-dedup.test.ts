@@ -5,6 +5,7 @@ import { PGlite } from "@electric-sql/pglite";
 import { drizzle } from "drizzle-orm/pglite";
 
 import { countryFacts } from "@/lib/db/schema";
+import { markSourcesSynced } from "@/lib/db/source-freshness";
 import { assertExternalSyncSucceeded } from "@/lib/data/external-sync-outcome";
 import { runFactbookSync } from "../etl-runner";
 import { payloadHash } from "../_sync-common";
@@ -109,18 +110,37 @@ async function createEtlDatabase() {
       if (prop === "select" && typeof value === "function") {
         return (...args: unknown[]) => {
           const builder = value.apply(target, args);
-          return {
-            from: (...fArgs: unknown[]) => {
-              const fromBuilder = builder.from(...fArgs);
+          const wrapWhereable = (whereable: {
+            where: (...wArgs: unknown[]) => {
+              limit: (...lArgs: unknown[]) => Promise<unknown>;
+              then: (resolve: (v: unknown) => void, reject?: (e: unknown) => void) => Promise<unknown>;
+            };
+            leftJoin?: (...jArgs: unknown[]) => unknown;
+          }) => ({
+            leftJoin: (...jArgs: unknown[]) =>
+              wrapWhereable(whereable.leftJoin!(...jArgs) as typeof whereable),
+            where: (...wArgs: unknown[]) => {
+              const whereBuilder = whereable.where(...wArgs);
               return {
-                where: (...wArgs: unknown[]) => {
-                  const whereBuilder = fromBuilder.where(...wArgs);
-                  return {
-                    limit: (...lArgs: unknown[]) => track(whereBuilder.limit(...lArgs)),
-                    then: (resolve: (v: unknown) => void, reject?: (e: unknown) => void) =>
-                      track(Promise.resolve(whereBuilder)).then(resolve, reject),
-                  };
-                },
+                limit: (...lArgs: unknown[]) => track(whereBuilder.limit(...lArgs)),
+                then: (resolve: (v: unknown) => void, reject?: (e: unknown) => void) =>
+                  track(Promise.resolve(whereBuilder)).then(resolve, reject),
+              };
+            },
+          });
+          return {
+            from: (...fArgs: unknown[]) => wrapWhereable(builder.from(...fArgs)),
+          };
+        };
+      }
+      if (prop === "update" && typeof value === "function") {
+        return (...args: unknown[]) => {
+          const builder = value.apply(target, args);
+          return {
+            set: (...sArgs: unknown[]) => {
+              const setBuilder = builder.set(...sArgs);
+              return {
+                where: (...wArgs: unknown[]) => track(Promise.resolve(setBuilder.where(...wArgs))),
               };
             },
           };
@@ -183,9 +203,22 @@ test("runFactbookSync skips unchanged rows within 30 days, renews after 30 days,
               errors: [],
             };
           }) as never,
-          markSynced: (async (_ids: unknown, opts: { rowsWritten: number }) => {
+          markSynced: (async (
+            ids: string | string[],
+            opts: Parameters<typeof markSourcesSynced>[1],
+          ) => {
             stampedRows.push(opts.rowsWritten);
-            return opts.rowsWritten > 0 ? ["world_bank"] : [];
+            // Update sources.last_sync_at directly on client so query count reflects fact/preload queries cleanly.
+            if (!opts.dryRun && opts.rowsWritten > 0) {
+              const stampAt = opts.at ?? currentNow;
+              const list = Array.isArray(ids) ? ids : [ids];
+              await client.query(
+                "UPDATE sources SET last_sync_at = $1 WHERE id = ANY($2)",
+                [stampAt, list],
+              );
+              return list;
+            }
+            return [];
           }) as never,
         },
         execute: async (ctx) => {
@@ -293,6 +326,153 @@ test("runFactbookSync skips unchanged rows within 30 days, renews after 30 days,
       (await client.query<{ c: string }>("SELECT count(*) AS c FROM atlas_entity_change_history")).rows[0]!.c,
     );
     assert.equal(historyCount, 101);
+  } finally {
+    await client.close();
+  }
+});
+
+test("runFactbookSync re-evaluates disputes on retry when the previous run wrote facts and failed in dispute persistence", async () => {
+  const { client, db, resetCounts, counts } = await createEtlDatabase();
+  try {
+    const inflationDef = getFactKey("inflation_rate")!;
+    const unemploymentDef = getFactKey("unemployment_rate_pct")!;
+    const factDefs = [inflationDef, unemploymentDef];
+    const jurisdictions = [
+      { id: "20000000-0000-4000-8000-000000000001", slug: "alpha", iso3: "ALP" },
+      { id: "20000000-0000-4000-8000-000000000002", slug: "beta", iso3: "BET" },
+    ];
+
+    let currentNow = new Date("2026-07-01T00:00:00.000Z");
+    let disputeMode: "throw" | "return_error" | "ok" = "throw";
+    const disputeBatches: Array<Array<{ jurisdictionId: string; factKey: string }>> = [];
+
+    const runSync = async (overrideFirstValue?: number) =>
+      runFactbookSync({
+        sourceId: "world_bank",
+        db,
+        options: {
+          atlasReleaseId: "atlas-test",
+          now: () => currentNow,
+          persistDisputes: (async (
+            _db: unknown,
+            touched: Array<{ jurisdictionId: string; factKey: string }>,
+          ) => {
+            disputeBatches.push(touched);
+            if (disputeMode === "throw") {
+              throw new Error("transient dispute db failure");
+            }
+            return {
+              jurisdictionsScanned: new Set(touched.map((t) => t.jurisdictionId)).size,
+              pairsScanned: touched.length,
+              proposedTotal: 0,
+              inserted: 0,
+              skippedDuplicate: 0,
+              skippedNoFactGroup: 0,
+              errors: disputeMode === "return_error" ? ["dispute row error"] : [],
+            };
+          }) as never,
+          markSynced: markSourcesSynced,
+        },
+        execute: async (ctx) => {
+          for (let f = 0; f < factDefs.length; f++) {
+            const def = factDefs[f]!;
+            let written = 0;
+            for (let c = 0; c < jurisdictions.length; c++) {
+              const j = jurisdictions[c]!;
+              const numericValue =
+                overrideFirstValue !== undefined && c === 0 && f === 0
+                  ? overrideFirstValue
+                  : 3.5 + c + f;
+              const payload = { iso3: j.iso3, factKey: def.key, value: numericValue, year: 2025 };
+              const ok = await ctx.writeObservation({
+                jurisdictionId: j.id,
+                jurisdictionSlug: j.slug,
+                factKey: def.key,
+                factKeyDef: def,
+                sourceUrl: "https://data.worldbank.org/",
+                upstreamRef: `wb:${j.iso3}:${def.key}:2025`,
+                upstreamVintageLabel: "WDI 2026",
+                upstreamPayload: payload,
+                hash: payloadHash(payload),
+                referencesPayload: [{ url: "https://data.worldbank.org/" }],
+                numericValue,
+                factYear: 2025,
+                asOf: "2025-01-01",
+                valueType: "measured",
+              });
+              if (ok) written += 1;
+            }
+            ctx.recordSubfeed("world_bank", def.key, written);
+          }
+          return {};
+        },
+      });
+
+    // Run 1: writes 4 facts, then dispute persistence throws -> sources.last_sync_at remains NULL.
+    const run1 = await runSync();
+    assert.equal(run1.errors.length, 1);
+    assert.equal(disputeBatches.length, 1);
+    assert.equal(disputeBatches[0]!.length, 4);
+    const syncAtAfterRun1 = (
+      await client.query<{ last_sync_at: Date | null }>(
+        "SELECT last_sync_at FROM sources WHERE id = 'world_bank'",
+      )
+    ).rows[0]!.last_sync_at;
+    assert.equal(syncAtAfterRun1, null);
+
+    // Run 2 (retry 1h later, identical facts): 0 fact rewrites, STILL re-evaluates all 4 pairs,
+    // and stamps sources.last_sync_at once disputes succeed!
+    currentNow = new Date("2026-07-01T01:00:00.000Z");
+    disputeMode = "ok";
+    resetCounts();
+    const run2 = await runSync();
+    const run2Counts = counts();
+    assert.equal(run2.errors.length, 0);
+    assert.equal(disputeBatches.length, 2);
+    assert.equal(disputeBatches[1]!.length, 4);
+    // Only 1 preload query + 1 UPDATE sources stamp (0 fact writes!).
+    assert.equal(run2Counts.queryCount, 2);
+    const syncAtAfterRun2 = (
+      await client.query<{ last_sync_at: Date | null }>(
+        "SELECT last_sync_at FROM sources WHERE id = 'world_bank'",
+      )
+    ).rows[0]!.last_sync_at;
+    assert.ok(syncAtAfterRun2 instanceof Date);
+
+    // Run 3 (clean rerun 1h later): 1 preload query only, 0 dispute calls, 0 writes.
+    currentNow = new Date("2026-07-01T02:00:00.000Z");
+    resetCounts();
+    const run3 = await runSync();
+    assert.equal(run3.errors.length, 0);
+    assert.equal(counts().queryCount, 1);
+    assert.equal(disputeBatches.length, 2);
+
+    // Run 4 (1 day later): 1 of 4 facts changes, dispute persistence returns an error.
+    currentNow = new Date("2026-07-02T00:00:00.000Z");
+    disputeMode = "return_error";
+    const run4 = await runSync(9.9);
+    assert.equal(run4.errors.length, 1);
+    assert.equal(disputeBatches.length, 3);
+    assert.equal(disputeBatches[2]!.length, 1);
+
+    // Run 5 (retry 10m later, unchanged vs Run 4): re-evaluates ONLY the 1 unfinished pair!
+    currentNow = new Date("2026-07-02T00:10:00.000Z");
+    disputeMode = "ok";
+    resetCounts();
+    const run5 = await runSync(9.9);
+    assert.equal(run5.errors.length, 0);
+    assert.equal(disputeBatches.length, 4);
+    assert.equal(disputeBatches[3]!.length, 1);
+    assert.equal(disputeBatches[3]![0]!.factKey, "inflation_rate");
+    assert.equal(counts().queryCount, 2); // 1 preload + 1 freshness stamp, 0 fact writes
+
+    // Run 6 (clean rerun): back to 1 query, 0 disputes.
+    currentNow = new Date("2026-07-02T00:20:00.000Z");
+    resetCounts();
+    const run6 = await runSync(9.9);
+    assert.equal(run6.errors.length, 0);
+    assert.equal(counts().queryCount, 1);
+    assert.equal(disputeBatches.length, 4);
   } finally {
     await client.close();
   }
