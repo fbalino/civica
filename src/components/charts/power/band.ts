@@ -12,9 +12,10 @@ export type BandArt =
       kind: "seats";
       blocs: readonly BandBloc[];
       /**
-       * Set where much of a colored arc is gray: the arc is then shown from end
-       * to end, so that no crop can hide the gray and make a party look larger
-       * than the record has it.
+       * Set where the arc is shown from end to end: much of a colored arc is
+       * gray, and no crop may hide the gray and make a party look larger than
+       * the record has it; or the seats are so few that a crop would leave
+       * most of them out.
        */
       whole?: true;
     }
@@ -23,12 +24,14 @@ export type BandArt =
 
 /** Gray in a colored arc from which the crop would mislead: a tenth of the seats. A few empty ones do not. */
 const MUCH_GRAY = 0.1;
+/** Seats few enough to be counted at a glance. */
+const FEW = 12;
 
 /** The seats of a band, whole where it has to be. `partial` says that a vote filled only a part. */
 export function seatArt(blocs: readonly BandBloc[], partial = false): BandArt {
   const count = (list: readonly BandBloc[]) => list.reduce((sum, { seats }) => sum + seats, 0);
   const gray = count(blocs.filter(({ color }) => !color));
-  const whole = gray > 0 && gray < count(blocs) && (partial || gray >= count(blocs) * MUCH_GRAY);
+  const whole = count(blocs) <= FEW || (gray > 0 && gray < count(blocs) && (partial || gray >= count(blocs) * MUCH_GRAY));
   return { kind: "seats", blocs, ...(whole ? { whole: true } : null) };
 }
 

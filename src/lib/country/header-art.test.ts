@@ -95,6 +95,14 @@ test("seats that are vacant, unknown or withheld are gray, and then the arc is s
   assert.deepEqual(blocsOf(art({})), [{ seats: 99, color: undefined }]);
 });
 
+test("a few seats are shown from end to end, so that every one can be counted", () => {
+  const whole = (seats: number) => {
+    const header = headerArt({ legislature: null, factbook: [{ slot: "only", name: "Commission", seats }] as never, iso3: null });
+    return header.art?.kind === "seats" && header.art.whole === true;
+  };
+  assert.deepEqual([7, 12, 13, 99].map(whole), [true, true, false, false]);
+});
+
 test("a vote for a part of a chamber colors that part and nothing more", () => {
   const won = art({ total: 257, last: { votedOn: "2025-10-26", covers: "part", newer: null, seats: 127, parties: [party("Green", 64), party("Union", 63, "#ffed00")], source: { id: "ipu_parline", url: null, retrievedAt: null } } });
   assert.equal(seatsIn(won.art), 257);
@@ -130,6 +138,12 @@ test("the name stands 3:1 off whatever is behind it, whatever a party's color", 
   const dim = Number(/--band-dim:\s*([\d.]+)/.exec(tokens)![1]);
   const sheet = readFileSync("src/components/country/country-band.css", "utf8");
   assert.match(sheet, /::before \{[^}]*background: var\(--band-ground\);\s*opacity: var\(--band-dim\);/, "the name is dimmed by the token");
+  // The dimming thins only outside the name's box: it reaches one fade past it
+  // above and to the right, and is whole again by the time it gets there.
+  const dimming = /::before \{[^}]*background: var\(--band-ground\)[^}]*\}/.exec(sheet)![0];
+  assert.match(dimming, /inset: calc\(-1 \* var\(--band-fade\)\) calc\(-1 \* var\(--band-fade\)\) /);
+  assert.equal(dimming.match(/linear-gradient\(to (?:left|bottom), transparent,.*?, black var\(--band-fade\)\)/g)?.length, 2);
+  assert.match(dimming, /mask-composite: intersect;/);
 
   const colors = readTokens([tokens], "light");
   const [ink, ground] = ["--band-ink", "--band-ground"].map((name) => readColor(colors, name));

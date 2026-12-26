@@ -22,7 +22,8 @@ export interface CountryBandProps {
 /**
  * The band across the top of a country page: near black in both themes, the
  * name very large, and the country's own parliament behind it. The picture is
- * dimmed wherever the name stands, so that the name reads over any color.
+ * dim wherever the name stands, so that the name reads over any color, and
+ * grows bright over a long run toward the upper right.
  */
 export function CountryBand({ name, breadcrumbs, art = null, note, nameAs: Name = "h1" }: CountryBandProps) {
   const { lines, ems } = posterLines(name);

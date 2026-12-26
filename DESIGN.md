@@ -109,11 +109,11 @@ The picture behind the name is data, never art:
 | On record | Picture |
 | --- | --- |
 | Seats of the lower or only chamber | One dot a seat, in the colors and order of its `SeatChart` (`headerArt()` in `src/lib/country/header-art.ts`) |
-| Seats vacant, unknown, withheld, or not voted on | Gray (`--band-nodata`). Where a part was voted on, or a tenth of a colored arc is gray, it is shown end to end, so no crop can hide the gray |
-| No number of seats | The country's outline, gray |
+| Seats vacant, unknown, withheld, or not voted on | Gray (`--band-nodata`). Where a part was voted on, or a tenth of a colored arc is gray, it is shown end to end, so no crop can hide the gray. So is a chamber of 12 seats or fewer, so every seat can be counted |
+| No number of seats | The country's whole outline, gray, at the right margin and no larger than `--band-outline-unit` a map unit |
 | No shape on the map either | The plain band |
 
-The name is white and reads 3:1 or better over any color: the picture is dimmed by `--band-dim` behind its whole box, never by an outline or shadow on the letters. A party color darker than `--band-dark-mark` is lifted as on any dark page. The seats appear once, along the arc, within a second, by CSS alone; with reduced motion nothing moves. In print the name is in ink and the picture is left out.
+The name is white and reads 3:1 or better over any color: the picture is dimmed by `--band-dim` behind its whole box and to its left, never by an outline or shadow on the letters. The dimming thins out over `--band-fade` above the name and to its right, so light falls from bright at the upper right to dim at the lower left and no edge cuts through a dot. Dots are never dimmed one by one: a party in two shades would read as two parties. A party color darker than `--band-dark-mark` is lifted as on any dark page. The seats appear once, along the arc, within a second, by CSS alone; with reduced motion nothing moves. In print the name is in ink and the picture is left out.
 
 ### Alternative text
 

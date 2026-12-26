@@ -37,10 +37,12 @@
   --text-poster: 15.5rem;
   --poster-block: 28rem; /* The height a country's name may fill */
   --band-dim: 0.5; /* How far the picture is dimmed under the name */
+  --band-fade: max(12rem, 22cqi); /* The run from dim to bright around the name */
   --band-height: 37rem;
   --band-height-phone: 25rem;
   --band-art-max: 100rem;
   --band-dot-max: 6rem;
+  --band-outline-unit: 0.5rem; /* The most one unit of the world map is drawn at */
   --band-dark-mark: 0.44; /* A party color darker than this is lifted on the band */
   --poster-rise: 0.14em; /* Room for accents above it */
   --poster-fall: 0.2em; /* And for tails below */

@@ -3,7 +3,7 @@
  * themes (data-theme="dark" on it), so party colors take their dark values and
  * a color too dark to see is lifted (components/charts/charts.css). The
  * picture starts right of the middle and runs out of the right and lower
- * edges; where the name stands it is dimmed by --band-dim.
+ * edges. Its light falls away toward the lower left, where the name stands.
  */
 @layer features {
   .country-band {
@@ -56,6 +56,8 @@
     flex-direction: column;
     justify-content: flex-end;
     min-height: 0;
+    /* The dimming reaches far past the name and must not cover the lines above. */
+    overflow: clip;
     container-type: size;
   }
 
@@ -74,7 +76,8 @@
   }
 
   .seat-poster[data-whole] {
-    --wide: min(72cqw, var(--band-art-max), var(--across) * var(--band-dot-max), 180cqh * var(--across) / var(--high));
+    --wide: min(72cqw, var(--band-art-max), var(--across) * var(--band-dot-max), (100cqh - var(--s-8)) * var(--across) / var(--high));
+    top: max(0px, 100cqh - var(--tall) - var(--s-4));
     left: calc(100cqw - var(--wide) - var(--margin) / 2);
   }
 
@@ -102,12 +105,15 @@
 
   /* ── The outline ───────────────────────────────────────────────────── */
 
+  /* The whole shape, level with the page's right margin. The map is coarse, so
+     a small country is not blown up past --band-outline-unit. */
   .country-outline {
     position: absolute;
-    top: 0;
-    left: 42cqw;
-    width: 72cqw;
-    height: 140cqh;
+    top: calc((100cqh - var(--tall)) / 2);
+    right: max(var(--margin), (100cqw - var(--page)) / 2 + var(--margin));
+    width: min(44cqw, var(--across) * var(--band-outline-unit));
+    height: var(--tall);
+    --tall: min(100cqh - var(--s-12), var(--high) * var(--band-outline-unit));
     fill: var(--band-nodata);
   }
 
@@ -145,18 +151,20 @@
     margin-inline-start: calc(-1 * var(--poster-edge));
   }
 
-  /* The dimming: the ground again, part way, behind the whole box of the name,
-     fading out beyond it. */
+  /* The dimming: the ground again, laid over the picture by --band-dim. It is
+     whole behind the whole box of the name and to its left, and thins out over
+     --band-fade above it and to its right, several dots wide, so that no edge
+     cuts through a seat. The steps ease both ends of the fall. */
   .country-band__name > :first-child::before {
     content: "";
     position: absolute;
     z-index: calc(-1 * var(--z-base));
-    inset: calc(-1 * var(--s-16));
+    inset: calc(-1 * var(--band-fade)) calc(-1 * var(--band-fade)) calc(-1 * var(--s-16)) -100vw;
     background: var(--band-ground);
     opacity: var(--band-dim);
     mask-image:
-      linear-gradient(to right, transparent, black var(--s-16), black calc(100% - var(--s-16)), transparent),
-      linear-gradient(to bottom, transparent, black var(--s-16), black calc(100% - var(--s-16)), transparent);
+      linear-gradient(to left, transparent, color-mix(in oklab, black 10%, transparent) calc(var(--band-fade) * 0.18), color-mix(in oklab, black 35%, transparent) calc(var(--band-fade) * 0.38), color-mix(in oklab, black 65%, transparent) calc(var(--band-fade) * 0.62), color-mix(in oklab, black 90%, transparent) calc(var(--band-fade) * 0.82), black var(--band-fade)),
+      linear-gradient(to bottom, transparent, color-mix(in oklab, black 10%, transparent) calc(var(--band-fade) * 0.18), color-mix(in oklab, black 35%, transparent) calc(var(--band-fade) * 0.38), color-mix(in oklab, black 65%, transparent) calc(var(--band-fade) * 0.62), color-mix(in oklab, black 90%, transparent) calc(var(--band-fade) * 0.82), black var(--band-fade));
     mask-composite: intersect;
   }
 
@@ -172,6 +180,7 @@
     .country-band {
       --poster-block: 15rem;
       --band-dot-max: 3.5rem;
+      --band-fade: 8rem;
       height: var(--band-height-phone);
     }
 
@@ -187,12 +196,14 @@
 
     .seat-poster[data-whole] {
       --wide: min(calc(100cqw - var(--margin)), var(--across) * var(--band-dot-max));
+      top: var(--s-4);
       left: calc(100cqw - var(--wide) - var(--margin) / 2);
     }
 
     .country-outline {
-      left: 30cqw;
-      width: 82cqw;
+      top: var(--s-4);
+      width: min(70cqw, var(--across) * var(--band-outline-unit));
+      --tall: min(70cqh, var(--high) * var(--band-outline-unit));
     }
   }
 
