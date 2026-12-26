@@ -1161,13 +1161,6 @@ export const PUBLIC_NUMERIC_CLAIMS: readonly PublicNumericClaimRegistration[] =
       "runtime countReferenceJurisdictions catalog count, omitted when it cannot be read",
     ),
     runtimeClaim(
-      "home.officeholders-left-out",
-      "src/components/home/HomeGrid.tsx",
-      "component:home/HomeGrid",
-      "${twoPresidents.length + contradicted.length} countries are left out, because the records disagree",
-      "runtime governmentStarts comparison of the Wikidata record with the CIA World Factbook, each country named",
-    ),
-    runtimeClaim(
       "country-history.observation-count",
       "src/app/(reader)/country/[slug]/civica-data/_sections/series.tsx",
       "/country/[slug]/civica-data/_sections/series.tsx",
