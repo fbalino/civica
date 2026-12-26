@@ -10,7 +10,7 @@ import {
 import {
   readResolvedTheme,
   readStoredTheme,
-  THEME_STORAGE_KEY,
+  writeStoredTheme,
   type ResolvedTheme,
   type Theme,
 } from "@/lib/theme";
@@ -66,7 +66,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   }, [resolved]);
 
   const setTheme = (t: Theme) => {
-    window.localStorage.setItem(THEME_STORAGE_KEY, t);
+    writeStoredTheme(t);
     window.dispatchEvent(new Event("civica-theme-change"));
   };
 

@@ -1,10 +1,10 @@
-import { config } from "dotenv";
+import { loadLocalEnv } from "./lib/script-utils";
 import { readFileSync } from "node:fs";
 import { neon } from "@neondatabase/serverless";
 import { CI_TOURNAMENT_PANEL_RELEASE_ID } from "../src/lib/ci/research-panel";
 import { buildTournamentPanelV2 } from "./generate-ci-tournament-panel-v2";
 
-config({ path: ".env.local" });
+loadLocalEnv();
 const live = process.argv.includes("--live");
 const checked = JSON.parse(readFileSync(`data/releases/${CI_TOURNAMENT_PANEL_RELEASE_ID}/manifest.v2.json`, "utf8"));
 const errors: string[] = [];

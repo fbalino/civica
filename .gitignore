@@ -49,6 +49,9 @@ yarn-error.log*
 # under worktrees/ which is just transient agent isolation copies.
 .claude/worktrees/
 
+# local QMD search database (keep .qmd/index.yml tracked)
+/.qmd/*.sqlite*
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

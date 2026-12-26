@@ -45,6 +45,7 @@
 
 import { promises as fs } from "node:fs";
 import path from "node:path";
+import { parseArgs as parseCliArgs } from "node:util";
 import ts from "typescript";
 
 import {
@@ -72,7 +73,12 @@ interface Report {
 }
 
 function parseArgs(argv: string[]): { help: boolean } {
-  return { help: argv.includes("--help") || argv.includes("-h") };
+  const { values } = parseCliArgs({
+    args: argv,
+    options: { help: { type: "boolean", short: "h" } },
+    strict: false,
+  });
+  return { help: values.help === true };
 }
 
 async function fileExists(absPath: string): Promise<boolean> {

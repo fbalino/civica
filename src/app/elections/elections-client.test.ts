@@ -35,7 +35,7 @@ const model = (more: Partial<Model>): Model => ({
 
 const router = {} as NonNullable<ComponentProps<typeof AppRouterContext>["value"]>;
 const render = (element: ReactElement) => renderToStaticMarkup(createElement(AppRouterContext.Provider, { value: router }, element));
-const page = (elections: Model | null) => render(createElement(ElectionsClient, { elections, countryCoverage: {} }));
+const page = (elections: Model | null) => render(createElement(ElectionsClient, { elections, countriesWithCompiledResults: [] }));
 const words = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/&#x27;/g, "'").replace(/\s+/g, " ");
 
 test("an election whose date has gone by is never called the next one", () => {

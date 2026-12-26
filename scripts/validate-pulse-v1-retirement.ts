@@ -1,9 +1,9 @@
-import { config } from "dotenv";
+import { loadLocalEnv } from "./lib/script-utils";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { neon } from "@neondatabase/serverless";
 
-config({ path: ".env.local", override: true });
+loadLocalEnv();
 
 const RETIRED_RELATIONS = ["pulse_daily_scores", "pulse_changelog"] as const;
 const RETIRED_SCHEMA_EXPORTS = ["pulseDailyScores", "pulseChangelog"] as const;

@@ -1,7 +1,15 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { NEEDS_ACCESS, planValidators, sortValidators } from "./validator-plan";
+import {
+  NEEDS_ACCESS,
+  expandScriptLeaves,
+  isCoveredByUnitTests,
+  planValidators,
+  planWeeklyValidatorRuns,
+  sortValidators,
+  sortWeeklyValidatorRuns,
+} from "./validator-plan";
 
 test("a validator is a gate, a weekly check, or named with what it needs", () => {
   assert.deepEqual(
@@ -38,4 +46,44 @@ test("the exceptions name commands that exist and that no gate already runs", ()
     Object.keys(NEEDS_ACCESS).filter((name) => !listed.includes(name)),
     [],
   );
+});
+
+test("sortWeeklyValidatorRuns runs each distinct non-gate non-test leaf once and keeps chains ordered", () => {
+  const scripts = {
+    build: "npm run validate:gate-alias && next build",
+    "validate:gate-alias": "tsx scripts/in-gate.ts",
+    "validate:dup-of-gate": "tsx scripts/in-gate.ts",
+    "validate:prep": "tsx scripts/prep.ts",
+    "validate:combo":
+      "node --import tsx --test src/a.test.ts scripts/b.test.ts && npm run validate:prep && tsx scripts/check.ts",
+    "validate:wrapper": "npm run validate:combo",
+    "validate:external-test": "node --import tsx --test tests/other.test.ts",
+  };
+  const plan = sortValidators(scripts, "");
+  assert.deepEqual(expandScriptLeaves(scripts, "validate:wrapper"), [
+    "node --import tsx --test src/a.test.ts scripts/b.test.ts",
+    "tsx scripts/prep.ts",
+    "tsx scripts/check.ts",
+  ]);
+  assert.equal(isCoveredByUnitTests("node --import tsx --test src/a.test.ts scripts/b.test.ts"), true);
+  assert.equal(isCoveredByUnitTests("node --import tsx --test tests/other.test.ts"), false);
+
+  const weekly = sortWeeklyValidatorRuns(scripts, plan);
+  assert.deepEqual(weekly.runs, [
+    { name: "validate:prep", commands: ["tsx scripts/prep.ts", "tsx scripts/check.ts"] },
+    { name: "validate:external-test", commands: ["node --import tsx --test tests/other.test.ts"] },
+  ]);
+  assert.equal(weekly.uniqueCommands, 3);
+  assert.equal(weekly.skippedGateCommands, 1);
+  assert.equal(weekly.skippedTestCommands, 2);
+  assert.equal(weekly.skippedDuplicateCommands, 3);
+});
+
+test("no distinct non-gate non-test leaf in package.json is dropped by weekly deduplication", () => {
+  const { plan, weekly } = planWeeklyValidatorRuns(process.cwd());
+  const executed = weekly.runs.flatMap((run) => run.commands);
+  assert.equal(executed.length, new Set(executed).size);
+  assert.equal(executed.length, weekly.uniqueCommands);
+  assert.ok(plan.scheduled.length > weekly.runs.length);
+  assert.equal(weekly.skippedGateCommands, 2);
 });

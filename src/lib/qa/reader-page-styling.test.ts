@@ -24,9 +24,8 @@ function walkFiles(dir: string, exts: string[]): string[] {
 }
 
 test("no page/layout component ships an inline <style> block", () => {
-  // The embed iframe generator is a route handler (route.ts) that emits a full
-  // standalone HTML document with inline CSS by necessity — it is not a page
-  // component and is intentionally excluded (only .tsx is scanned).
+  // Only .tsx page/layout components are scanned; route handlers (such as the
+  // retired 410 embed notice at src/app/embed/[slug]/route.ts) are excluded.
   const offenders: string[] = [];
   for (const file of walkFiles("src/app", [".tsx"])) {
     if (file.endsWith(".test.tsx")) continue;

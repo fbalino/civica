@@ -13,8 +13,8 @@
  * any retrieved connector fails exits nonzero, so the runner and the
  * production pipeline ledger record it as failed.
  */
-import { config } from "dotenv";
-config({ path: ".env.local", override: true });
+import { loadLocalEnv } from "./lib/script-utils";
+loadLocalEnv();
 
 import { createDb, ingestPulseV2 } from "../src/lib/pulse/v2/ingest";
 

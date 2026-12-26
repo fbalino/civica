@@ -1,9 +1,10 @@
 /** DAT-001 DB/network/clock-free production-adapter closure gate. */
 
-import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
+
+import { sha256File } from "./lib/script-utils";
 
 import {
   MANUAL_PRODUCTION_ADAPTERS,
@@ -28,11 +29,8 @@ function read(relativePath: string): string {
   return readFileSync(path.join(ROOT, relativePath), "utf8");
 }
 
-function sha256(relativePath: string): string {
-  return createHash("sha256")
-    .update(readFileSync(path.join(ROOT, relativePath)))
-    .digest("hex");
-}
+const sha256 = (relativePath: string): string =>
+  sha256File(path.join(ROOT, relativePath));
 
 function pathExistsAtRef(ref: string, relativePath: string): boolean {
   try {

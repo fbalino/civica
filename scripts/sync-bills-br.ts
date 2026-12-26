@@ -1,5 +1,5 @@
-import { config } from "dotenv";
-config({ path: ".env.local", override: true });
+import { loadLocalEnv } from "./lib/script-utils";
+loadLocalEnv();
 
 import { db } from "../src/lib/db";
 import { runBillsSync } from "../src/lib/bills/sync";

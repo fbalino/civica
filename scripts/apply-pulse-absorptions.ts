@@ -1,4 +1,4 @@
-import { config } from "dotenv";
+import { loadLocalEnv } from "./lib/script-utils";
 import { readFileSync } from "node:fs";
 import { createDb } from "../src/lib/ci/ingest";
 import { decoupleAbsorbedEvents } from "../src/lib/pulse/v2/decouple";
@@ -6,7 +6,7 @@ import { parseExplicitAbsorptionLinks } from "../src/lib/pulse/v2/absorption";
 import type { NeonHttpDatabase } from "drizzle-orm/neon-http";
 import type * as schema from "../src/lib/db/schema";
 
-config({ path: ".env.local", override: true });
+loadLocalEnv();
 
 async function main(): Promise<void> {
   const input = process.argv.find((arg) => arg.startsWith("--input="))

@@ -1,11 +1,11 @@
 import { readFileSync } from "node:fs";
-import { config } from "dotenv";
+import { loadLocalEnv } from "./lib/script-utils";
 import { sql } from "drizzle-orm";
 
 import { db } from "../src/lib/db";
 import { getJurisdictionEntityCatalog } from "../src/lib/pulse/v2/country-attribution";
 
-config({ path: ".env.local" });
+loadLocalEnv();
 const live = process.argv.includes("--live");
 const failures: string[] = [];
 const requireFragments = (path: string, fragments: readonly string[]) => {

@@ -56,8 +56,8 @@ function validateCheckedAudit(): string[] {
 }
 
 async function validateLive(): Promise<string[]> {
-  const { config } = await import("dotenv");
-  config({ path: ".env.local", quiet: true });
+  const { loadLocalEnv } = await import("./lib/script-utils");
+  loadLocalEnv();
   if (!process.env.DATABASE_URL) {
     return ["DATABASE_URL is required for --live temporal audit"];
   }

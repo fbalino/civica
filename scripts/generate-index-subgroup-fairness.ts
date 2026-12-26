@@ -1,4 +1,4 @@
-import { config } from "dotenv";
+import { loadLocalEnv } from "./lib/script-utils";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { neon } from "@neondatabase/serverless";
 
@@ -240,7 +240,7 @@ export function buildIndexSubgroupFairness() {
 }
 
 async function captureLiveSubgroupFairnessInputs(): Promise<SubgroupFairnessInputs> {
-  config({ path: ".env.local" });
+  loadLocalEnv();
   if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL required for --capture-live-inputs");
   const sql = neon(process.env.DATABASE_URL);
   const [panel, uncertainty, media, metadata] = await Promise.all([

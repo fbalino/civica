@@ -32,23 +32,27 @@
  *      CRON_SECRET description.
  *   5. Repo-relative file pointers — every backtick-wrapped
  *      repo-relative path named in README.md, README.template.md,
- *      AGENTS.md, and DESIGN.md exists on disk. `~/civica/plan/...`
+ *      AGENTS.md, DESIGN.md, docs/commands.md, the handoff and every
+ *      docs/agent-context page exists on disk. `~/civica/plan/...`
  *      references are out of scope by design (owner-global planning
  *      convention, not a repo link).
  *   6. README freshness — README.md's embedded template hash equals a
  *      fresh SHA-256 of README.template.md, and its generated-body hash
  *      equals the actual body bytes. This catches both an unregenerated
  *      template edit and a direct README.md edit.
- *   7. Project memory — all four required project-memory files exist,
+ *   7. Project memory — the required project-memory files exist,
  *      their command/file pointers participate in checks 1/5, and the
  *      current architecture summary names `/country/:slug` (not the
  *      retired `/factbook/:slug`) as the Atlas redirect target.
- *   8. Design names — every token, class, and component DESIGN.md and
- *      AGENTS.md name exists in tokens.css, a stylesheet, or a component
- *      export.
+ *   8. Design names — every token, class, and component DESIGN.md,
+ *      AGENTS.md and docs/agent-context/pages.md name exists in
+ *      tokens.css, a stylesheet, or a component export.
+ *   9. Size and freshness — AGENTS.md and the handoff stay under their
+ *      limits, and the handoff is at most a week older than the newest
+ *      dated plan or decision.
  */
 
-import { existsSync, promises as fs } from "node:fs";
+import { existsSync, promises as fs, readdirSync } from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
 
@@ -72,6 +76,12 @@ import {
   computeGeneratedReadmeBodyHash,
   hasStaleAtlasRedirectMemoryClaim,
   mentionsCurrentAtlasRedirectTarget,
+  SIZE_LIMITS,
+  findSizeProblems,
+  HANDOFF_MAX_LAG_DAYS,
+  extractHandoffDate,
+  newestRecordedDate,
+  daysBetween,
   type DesignNames,
 } from "../src/lib/docs/doc-references";
 import { scanAppRoutes } from "../src/lib/docs/routes";
@@ -102,14 +112,25 @@ async function fileExists(relPath: string): Promise<boolean> {
 
 // Surfaces scanned for npm-script and route mentions.
 const CORE_DOC_SURFACES = ["README.md", "README.template.md", "AGENTS.md", "DESIGN.md"];
+// Every page AGENTS.md sends an agent to, including ones added later.
+const AGENT_CONTEXT_PAGES = readdirSync(path.join(ROOT, "docs/agent-context"))
+  .filter((file) => file.endsWith(".md"))
+  .sort()
+  .map((file) => `docs/agent-context/${file}`);
 const PROJECT_MEMORY_SURFACES = [
-  "docs/agent-context/INDEX.md",
+  ...AGENT_CONTEXT_PAGES,
   "docs/commands.md",
   "plan/current-handoff.md",
 ];
 const OPERATIONAL_REFERENCE_SURFACES = [...CORE_DOC_SURFACES, ...PROJECT_MEMORY_SURFACES];
-const ROUTE_SURFACES = [...CORE_DOC_SURFACES, ".env.example"];
-const CRON_SCOPE_SURFACES = ["AGENTS.md", "README.md", "README.template.md", ".env.example"];
+const ROUTE_SURFACES = [...CORE_DOC_SURFACES, ...AGENT_CONTEXT_PAGES, ".env.example"];
+const CRON_SCOPE_SURFACES = [
+  "AGENTS.md",
+  ...AGENT_CONTEXT_PAGES,
+  "README.md",
+  "README.template.md",
+  ".env.example",
+];
 
 // ─────────────────────────────────────────────────────────────────────
 // 1. npm script existence
@@ -337,7 +358,8 @@ async function runProjectMemoryCheck(report: Report): Promise<void> {
 // 8. Design-system names
 // ─────────────────────────────────────────────────────────────────────
 
-const DESIGN_NAME_SURFACES = ["DESIGN.md", "AGENTS.md"];
+// Not every context page: elsewhere "--x" is a command flag, not a token.
+const DESIGN_NAME_SURFACES = ["DESIGN.md", "AGENTS.md", "docs/agent-context/pages.md"];
 
 async function readDefinedDesignNames(): Promise<DesignNames> {
   const defined: DesignNames = { tokens: new Set(), classes: new Set(), components: new Set() };
@@ -363,6 +385,36 @@ async function runDesignNameCheck(report: Report): Promise<void> {
     const unknown = findUnknownDesignNames(extractDesignNames(await readFile(surface)), defined);
     for (const name of unknown) report.errors.push(`[design-names] ${surface}: ${name} does not exist`);
     report.info.push(`[design-names] ${surface}: ${unknown.length} unknown token, class, or component name(s)`);
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────
+// 9. Size and freshness of the always-read files
+// ─────────────────────────────────────────────────────────────────────
+
+async function runSizeAndFreshnessCheck(report: Report): Promise<void> {
+  const errorsBefore = report.errors.length;
+  for (const limit of SIZE_LIMITS) {
+    for (const problem of findSizeProblems(await readFile(limit.path), limit)) {
+      report.errors.push(`[size] ${limit.path}: ${problem}. Move detail to docs/agent-context/.`);
+    }
+  }
+
+  const planFiles = await fs.readdir(path.join(ROOT, "plan"));
+  const adrs = (await fs.readdir(path.join(ROOT, "docs/decisions"))).map((file) => `docs/decisions/${file}`);
+  const records = await Promise.all(["plan/DECISIONS.md", ...adrs].map(readFile));
+  const updated = extractHandoffDate(await readFile("plan/current-handoff.md"));
+  const newest = newestRecordedDate(planFiles, records);
+  if (updated === null) {
+    report.errors.push('[freshness] plan/current-handoff.md has no "**Updated:** YYYY-MM-DD" line');
+  } else if (newest !== null && daysBetween(updated, newest) > HANDOFF_MAX_LAG_DAYS) {
+    report.errors.push(
+      `[freshness] plan/current-handoff.md says ${updated}, but a plan or decision is dated ${newest}. Rewrite the handoff.`,
+    );
+  }
+
+  if (report.errors.length === errorsBefore) {
+    report.info.push(`[size-and-freshness] instruction files are within limits; handoff dated ${updated}`);
   }
 }
 
@@ -396,6 +448,7 @@ async function main(): Promise<void> {
   await runReadmeFreshnessCheck(report);
   await runProjectMemoryCheck(report);
   await runDesignNameCheck(report);
+  await runSizeAndFreshnessCheck(report);
 
   for (const line of report.info) console.log(`✓ ${line}`);
   if (report.errors.length > 0) {

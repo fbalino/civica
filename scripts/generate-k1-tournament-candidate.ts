@@ -1,11 +1,11 @@
-import { config } from "dotenv";
+import { loadLocalEnv } from "./lib/script-utils";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { neon } from "@neondatabase/serverless";
 import { CI_TOURNAMENT_PANEL_V3_RELEASE_ID, researchPanelHash } from "../src/lib/ci/research-panel";
 import { K1_INPUT_IDENTITIES, K1_TOURNAMENT_CONTRACT, K1_TOURNAMENT_METHOD_VERSION, runK1TournamentCandidate, type K1PanelInput } from "../src/lib/ci/tournament-candidate-k1";
 import { INDEX_TOURNAMENT_PROTOCOL_VERSION } from "../src/lib/ci/tournament-preregistration";
 
-config({ path: ".env.local" });
+loadLocalEnv();
 if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is required");
 const sql = neon(process.env.DATABASE_URL);
 const write = process.argv.includes("--write");

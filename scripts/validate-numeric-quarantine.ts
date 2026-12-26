@@ -1,9 +1,9 @@
 import { readFileSync } from "node:fs";
-import { config } from "dotenv";
+import { loadLocalEnv } from "./lib/script-utils";
 import { neon } from "@neondatabase/serverless";
 import { parseFactbookNumeric, validateFactNumeric } from "../src/lib/factbook/numeric-validation";
 
-config({ path: ".env.local", quiet: true });
+loadLocalEnv();
 
 async function main() {
   const errors: string[] = [];

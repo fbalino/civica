@@ -78,11 +78,11 @@ function assertFrozenInputLinkage(
 }
 
 async function buildPopulation(): Promise<PulseEvaluationFramePopulation> {
-  const [{ neon }, { config }] = await Promise.all([
+  const [{ neon }, { loadLocalEnv }] = await Promise.all([
     import("@neondatabase/serverless"),
-    import("dotenv"),
+    import("./lib/script-utils"),
   ]);
-  config({ path: ".env.local", override: true, quiet: true });
+  loadLocalEnv();
   assert.ok(process.env.DATABASE_URL, "DATABASE_URL is required for --live");
   const sql = neon(process.env.DATABASE_URL);
   const freeze = PULSE_EVALUATION_SAMPLING_PROTOCOL.populationFreezeAt;

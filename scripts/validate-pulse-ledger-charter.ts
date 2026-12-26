@@ -1,8 +1,7 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import path from "node:path";
 
-import { config as dotenvConfig } from "dotenv";
+import { loadLocalEnv, requireFragments as checkFragments } from "./lib/script-utils";
 import { neon } from "@neondatabase/serverless";
 
 import {
@@ -17,22 +16,8 @@ const unknown = process.argv
   .filter((argument) => argument !== "--live");
 if (unknown.length > 0) throw new Error(`Unknown argument: ${unknown.join(", ")}`);
 
-function read(relativePath: string): string {
-  return readFileSync(path.join(ROOT, relativePath), "utf8");
-}
-
-function requireFragments(
-  relativePath: string,
-  fragments: readonly string[],
-): void {
-  const source = read(relativePath);
-  for (const fragment of fragments) {
-    assert.ok(
-      source.includes(fragment),
-      `${relativePath} is missing charter fragment: ${fragment}`,
-    );
-  }
-}
+const requireFragments = (relativePath: string, fragments: readonly string[]) =>
+  checkFragments(relativePath, fragments, { root: ROOT });
 
 async function main(): Promise<void> {
   assert.deepEqual(
@@ -88,7 +73,7 @@ for (const required of [
 }
 
 if (live) {
-  dotenvConfig({ path: path.join(ROOT, ".env.local") });
+  loadLocalEnv(path.join(ROOT, ".env.local"));
   const databaseUrl = process.env.DATABASE_URL;
   assert.ok(databaseUrl, "DATABASE_URL is required for --live");
   const sql = neon(databaseUrl);

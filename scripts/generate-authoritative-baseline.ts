@@ -1,9 +1,9 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
-import { config } from "dotenv";
+import { loadLocalEnv } from "./lib/script-utils";
 
-config({ path: ".env.local" });
+loadLocalEnv();
 if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is required");
 const candidates = [process.env.PG_DUMP, "/opt/homebrew/Cellar/postgresql@17/17.9/bin/pg_dump", "pg_dump"].filter(Boolean) as string[];
 const pgDump = candidates.find((path) => path === "pg_dump" || existsSync(path));

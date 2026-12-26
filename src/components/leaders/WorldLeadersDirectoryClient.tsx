@@ -14,7 +14,8 @@ import { Tag } from "@/components/editorial/Tag";
 import { plain } from "@/lib/almanac/find";
 import { writtenDate } from "@/lib/country/dates";
 import type { EntryNameForm, LeaderEntry, LeaderEntryOffice } from "@/lib/leaders/directory";
-import { comparePublicLabels, formatPublicDate, formatPublicNumber } from "@/lib/i18n/presentation";
+import { formatPublicDate, formatPublicNumber } from "@/lib/i18n/presentation";
+import { REGIONS, regionOf } from "@/lib/jurisdictions/regions";
 
 /** Every dot references one shared legend of the page's few retrievals. */
 const SOURCE_SCOPE = "leaders";
@@ -128,25 +129,24 @@ const ROLES = [
 export function WorldLeadersDirectoryClient({ entries }: { entries: readonly LeaderListEntry[] }) {
   const [query, setQuery] = useState("");
   const [role, setRole] = useState(ALL);
-  const [continent, setContinent] = useState(ALL);
+  const [region, setRegion] = useState(ALL);
   const texts = useMemo(() => new Map(entries.map((entry) => [entry.key, searchText(entry)])), [entries]);
-  const continents = useMemo(() => [...new Set(entries.flatMap((entry) => entry.continent ?? []))].sort(comparePublicLabels), [entries]);
   const columns = useMemo(() => columnsFor(new Set(entries.flatMap(({ sourceId, sourceRetrievedAt }) => (sourceId === "wikidata" ? [sourceRetrievedAt.slice(0, 10)] : []))).size === 1), [entries]);
   const shown = useMemo(() => {
     const words = plain(query.trim()).split(/\s+/);
     return entries.filter(
       (entry) =>
         (role === ALL || entry.offices.some(({ type }) => type === role)) &&
-        (continent === ALL || entry.continent === continent) &&
+        (region === ALL || regionOf(entry.continent) === region) &&
         words.every((word) => texts.get(entry.key)!.includes(word)),
     );
-  }, [entries, texts, query, role, continent]);
+  }, [entries, texts, query, role, region]);
 
   return (
     <>
       <Filters label="Filter leaders">
         <SearchField label="Search leaders, countries, or offices" placeholder="Search leaders, countries, or offices…" value={query} onChange={(event) => setQuery(event.target.value)} />
-        <Select label="Region" value={continent} options={[{ value: ALL, label: "All regions" }, ...continents.map((name) => ({ value: name, label: name }))]} onValueChange={setContinent} />
+        <Select label="Region" value={region} options={[{ value: ALL, label: "All regions" }, ...REGIONS.map((name) => ({ value: name, label: name }))]} onValueChange={setRegion} />
         <SegmentedControl ariaLabel="Role" value={role} options={ROLES} onChange={setRole} />
       </Filters>
       <p className="politics-count" role="status">
@@ -156,7 +156,6 @@ export function WorldLeadersDirectoryClient({ entries }: { entries: readonly Lea
         <>
           <SourceDotLegend scope={SOURCE_SCOPE} dots={entries.map(({ sourceId, sourceRetrievedAt }) => ({ source: sourceId, retrievedAt: sourceRetrievedAt }))} />
           <DataTable
-            key={`${query} ${role} ${continent}`}
             caption="Heads of state and heads of government on record"
             captionHidden
             columns={columns}

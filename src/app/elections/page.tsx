@@ -9,8 +9,8 @@ import { stripUndefined } from "@/lib/data/strip-undefined";
 import { calendarDate } from "@/lib/elections/date-status";
 import {
   buildElectionsPageModel,
+  countriesWithCompiledResults,
   electionCoverage,
-  electionCoverageByCountry,
 } from "@/lib/elections/page-model";
 import { readOrCredentialFreeFallback } from "@/lib/platform/cached-render";
 import { Button } from "@/components/editorial/Button";
@@ -51,7 +51,7 @@ export default async function ElectionsPage() {
   return (
     <ElectionsClient
       elections={elections}
-      countryCoverage={electionCoverageByCountry(today)}
+      countriesWithCompiledResults={countriesWithCompiledResults()}
       next={
         elections ? (
           <>

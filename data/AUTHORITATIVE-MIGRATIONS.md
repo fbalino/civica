@@ -6,7 +6,8 @@ not replayed on deploy.
 
 ## Baseline
 
-`0000_authoritative_baseline.sql` creates the complete current public schema:
+`0000_authoritative_baseline.sql` creates the public schema as it stood when the
+baseline was taken (the later files in `drizzle/authoritative/` add the rest):
 50 tables plus every checked column, default, constraint, foreign key, index,
 function, view, and trigger. It is paired with Drizzle's structural snapshot
 and journal, a hash-pinned runtime manifest, and the checked catalog-level

@@ -14,6 +14,13 @@ import {
   type FilterCategory,
   type FilterState,
 } from "@/components/factbook/AlmanacFilters";
+import {
+  ALMANAC_KINDS,
+  almanacUrlTarget,
+  buildAlmanacQuery,
+  readAlmanacUrlState,
+  type AlmanacKind,
+} from "@/components/factbook/almanac-url";
 import { regimeMark } from "@/lib/country/regime-mark";
 import { REGIONS, regionOf, type Region } from "@/lib/jurisdictions/regions";
 import type { JurisdictionStatusLabel } from "@/lib/jurisdictions/status-presentation";
@@ -48,56 +55,7 @@ export interface FactbookAlmanacCountry {
    param whose values are the canonical human-readable strings (they contain
    commas, so repeated params — not comma-joined — is the safe encoding). */
 
-/** States, or everything that is not one: territories, associated states, disputed and special areas. */
-type Kind = "all" | "states" | "areas";
-const KINDS: readonly { value: Kind; label: string }[] = [
-  { value: "all", label: "All" },
-  { value: "states", label: "Sovereign states" },
-  { value: "areas", label: "Other areas" },
-];
 const isState = ({ status }: Pick<FactbookAlmanacCountry, "status">) => status.type === "sovereign_state";
-const kindFromParams = (params: URLSearchParams): Kind => KINDS.find(({ value }) => value === params.get("kind"))?.value ?? "all";
-
-/** Query-param name per advanced-filter category. */
-const FILTER_PARAM: Record<FilterCategory, string> = {
-  region: "f_region",
-  income: "f_income",
-  regime: "f_regime",
-};
-const FILTER_CATEGORIES: FilterCategory[] = [
-  "region",
-  "income",
-  "regime",
-];
-
-/** Parse repeated `?region=` params into a Set (empty = all regions). */
-function regionsFromParams(params: URLSearchParams): Set<Region> {
-  const named = new Set(params.getAll("region"));
-  return new Set(REGIONS.filter((region) => named.has(region.toLowerCase())));
-}
-
-/** Parse the repeated advanced-filter params into a FilterState. */
-function filtersFromParams(params: URLSearchParams): FilterState {
-  const next: FilterState = {
-    region: new Set(params.getAll(FILTER_PARAM.region)),
-    income: new Set(params.getAll(FILTER_PARAM.income)),
-    regime: new Set(params.getAll(FILTER_PARAM.regime)),
-  };
-  return next;
-}
-
-/** Serialize regions + filters into a query string (stable order). */
-function buildQuery(kind: Kind, regions: Set<Region>, filters: FilterState): string {
-  const params = new URLSearchParams();
-  if (kind !== "all") params.set("kind", kind);
-  for (const region of REGIONS) {
-    if (regions.has(region)) params.append("region", region.toLowerCase());
-  }
-  for (const cat of FILTER_CATEGORIES) {
-    for (const value of filters[cat]) params.append(FILTER_PARAM[cat], value);
-  }
-  return params.toString();
-}
 
 export function FactbookAlmanac({
   countries,
@@ -118,34 +76,44 @@ export function FactbookAlmanac({
   // that would put only a fallback into the static shell (broke `next build`).
   const [regions, setRegions] = useState<Set<Region>>(new Set());
   const [filters, setFilters] = useState<FilterState>(EMPTY_FILTER_STATE);
-  const [kind, setKind] = useState<Kind>("all");
+  const [kind, setKind] = useState<AlmanacKind>("all");
+  const lastUrlQuery = useRef("");
 
-  // Seed once from the URL (deep links / reloads). Declared BEFORE the
-  // write-back effect so mount ordering guarantees the seeded state never
-  // rewrites the URL it came from (the write-back equality check no-ops).
+  // Seed from the URL on mount (deep links / reloads) and follow back/forward
+  // navigation (`popstate`). Declared BEFORE the write-back effect so mount
+  // ordering guarantees the seeded state never rewrites the URL it came from.
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    if ([...params.keys()].length === 0) return;
-    const seededRegions = regionsFromParams(params);
-    const seededFilters = filtersFromParams(params);
-    setKind(kindFromParams(params));
-    if (seededRegions.size > 0) setRegions(seededRegions);
-    if (totalActiveFilters(seededFilters) > 0) setFilters(seededFilters);
+    const syncFromLocation = () => {
+      const next = readAlmanacUrlState(window.location.search);
+      lastUrlQuery.current = buildAlmanacQuery(next.kind, next.regions, next.filters);
+      setKind(next.kind);
+      setRegions(next.regions);
+      setFilters(next.filters);
+    };
+    if ([...new URLSearchParams(window.location.search).keys()].length > 0) {
+      syncFromLocation();
+    }
+    window.addEventListener("popstate", syncFromLocation);
+    return () => window.removeEventListener("popstate", syncFromLocation);
   }, []);
 
   // Write region/filter changes back to the URL (replace, no scroll jump, no
-  // history spam). Skip the very first run so we don't rewrite the URL the
-  // state was just seeded from.
+  // history spam). Skip the very first run and any state just read from history.
   const didMount = useRef(false);
   useEffect(() => {
     if (!didMount.current) {
       didMount.current = true;
       return;
     }
-    const query = buildQuery(kind, regions, filters);
+    const query = buildAlmanacQuery(kind, regions, filters);
+    if (query === lastUrlQuery.current) return;
+    lastUrlQuery.current = query;
     const current = new URLSearchParams(window.location.search).toString();
     if (query === current) return;
-    router.replace(query ? `?${query}` : "?", { scroll: false });
+    router.replace(
+      almanacUrlTarget(window.location.pathname, window.location.hash, query),
+      { scroll: false },
+    );
     // Intentionally exclude router from deps: this effect fires on
     // user-driven region/filter changes only, and reads the current URL
     // directly from window.location at fire time.
@@ -226,7 +194,7 @@ export function FactbookAlmanac({
           placeholder="Find a country or territory"
           ariaLabel="Search countries and areas"
         />
-        <SegmentedControl ariaLabel="Kind of place" value={kind} options={KINDS} onChange={setKind} />
+        <SegmentedControl ariaLabel="Kind of place" value={kind} options={ALMANAC_KINDS} onChange={setKind} />
         <div className="almanac-tools">
           <div className="toggles" role="group" aria-label="Filter by region">
             <Toggle on={regions.size === 0} onClick={() => setRegions(new Set())}>All regions</Toggle>

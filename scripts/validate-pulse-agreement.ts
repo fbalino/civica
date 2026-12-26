@@ -1,13 +1,14 @@
-import { config } from "dotenv";
+import { loadLocalEnv } from "./lib/script-utils";
 import { readFileSync } from "node:fs";
 import { neon } from "@neondatabase/serverless";
+import { singleEngineRequiresReview } from "../src/lib/pulse/v2/publication-gate";
 import {
   deriveStoredEnsemble,
   storedRunsPermitAutomaticPublication,
 } from "../src/lib/pulse/v2/stored-ensemble";
 import type { ClassifierRun } from "../src/lib/pulse/v2/types";
 
-config({ path: ".env.local", override: true });
+loadLocalEnv();
 
 function fail(message: string): never {
   throw new Error(`PUL-036 agreement validation failed: ${message}`);
@@ -19,7 +20,6 @@ const subscription = readFileSync(
   "scripts/pulse-apply-classifications.ts",
   "utf8",
 );
-const gate = readFileSync("src/lib/pulse/v2/publication-gate.ts", "utf8");
 
 for (const marker of [
   "deriveStoredEnsemble(classifyRuns)",
@@ -39,8 +39,29 @@ for (const marker of [
 ]) {
   if (!stored.includes(marker)) fail(`stored-run derivation is missing ${marker}`);
 }
-if (!gate.includes("return true")) {
-  fail("single-engine classification is not forced to review");
+for (const severity of [
+  "low_pos",
+  "moderate_pos",
+  "high_pos",
+  "low_neg",
+  "moderate_neg",
+  "severe_neg",
+  "catastrophic_neg",
+] as const) {
+  if (
+    !singleEngineRequiresReview(severity, null) ||
+    !singleEngineRequiresReview(severity, {
+      isEvent: true,
+      categoryOk: true,
+      severityOk: true,
+      subjectOk: true,
+      verdict: "confirmed",
+      confidence: "high",
+      rationale: "ok",
+    })
+  ) {
+    fail(`single-engine classification is not forced to review for severity=${severity}`);
+  }
 }
 if (
   /classifierAgreement\s*:\s*"(?:all|two_of_three)"/.test(subscription) ||

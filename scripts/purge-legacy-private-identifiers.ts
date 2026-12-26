@@ -10,8 +10,8 @@
  *
  * Never print IDs, IP values, names, email addresses, or message content.
  */
-import { config } from "dotenv";
-config({ path: ".env.local", quiet: true });
+import { loadLocalEnv } from "./lib/script-utils";
+loadLocalEnv();
 
 import { sql } from "drizzle-orm";
 

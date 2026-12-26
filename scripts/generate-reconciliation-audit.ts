@@ -1,5 +1,5 @@
-import { config } from "dotenv";
-config({ path: ".env.local", quiet: true });
+import { loadLocalEnv } from "./lib/script-utils";
+loadLocalEnv();
 
 import { writeFileSync } from "node:fs";
 import { resolve } from "node:path";

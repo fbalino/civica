@@ -31,6 +31,7 @@
 
 import { promises as fs } from "node:fs";
 import path from "node:path";
+import { parseArgs as parseCliArgs } from "node:util";
 
 import { ROUTE_INVENTORY, type HttpMethod } from "../src/lib/api/route-inventory/registry";
 import {
@@ -54,7 +55,12 @@ interface Report {
 }
 
 function parseArgs(argv: string[]): { help: boolean } {
-  return { help: argv.includes("--help") || argv.includes("-h") };
+  const { values } = parseCliArgs({
+    args: argv,
+    options: { help: { type: "boolean", short: "h" } },
+    strict: false,
+  });
+  return { help: values.help === true };
 }
 
 /** Recursively finds every `route.ts` under `src/app`, mirroring

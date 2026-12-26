@@ -9,6 +9,8 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
 
+import { maskComments, walkFiles } from "./lib/script-utils";
+
 const ROOTS = ["src", "scripts"] as const;
 const EXTENSIONS = new Set([".ts", ".tsx"]);
 
@@ -81,75 +83,6 @@ const HISTORICAL_EXCEPTIONS = new Set([
 ]);
 const VALIDATOR_SELF = "scripts/validate-atlas-change-history-writers.ts";
 
-function maskComments(source: string): string {
-  let output = "";
-  let index = 0;
-  let mode: "code" | "line" | "block" | "single" | "double" | "template" =
-    "code";
-
-  while (index < source.length) {
-    const char = source[index];
-    const next = source[index + 1];
-    if (mode === "code") {
-      if (char === "/" && next === "/") {
-        mode = "line";
-        output += "  ";
-        index += 2;
-        continue;
-      }
-      if (char === "/" && next === "*") {
-        mode = "block";
-        output += "  ";
-        index += 2;
-        continue;
-      }
-      if (char === "'") mode = "single";
-      else if (char === '"') mode = "double";
-      else if (char === "`") mode = "template";
-      output += char;
-      index++;
-      continue;
-    }
-    if (mode === "line") {
-      if (char === "\n") {
-        mode = "code";
-        output += char;
-      } else {
-        output += char === "\t" ? "\t" : " ";
-      }
-      index++;
-      continue;
-    }
-    if (mode === "block") {
-      if (char === "*" && next === "/") {
-        mode = "code";
-        output += "  ";
-        index += 2;
-        continue;
-      }
-      output += char === "\n" ? "\n" : char === "\t" ? "\t" : " ";
-      index++;
-      continue;
-    }
-
-    output += char;
-    if (char === "\\") {
-      output += source[index + 1] ?? "";
-      index += 2;
-      continue;
-    }
-    if (
-      (mode === "single" && char === "'") ||
-      (mode === "double" && char === '"') ||
-      (mode === "template" && char === "`")
-    ) {
-      mode = "code";
-    }
-    index++;
-  }
-  return output;
-}
-
 function lineAt(source: string, index: number): number {
   return source.slice(0, index).split("\n").length;
 }
@@ -198,30 +131,6 @@ export function scanAtlasPrimaryWrites(
   return violations;
 }
 
-async function filesUnder(root: string): Promise<string[]> {
-  const output: string[] = [];
-  for (const entry of await fs.readdir(root, { withFileTypes: true })) {
-    const absolute = path.join(root, entry.name);
-    if (entry.isDirectory()) {
-      if (
-        entry.name === "node_modules" ||
-        entry.name === ".next" ||
-        entry.name === "__tests__"
-      ) {
-        continue;
-      }
-      output.push(...(await filesUnder(absolute)));
-    } else if (
-      EXTENSIONS.has(path.extname(entry.name)) &&
-      !entry.name.endsWith(".test.ts") &&
-      !entry.name.endsWith(".test.tsx")
-    ) {
-      output.push(absolute);
-    }
-  }
-  return output;
-}
-
 async function main() {
   const fixtureBad = [
     "await db.update(countryFacts).set({ factValue: 'x' });",
@@ -238,9 +147,13 @@ async function main() {
     throw new Error("ATL-020 writer scanner self-test failed");
   }
 
-  const files = (
-    await Promise.all(ROOTS.map((root) => filesUnder(root)))
-  ).flat();
+  const files = ROOTS.flatMap((root) =>
+    walkFiles(root, {
+      extensions: [...EXTENSIONS],
+      skipDirs: ["node_modules", ".next", "__tests__"],
+      exclude: (name) => name.endsWith(".test.ts") || name.endsWith(".test.tsx"),
+    }),
+  );
   const failures: string[] = [];
   let scannedWrites = 0;
 

@@ -1,5 +1,7 @@
 # Civica v2 future proposals
 
+> **Ideas only.** Nothing here is planned or current. See `plan/current-handoff.md` for current work.
+
 > Forward-looking ideas not in v1 scope. New entries get appended; nothing
 > ships from this file without becoming its own proposal/resolution doc
 > first.

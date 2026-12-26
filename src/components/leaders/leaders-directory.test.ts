@@ -45,3 +45,17 @@ test("the day of reading stands in a row only where the rows differ", () => {
   assert.doesNotMatch(words([entry({})]), /read Dec/);
   assert.match(words([entry({}), entry({ key: "t2", sourceRetrievedAt: "2026-11-01T00:00:00.000Z" })]), /Wikidata .*?read December 8, 2026.*read November 1, 2026/);
 });
+
+test("the region filter uses the five canonical regions instead of raw continent names", () => {
+  const html = renderToStaticMarkup(createElement(WorldLeadersDirectoryClient, {
+    entries: [
+      entry({ key: "t1", continent: "South America" }),
+      entry({ key: "t2", continent: "North America" }),
+      entry({ key: "t3", continent: "Central America" }),
+    ],
+  }));
+  assert.match(html, /<option[^>]*value="Americas"[^>]*>Americas<\/option>/);
+  assert.doesNotMatch(html, /<option[^>]*value="South America"/);
+  assert.doesNotMatch(html, /<option[^>]*value="North America"/);
+  assert.doesNotMatch(html, /<option[^>]*value="Central America"/);
+});

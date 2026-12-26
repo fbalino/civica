@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { safeHashId } from "@/lib/ui/hash";
 
 /**
  * Moves keyboard focus to a constitution section: makes it programmatically
@@ -14,7 +15,7 @@ export function focusConstitutionSection(el: HTMLElement) {
 
 /** The section a URL hash names, when it is a reading-column section. */
 function hashSection(): HTMLElement | null {
-  const id = decodeURIComponent(window.location.hash.slice(1));
+  const id = safeHashId(window.location.hash);
   if (!id) return null;
   const target = document.getElementById(id);
   if (!(target instanceof HTMLElement)) return null;
