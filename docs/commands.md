@@ -16,6 +16,9 @@ exists.
 | `npm run validate:design-system` | Find a part made twice, missing from `/design-system`, or a chart drawn outside the kit |
 | `npm run generate:design-system` | Refresh the names and properties `/design-system` prints, after changing a component |
 | `npm run validate:dead-code` | Find modules nothing reaches and exports nothing uses |
+| `npm run docs:search -- "<query>"` | Search current documentation (`--history` includes archives; `--lex` for fast keywords) |
+| `npm run docs:embed` | Build optional local QMD embeddings for meaning-based docs search (`-- --current-only` for current only) |
+| `npm run docs:search:benchmark` | Measure docs-search retrieval quality and latency across QMD modes and `rg` |
 | `npm run build:ci` | Run every gate and the production build without credentials |
 | `npm run test:e2e` | Run the browser tests |
 
