@@ -13,7 +13,7 @@ import { layoutGovernment } from "@/components/charts/power/government";
 import { buildAlmanac } from "@/lib/almanac/build";
 import { electionOutlook, nextElections, unsettledInWords, voteAfter } from "./elections";
 import { firstClause } from "./dates";
-import { factbookQuotes, factbookVotes } from "./factbook-elections";
+import { factbookQuotes, factbookVotes, partialDate } from "./factbook-elections";
 import { chambersOf, isName, lineOf, partyListAnchor, postOf, presidentialVotes, unreadVote } from "./factbook-government";
 import { cabinetOf, highestOf, lastChange, type LeaderRow } from "./leaders";
 import { officialNames } from "./names";
@@ -181,6 +181,19 @@ test("the next election is the earliest one still to come", () => {
   const next = (slug: string) => places.find((place) => place.slug === slug)?.elections.ahead[0];
   assert.deepEqual([next("india")?.name, next("india")?.date, next("india")?.how], ["Presidential election", "2027-07", "indirect"]);
   assert.equal(next("austria")?.date, "2028");
+});
+
+test("Nepal: the day of a vote for parliament is not the day of a president elected by a college until 2028", () => {
+  const nepal = places.find(({ slug }) => slug === "nepal")!.elections;
+  assert.deepEqual([...nepal.passed, ...nepal.ahead, ...nepal.lapsed].filter(({ office }) => office === "executive"), []);
+  assert.ok(nepal.passed.some(({ office, date }) => office === "lower" && date === "2026-03-05"));
+  // Everywhere else the source's date for a president stands, also where parliament votes on the same day.
+  const without = places.flatMap(({ slug, government, isOwnState }) => {
+    const text = lineOf(government, "Executive branch", "expected date of next election");
+    return text && partialDate(text) && !factbookVotes(government, "expected date of next election", isOwnState).some(({ office }) => office === "executive") ? [slug] : [];
+  });
+  assert.deepEqual(without, ["nepal"]);
+  assert.equal(places.find(({ slug }) => slug === "nicaragua")!.elections.passed.find(({ office }) => office === "executive")?.date, "2026-11-01");
 });
 
 test("every line on the next vote is dated or quoted, unless it says nothing or its members are appointed", () => {

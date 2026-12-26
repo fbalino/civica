@@ -32,6 +32,7 @@ export interface QuotedVote {
 }
 
 export const THROUGH_ELECTORS = "through electors";
+const PRESIDENTIAL = "Presidential election";
 
 const month = (name: string) => String(MONTHS.indexOf(name.toLowerCase()) + 1).padStart(2, "0");
 const NAMED = "(January|February|March|April|May|June|July|August|September|October|November|December)";
@@ -99,7 +100,7 @@ function executiveVote(government: unknown, label: string | null, isOwnState: bo
   const byAnotherBody = /\bindirectly elected\b|\belects\b|\b(?:elected|chosen) (?:for [^,]*? )?by (?:(?:its|the|an?) )?(?:\p{Lu}|\d+-member|electoral college|members|and from)/u;
   const direct = clause === undefined || !byAnotherBody.test(clause);
   const how = direct ? null : /electors chosen from each state/i.test(clause) ? THROUGH_ELECTORS : "indirect";
-  if (office === "president" || office === "presidential" || office === "presidency") return { name: "Presidential election", how };
+  if (office === "president" || office === "presidential" || office === "presidency") return { name: PRESIDENTIAL, how };
   return { name: office ? `Vote for ${/^co-|^king/.test(office) ? `the ${office}` : office}` : "Vote for the executive", how };
 }
 
@@ -151,5 +152,22 @@ function readVotes(government: unknown, field: "most recent election date" | typ
     const listed = chamber?.name ?? lineOf(government, heading, "chamber name") ?? lineOf(government, heading, "legislature name");
     add(text, { office, name: `${listed ? englishName(listed) : "Legislative"} election`, how: chamber && chamber.direct === 0 && (chamber.filled === "indirectly" || /indirectly/.test(chamber.mix ?? "")) ? "indirect" : null, counted: false, whole: slot === "only" });
   }
-  return { votes, quotes };
+  return { votes: votes.filter((vote) => !isParliamentsDay(vote, votes, government)), quotes };
+}
+
+/** How long before the end of a term its vote can be: nobody dates one more than a year early. */
+const EARLIEST_YEARS = 1;
+/**
+ * Whether the date in the executive's field is the parliament's. While an
+ * interim premier serves until a parliamentary vote, the source prints that
+ * day there. A president whom a parliament or a college elects for a fixed
+ * term is not up for election then, unless the term ends about that time. A
+ * president the voters elect may well stand on the same day.
+ */
+function isParliamentsDay(vote: FactbookVote, votes: readonly FactbookVote[], government: unknown): boolean {
+  if (vote.office !== "executive" || vote.name !== PRESIDENTIAL || vote.how !== "indirect" || vote.date.length !== 10) return false;
+  if (!votes.some(({ office, date }) => office !== "executive" && date === vote.date)) return false;
+  const years = Number(lineOf(government, "Executive branch", "election/appointment process")?.match(/\bfor an? (?:single )?(\d+)-year term/)?.[1]);
+  const last = partialDate(lineOf(government, "Executive branch", "most recent election date") ?? "")?.date;
+  return years > 0 && last !== undefined && last < vote.date && `${Number(last.slice(0, 4)) + years - EARLIEST_YEARS}${last.slice(4)}` > vote.date;
 }
