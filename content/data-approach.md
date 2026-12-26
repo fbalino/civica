@@ -87,7 +87,7 @@ Civica's own methodologies — reconciliation rules, the archived {{state.civica
 
 ## What's still rolling out {#rolling-out}
 
-The {{ctx.tier1ShippedCount}} Tier-1 multilateral publishers, the {{ctx.nsoActiveCount}} active Wave-1 national statistics offices, and the [reconciliation specification](/country/methodology/reconciliation) are live. Several gaps remain while external review is pending:
+The Tier-1 multilateral publishers, the active Wave-1 national statistics offices, and the [reconciliation specification](/country/methodology/reconciliation) are live. Several gaps remain while external review is pending:
 
 - **Single-sourced fact keys.** {{stats.singleSourcedFactKeys | "Many"}} of {{stats.distinctFactKeys | "many"}} declared fact keys currently have only one publisher. Those rows still show source provenance, but they have no alternate source to compare until additional publishers or national offices cover them.
 - **Unpublished working records.** Civica holds {{state.adoptedResolutionCount}}+ internal methodology resolution documents behind specific implementation decisions. A curated subset may be published in a later release.

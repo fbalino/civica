@@ -834,7 +834,7 @@ export const PUBLIC_NUMERIC_CLAIMS: readonly PublicNumericClaimRegistration[] =
       "peer-grouping.vdem-dependency",
       "content/methodology-peer-grouping.md",
       "reader:methodology-peer-grouping",
-      "two of its {{state.civicaIndex.dimensionCount}} dimensions",
+      "one of its {{state.civicaIndex.dimensionCount}} dimensions",
       "site-state.civicaIndex.dimensionCount and declared V-Dem input mapping",
     ),
     runtimeClaim(
