@@ -1,4 +1,4 @@
-import { absenceFromRoster, countryMemberships } from "@/lib/organizations/roster";
+import { absenceFromRoster } from "@/lib/organizations/roster";
 import { EmptyState } from "@/components/editorial/Notice";
 import { DataTable } from "@/components/editorial/DataTable";
 import { Disclosure } from "@/components/editorial/Disclosure";
@@ -111,26 +111,6 @@ export function CompareInternational({
       sourceUrl: m.sourceUrl,
       vintage: m.upstreamVintage,
     });
-  }
-  // The checked rosters are newer and fuller than the stored rows: they carry
-  // corrections and the whole UN list, so they win where both speak.
-  for (const country of countries) {
-    for (const entry of countryMemberships(country.iso3)) {
-      const { organization, organizationSlug, member, source } = entry;
-      orgRow(
-        organizationSlug,
-        organization.name,
-        organization.type,
-      ).byCountry.set(country.id, {
-        status: member.status,
-        role: member.role,
-        joinYear: member.joinYear,
-        endYear: member.endYear,
-        disputed: false,
-        sourceUrl: source.url,
-        vintage: source.vintage,
-      });
-    }
   }
 
   if (orgIndex.size === 0) {

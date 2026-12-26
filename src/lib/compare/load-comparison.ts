@@ -118,7 +118,7 @@ export async function loadComparison(countries: readonly ComparedCountry[]) {
       return ids.map((id) => ({ rows: byCountry.get(id) ?? [], outlook: outlooks.get(id) ?? NO_ELECTIONS }));
     }),
     section("international memberships", () =>
-      getInternationalMemberships(ids),
+      getInternationalMemberships(countries),
     ),
     section("longitudinal indicators", () =>
       each((country) => getIndicatorHistoryForCountry(country.slug)),
