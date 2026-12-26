@@ -326,42 +326,188 @@
   .source-mark {
     /* Raised once, by its alignment: the reset would lift it off its line. */
     top: 0;
+    display: inline-flex;
+    align-items: center;
     margin-inline-start: var(--s-half);
     font-size: var(--text-12);
     font-weight: var(--weight-label);
-    line-height: 0;
+    line-height: 1;
     letter-spacing: normal;
     white-space: nowrap;
-    vertical-align: 0.3em;
+    vertical-align: 0.25em;
   }
 
+  /* Each neighbouring mark ("8 10") keeps a full 24px target of its own without overlapping. */
   .source-mark > a {
     position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--s-6);
+    min-height: var(--s-6);
+    margin-block: calc(-1 * var(--s-2));
+    padding-inline: var(--s-1);
     color: var(--ink-2);
     text-decoration: none;
+    transition:
+      background-color var(--duration-quick) var(--ease-out),
+      color var(--duration-quick) var(--ease-out);
   }
 
-  .source-mark > a + a {
-    margin-inline-start: var(--s-1);
-  }
-
-  .source-mark > a::after {
-    content: "";
-    position: absolute;
-    inset: calc(50% - var(--s-3)) calc(50% - var(--s-3));
-  }
-
-  .source-mark > a:is(:hover, :focus-visible) {
+  .source-mark > a:is(:hover, :focus-visible, [aria-expanded="true"]) {
+    background: var(--surface-sunken);
     color: var(--ink-1);
     text-decoration: underline;
   }
 
+  /* ── Source note card opened beside a mark or publisher name ─────── */
+  .source-note-card {
+    display: grid;
+    gap: var(--s-2);
+    font-size: var(--text-13);
+    line-height: var(--lead-small);
+    color: var(--ink-2);
+  }
+
+  .source-note-card > p {
+    margin: 0;
+    font-size: inherit;
+    line-height: inherit;
+  }
+
+  .source-note-card__edition {
+    color: var(--ink-1);
+  }
+
+  .source-note-card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-1) var(--s-3);
+  }
+
+  .source-note-card__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2) var(--s-4);
+    padding-top: var(--s-2);
+    border-top: var(--hair) solid var(--rule-hair);
+  }
+
+  .source-note-card__links a {
+    color: var(--ink-1);
+  }
+
+  .sheet .source-note-card__links a,
+  .sheet .source-note-card__meta a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--s-10);
+  }
+
+  /* ── InfoNote: icon button opening Popover, Disclosure without JS ── */
+  .info-note {
+    display: inline-flex;
+    align-items: center;
+    vertical-align: middle;
+  }
+
+  .info-note__trigger {
+    position: relative;
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: var(--s-6);
+    height: var(--s-6);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink-2);
+    cursor: pointer;
+    transition:
+      background-color var(--duration-quick) var(--ease-out),
+      color var(--duration-quick) var(--ease-out);
+  }
+
+  .info-note__trigger svg {
+    width: var(--s-4);
+    height: var(--s-4);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: var(--stroke-icon);
+  }
+
+  .info-note__trigger:is(:hover, :focus-visible, [aria-expanded="true"]) {
+    background: var(--surface-sunken);
+    color: var(--ink-1);
+  }
+
+  @media (pointer: coarse) {
+    .info-note__trigger::after {
+      content: "";
+      position: absolute;
+      inset: calc(50% - var(--s-6));
+    }
+  }
+
+  .info-note__body {
+    display: grid;
+    gap: var(--s-2);
+    font-size: var(--text-13);
+    line-height: var(--lead-small);
+    color: var(--ink-2);
+  }
+
+  .info-note__body > p {
+    margin: 0;
+    font-size: inherit;
+    line-height: inherit;
+  }
+
+  .info-note__body a {
+    color: var(--ink-1);
+  }
+
+  @media not (scripting: none) {
+    .info-note__static {
+      display: none;
+    }
+  }
+
+  @media (scripting: none) {
+    .info-note__trigger {
+      display: none;
+    }
+  }
+
+  @media print {
+    .info-note {
+      display: block;
+    }
+
+    .info-note__trigger {
+      display: none;
+    }
+
+    .info-note__static {
+      display: block;
+    }
+  }
+
   /* Beneath one figure */
+  .source-line-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-1) var(--s-3);
+  }
+
   .source-line {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--s-1) var(--s-6);
-    margin: var(--s-3) 0 0;
+    align-items: baseline;
+    gap: 0 var(--s-1);
+    margin: 0;
     padding: 0;
     font-size: var(--text-13);
     line-height: var(--lead-small);
@@ -370,7 +516,18 @@
   }
 
   .source-line > li {
-    max-width: var(--width-text);
+    display: inline-flex;
+    align-items: baseline;
+  }
+
+  .source-line a {
+    color: var(--ink-2);
+    text-decoration-color: var(--rule-mid);
+  }
+
+  .source-line a:is(:hover, :focus-visible, [aria-expanded="true"]) {
+    color: var(--ink-1);
+    text-decoration-color: currentColor;
   }
 
   /* Each link is then a row as high as a finger. */
@@ -378,20 +535,18 @@
     .source-line {
       row-gap: 0;
     }
-
-    /* The number stays beside a name that takes two lines. */
-    .source-line > li {
-      display: flex;
-      gap: var(--s-1);
-      align-items: baseline;
-    }
   }
 
-  .source-line b,
   .source-notes__mark {
     font-weight: var(--weight-head);
     color: var(--ink-1);
     font-variant-numeric: tabular-nums;
+  }
+
+  /* Returned from a source card via "See all sources". */
+  .source-notes__return {
+    grid-column: 2 / -1;
+    margin-top: var(--s-1);
   }
 
   /* At the foot of the page */

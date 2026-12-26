@@ -10,6 +10,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { SAMPLES } from "@/app/design-system/registry/sample-sources";
 import { CALCULATION_NOTES, createSourceNotes } from "@/lib/provenance/source-notes";
 import { factFormat } from "@/lib/factbook/reconcile/fact-format";
+import { InfoNote } from "./InfoNote";
 import { SourceCard } from "./SourceCard";
 import { SourceCardBody, type SourceCardBodyProps } from "./SourceCardBody";
 import { SourceComparison, SourceComparisonList } from "./SourceComparison";
@@ -226,11 +227,26 @@ test("letters go on after z", () => {
 
 test("the full note states edition, terms, and whether the source is still updated", () => {
   const notes = registry();
-  const line = notes.cite("cia", "wb");
+  const line = notes.cite("cia", "wb", "share");
   const text = words(h(SourceNotes, { notes: notes.list() }));
   assert.match(text, /The Factbook ?Archived edition\. Read January 23, 2026\./);
   assert.match(text, /Public domain/);
   assert.match(text, /Fixed edition/);
   assert.match(text, /Updated by its publisher/);
-  assert.equal(render(h(SourceLine, { notes: line })).querySelectorAll('a[href="#source-cia"]').length, 1);
+  const renderedLine = render(h(SourceLine, { notes: line }));
+  assert.equal(renderedLine.querySelectorAll('a[href="#source-cia"]').length, 1);
+  // Short publisher names on the visible line; calculation text tucked behind InfoNote.
+  assert.equal(renderedLine.querySelector('a[href="#source-wb"]')?.textContent, "World Bank");
+  assert.ok(renderedLine.querySelector('button[aria-label="Worked out by Civica"]'));
+  assert.match(renderedLine.querySelector(".info-note__static")!.textContent, /Civica divided the seats\./);
+});
+
+test("InfoNote provides an icon button with accessible name and a disclosure fallback for no-script and print", () => {
+  const html = render(h(InfoNote, { label: "About this chart", children: h("p", null, "Series definition and links.") }));
+  const trigger = html.querySelector("button.info-note__trigger")!;
+  assert.equal(trigger.getAttribute("aria-label"), "About this chart");
+  assert.equal(trigger.getAttribute("aria-haspopup"), "dialog");
+  const fallback = html.querySelector("details.info-note__static")!;
+  assert.match(fallback.querySelector("summary")!.textContent, /About this chart/);
+  assert.match(fallback.textContent, /Series definition and links\./);
 });

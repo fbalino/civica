@@ -169,9 +169,14 @@ function Figure({ panel, place, gapMark, source, headingLevel }: Pick<SourceComp
           description={
             <>
               {comparison.title}
-              {comparison.unit && !comparison.title.toLowerCase().includes(comparison.unit) ? `, ${comparison.unit}` : null}. Filled is the figure shown, a diamond is a forecast.{projected.length > 0 ? ` ${projected.length === 1 ? "One round mark is a projection" : `${projected.length} round marks are projections`} by ${projected.length === 1 ? "its" : "their"} producer’s own account.` : null}
-              {calculated}
+              {comparison.unit && !comparison.title.toLowerCase().includes(comparison.unit) ? `, ${comparison.unit}` : null}.{calculated}
             </>
+          }
+          about={
+            <p>
+              Filled is the figure shown, a diamond is a forecast.
+              {projected.length > 0 ? ` ${projected.length === 1 ? "One round mark is a projection" : `${projected.length} round marks are projections`} by ${projected.length === 1 ? "its" : "their"} producer’s own account.` : null}
+            </p>
           }
           source={publishers}
           table={chartTable(rows, caption, comparison.unit)}
