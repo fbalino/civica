@@ -255,6 +255,7 @@ test("no party is given as somebody's own that has ended, or that another result
     "kazakhstan: Olzhas Bektenov, Amanat",
     "kyrgyzstan: Sadyr Japarov, Ak Jol",
     "latvia: Andris Kulbergs, independent politician",
+    "latvia: Evika Siliņa, Reform Party",
     "mauritania: Mohamed Ould Ghazouani, Union for the Republic",
     "mexico: Claudia Sheinbaum, Party of the Democratic Revolution",
     "moldova: Maia Sandu, Liberal Democratic Party of Moldova",
@@ -297,6 +298,9 @@ test("where no party can be given as somebody's own, the Factbook's stands with 
 test("a party the importer has stored since the memberships were read is its later word", () => {
   const [row] = PLACES.fiji.leaders.filter(({ personName }) => personName === "Sitiveni Rabuka");
   const party = (partyName: string) => withBelievedParties([{ ...row, partyName }], PLACES.fiji.government, TODAY)[0].partyName;
+  // A former holder has no party that was gone when the post was taken, and keeps one that ended later.
+  const before = (startDate: string) => withBelievedParties([{ ...row, partyName: "Action Congress of Nigeria", startDate, isCurrent: false }], null, TODAY)[0].partyName;
+  assert.deepEqual([before("2015-05-29"), before("2007-05-29")], [null, "Action Congress of Nigeria"]);
   assert.deepEqual([party("A Party Founded Later"), party("Soqosoqo ni Vakavulewa ni Taukei")], ["A Party Founded Later", null]);
 });
 

@@ -453,6 +453,8 @@ test("a stored party is replaced by the one of today, or cleared where nobody ca
   assert.deepEqual([change("Old Party", undated), change(null, undated), change("Old Party", undated, ["Other Party"])], [{ party: null }, null, { party: "Other Party" }]);
   assert.deepEqual(change("Old Party", [membership("Old Party", { end: literal("t123") })]), { party: null });
   assert.deepEqual(change("Old Party", [membership("Old Party", { partyEnd: literal("2012-01-01T00:00:00Z") })]), { party: null });
+  // A start nobody knows is a blank node, and no later than any date.
+  assert.deepEqual(change(null, [membership("Old Party", { start: literal("t456") }), membership("Dated Party", { start: literal("2021-01-01T00:00:00Z") })]), { party: "Dated Party" });
   // A deprecated statement counts for nothing, a party without an English name is not printed, and one entered by hand stays.
   assert.equal(change(null, [membership("Wrong Party", { rank: rank("DeprecatedRank") })]), null);
   assert.equal(change("Old Party", [membership("Q999")]), null);

@@ -19,6 +19,9 @@ import { sameName, type LeaderRow } from "./leaders";
  */
 const MEMBERSHIPS: Readonly<Record<string, readonly PartyMembership[]>> = captured.people;
 
+/** When each party on file that is gone came to an end. */
+const ENDED = new Map(Object.values(MEMBERSHIPS).flatMap((memberships) => memberships.flatMap(({ party, partyEnded }) => (partyEnded ? [[party, partyEnded] as const] : []))));
+
 const INDEPENDENT = /^(?:independent(?: politician| candidate)?|ind\.?|non-?partisan(?:ism)?|unaffiliated)$/i;
 
 const wordsOf = (name: string) =>
@@ -106,7 +109,7 @@ function compare(stored: string, printed: string, government: unknown): "same" |
 
 type Row = Pick<LeaderRow, "personName" | "officeType" | "partyName" | "startDate" | "isCurrent">;
 
-const isTop = ({ officeType, isCurrent }: Row) => isCurrent && (officeType === "head_of_state" || officeType === "head_of_government");
+const isTop = ({ officeType }: Row) => officeType === "head_of_state" || officeType === "head_of_government";
 
 /** The result a post can rest on: a vote long before the post was taken says nothing of it. */
 function resultFor({ personName, startDate }: Row, government: unknown): StoodFor | null {
@@ -116,6 +119,8 @@ function resultFor({ personName, startDate }: Row, government: unknown): StoodFo
 
 function isBelieved(row: Row, government: unknown, today: string): boolean {
   if (row.partyName === null) return true;
+  // Of somebody who has left the post, only that nobody takes one for a party already gone.
+  if (!row.isCurrent) return row.startDate === null || (ENDED.get(row.partyName) ?? today) >= row.startDate.toString().slice(0, 10);
   const memberships = MEMBERSHIPS[row.personName] ?? [];
   const known = memberships.find(({ party }) => party === row.partyName);
   // Nobody holds a post today for a party that is gone.

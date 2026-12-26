@@ -716,7 +716,8 @@ export function readMemberships(bindings: readonly SparqlBinding[]): { membershi
       {
         party: name,
         ...(statementRank(rank?.value) === "preferred" ? { preferred: true } : null),
-        ...(start ? { from: start.value.slice(0, 10) } : null),
+        // A start whose day nobody knows says nothing of which came last.
+        ...(parseWikidataDate(start?.value) ? { from: parseWikidataDate(start.value)! } : null),
         // An end whose day nobody knows is an end.
         ...(end ? { until: parseWikidataDate(end.value) ?? "unknown" } : null),
         ...(partyEnd && parseWikidataDate(partyEnd.value) ? { partyEnded: parseWikidataDate(partyEnd.value)! } : null),
