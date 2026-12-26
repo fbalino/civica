@@ -953,7 +953,7 @@ export const PUBLIC_CLAIMS = [
     surface: "metadata",
     routeOrArtifact: "/civica-index/methodology/pulse — page metadata",
     exactClaim:
-      "How Civica's experimental, daily-scheduled Pulse ledger ingests, classifies, reviews, and scores governance-relevant events without claiming a live or continuous governance measure.",
+      "How Civica's experimental Pulse ledger ingests, classifies, reviews, and scores governance-relevant events without claiming a live or continuous governance measure.",
     tier: "experimental-heuristic",
     evidenceSources: [
       "src/app/(reader)/civica-index/methodology/pulse/page.tsx",
@@ -966,7 +966,7 @@ export const PUBLIC_CLAIMS = [
     source: {
       path: "src/app/(reader)/civica-index/methodology/pulse/page.tsx",
       fragment:
-        "How Civica's experimental, daily-scheduled Pulse ledger ingests, classifies, reviews, and scores governance-relevant events without claiming a live or continuous governance measure.",
+        "How Civica's experimental Pulse ledger ingests, classifies, reviews, and scores governance-relevant events without claiming a live or continuous governance measure.",
     },
   },
   {

@@ -53,7 +53,7 @@ const expectations: Expectation[] = [
   {
     path: "src/app/(reader)/country/[slug]/constitution/page.tsx",
     present: [
-      "Civica shows the texts that the Constitute Project supplies, and this one is not among them.",
+      "Civica shows the texts supplied by the Constitute Project, and this one is not among them, although the country may well have a constitution.",
       "See its government and institutions",
     ],
   },

@@ -130,7 +130,7 @@ const SECTIONS: MethodologySection[] = [
     id: "pulse",
     heading: "Civica Pulse",
     intro:
-      "The Pulse is an experimental log of governance events. Its estimated effects on individual dimensions are available only through the API, and it has no bulk download, combined score or ranking. It is scheduled to run daily, but what you see is the last stored result, not a live measure of governance.",
+      "The Pulse is an experimental log of governance events. Its estimated effects on individual dimensions are available only through the API, and it has no bulk download, combined score or ranking. Grouping and classifying new reports has been paused since December 13, 2026, so what you see is the last stored result, not a live measure of governance.",
     entries: [
       {
         href: "/civica-index/methodology/pulse",

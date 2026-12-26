@@ -26,7 +26,7 @@ export const metadata: Metadata = {
   title: "Civica Pulse Methodology — Experimental Event Ledger",
   // PUBLIC_CLAIM: metadata.pulse-methodology
   description:
-    "How Civica's experimental, daily-scheduled Pulse ledger ingests, classifies, reviews, and scores governance-relevant events without claiming a live or continuous governance measure.",
+    "How Civica's experimental Pulse ledger ingests, classifies, reviews, and scores governance-relevant events without claiming a live or continuous governance measure.",
   alternates: {
     canonical: "https://civicaatlas.org/civica-index/methodology/pulse",
   },
@@ -44,7 +44,7 @@ const SECTIONS = [
   { id: "research-charter", label: "Research charter" },
   { id: "what-pulse-is-not", label: "What the Pulse is not" },
   { id: "sources", label: "Sources" },
-  { id: "daily-pipeline", label: "Scheduled pipeline" },
+  { id: "daily-pipeline", label: "Pipeline and schedule" },
   { id: "clustering-coverage", label: "Clustering coverage" },
   { id: "source-independence", label: "Source independence" },
   { id: "version-identity", label: "Version identity" },
@@ -254,7 +254,7 @@ export default async function PulseMethodologyPage() {
       }}
       facts={[
         <>{pulse.status === "beta" ? "Beta, method " : "Method "}<code>{CURRENT_PULSE_NUMERIC_PUBLICATION_POLICY.methodVersion}</code></>,
-        "Scheduled daily",
+        "Classification paused since December 13, 2026",
       ]}
       items={SECTIONS}
     >
@@ -274,7 +274,7 @@ export default async function PulseMethodologyPage() {
 
         <p>
         Estimated effects on individual dimensions of governance are
-        published only as experimental heuristics, meaning rules of thumb, and only through the API. Processing is scheduled daily, and what you see comes from the last completed run, not from a
+        published only as experimental heuristics, meaning rules of thumb, and only through the API. Collecting reports and scoring are scheduled daily, but grouping and classifying new reports has been paused since December 13, 2026. What you see comes from the last completed run, not from a
         live or continuous measure of governance.
       </p>
 
