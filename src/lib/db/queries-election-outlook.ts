@@ -7,6 +7,9 @@ import { calendarDate } from "@/lib/elections/date-status";
 import { readerName } from "@/lib/jurisdictions/reader-names";
 import { db } from "./index";
 import { getCountryElections, getQualifiedElections, type QualifiedElection } from "./queries-elections";
+import { getFactbookGovernmentSection } from "./queries-factbook";
+import { getLegislativeBodies } from "./queries-government-bodies";
+import { getJurisdictionById } from "./queries-jurisdictions";
 import { countryFactbookSections, governmentBodies, jurisdictions } from "./schema";
 
 const EXECUTIVE = ["most recent election date", "expected date of next election", "election/appointment process", "election results", "cabinet", "chief of state", "head of government"] as const;
@@ -107,8 +110,21 @@ export async function getElectionOutlooks({
   );
 }
 
-/** One country's outlook, read once per page render. */
+/** One country's outlook, read once per page render from shared cached reads. */
 export const getElectionOutlook = cache(async (id: string): Promise<CountryElections> => {
-  const outlooks = await getElectionOutlooks({ ids: [id], rows: await getCountryElections(id) });
+  const [place, bodies, government, rows] = await Promise.all([
+    getJurisdictionById(id),
+    getLegislativeBodies(id),
+    getFactbookGovernmentSection(id),
+    getCountryElections(id),
+  ]);
+  if (!place) return NO_ELECTIONS;
+  const outlooks = await getElectionOutlooks({
+    ids: [id],
+    places: [place],
+    bodies,
+    governments: new Map([[id, government]]),
+    rows,
+  });
   return outlooks.get(id) ?? NO_ELECTIONS;
 });

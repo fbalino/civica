@@ -4,6 +4,7 @@ import type { CountryElections } from "@/lib/country/elections";
 import { db } from "./index";
 import { getElectionOutlook, getElectionOutlooks } from "./queries-election-outlook";
 import { getCountryElections, getQualifiedElections, type QualifiedElection } from "./queries-elections";
+import { getFactbookGovernmentSection } from "./queries-factbook";
 import { getFactbookChamberTexts } from "./queries-factbook-government";
 import { getLegislativeBodies } from "./queries-government-bodies";
 import {
@@ -129,14 +130,15 @@ export const getChamberCompositions = cache(
   async (
     jurisdictionId: string,
   ): Promise<Map<string, LoadedChamberComposition>> => {
-    const [bodies, rows, elections, outlook, texts] = await Promise.all([
-      getLegislativeBodies(jurisdictionId),
+    const bodies = await getLegislativeBodies(jurisdictionId);
+    if (bodies.length === 0) return new Map();
+    const [rows, elections, outlook, government] = await Promise.all([
       readPartyRows(eq(governmentBodies.jurisdictionId, jurisdictionId)),
       getCountryElections(jurisdictionId),
       getElectionOutlook(jurisdictionId),
-      getFactbookChamberTexts([jurisdictionId]),
+      getFactbookGovernmentSection(jurisdictionId),
     ]);
-    return resolveCountry(bodies, rows, { elections, outlook, government: texts.get(jurisdictionId) });
+    return resolveCountry(bodies, rows, { elections, outlook, government });
   },
 );
 
