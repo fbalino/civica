@@ -498,10 +498,6 @@
      "purpose": "One party's seats in one chamber, against the line where a majority starts."
     },
     {
-     "name": "SeatStrip",
-     "purpose": "A whole chamber as one thin bar, largest party first, with the line where a majority starts."
-    },
-    {
      "name": "BarCell",
      "purpose": "A bar behind the number in a cell."
     },
@@ -1293,7 +1289,8 @@
     {
      "name": "breadcrumbs",
      "type": "readonly Crumb[]",
-     "required": true
+     "default": "[]",
+     "note": "Leave empty when the band is shown as a preview outside the country page."
     },
     {
      "name": "art",
@@ -1398,7 +1395,7 @@
     {
      "name": "breadcrumbs",
      "type": "readonly Crumb[]",
-     "required": true
+     "note": "Leave empty when the band is shown as a preview outside the country page."
     },
     {
      "name": "art",
@@ -3548,15 +3545,6 @@
     {
      "name": "whole",
      "type": "true"
-    }
-   ]
-  },
-  "SeatStrip": {
-   "props": [
-    {
-     "name": "chamber",
-     "type": "Chamber",
-     "required": true
     }
    ]
   },

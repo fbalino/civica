@@ -10,7 +10,7 @@ import { parse } from "node-html-parser";
 import { createElement as h, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
-import { SeatMeter, SeatStrip } from "@/components/charts/inline";
+import { SeatMeter } from "@/components/charts/inline";
 import { StateTiles } from "@/components/charts/world";
 import { regimeLayer } from "@/components/charts/world/layers";
 import { FactbookHeaderStrip } from "@/components/factbook/FactbookHeaderStrip";
@@ -65,14 +65,6 @@ test("a missing figure says so, and zero is a figure", () => {
 test("seats are printed with the majority they are read against", () => {
   assert.equal(words(render(h(SeatMeter, { name: "House", held: 48, total: 99 })).textContent), "House48 of 99, 50 needed");
   assert.throws(() => renderToStaticMarkup(h(SeatMeter, { name: "House", held: 100, total: 99 })), RangeError);
-});
-
-test("a strip of seats says every party and the majority, and draws nothing it cannot", () => {
-  const chamber = { id: "a", name: "Assembly", total: 100, parties: [{ id: "x", name: "First", seats: 48 }, { id: "y", name: "Others", seats: 40, remainder: true }] };
-  const strip = render(h(SeatStrip, { chamber })).querySelector("svg")!;
-  assert.equal(strip.getAttribute("aria-label"), "Assembly, 100 seats: First 48, Others 40, No party reported 12. 51 make a majority.");
-  assert.deepEqual(strip.querySelectorAll("rect").map((bar) => bar.getAttribute("width")), ["48%", "40%", "12%"]);
-  assert.equal(render(h(SeatStrip, { chamber: { ...chamber, withheld: "No source." } })).textContent, "");
 });
 
 test("the directory files names under their own letter, and labels only unusual statuses", () => {

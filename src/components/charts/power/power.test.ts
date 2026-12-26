@@ -7,7 +7,6 @@ import { createElement as h, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import { ElectionRounds, ElectoralSystemComparison, ElectoralSystemDiagram, GovernmentMap, SeatBar, SeatBarCell, SeatChart, type Chamber } from ".";
-import { SeatStrip } from "../inline";
 import { readChamber } from "./chamber";
 import { planChambers, TICK } from "./seating";
 
@@ -266,9 +265,6 @@ test("the seats of a vote are drawn as won: as many as were voted on, with the d
   assert.equal(seatsOf(html, "a") + seatsOf(html, "b"), 125);
   assert.match(words(html), /House of Councillors, seats voted on in July 2025 125 seats/);
   assert.doesNotMatch(html, /seat-majority|seat-bracket|for a majority|No party reported|248/);
-  const strip = render(h(SeatStrip, { chamber: councillors }));
-  assert.doesNotMatch(strip, /make a majority|seat-meter__line/);
-  assert.match(strip, /seats voted on in July 2025, 125 seats/);
 });
 
 test("vacant seats are drawn open under their own name, and leave the majority measured on all the seats", () => {
