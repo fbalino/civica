@@ -65,6 +65,11 @@ carry `partyComposition`, which says whether parties are shown and why not, and
 `isRulingCoalition` is `true` or `null`, never `false`. Neither is an Index
 field.
 
+`src/lib/api/contract/registry.ts` says in its descriptions that
+`/api/v1/countries/:code` names an officeholder only where the country's page
+does, and that `/api/v1/elections` leaves out a vote whose day the CIA World
+Factbook contradicts and nothing else supports. No schema and no score changed.
+
 ## Presentation
 
 - `ScoresAndRankings.tsx`, `freshness-label.ts`, `GovernanceEvidenceTable.tsx`,

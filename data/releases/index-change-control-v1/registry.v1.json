@@ -47133,7 +47133,7 @@
       "fromVersion": "civica-index-chip-classes-v71",
       "toVersion": "civica-index-swiss-design-v72",
       "parentSnapshotSha256": "3c18aac8f3af380a622ebf287c060a56c21b14765289b32723293b7fb3a5a465",
-      "snapshotSha256": "987c26d993074740583c1d4046467c3ac9329a2f2408f212f98e6e9499de173b",
+      "snapshotSha256": "28b96fe07e976ea6015e718f0bda221399a975d487d3e1a430cb4ff59299fb16",
       "categories": [
         "input",
         "band_or_rank",
@@ -47164,6 +47164,7 @@
         "src/app/rankings/RankingsMatrix.tsx",
         "src/lib/atlas/map-layers.ts",
         "src/app/embed/[slug]/route.ts",
+        "src/lib/api/contract/registry.ts",
         "src/lib/api/contract/schemas.ts",
         "src/lib/api/contract/examples.ts",
         "src/lib/db/queries-pulse-v2.ts",
@@ -47687,7 +47688,7 @@
         {
           "path": "src/lib/api/contract/registry.ts",
           "category": "presentation",
-          "sha256": "97ebdec6a5d5d69a04994bb2537c8ec29d88e0188dc82c99b63e1613f6ef8b3b"
+          "sha256": "664907de1c472cf3307855d331775e3acc02dbc52b2f9837aafb9842fdea06b4"
         },
         {
           "path": "src/lib/api/contract/schemas.ts",
@@ -47784,7 +47785,7 @@
         "documentation": [
           {
             "path": "plan/evidence/APR-D181/index-change-note.md",
-            "sha256": "eb9432e5028c63d9bee7a36add7018e014e2047d6b14e6f9959139873c7e27c0"
+            "sha256": "38fe0ac1d1ed92839e0735cf2f53357ef52a931ee74c43208e3e68463dbb672a"
           }
         ],
         "registry": [
@@ -47796,13 +47797,13 @@
         "release_note": [
           {
             "path": "plan/evidence/APR-D181/index-change-note.md",
-            "sha256": "eb9432e5028c63d9bee7a36add7018e014e2047d6b14e6f9959139873c7e27c0"
+            "sha256": "38fe0ac1d1ed92839e0735cf2f53357ef52a931ee74c43208e3e68463dbb672a"
           }
         ],
         "migration_plan": [
           {
             "path": "plan/evidence/APR-D181/index-change-note.md",
-            "sha256": "eb9432e5028c63d9bee7a36add7018e014e2047d6b14e6f9959139873c7e27c0"
+            "sha256": "38fe0ac1d1ed92839e0735cf2f53357ef52a931ee74c43208e3e68463dbb672a"
           }
         ],
         "golden_test": [
@@ -47833,5 +47834,5 @@
       ]
     }
   ],
-  "currentSnapshotSha256": "987c26d993074740583c1d4046467c3ac9329a2f2408f212f98e6e9499de173b"
+  "currentSnapshotSha256": "28b96fe07e976ea6015e718f0bda221399a975d487d3e1a430cb4ff59299fb16"
 }
