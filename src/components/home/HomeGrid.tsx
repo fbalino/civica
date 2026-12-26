@@ -258,7 +258,7 @@ function Sections({ data, today, holds }: { data: HomeData; today: string; holds
           notes={
             twoPresidents.length + contradicted.length > 0 ? (
               <Disclosure look="line" summary={`${twoPresidents.length + contradicted.length} countries are left out, because the records disagree`}>
-                {contradicted.length > 0 ? <p>The CIA World Factbook names somebody else for the same time in {joinWords(contradicted)}. Each country’s page shows both names.</p> : null}
+                {contradicted.length > 0 ? <p>The CIA names somebody else, in its World Factbook or in a later list of world leaders, in {joinWords(contradicted)}. Each country’s page shows both names.</p> : null}
                 {twoPresidents.length > 0 ? <p>Wikidata names two presidents at once in {joinWords(twoPresidents)}.</p> : null}
               </Disclosure>
             ) : undefined

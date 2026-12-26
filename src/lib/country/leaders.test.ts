@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { cabinetOf, isOvertaken, lastChange, postToday, postWithoutPlace, roleInWords, rosterBefore, settlePosts, startAsKnown, type LeaderRow } from "./leaders";
+import { besideList, cabinetOf, isOvertaken, lastChange, postToday, postWithoutPlace, roleInWords, rosterBefore, settlePosts, startAsKnown, type LeaderRow } from "./leaders";
 import { startInPost, topPosts } from "./top-posts";
 
 const EDITION = "2026-01-23";
@@ -139,14 +139,14 @@ test("the one before held the same post: no stand-in of a crown, and no presiden
 test("two days of one inauguration are one, the day the Factbook prints", () => {
   const both = (state: string, government: string) => [row("Ana Sample", state, { officeType: "head_of_state", officeName: "President of Ardenia" }), row("Ana Sample", government, { officeName: "President of Ardenia" })];
   const printed = { "Executive branch": { "chief of state": { text: "President Ana SAMPLE (since 1 October 2024)" }, "head of government": { text: "President Ana SAMPLE (since 1 October 2024)" } } };
-  const starts = (rows: LeaderRow[]) => { const { head_of_state, head_of_government } = topPosts(rows, printed, "2026-12-25"); return [head_of_state?.holder.since, head_of_government?.holder.since]; };
+  const starts = (rows: LeaderRow[]) => { const { head_of_state, head_of_government } = topPosts(rows, printed, "2026-12-25", null); return [head_of_state?.holder.since, head_of_government?.holder.since]; };
   assert.deepEqual(starts(both("2024-10-01", "2024-09-30")), ["2024-10-01", "2024-10-01"]);
   assert.deepEqual(starts(both("2024-08-23", "2024-10-01")), ["2024-08-23", "2024-10-01"]);
 });
 
 test("a list of leaders dates a term as the country's page does, and says whose day it is", () => {
   const printed = (text: string) => ({ "Executive branch": { "head of government": { text } } });
-  const start = (stored: string | null, text: string) => { const own = row("Ana Sample", stored); return startInPost(topPosts([own], printed(text), "2026-12-25").head_of_government, own); };
+  const start = (stored: string | null, text: string) => { const own = row("Ana Sample", stored); return startInPost(topPosts([own], printed(text), "2026-12-25", null).head_of_government, own); };
   const FACTBOOK = "Prime Minister Ana SAMPLE (since 10 September 2013)";
   assert.deepEqual(start(null, FACTBOOK), { since: "2013-09-10", byFactbook: true });
   assert.deepEqual(start("2013-01-01", FACTBOOK), { since: "2013-09-10", byFactbook: true });
@@ -154,6 +154,29 @@ test("a list of leaders dates a term as the country's page does, and says whose 
   assert.deepEqual(start("2013-01-01", "Prime Minister (vacant)"), { since: "2013", byFactbook: false });
   // The Factbook names somebody else: its day is not hers.
   assert.deepEqual(start("2013-09-11", "Prime Minister Tom EXAMPLE (since 9 December 2024)"), { since: "2013-09-11", byFactbook: false });
+});
+
+test("a list of world leaders newer than the Factbook is the CIA's later word", () => {
+  const on = (listedOn: string, name: string, title = "Prime Min.") => ({ listedOn, readOn: "2026-12-25", heads: [{ title: "Pres.", name: "Mia PRESIDENT" }, { title, name }] });
+  const printed = (person: string, since: string | null) => ({ title: "Prime Minister", person, since, until: null });
+  const beside = (since: string | null, factbook: ReturnType<typeof printed> | null, list: ReturnType<typeof on>, rows = [row("Ana Sample", since)]) => besideList(postToday(rows, "head_of_government", factbook, EDITION), factbook, list, EDITION);
+  const names = (post: ReturnType<typeof beside>) => [post?.holder.person, post?.source, post?.holder.since, post?.other?.holder.person, post?.contested?.since];
+
+  // Wikidata and the archived Factbook agree, and the list has somebody else since: both stand, and nobody is dated by the list.
+  assert.deepEqual(names(beside("2022-10-27", printed("Ana Sample", "2022-10-27"), on("2026-11-03", "Leo Kadhim al-NEWCOMER"))), ["Leo Kadhim al-Newcomer", "roster", null, "Ana Sample", undefined]);
+  // A list older than the Factbook, or than the term, contradicts nothing.
+  assert.deepEqual(names(beside("2022-10-27", printed("Ana Sample", "2022-10-27"), on("2025-11-03", "Tom BEFORE"))), ["Ana Sample", "wikidata", "2022-10-27", undefined, undefined]);
+  assert.deepEqual(names(beside("2026-11-20", printed("Tom Before", "2022-10-27"), on("2026-11-03", "Tom BEFORE"))), ["Ana Sample", "wikidata", "2026-11-20", undefined, undefined]);
+  // A list newer than the term that still has the one before does.
+  assert.deepEqual(names(beside("2026-03-01", printed("Tom Before", "2022-10-27"), on("2026-11-03", "Tom BEFORE"))), ["Tom Before", "roster", "2022-10-27", "Ana Sample", undefined]);
+  // It agrees with Wikidata: the Factbook's name is the one before, and refutes a first day that is not later than its own.
+  assert.deepEqual(names(beside("2022-10-17", printed("Tom Before", "2022-10-13"), on("2026-11-03", "Ana Maria SAMPLE (Acting)"))), ["Ana Sample", "wikidata", null, undefined, "2022-10-17"]);
+  assert.deepEqual(names(beside("2025-12-20", printed("Tom Before", "2022-10-13"), on("2026-11-03", "Ana SAMPLE"))), ["Ana Sample", "wikidata", "2025-12-20", undefined, undefined]);
+  // Wikidata has nobody.
+  assert.deepEqual(names(beside(null, printed("Tom Before", "2022-10-13"), on("2026-11-03", "Ana SAMPLE, Dr."), [])), ["Ana Sample", "roster", null, undefined, undefined]);
+  // Another post, or two people in one, says nothing of this one.
+  assert.equal(beside("2022-10-27", null, on("2026-11-03", "Leo NEWCOMER", "Dep. Prime Min."))?.other, null);
+  assert.equal(beside("2022-10-27", null, { ...on("2026-11-03", "Leo NEWCOMER"), heads: [{ title: "Prime Min.", name: "Leo NEWCOMER" }, { title: "Prime Min.", name: "Mia OTHER" }] })?.other, null);
 });
 
 test("a cabinet list older than the head of government says so", () => {

@@ -14,6 +14,7 @@ import { nextVotes, type NextVote, type YearVote } from "@/lib/elections/next-vo
 import { getCanonicalFactsForJurisdiction } from "@/lib/factbook/reconcile/api";
 import { buildFactSourcePanel } from "@/lib/factbook/reconcile/fact-panel-model";
 import { readFactbookSeats } from "@/lib/leaders/factbook-fields";
+import { getHeadsLists } from "@/lib/factbook/heads-lists";
 import { getWorldLeadersDirectory } from "@/lib/leaders/query";
 import { seatSourceOf, toLegislatureChamber } from "@/lib/legislatures/chamber-view";
 import { governmentStarts, newInOffice, officeRecords, topOffices, type GovernmentStarts, type NewInOffice, type OfficeRecord, type TopOffice } from "./officeholders";
@@ -78,13 +79,14 @@ async function briefOf(country: HomeState, leaders: readonly OfficeRecord[], nex
 
 /** Everything the home page shows, from the live records. `today` is "2026-12-25". */
 export async function loadHome(today: string): Promise<HomeData> {
-  const [jurisdictions, layerData, leaderRows, elections, factbookTexts] = await Promise.all([
+  const [jurisdictions, layerData, leaderRows, elections, factbookTexts, headsLists] = await Promise.all([
     getAllJurisdictions(),
     loadAtlasLayerData(),
     // The same switch as /leaders: a roster held back there is not shown here.
     leaderRelease.publicationStatus === "ready" ? getWorldLeadersDirectory() : [],
     getQualifiedElections(),
     getFactbookGovernmentTexts(),
+    getHeadsLists(),
   ]);
   const states = jurisdictions.flatMap(({ id, slug, iso3, name }): HomeState[] => {
     if (!iso3) return [];
@@ -98,7 +100,7 @@ export async function loadHome(today: string): Promise<HomeData> {
   const votes = nextVotes(states, outlooks, today);
   const briefly = BRIEF_COUNTRIES.flatMap((slug) => bySlug.get(slug) ?? []);
   const compositions = await getAllChamberCompositions({ ids: briefly.map(({ id }) => id), elections, outlooks });
-  const leaders = officeRecords(leaderRows, factbookTexts, today);
+  const leaders = officeRecords(leaderRows, factbookTexts, today, headsLists);
   const until = Number(today.slice(0, 4)) + 1;
 
   const exampleCountry = bySlug.get(EXAMPLE.slug);

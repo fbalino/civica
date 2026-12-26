@@ -2,14 +2,15 @@ import type { ChartDate } from "@/lib/charts/dates";
 import { comparePublicLabels } from "@/lib/i18n/presentation";
 import type { LeaderDirectoryRow } from "@/lib/leaders/directory";
 import { isBody, officeTitle } from "@/lib/country/leaders";
-import { lapsedPosts, namedByFactbook, startInPost, topPosts, type TopPost, type TopPosts } from "@/lib/country/top-posts";
+import type { HeadsList } from "@/lib/factbook/listed-heads";
+import { lapsedPosts, namedByCia, startInPost, topPosts, type TopPost, type TopPosts } from "@/lib/country/top-posts";
 
 type Row = Pick<LeaderDirectoryRow, "personId" | "personName" | "officeName" | "officeType" | "startDate" | "jurisdictionId" | "jurisdictionName" | "jurisdictionSlug" | "jurisdictionStatus">;
 
 /** One line of the officeholder record, read beside the CIA World Factbook's line on the same office. */
 export interface OfficeRecord extends Omit<Row, "startDate"> {
   start: ChartDate | null;
-  /** The Factbook names somebody else for the same time. */
+  /** The CIA names somebody else, in its Factbook or in a later list of world leaders. */
   contradicted: boolean;
 }
 
@@ -21,14 +22,14 @@ const BOTH_OFFICES = "Head of state and government";
  * country's own page, and with a person where the record has a council and the
  * Factbook names who presides over it.
  */
-export function officeRecords(rows: readonly Row[], factbook: ReadonlyMap<string, { government: unknown }>, today: string): OfficeRecord[] {
+export function officeRecords(rows: readonly Row[], factbook: ReadonlyMap<string, { government: unknown }>, today: string, lists: ReadonlyMap<string, HeadsList>): OfficeRecord[] {
   const contradicted = new Set<string>();
   const over = new Set<string>();
   const postsOf = new Map<string, TopPosts>();
   for (const [id, own] of Map.groupBy(rows, ({ jurisdictionId }) => jurisdictionId)) {
-    const posts = topPosts(own.map((row) => ({ ...row, partyName: null, endDate: null, isCurrent: true })), factbook.get(id)?.government, today);
+    const posts = topPosts(own.map((row) => ({ ...row, partyName: null, endDate: null, isCurrent: true })), factbook.get(id)?.government, today, lists.get(own[0].jurisdictionSlug) ?? null);
     postsOf.set(id, posts);
-    for (const post of Object.keys(posts) as TopPost[]) if (namedByFactbook(posts[post])) contradicted.add(`${id} ${post}`);
+    for (const post of Object.keys(posts) as TopPost[]) if (namedByCia(posts[post])) contradicted.add(`${id} ${post}`);
     for (const { type } of lapsedPosts(posts, factbook.get(id)?.government, today)) over.add(`${id} ${type}`);
   }
   // Somebody whose term is over holds no office, and nobody on record followed.
@@ -80,7 +81,7 @@ export interface GovernmentStarts {
  * Heads of government of sovereign states with the day they took office. A
  * country is named and left out where the record contradicts itself, with one
  * president as head of state and another as head of government, and where the
- * Factbook names somebody else for the same time.
+ * CIA names somebody else.
  */
 export function governmentStarts(rows: readonly OfficeRecord[]): GovernmentStarts {
   const doubled = twoPresidents(rows);

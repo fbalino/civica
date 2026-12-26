@@ -14,6 +14,7 @@ import { getIndicatorHistoryForCountry } from "@/lib/db/queries-indicators";
 import { getJurisdictionsBySlugs } from "@/lib/db/queries-jurisdictions";
 import { getInternationalMemberships } from "@/lib/db/queries-organizations";
 import { getAllSources } from "@/lib/db/queries-sources";
+import { getHeadsLists } from "@/lib/factbook/heads-lists";
 import { getCanonicalFactsForJurisdictions } from "@/lib/factbook/reconcile/api";
 import {
   captureAtlasSurfaceQuery,
@@ -103,8 +104,8 @@ export async function loadComparison(countries: readonly ComparedCountry[]) {
       each((country) => getGovernanceEvidence(country.slug)),
     ),
     section("overview", () =>
-      Promise.all([each((country) => getGovernmentStructure(country.id)), getFactbookGovernmentTexts(ids)]).then(([structures, texts]) =>
-        structures.map((structure, i) => ({ ...structure, factbook: texts.get(ids[i])?.government ?? null })),
+      Promise.all([each((country) => getGovernmentStructure(country.id)), getFactbookGovernmentTexts(ids), getHeadsLists(countries.map(({ slug }) => slug))]).then(([structures, texts, lists]) =>
+        structures.map((structure, i) => ({ ...structure, factbook: texts.get(ids[i])?.government ?? null, headsList: lists.get(countries[i].slug) ?? null })),
       ),
     ),
     section("chambers", () =>

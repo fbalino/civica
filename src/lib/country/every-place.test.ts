@@ -19,7 +19,9 @@ import { cabinetOf, highestOf, lastChange, type LeaderRow } from "./leaders";
 import { officialNames } from "./names";
 import { governmentFinding, readGovernment } from "./powers";
 import { remarksOn } from "./remarks";
-import { factbookNames, postsFinding, topPosts } from "./top-posts";
+import { latestLists } from "@/lib/factbook/heads-lists";
+import { headKind } from "@/lib/factbook/listed-heads";
+import { ciaNames, postsFinding, topPosts } from "./top-posts";
 
 /**
  * What the first page of a country may never say, checked over all 253 places
@@ -32,11 +34,15 @@ const PLACES: Record<string, { type: string; government: Record<string, unknown>
 const EDITION = "2026-01-23";
 const TODAY = "2026-12-25";
 
+/** The CIA's lists of world leaders, as the site reads them. */
+const LISTS = latestLists([]);
+const postsOf = (slug: string) => topPosts(PLACES[slug].leaders, PLACES[slug].government, TODAY, LISTS.get(slug) ?? null);
+
 const places = Object.entries(PLACES).map(([slug, { type, government, leaders }]) => {
   const isOwnState = type !== "dependency_or_territory" && type !== "aggregate_or_special_area";
   const chief = postOf(government, "chief of state");
   const premier = postOf(government, "head of government");
-  const { head_of_government: head, head_of_state: state } = topPosts(leaders, government, TODAY);
+  const { head_of_government: head, head_of_state: state } = postsOf(slug);
   const elections = electionOutlook({ place: slug, rows: [], bodies: [], government, isOwnState, today: TODAY, edition: EDITION });
   return { slug, isOwnState, government, leaders, printed: [chief, premier].filter((post) => post !== null), head, state, elections, reading: readGovernment(government, { headOfGovernmentPost: head?.holder.post }) };
 });
@@ -59,23 +65,23 @@ test("a person is a name, and nothing of the post or the sentence came along", (
 });
 
 test("the data tab's headline names only people the country page names, and nobody where the sources differ or the term is over", () => {
-  none("government headline", ({ leaders, government, head, state }) => {
-    const finding = postsFinding(topPosts(leaders, government, TODAY)) ?? "";
+  none("government headline", ({ slug, head, state }) => {
+    const finding = postsFinding(postsOf(slug)) ?? "";
     if (/Padre/.test(finding)) return finding;
     return [head, state].some((post) => post?.other || post?.instead) !== /sources differ/.test(finding) ? finding : false;
   });
-  const finding = (slug: string) => postsFinding(topPosts(PLACES[slug].leaders, PLACES[slug].government, TODAY));
+  const finding = (slug: string) => postsFinding(postsOf(slug));
   assert.doesNotMatch(finding("san-marino") ?? "", /Bronzetti|Righi/);
   assert.match(finding("saudi-arabia") ?? "", /the sources differ on who is head of government/);
 });
 
 test("Andorra: both co-princes are named with their own days, and the one the sources differ on is said", () => {
-  const { head_of_state: state } = topPosts(PLACES.andorra.leaders, PLACES.andorra.government, TODAY);
+  const { head_of_state: state } = postsOf("andorra");
   assert.deepEqual([state?.holder.person, state?.holder.post, state?.holder.since], ["Emmanuel Macron and Josep-Lluís Serrano Pentinat", "Co-princes", null]);
   // The record gives him the title of the French one, and a day that is only a year.
   assert.deepEqual(state?.each?.map(({ person, post, since }) => [person, post, since]), [["Emmanuel Macron", "Co-prince", "2017-05-14"], ["Josep-Lluís Serrano Pentinat", "Co-prince", "2025"]]);
   assert.deepEqual([state?.instead?.recorded.map(({ person }) => person), state?.instead?.named.map(({ person, since }) => [person, since])], [["Josep-Lluís Serrano Pentinat"], [["Joan-Enric Vives i Sicilia", "2003-05-12"]]]);
-  assert.match(factbookNames(topPosts(PLACES.andorra.leaders, PLACES.andorra.government, TODAY))[0].words, /The sources differ on one of them: Wikidata names Josep-Lluís Serrano Pentinat, and the CIA World Factbook names Joan-Enric Vives i Sicilia, since May 12, 2003\./);
+  assert.match(ciaNames(postsOf("andorra"))[0].words, /The sources differ on one of them: Wikidata names Josep-Lluís Serrano Pentinat, and the CIA World Factbook names Joan-Enric Vives i Sicilia, since May 12, 2003\./);
 });
 
 test("everybody the record has in one of the two highest posts today is named, unless the page says why not", () => {
@@ -87,22 +93,57 @@ test("everybody the record has in one of the two highest posts today is named, u
   });
 });
 
+test("nobody is named alone in a post where a newer list of the CIA has somebody else", () => {
+  // Two spellings of one person, each read by hand.
+  const SPELLINGS: Record<string, string> = { egypt: "Abdelfattah ELSISI", thailand: "WACHIRALONGKON", ukraine: "Serhiy KORETSKYY" };
+  none("one name for two", ({ slug, head, state }) => {
+    const list = LISTS.get(slug);
+    if (!list || list.listedOn < EDITION) return false;
+    return [head, state].flatMap((post) => {
+      const listed = post && !post.each && !post.other ? list.heads.filter(({ title }) => headKind(title) === headKind(post.holder.post) && headKind(title) !== null) : [];
+      const surname = (name: string) => name.split(/[^\p{L}'’]+/u).filter((word) => word.length > 2).map((word) => word.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase());
+      return listed.length === 1 && listed[0].name !== SPELLINGS[slug] && (post!.holder.since ?? "") < list.listedOn && !surname(listed[0].name).some((word) => surname(post!.holder.person).includes(word)) ? [`${post!.holder.person}, and the list has ${listed[0].name}`] : [];
+    }).join("; ");
+  });
+});
+
+test("Iraq: the prime minister of the newer list is named beside Wikidata's, and the president has no first day", () => {
+  const { head_of_government: head, head_of_state: state } = postsOf("iraq");
+  assert.deepEqual([head?.holder.person, head?.source, head?.list?.listedOn, head?.other?.holder.person], ["Ali Falih Kadhim al-Zaydi", "roster", "2026-11-03", "Muhammad Shia' al-Sudani"]);
+  // Wikidata dates his term from the days in which the Factbook's president took office, who was still there in January 2026.
+  assert.deepEqual([state?.holder.person, state?.other, state?.holder.since, state?.contested?.since, state?.contested?.named.person], ["Nizar Amidi", null, null, "2022-10-17", "Latif Rashid"]);
+  assert.equal(postsFinding(postsOf("iraq")), "Nizar Amidi is President, and the sources differ on who is head of government");
+  assert.equal(ciaNames(postsOf("iraq"))[0].words, "The CIA’s list of world leaders of November 3, 2026 names Ali Falih Kadhim al-Zaydi, Prime Minister, as head of government.");
+  assert.equal(lastChange([head, state]), null);
+});
+
+test("Mongolia, Laos and Nepal: the CIA's later list is read, and a president and a prime minister are never one for the other", () => {
+  const names = (slug: string, post: "head_of_state" | "head_of_government") => { const read = postsOf(slug)[post]; return [read?.holder.person, read?.holder.post, read?.other?.holder.person]; };
+  assert.deepEqual(names("mongolia", "head_of_state"), ["Sandag Byambatsogt", "Acting President", "Khurelsukh Ukhnaa"]);
+  assert.deepEqual(names("laos", "head_of_government"), ["Saleumxai Kommasit", "Prime Minister", "Sonexay Siphandone"]);
+  // The Factbook's Sushila Karki has left since, too.
+  assert.deepEqual(names("nepal", "head_of_government"), ["Balendra Shah", "Prime Minister", "Pushpa Kamal Dahal"]);
+  // The list has both in office and does not say which of them leads the government.
+  assert.deepEqual([names("uzbekistan", "head_of_government"), postsOf("uzbekistan").head_of_government?.source], [["Abdulla Aripov", "Prime Minister", "Shavkat Mirziyoyev"], "cia"]);
+  assert.equal(names("senegal", "head_of_government")[0], "Ahmadou Alhaminou Mohamed Lo");
+});
+
 test("Switzerland: a council is nobody's name, and the page says that Wikidata has one", () => {
-  const { head_of_government: head, head_of_state: state } = topPosts(PLACES.switzerland.leaders, PLACES.switzerland.government, TODAY);
+  const { head_of_government: head, head_of_state: state } = postsOf("switzerland");
   assert.deepEqual([head, state].map((post) => [post?.holder.person, post?.source, post?.body]), Array(2).fill(["Guy Parmelin", "cia", "Swiss Federal Council"]));
 });
 
 test("no country has two presidents, and one person is not two for being spelled in two ways", () => {
   none("presidents", ({ head, state }) => head && state && !head.other && !state.other && head.holder.person !== state.holder.person && /^(?:\w+ )?president$/i.test(head.holder.post) && /^(?:\w+ )?president$/i.test(state.holder.post) && `${head.holder.person}, ${state.holder.person}`);
-  const benin = topPosts(PLACES.benin.leaders, PLACES.benin.government, TODAY);
+  const benin = postsOf("benin");
   assert.deepEqual([benin.head_of_government, benin.head_of_state?.outdated?.holder.person], [null, "Patrice Talon"]);
-  const { head_of_government: head, head_of_state: state } = topPosts(PLACES.venezuela.leaders, PLACES.venezuela.government, TODAY);
+  const { head_of_government: head, head_of_state: state } = postsOf("venezuela");
   assert.equal(head?.holder.person, state?.holder.person);
 });
 
 test("a first of January is a day only where the Factbook prints it too", () => {
   none("days", ({ head, state, printed }) => highestOf([head, state]).find(({ since }) => since?.endsWith("-01-01") && !printed.some((post) => post.since === since))?.person);
-  const since = (slug: string) => topPosts(PLACES[slug].leaders, PLACES[slug].government, TODAY).head_of_state?.holder.since;
+  const since = (slug: string) => postsOf(slug).head_of_state?.holder.since;
   assert.deepEqual([since("liberia"), since("brazil"), since("micronesia")], ["2024-01-22", "2023-01-01", "2023"]);
 });
 

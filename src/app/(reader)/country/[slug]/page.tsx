@@ -10,6 +10,7 @@ import { SourceNotes } from "@/components/sources/SourceNotes";
 import { ALMANAC_FACT_KEYS } from "@/lib/almanac/reconcile";
 import { atlasLayerEdition } from "@/lib/atlas/layer-edition";
 import { atlasSurfaceQueryValue, captureAtlasSurfaceQuery } from "@/lib/atlas/surface-query-state";
+import { joinWords } from "@/lib/charts/words";
 import { reconciliation } from "@/lib/content/site-state";
 import { chambersOfLegislature, sizeGaps } from "@/lib/country/chambers";
 import { writtenDate } from "@/lib/country/dates";
@@ -41,6 +42,7 @@ import { getLegislatureContext } from "@/lib/db/queries-legislature";
 import { getAllSources } from "@/lib/db/queries-sources";
 import { calendarDate } from "@/lib/elections/date-status";
 import { isCabinetRosterStale } from "@/lib/factbook/cabinet-roster";
+import { getHeadsLists } from "@/lib/factbook/heads-lists";
 import { getCabinetRosterProvenance } from "@/lib/factbook/cabinet-roster-provenance";
 import { getLegislatureForJurisdiction } from "@/lib/factbook/legislature";
 import { seatSourceOf, seatVoteOf } from "@/lib/legislatures/chamber-view";
@@ -123,6 +125,7 @@ export default async function CountryFactbookTab({ params }: { params: Promise<{
     historyResult,
     intervalsResult,
     rosterResult,
+    headsResult,
     namesResult,
     citeSources,
     allSources,
@@ -140,6 +143,7 @@ export default async function CountryFactbookTab({ params }: { params: Promise<{
     read(() => getIndicatorHistoryForCountry(slug)),
     read(() => getGovernanceEvidence(slug)),
     read(() => getCabinetRosterProvenance({ jurisdictionId: id })),
+    read(() => getHeadsLists([slug])),
     // Stored, source-backed official names. An absent one stays absent.
     read(() => getCurrentEntityNameForms(db, "jurisdiction", id)),
     // Every publisher that wrote an active row for this country.
@@ -159,7 +163,8 @@ export default async function CountryFactbookTab({ params }: { params: Promise<{
   // Who holds the two highest posts, from both sources that name them.
   const leaders = atlasSurfaceQueryValue(leadersResult) ?? [];
   const chief = postOf(government, "chief of state");
-  const posts = topPosts(leaders, government, today);
+  const headsList = atlasSurfaceQueryValue(headsResult)?.get(slug) ?? null;
+  const posts = topPosts(leaders, government, today, headsList);
   const { head_of_government: head, head_of_state: state } = posts;
   const reading = readGovernment(government, { headOfState: state ? inBox(state) : undefined, headOfGovernment: head ? inBox(head) : undefined, headOfGovernmentPost: head?.holder.post, onePerson: head !== null && state !== null && head.holder.person === state.holder.person });
   const remarks = remarksOn(government);
@@ -170,6 +175,8 @@ export default async function CountryFactbookTab({ params }: { params: Promise<{
   const { principals, others: otherPosts } = principalsOf({ rows: leaders, posts, government, rosterDay: roster?.rosterUpdated ?? null, today });
   const structure = atlasSurfaceQueryValue(postsResult);
   const rosterDate = roster?.rosterUpdated ? formatPublicDate(roster.rosterUpdated, "long") : null;
+  // The heads can come from a later list than the stored cabinet.
+  const rosterDays = [...new Set([roster?.rosterUpdated, ...Object.values(posts).map((post) => post?.list?.listedOn)].filter((day) => day != null))].sort();
 
   const legislature = atlasSurfaceQueryValue(legislatureResult) ?? null;
   const chambers = chambersOfLegislature(legislature);
@@ -198,7 +205,7 @@ export default async function CountryFactbookTab({ params }: { params: Promise<{
     // One publisher can stand behind several figures, each from an edition of its own.
     edition: [...new Set(shownRows.filter((row) => row.sourceId === sourceId).flatMap((row) => editionWords(row.upstreamVintageLabel) ?? []))].join("; ") || null,
   }));
-  const notes = countryNotes({ readOn: (source) => dates.get(source) ?? null, regimeEdition: facts.vdem_row?.canonical ? atlasLayerEdition(facts.vdem_row.canonical) : null, rosterDate, spans, seatVotes, figures });
+  const notes = countryNotes({ readOn: (source) => dates.get(source) ?? null, regimeEdition: facts.vdem_row?.canonical ? atlasLayerEdition(facts.vdem_row.canonical) : null, rosterDate: rosterDays.length > 0 ? joinWords(rosterDays.map((day) => formatPublicDate(day, "long"))) : null, spans, seatVotes, figures });
   const { cite } = notes;
 
   const gallery = getCountryGallery({ iso3: jurisdiction.iso3, slug: jurisdiction.slug });

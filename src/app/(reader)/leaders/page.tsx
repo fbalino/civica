@@ -16,7 +16,8 @@ import {
   recentHalf,
   type LeaderDirectoryRow,
 } from "@/lib/leaders/directory";
-import { factbookNames, lapsedInWords, lapsedPosts, outdatedInWords, POST_WORDS, startInPost, topPosts } from "@/lib/country/top-posts";
+import { getHeadsLists } from "@/lib/factbook/heads-lists";
+import { ciaNames, contestedInWords, lapsedInWords, lapsedPosts, outdatedInWords, POST_WORDS, startInPost, topPosts } from "@/lib/country/top-posts";
 import { getFactbookGovernmentTexts } from "@/lib/db/queries-factbook-government";
 import { calendarDate } from "@/lib/elections/date-status";
 import { joinWords } from "@/lib/charts/words";
@@ -42,11 +43,12 @@ export const metadata: Metadata = {
 export default async function WorldLeadersDirectoryPage() {
   let rows: LeaderDirectoryRow[] = [];
   let factbook: Awaited<ReturnType<typeof getFactbookGovernmentTexts>> = new Map();
+  let headsLists: Awaited<ReturnType<typeof getHeadsLists>> = new Map();
   let available = false;
   const publicationReady = leaderRelease.publicationStatus === "ready";
   if (publicationReady) {
     try {
-      [rows, factbook] = await Promise.all([getWorldLeadersDirectory(), getFactbookGovernmentTexts()]);
+      [rows, factbook, headsLists] = await Promise.all([getWorldLeadersDirectory(), getFactbookGovernmentTexts(), getHeadsLists()]);
       available = true;
     } catch (error) {
       // A failed read aborts the cached render (PLT-033). Without a configured
@@ -57,8 +59,8 @@ export default async function WorldLeadersDirectoryPage() {
   const today = calendarDate(new Date());
   const read = [...Map.groupBy(rows, ({ jurisdictionId }) => jurisdictionId)].map(([id, own]) => {
     const government = factbook.get(id)?.government;
-    const posts = topPosts(own.map((row) => ({ ...row, partyName: null, endDate: null, isCurrent: true })), government, today);
-    return { id, slug: own[0].jurisdictionSlug, name: own[0].jurisdictionName, posts, named: factbookNames(posts), lapsed: lapsedPosts(posts, government, today) };
+    const posts = topPosts(own.map((row) => ({ ...row, partyName: null, endDate: null, isCurrent: true })), government, today, headsLists.get(own[0].jurisdictionSlug) ?? null);
+    return { id, slug: own[0].jurisdictionSlug, name: own[0].jurisdictionName, posts, named: ciaNames(posts), lapsed: lapsedPosts(posts, government, today) };
   });
   const named = new Map(read.map(({ slug, named: names }) => [slug, names]));
   // Somebody whose term is over leads nobody: the country is named under the list instead.
@@ -68,15 +70,24 @@ export default async function WorldLeadersDirectoryPage() {
   const counts = leaderDirectoryCountSummary(inOffice);
   const jurisdictionOf = new Map(read.map(({ id, slug }) => [slug, id]));
   const postsOf = new Map(read.map(({ id, posts }) => [id, posts]));
-  const entries = leaderDirectoryEntries(inOffice, (row) => startInPost(postsOf.get(row.jurisdictionId)?.[row.officeType] ?? null, row)).map((entry) => {
+  const postOf = ({ jurisdictionId, officeType }: Pick<LeaderDirectoryRow, "jurisdictionId" | "officeType">) => postsOf.get(jurisdictionId)?.[officeType] ?? null;
+  const entries = leaderDirectoryEntries(inOffice, (row) => startInPost(postOf(row), row), (row) => Boolean(postOf(row)?.other)).map((entry) => {
     const otherwise = [...new Set(named.get(entry.jurisdictionSlug)?.filter(({ type }) => entry.offices.some((office) => office.type === type)).map(({ words }) => words) ?? [])];
-    const outdated = entry.offices.some(({ type }) => type === "head_of_state") ? older.get(jurisdictionOf.get(entry.jurisdictionSlug) ?? "") : undefined;
+    const jurisdictionId = jurisdictionOf.get(entry.jurisdictionSlug) ?? "";
+    for (const { type } of entry.offices) {
+      const post = postOf({ jurisdictionId, officeType: type });
+      const contested = post && contestedInWords(post, POST_WORDS[type]);
+      if (contested) otherwise.push(contested);
+    }
+    const outdated = entry.offices.some(({ type }) => type === "head_of_state") ? older.get(jurisdictionId) : undefined;
     if (outdated) otherwise.push(outdatedInWords(outdated));
-    return otherwise.length > 0 ? { ...entry, otherwise } : entry;
+    return otherwise.length > 0 ? { ...entry, otherwise: [...new Set(otherwise)] } : entry;
   });
   const contradicted = [...named.values()].filter((posts) => posts.length > 0).length;
   const leaders = leadersOnce(entries);
+  const disputed = entries.filter(({ offices }) => offices.every((office) => office.disputed)).length;
   const datedByFactbook = entries.some(({ offices }) => offices.some(({ byFactbook }) => byFactbook));
+  const listRead = read.flatMap(({ posts }) => Object.values(posts).flatMap((post) => post?.list?.readOn ?? [])).sort().at(-1);
   const starts = leaders.flatMap(({ since }) => since ?? []);
   const half = recentHalf(starts);
   const readOn = entries.map(({ sourceRetrievedAt }) => sourceRetrievedAt).sort().at(-1);
@@ -114,7 +125,7 @@ export default async function WorldLeadersDirectoryPage() {
                   lead
                   arrival="on-load"
                   title={`${half.count} of the ${starts.length} leaders with a known start took office in ${half.year} or later`}
-                  description="One dot for each leader, over the year they took office. Of those with a known start, the longest in office are named. Whoever holds two offices or leads several countries has one dot, from the earliest start."
+                  description={`One dot for each leader, over the year they took office. Of those with a known start, the longest in office are named. Whoever holds two offices or leads several countries has one dot, from the earliest start.${disputed > 0 ? ` ${disputed} more are in the list below but not drawn, because the CIA names somebody else in their post.` : ""}`}
                   source={
                     <>
                       Source: <a href="https://www.wikidata.org/">Wikidata</a>, CC0. <SourceDot source="wikidata" retrievedAt={readOn} />
@@ -130,7 +141,7 @@ export default async function WorldLeadersDirectoryPage() {
             <section className="politics-section">
               <SectionHeader
                 title="Leaders on record"
-                dek={`Civica read these records from Wikidata on ${formatPublicDate(readOn, "long")}. A leader who left office since then, or whose entry there is out of date, can still be listed.${contradicted > 0 ? ` In ${contradicted} countries the CIA World Factbook names somebody else, and the row says whom.` : ""}${datedByFactbook ? " Where Wikidata has no first day, or only its year, the day is the Factbook’s, and the row says so." : ""}`}
+                dek={`Civica read these records from Wikidata on ${formatPublicDate(readOn, "long")}. A leader who left office since then, or whose entry there is out of date, can still be listed.${contradicted > 0 ? ` In ${contradicted} countries the CIA names somebody else, in its World Factbook or in a later list of world leaders, and the row says whom.` : ""}${datedByFactbook ? " Where Wikidata has no first day, or only its year, the day is the Factbook’s, and the row says so." : ""}`}
               />
               <WorldLeadersDirectoryClient entries={stripUndefined(entries.map((entry) => ({ ...entry, iso2: iso2Of.get(entry.jurisdictionSlug) ?? undefined })))} />
               <div className="politics-notes prose-measure">
@@ -139,6 +150,7 @@ export default async function WorldLeadersDirectoryPage() {
                   where the source&rsquo;s own title says so. People who share one office are marked as co-leadership. Where the source names
                   several holders that contradict each other, the office is left out.
                 </p>
+                {listRead ? <p>The day beside a list of world leaders is the CIA&rsquo;s own. Source: <a href="https://www.cia.gov/resources/world-leaders/foreign-governments/">CIA World Leaders</a>, public domain. <SourceDot source="cia_world_leaders" retrievedAt={listRead} /></p> : null}
                 {lapsed.map((place) => <p key={place.id}>{place.name} is left out for {joinWords(place.lapsed.map(({ type }) => POST_WORDS[type]))}. {place.lapsed.map(lapsedInWords).join(" ")} Nobody is on record since.</p>)}
               </div>
             </section>

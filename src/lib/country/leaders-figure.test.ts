@@ -4,20 +4,23 @@ import test from "node:test";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import { governmentSection } from "@/app/(reader)/country/[slug]/_sections/government";
+import { openingAnswers, type OpeningInput } from "@/app/(reader)/country/[slug]/_sections/opening";
 import { leadersFigure } from "@/app/(reader)/country/[slug]/_sections/leaders";
 import type { Cite } from "@/app/(reader)/country/[slug]/_sections/notes";
 import { cabinetOf, type LeaderRow } from "./leaders";
 import { principalsOf } from "./principals";
 import { readGovernment } from "./powers";
 import { topPosts } from "./top-posts";
+import { NO_ELECTIONS } from "./elections";
+import type { HeadsList } from "@/lib/factbook/listed-heads";
 
 type Rows = Parameters<typeof principalsOf>[0]["rows"];
 const TODAY = "2026-12-08";
 const cite = ((...keys: string[]) => keys.map((key, i) => ({ kind: "publisher", mark: String(i + 1), id: `source-${key}`, name: `Publisher ${key}` }))) as unknown as Cite;
 const row = (personName: string, officeType: string, officeName: string, startDate: string | null): Rows[number] => ({ personName, officeType, officeName, startDate, endDate: null, isCurrent: true, partyName: null, partyColor: null, photoUrl: null, dateOfBirth: null, photoLicense: null, photoCredit: null });
 const factbook = (state: string, head: string) => ({ "Executive branch": { "chief of state": state, "head of government": head } });
-function draw(rows: Rows, government: unknown = null): string {
-  const posts = topPosts(rows, government, TODAY);
+function draw(rows: Rows, government: unknown = null, list: HeadsList | null = null): string {
+  const posts = topPosts(rows, government, TODAY, list);
   const { principals } = principalsOf({ rows, posts, government, rosterDay: null, today: TODAY });
   return renderToStaticMarkup(leadersFigure({ slug: "ardenia", principals, posts, readOn: TODAY }, cite));
 }
@@ -37,6 +40,24 @@ test("two leaders share a line only when both have a first day", () => {
   assert.match(one, /<section class="figure-section" id="leaders"/);
   assert.match(one, /No start date on record/);
   assert.doesNotMatch(one, /chart-figure/);
+});
+
+test("a newer list of the CIA: the page gives no answer of its own, and says who names whom on which day", () => {
+  const rows = [row("Ana Sample", "head_of_state", "President of Ardenia", "2022-10-17"), row("Tom Example", "head_of_government", "Prime Minister of Ardenia", "2022-10-27")];
+  const government = factbook("President Leo BEFORE (since 13 October 2022)", "Prime Minister Tom EXAMPLE (since 27 October 2022)");
+  const list = { listedOn: "2026-11-03", readOn: TODAY, heads: [{ title: "Pres.", name: "Ana SAMPLE" }, { title: "Prime Min.", name: "Mia al-NEWCOMER" }] };
+  const { head_of_government: head, head_of_state: state } = topPosts(rows, government, TODAY, list);
+  const nothing: Omit<OpeningInput, "head" | "state"> = { lapsed: null, authority: null, chambers: [], seatSources: [], legislature: null, allAppointed: false, partyList: null, seatsInWords: null, elections: NO_ELECTIONS };
+  const words = (html: string) => html.replace(/<sup[\s\S]*?<\/sup>/g, "").replace(/<[^>]+>/g, " ").replace(/&#x27;/g, "'").replace(/\s+/g, " ").replace(/ ([.,])/g, "$1");
+  const said = words(renderToStaticMarkup(openingAnswers({ ...nothing, head, state }, cite)));
+  assert.match(said, /Mia al-Newcomer or Tom Example Head of government: the sources differ\. The CIA’s list of world leaders of November 3, 2026 names Mia al-Newcomer, Prime Minister\. Wikidata names Tom Example, Prime Minister, since October 27, 2022\./);
+  assert.match(said, /Ana Sample President\. Head of state\. Wikidata has Ana Sample as head of state since October 17, 2022, but in January 2026 the CIA World Factbook still named Leo Before\./);
+  assert.match(said, /Last change at the top The sources date it differently/);
+  const html = draw(rows, government, list);
+  assert.doesNotMatch(html, /chart-figure/);
+  assert.match(words(html), /Mia al-Newcomer Prime Minister Named by the CIA as head of government No start date on record/);
+  assert.match(words(html), /Ana Sample President of Ardenia The sources disagree on the start date/);
+  assert.match(html, /#source-roster"/);
 });
 
 test("a source that names somebody for both reasons stands once under the figure", () => {

@@ -10,7 +10,7 @@ const row = (personName: string, officeType: string, officeName: string, more: P
   personName, officeType, officeName, partyName: null, partyColor: null, startDate: null, endDate: null, isCurrent: true, photoUrl: null, dateOfBirth: null, photoLicense: null, photoCredit: null, ...more,
 });
 const read = (rows: Rows, government: unknown = null) => {
-  const posts = topPosts(rows, government, TODAY);
+  const posts = topPosts(rows, government, TODAY, null);
   return { finding: postsFinding(posts), ...principalsOf({ rows, posts, government, rosterDay: null, today: TODAY }) };
 };
 /** A Factbook government section with these two lines. */
@@ -53,7 +53,24 @@ test("nobody whose term is over has a card, and somebody only the Factbook names
 test("where the sources name two people for a post, the title says so", () => {
   const { finding, principals } = read([row("Ana Regent", "head_of_state", "King of Fixturia", { startDate: "2015-01-23" }), row("Ana Regent", "head_of_government", "Prime Minister", { startDate: "2015-01-23" })], factbook("King Ana REGENT (since 23 January 2015)", "Prime Minister Leo PRINCE (since 27 September 2022)"));
   assert.equal(finding, "Ana Regent is King, and the sources differ on who is head of government");
-  assert.deepEqual(principals.map(({ name }) => name), ["Ana Regent"]);
+  // Both have a card that says who names them. What nobody disputes stays hers without a remark.
+  assert.deepEqual(principals.map(({ name, office, named, since }) => [name, office, named, since]), [
+    ["Ana Regent", "King of Fixturia", { by: "wikidata", as: "head of government" }, "2015-01-23"],
+    ["Leo Prince", "Prime Minister", { by: "cia", as: "head of government" }, "2022-09-27"],
+  ]);
+});
+
+test("a son whose name holds his father's has a card of his own, and one person under two spellings has one", () => {
+  const cards = (rows: Rows, government: unknown) => read(rows, government).principals.map(({ name, named }) => [name, named?.by, named?.as]);
+  const king = (type: string, office: string) => row("Salman bin Example Al Sample", type, office, { startDate: "2015-01-23" });
+  assert.deepEqual(cards([king("head_of_state", "King of Fixturia"), king("head_of_government", "King of Fixturia")], factbook("King and Prime Minister SALMAN bin Example Al Sample (since 23 January 2015)", "Crown Prince and Prime Minister MUHAMMAD bin Salman bin Example Al Sample (since 27 September 2022)")), [
+    ["Salman bin Example Al Sample", "wikidata", "head of government"],
+    ["Muhammad bin Salman bin Example Al Sample", "cia", "head of government"],
+  ]);
+  assert.deepEqual(cards([row("Ana Sample", "head_of_state", "President of Ardenia", { startDate: "2025-01-07" }), row("Tom Before", "head_of_government", "President of Ardenia", { startDate: "2017-01-07" })], factbook("President Ana Maria SAMPLE (since 7 January 2025)", "President Ana Maria SAMPLE (since 7 January 2025)")), [
+    ["Ana Sample", "cia", "head of government"],
+    ["Tom Before", "wikidata", "head of government"],
+  ]);
 });
 
 test("a post stored under a title that names no office goes by what it is", () => {

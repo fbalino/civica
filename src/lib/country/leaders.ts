@@ -1,8 +1,9 @@
 import { isCiaRosterOfficeType as isRosterOffice, publishedTermStartDate } from "@/lib/factbook/cabinet-roster";
+import { headKind, type HeadsList } from "@/lib/factbook/listed-heads";
 import type { getLeaderTimeline } from "@/lib/db/queries-government";
 import { titleCaseTitle } from "@/lib/text/title-case";
 import { writtenDate } from "./dates";
-import type { FactbookPost } from "./factbook-government";
+import { personInWords, type FactbookPost } from "./factbook-government";
 
 export type LeaderRow = Pick<
   Awaited<ReturnType<typeof getLeaderTimeline>>[number],
@@ -142,7 +143,8 @@ export function samePerson(a: Pick<Holder, "person" | "since">, b: Pick<Holder, 
   return Math.abs(Date.parse(a.since) - Date.parse(b.since)) <= 120 * DAY;
 }
 
-export type LeaderSource = "wikidata" | "cia";
+/** Wikidata, the archived CIA World Factbook, and the CIA's list of world leaders, which it still updates. */
+export type LeaderSource = "wikidata" | "cia" | "roster";
 
 /** Who holds a post, and who else is said to. */
 export interface PostToday {
@@ -160,6 +162,10 @@ export interface PostToday {
   instead?: { named: readonly Holder[]; recorded: readonly Holder[] };
   /** On a president: another one a source still has as head of government, from before this one took office. A country has one president, so that record is out of date. */
   outdated?: { holder: Holder; source: LeaderSource };
+  /** The CIA's list of world leaders, where it names one of the two people or the only one. */
+  list?: Pick<HeadsList, "listedOn" | "readOn">;
+  /** The first day Wikidata gives, where the Factbook had somebody else in office since. The page prints no day then. */
+  contested?: { since: string; named: Holder };
   /** The body Wikidata records in the post, where the Factbook names a person: "Swiss Federal Council". */
   body?: string;
 }
@@ -239,6 +245,54 @@ export function postToday(rows: readonly LeaderRow[], post: Post, factbook: Fact
   // The Factbook's day stands where the record has none, or gives no more than its year or month.
   const dated = printed?.since && !SHARED_POST.test(printed.post) && (record.since === null || (isSame && record.since.length < printed.since.length && printed.since.startsWith(record.since))) ? printed.since : null;
   return { holder: dated ? { ...record, since: dated } : record, source: "wikidata", datedBy: dated ? "cia" : "wikidata", other: null, before: before && { ...before, since: startAsKnown(before.since) } };
+}
+
+const ACTING = /\b(?:acting|interim|caretaker|transition(?:al)?) /i;
+
+/** "Hasan SAMPLE Akhund (Acting)" and "Ana SAMPLE, Dr." as people write them. */
+const listedName = (name: string) => personInWords(name.replace(/\s*\([^)]*\)/g, "").replace(/,.*$/, "").replace(/\s+/g, " ").trim());
+
+/** The one person a list has in a post, by the kind of post it is: the first of these titles that it knows. Null where it has nobody there, or several. */
+function onList(list: HeadsList, titles: readonly string[]): Holder | null {
+  const kinds = titles.map(headKind);
+  const kind = kinds.find((each) => each !== null && list.heads.some(({ title }) => headKind(title) === each));
+  const rows = kind ? list.heads.filter(({ title }) => headKind(title) === kind) : [];
+  if (rows.length !== 1) return null;
+  const [{ title, name }] = rows;
+  const [acting] = `${title} ${name}`.match(/\b(?:acting|interim|caretaker|transition(?:al)?)\b/i) ?? [];
+  const post = titles.find((each) => headKind(each) === kind)!.replace(ACTING, "");
+  return { person: listedName(name), post: acting ? `${acting.charAt(0).toUpperCase()}${acting.slice(1).toLowerCase()} ${post}` : post, party: null, since: null };
+}
+
+/**
+ * A post read beside the CIA's list of world leaders. A list newer than the
+ * archived Factbook is the CIA's later word and stands in the Factbook's
+ * place. Where it names somebody else than Wikidata, who by the record took
+ * office before the list, both people stand, the one in office on the later
+ * day first. That is an order for reading, not a choice. Where it agrees with
+ * Wikidata, that person stands alone, but without a first day on which the
+ * Factbook, archived later, had somebody else.
+ */
+export function besideList(post: PostToday | null, factbook: FactbookPost | null, list: HeadsList | null, edition: string): PostToday | null {
+  // Whoever holds a post together or for a period is not told by one row of a list.
+  if (!list || list.listedOn < edition || post?.each || factbook?.until || SHARED_POST.test(post?.holder.post ?? "")) return post;
+  const record = post?.source === "wikidata" ? post.holder : post?.other?.source === "wikidata" ? post.other.holder : null;
+  const printed: Holder | null = factbook && { person: factbook.person, post: factbook.title, party: null, since: factbook.since };
+  const listed = onList(list, [printed?.post, record?.post].filter((title) => title != null));
+  if (!listed || (record?.since && record.since >= list.listedOn)) return post;
+  const day = { listedOn: list.listedOn, readOn: list.readOn };
+  // The Factbook had the same person in the same post, and with a first day. An acting president since confirmed holds another.
+  const isPrinted = printed !== null && samePerson(printed, listed) && ACTING.test(printed.post) === ACTING.test(listed.post);
+  const named: Holder = isPrinted ? printed : listed;
+  if (!record) return isPrinted ? post : { holder: listed, source: "roster", datedBy: "roster", other: null, before: null, list: day, ...(post?.body ? { body: post.body } : null) };
+  // One source has the president as head of government and the other the prime minister: a list with both in office settles nothing.
+  const [printedKind, recordKind] = [printed && headKind(printed.post), headKind(record.post)];
+  if (isPrinted && printedKind && recordKind && printedKind !== recordKind) return post;
+  if (!samePerson(record, listed)) return { holder: named, source: "roster", datedBy: isPrinted ? "cia" : "roster", other: { holder: record, source: "wikidata" }, before: null, list: day };
+  if (!post?.other) return post;
+  // Both have the same person now, so the Factbook's name is the one before. Its days can still refute the record's.
+  const isRefuted = record.since !== null && (printed!.since === null || record.since <= printed!.since || sameDays(record.since, printed!.since));
+  return { holder: isRefuted ? { ...record, since: null } : record, source: "wikidata", datedBy: "wikidata", other: null, before: null, ...(isRefuted ? { contested: { since: record.since!, named: printed! } } : null) };
 }
 
 /** Two sources that date one change of hands by the day it happened and the day it was sworn in. */
@@ -331,7 +385,7 @@ const POSTS_SHOWN = 2;
 const HIGHEST = /^(?:President|Prime Minister|Premier|Chancellor|Federal Chancellor|Head of Government)\b/;
 
 /** Two spellings of one whole name. A single word in common is not enough. */
-function sameName(a: string, b: string): boolean {
+export function sameName(a: string, b: string): boolean {
   const [own, other] = [tokens(a), tokens(b)];
   const [short, long] = own.length <= other.length ? [own, other] : [other, own];
   return a === b || (short.length > 1 && short.every((word) => long.some((each) => alike(word, each))));

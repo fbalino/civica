@@ -9,7 +9,7 @@ import { TenureTimeline } from "./figures";
 import { tenureFinding } from "@/lib/country/data-findings";
 import { writtenDate } from "@/lib/country/dates";
 import type { Principal } from "@/lib/country/principals";
-import { factbookNames, postsFinding, type TopPosts } from "@/lib/country/top-posts";
+import { ciaNames, contestedInWords, POST_WORDS, postsFinding, type TopPost, type TopPosts } from "@/lib/country/top-posts";
 import { formatPublicDate } from "@/lib/i18n/presentation";
 import type { PersonMedia } from "@/lib/factbook/leader-branches";
 import type { Cite, PublisherKey } from "./notes";
@@ -32,20 +32,23 @@ export function leadersFigure({ slug, principals, posts, readOn }: {
 }, cite: Cite): ReactNode {
   if (principals.length === 0) return null;
   const held = Object.values(posts).filter((post) => post !== null);
-  const sources = new Set<PublisherKey>(held.flatMap(({ source, datedBy, body }) => [...(source === "wikidata" || body ? (["wikidata"] as const) : []), ...(source === "cia" || datedBy === "cia" ? (["cia"] as const) : [])]));
-  const named = factbookNames(posts);
+  const sources = new Set<PublisherKey>(held.flatMap(({ source, datedBy, other, body, contested, instead }) => [source, datedBy, ...(other ? [other.source] : []), ...(body ? (["wikidata"] as const) : []), ...(contested || instead ? (["cia"] as const) : [])]));
+  const byCia = cite(...(["cia", "roster"] as const).filter((key) => sources.has(key)));
+  const named = ciaNames(posts);
+  const contested = (Object.keys(posts) as TopPost[]).flatMap((type) => (posts[type] && contestedInWords(posts[type], POST_WORDS[type])) ?? []);
   const differ = named.filter(({ type }) => !posts[type]?.body);
   const dated = principals.flatMap(({ name, since }) => (since ? [{ name, start: since }] : []));
-  const isTimed = principals.length > 1 && dated.length === principals.length;
+  // Two people for one post are no pair to compare: each is in office by one source alone.
+  const isTimed = principals.length > 1 && !principals.some((person) => person.named) && dated.length === principals.length;
   const title = (isTimed && differ.length === 0 ? tenureFinding(dated) : null) ?? postsFinding(posts) ?? principals[0].office;
   const about = (
     <>
-      {named.length > 0 ? <p>{[...new Set(named.map(({ words }) => words))].join(" ")}{differ.length > 0 && held.some(({ body }) => !body) ? " The people shown are Wikidata’s." : null}<SourceMark notes={cite("cia")} /></p> : null}
+      {named.length + contested.length > 0 ? <p>{[...new Set([...named.map(({ words }) => words), ...contested])].join(" ")}<SourceMark notes={byCia} /></p> : null}
       <p>Portraits are from Wikimedia Commons, only where one is free to use. <IntentLink href="/leaders">Every country’s leaders, by time in office</IntentLink></p>
       <p><a href={`/api/countries/${encodeURIComponent(slug)}/leaders`} download>Everybody on record, current and former, as JSON</a></p>
     </>
   );
-  const source = <SourceLine notes={cite(...(named.length > 0 ? sources.add("cia") : sources))} />;
+  const source = <SourceLine notes={cite(...sources)} />;
   const portrait = ({ name, office, media }: Principal) => <LeaderPortrait photoFile={media.photoUrl} personName={name} office={office} credit={creditOf(media)} />;
   const born = ({ media }: Principal) => (media.dateOfBirth ? `Born ${formatPublicDate(media.dateOfBirth, "long")}` : null);
   if (isTimed && readOn) {
@@ -77,8 +80,9 @@ export function leadersFigure({ slug, principals, posts, readOn }: {
             <div>
               <h4>{person.name}</h4>
               <p>{person.office}</p>
+              {person.named ? <p>Named by {person.named.by === "cia" ? "the CIA" : "Wikidata"} as {person.named.as}</p> : null}
               {person.party ? <p>{person.party}</p> : null}
-              <p>{person.since ? `In office since ${writtenDate(person.since)}` : "No start date on record"}</p>
+              <p>{person.since ? `In office since ${writtenDate(person.since)}` : held.some((post) => post.contested && person.name.startsWith(post.holder.person)) ? "The sources disagree on the start date" : "No start date on record"}</p>
               {born(person) ? <p>{born(person)}</p> : null}
             </div>
           </li>

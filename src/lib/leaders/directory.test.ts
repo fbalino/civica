@@ -120,6 +120,13 @@ test("a monarch of many countries is one leader, from the earliest start", () =>
   assert.deepEqual(leaders.map(({ name, place, since }) => [name, place, since]), [["charles", "3 countries", "2022-09-08"], ["prince", "Dale and Elba", undefined]]);
 });
 
+test("somebody another source replaces is in the list with a mark, and not among the leaders by time in office", () => {
+  const rows = annotateLeaderDirectory([input("ana", "head_of_state", { startDate: "2015-01-23" }), input("ana", "head_of_government", { startDate: "2010-01-23" }), input("tom", "head_of_government", { startDate: "2022-10-27", jurisdictionId: "j-2" })]);
+  const entries = leaderDirectoryEntries(rows, undefined, ({ officeType }) => officeType === "head_of_government");
+  assert.deepEqual(entries.map(({ personId, offices }) => [personId, offices.map(({ disputed }) => disputed)]), [["ana", [undefined, true]], ["tom", [true]]]);
+  assert.deepEqual(leadersOnce(entries).map(({ name, since }) => [name, since]), [["ana", "2015-01-23"]]);
+});
+
 test("a first day of the Factbook's is marked as its own, and a council on record is nobody among the leaders", () => {
   const rows = annotateLeaderDirectory([input("ana", "head_of_government", { startDate: null }), input("council", "head_of_state", { personName: "Ardenian Federal Council", startDate: null, jurisdictionId: "j-2" })]);
   const entries = leaderDirectoryEntries(rows, ({ personId }) => (personId === "ana" ? { since: "2013-09-10", byFactbook: true } : { since: null, byFactbook: false }));

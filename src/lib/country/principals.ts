@@ -2,8 +2,9 @@ import type { getGovernmentStructure, getLeaderTimeline } from "@/lib/db/queries
 import { isCiaRosterOfficeType, isUnlistedRosterOffice, publishedTermStartDate } from "@/lib/factbook/cabinet-roster";
 import { buildOtherOfficeBranches, OFFICE_RANK, type OfficeStint, type PersonGroup, type PersonMedia } from "@/lib/factbook/leader-branches";
 import { titleCaseTitle } from "@/lib/text/title-case";
-import { highestOf, isOvertaken, officeTitle, partyInOffice, roleInWords, rosterName, sharedTitle } from "./leaders";
-import { lapsedPosts, startInPost, type TopPost, type TopPosts } from "./top-posts";
+import { highestOf, isOvertaken, officeTitle, partyInOffice, roleInWords, rosterName, sameName, samePerson, sharedTitle } from "./leaders";
+import { joinWords } from "@/lib/charts/words";
+import { lapsedPosts, POST_WORDS, startInPost, type TopPost, type TopPosts } from "./top-posts";
 
 type OfficeRow = Awaited<ReturnType<typeof getLeaderTimeline>>[number];
 
@@ -13,6 +14,8 @@ export interface Principal {
   /** "Prime Minister", or "Head of state and government" for one person in both. */
   office: string;
   both: boolean;
+  /** Who names this person for which post, where the sources differ. */
+  named?: { by: "wikidata" | "cia"; as: string };
   party: string | null;
   /** The first day in office, as exactly as it is known. */
   since: string | null;
@@ -48,8 +51,15 @@ export function principalsOf({ rows, posts, government, rosterDay, today }: {
   today: string;
 }): { principals: Principal[]; others: OtherPosts[] } {
   const highest = highestOf(Object.values(posts));
-  // Somebody only the Factbook names, because Wikidata has nobody in the post, or a council as a whole.
-  const printed = TOP.flatMap((type) => (posts[type]?.source === "cia" && posts[type].other === null ? [{ type, ...posts[type] }] : []));
+  // Whom only the CIA names: Wikidata has nobody in the post, a council as a whole, or somebody else.
+  const printed = TOP.flatMap((type) => {
+    const post = posts[type];
+    const holder = post && (post.source !== "wikidata" ? post.holder : post.other?.holder);
+    if (!holder) return [];
+    // One person under two spellings has one card, in the record's. Who holds this same post by the record is somebody else, and a son's name holds his father's.
+    const known = rows.find(({ isCurrent, officeType, personName }) => isCurrent && isTop(officeType) && officeType !== type && sameName(personName, holder.person) && samePerson({ person: personName, since: null }, { person: holder.person, since: null }))?.personName;
+    return [{ type, holder: { ...holder, person: known ?? holder.person }, body: post.body }];
+  });
   const over = lapsedPosts(posts, government, today).map(({ type }) => type);
   const isGone = (row: OfficeRow) =>
     (row.officeType === "head_of_government" && posts.head_of_state?.outdated !== undefined) ||
@@ -66,15 +76,20 @@ export function principalsOf({ rows, posts, government, rosterDay, today }: {
       return offices.length > 0 ? [{ personName, offices, media }] : [];
     })
     .sort((a, b) => rank(a.offices[0]) - rank(b.offices[0]))
-    .map(({ personName, offices, media }): Principal => ({
-      name: personName,
-      // The Factbook's own title for a post stands. A stored one may name no office at all.
-      office: offices.length > 1 ? "Head of state and government" : titleCaseTitle(printed.some(({ holder }) => holder.person === personName) ? offices[0].officeName : officeTitle(offices[0].officeName, offices[0].officeType)),
-      both: offices.length > 1,
-      party: offices.find(({ partyName }) => partyName)?.partyName ?? null,
-      since: offices.flatMap(({ startDate }) => (startDate ? [startDate.slice(0, 10)] : [])).sort()[0] ?? null,
-      media,
-    }));
+    .map(({ personName, offices, media }): Principal => {
+      const [disputed, settled] = [true, false].map((isDisputed) => offices.filter(({ officeType }) => Boolean(posts[officeType as TopPost]?.other) === isDisputed));
+      const shown = settled.length > 0 ? settled : disputed;
+      return {
+        name: personName,
+        // The CIA's own title for a post stands. A stored one may name no office at all.
+        office: shown.length > 1 ? "Head of state and government" : titleCaseTitle(printed.some(({ holder }) => holder.person === personName) ? shown[0].officeName : officeTitle(shown[0].officeName, shown[0].officeType)),
+        both: shown.length > 1,
+        ...(disputed.length > 0 ? { named: { by: printed.some(({ type, holder }) => type === disputed[0].officeType && holder.person === personName) ? "cia" : "wikidata", as: joinWords(disputed.map(({ officeType }) => POST_WORDS[officeType as TopPost])) } } : null),
+        party: shown.find(({ partyName }) => partyName)?.partyName ?? null,
+        since: shown.flatMap(({ startDate }) => (startDate ? [startDate.slice(0, 10)] : [])).sort()[0] ?? null,
+        media,
+      };
+    });
   const others = buildOtherOfficeBranches(people)
     .filter(({ type }) => type !== "deputy_head" && type !== "cabinet")
     .map(({ label, rows: held }) => ({ label, people: held.map(({ name, stint }) => ({ name: rosterName(name), role: [roleInWords(stint.officeName), stint.partyName].filter(Boolean).join(", ") })) }));

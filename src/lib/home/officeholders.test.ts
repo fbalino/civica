@@ -18,7 +18,7 @@ const row = (country: string, officeType: Row["officeType"], personName: string,
 
 type Printed = Record<string, { state?: string; government?: string }>;
 const heads = (text: Printed) => new Map(Object.entries(text).map(([id, { state, government }]) => [id, { government: { "Executive branch": { "chief of state": state, "head of government": government } } }]));
-const read = (rows: Row[], text: Printed = {}) => officeRecords(rows, heads(text), "2026-12-25");
+const read = (rows: Row[], text: Printed = {}, lists: Parameters<typeof officeRecords>[3] = new Map()) => officeRecords(rows, heads(text), "2026-12-25", lists);
 
 const SPLIT = [row("China", "head_of_state", "Ana", "President of the People's Republic of China", "2013-03-14"), row("China", "head_of_government", "Bo", "Premier of the People's Republic of China", "2023-03-11")];
 const DUAL = [row("Mexico", "head_of_state", "Cai", "President of Mexico", "2024-10-01"), row("Mexico", "head_of_government", "Cai", "President of Mexico", "2024-09-30")];
@@ -80,6 +80,20 @@ test("a country is left out and named where the Factbook names somebody else for
   assert.deepEqual(leftOut, { twoPresidents: [], contradicted: ["Guyana", "Nepal", "Zambia"] });
   // The record has January 1 for a start the Factbook dates in March: its day stands, as on the country's page.
   assert.deepEqual(people.map(({ name, start }) => [name, start]), [["Péter Magyar", "2026-05-09"], ["Mohammed bin Abdulrahman Al Thani", "2023-03-07"]]);
+});
+
+test("a country is left out where a list of the CIA newer than its Factbook names somebody else, and a refuted first day is not repeated", () => {
+  const rows = [
+    row("Ardenia", "head_of_state", "Ana Sample", "President of Ardenia", "2022-10-17"),
+    row("Ardenia", "head_of_government", "Tom Example", "Prime Minister of Ardenia", "2022-10-27"),
+    row("Borduria", "head_of_government", "Leo Third", "Prime Minister of Borduria", "2024-02-01"),
+  ];
+  const list = { listedOn: "2026-11-03", readOn: "2026-12-25", heads: [{ title: "Pres.", name: "Ana SAMPLE" }, { title: "Prime Min.", name: "Mia NEWCOMER" }] };
+  const records = read(rows, { Ardenia: { state: "President Leo BEFORE (since 13 October 2022)", government: "Prime Minister Tom EXAMPLE (since 27 October 2022)" } }, new Map([[rows[0].jurisdictionSlug, list]]));
+  const { people, leftOut } = governmentStarts(records);
+  assert.deepEqual([people.map(({ name }) => name), leftOut.contradicted], [["Leo Third"], ["Ardenia"]]);
+  assert.deepEqual(records.map(({ personName, start }) => [personName, start]), [["Ana Sample", null], ["Tom Example", "2022-10-27"], ["Leo Third", "2024-02-01"]]);
+  assert.deepEqual(newInOffice(records, { today: "2026-12-25", count: 5 }).map(({ name }) => name), ["Leo Third"]);
 });
 
 test("January 1 stays a day where the Factbook gives it too, and a label that names no office is not printed", () => {

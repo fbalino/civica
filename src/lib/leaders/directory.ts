@@ -69,6 +69,8 @@ export interface LeaderEntryOffice {
   byFactbook?: true;
   /** Only where the source's own title says acting, interim, or caretaker. */
   capacity?: Exclude<LeadershipCapacity, "source_not_specified">;
+  /** The CIA names somebody else in this office. */
+  disputed?: true;
 }
 
 /** A name in the publisher's own language, where it differs from the one shown. */
@@ -96,14 +98,18 @@ export interface LeaderEntry
   offices: LeaderEntryOffice[];
   /** The earliest recorded start in either office. */
   since?: string;
-  /** Whom the CIA World Factbook names for an office of this person instead, in a sentence each. */
+  /** Whom the CIA names for an office of this person instead, or why a first day is missing, in a sentence each. */
   otherwise?: string[];
 }
 
 const byRecordAlone = ({ startDate }: LeaderDirectoryRow): PostStart => ({ since: startAsKnown(startDate?.slice(0, 10) ?? null), byFactbook: false });
 
-/** `startOf` dates a term by the rule of the country's own page. Without the Factbook a first of January is only a year. */
-export function leaderDirectoryEntries(rows: readonly LeaderDirectoryRow[], startOf: (row: LeaderDirectoryRow) => PostStart = byRecordAlone): LeaderEntry[] {
+/**
+ * `startOf` dates a term by the rule of the country's own page, and
+ * `isDisputed` says whether another source has somebody else in its office.
+ * Without the Factbook a first of January is only a year.
+ */
+export function leaderDirectoryEntries(rows: readonly LeaderDirectoryRow[], startOf: (row: LeaderDirectoryRow) => PostStart = byRecordAlone, isDisputed: (row: LeaderDirectoryRow) => boolean = () => false): LeaderEntry[] {
   const people = Map.groupBy(rows, ({ jurisdictionId, personId }) => `${jurisdictionId} ${personId}`);
   return [...people.values()].map((terms) => {
     const [row] = terms;
@@ -116,6 +122,7 @@ export function leaderDirectoryEntries(rows: readonly LeaderDirectoryRow[], star
         startDate: start.since ?? undefined,
         byFactbook: start.byFactbook || undefined,
         capacity: term.leadershipCapacity === "source_not_specified" ? undefined : term.leadershipCapacity,
+        disputed: isDisputed(term) || undefined,
       }))
       .sort((a, b) => PRINCIPAL_LEADER_OFFICE_TYPES.indexOf(a.type) - PRINCIPAL_LEADER_OFFICE_TYPES.indexOf(b.type));
     return {
@@ -146,12 +153,17 @@ export interface Leader {
   since?: string;
 }
 
-export function leadersOnce(entries: readonly Pick<LeaderEntry, "personId" | "personName" | "jurisdictionName" | "since">[]): Leader[] {
-  return [...Map.groupBy(entries.filter(({ personName }) => !isBody(personName)), ({ personId }) => personId)].map(([id, own]) => ({
+/** Only the offices no other source gives to somebody else count: of the rest nobody can say how long. */
+export function leadersOnce(entries: readonly Pick<LeaderEntry, "personId" | "personName" | "jurisdictionName" | "offices">[]): Leader[] {
+  const settled = entries
+    .filter(({ personName }) => !isBody(personName))
+    .map((entry) => ({ ...entry, offices: entry.offices.filter(({ disputed }) => !disputed) }))
+    .filter(({ offices }) => offices.length > 0);
+  return [...Map.groupBy(settled, ({ personId }) => personId)].map(([id, own]) => ({
     id: id.slice(0, 8),
     name: own[0].personName,
     place: own.length > 2 ? `${own.length} countries` : own.map(({ jurisdictionName }) => jurisdictionName).join(" and "),
-    since: own.flatMap(({ since }) => since ?? []).sort()[0],
+    since: own.flatMap(({ offices }) => offices.flatMap(({ startDate }) => startDate ?? [])).sort()[0],
   }));
 }
 

@@ -2,7 +2,8 @@ import { CIA_FACTBOOK_RETRIEVED_AT } from "@/lib/data/sources";
 import { joinWords } from "@/lib/charts/words";
 import { writtenDate } from "./dates";
 import { postOf } from "./factbook-government";
-import { highestOf, postToday, settlePosts, startAsKnown, type Holder, type LeaderSource, type LeaderRow, type PostToday } from "./leaders";
+import type { HeadsList } from "@/lib/factbook/listed-heads";
+import { besideList, highestOf, postToday, settlePosts, startAsKnown, type Holder, type LeaderSource, type LeaderRow, type PostToday } from "./leaders";
 
 export type TopPost = "head_of_state" | "head_of_government";
 export const POST_WORDS: Readonly<Record<TopPost, string>> = { head_of_state: "head of state", head_of_government: "head of government" };
@@ -11,11 +12,17 @@ const FIELDS = { head_of_state: "chief of state", head_of_government: "head of g
 export type TopPosts = Readonly<Record<TopPost, PostToday | null>>;
 const POSTS = ["head_of_state", "head_of_government"] as const;
 
-/** The two highest posts of a country by the rule of its own page: where Wikidata and the Factbook name two people, both stand. */
-export function topPosts(rows: readonly LeaderRow[], government: unknown, today: string): TopPosts {
+/**
+ * The two highest posts of a country by the rule of its own page: where
+ * Wikidata and the CIA name two people, both stand. The CIA's word is the
+ * archived Factbook's, or its list of world leaders where that is newer.
+ */
+export function topPosts(rows: readonly LeaderRow[], government: unknown, today: string, list: HeadsList | null): TopPosts {
   const read = (post: TopPost) => postToday(rows, post, postOf(government, FIELDS[post]), CIA_FACTBOOK_RETRIEVED_AT, today);
   const { head, state } = settlePosts(read("head_of_government"), read("head_of_state"), POSTS.map((post) => postOf(government, FIELDS[post])?.since ?? null));
-  return { head_of_state: state, head_of_government: head };
+  const beside = (post: PostToday | null, type: TopPost) => besideList(post, postOf(government, FIELDS[type]), list, CIA_FACTBOOK_RETRIEVED_AT);
+  // An older record of a president says nothing of today, and no list brings it back.
+  return { head_of_state: beside(state, "head_of_state"), head_of_government: state?.outdated ? head : beside(head, "head_of_government") };
 }
 
 export interface PostStart {
@@ -28,6 +35,7 @@ export interface PostStart {
 /** When the person of a stored row took one of the two highest posts, as every page and list dates it. */
 export function startInPost(post: PostToday | null, { personName, startDate }: Pick<LeaderRow, "personName" | "startDate">): PostStart {
   const stored = startDate?.toString().slice(0, 10) ?? null;
+  if (post?.contested) return { since: null, byFactbook: false };
   const since = highestOf([post]).find(({ person }) => personName.startsWith(person))?.since ?? startAsKnown(stored);
   return { since, byFactbook: since !== null && since !== startAsKnown(stored, since) };
 }
@@ -40,26 +48,37 @@ export function insteadInWords({ named, recorded }: NonNullable<PostToday["inste
   return recorded.length === 0 ? `Of the holders ${factbook} too.` : `The sources differ on ${recorded.length === 1 ? "one of them" : "some of them"}: Wikidata names ${joinWords(recorded.map(({ person }) => person))}, and ${factbook}.`;
 }
 
-const STILL_HAS: Readonly<Record<LeaderSource, string>> = { wikidata: "Wikidata still has", cia: "The CIA World Factbook, archived in January 2026, has" };
+const STILL_HAS: Readonly<Record<LeaderSource, string>> = { wikidata: "Wikidata still has", cia: "The CIA World Factbook, archived in January 2026, has", roster: "The CIA’s list of world leaders has" };
 
 /** "Wikidata still has Tom Example, President since April 6, 2016, as head of government." */
-export const outdatedInWords = ({ holder: { person, post, since }, source }: NonNullable<PostToday["outdated"]>): string => `${STILL_HAS[source]} ${person}, ${post}${since ? ` since ${writtenDate(since)}` : ""}, as head of government. Nobody is on record in that post since.`;
+export const outdatedInWords = ({ holder: { person, post, since }, source }: NonNullable<PostToday["outdated"]>): string => `${STILL_HAS[source]} ${person}, ${post}${since ? ` since ${writtenDate(since)}` : ""}, as head of government, and names nobody after that.`;
 
-/** What Wikidata has in a post where the Factbook names a person: a council is no one's name. */
+/** "The CIA’s list of world leaders of November 3, 2026 names". The list prints no first day: one beside its name is the Factbook's, which then names the person too. */
+export function namesIt(source: LeaderSource, { list, datedBy }: Pick<PostToday, "list" | "datedBy">): string {
+  if (source === "wikidata") return "Wikidata names";
+  if (source === "cia" || !list) return "The CIA World Factbook names";
+  const listed = `CIA’s list of world leaders of ${writtenDate(list.listedOn)}`;
+  return datedBy === "cia" ? `The CIA World Factbook and the ${listed} name` : `The ${listed} names`;
+}
+
+/** Why a post has a holder and no first day: "Wikidata has Ana Sample as head of state since October 17, 2022, but in January 2026 the CIA World Factbook still named Tom Example." */
+export const contestedInWords = ({ holder, contested }: Pick<PostToday, "holder" | "contested">, role: string): string | null => contested ? `Wikidata has ${holder.person} as ${role} since ${writtenDate(contested.since)}, but in January 2026 the CIA World Factbook still named ${contested.named.person}.` : null;
+
+/** What Wikidata has in a post where the CIA names a person: a council is no one's name. */
 export const bodyInWords = (body: string): string => `Wikidata names no person, but the ${body} as a whole.`;
 
-/** "The CIA World Factbook names Muhammad bin Salman, Crown Prince and Prime Minister, since September 27, 2022, as head of government." */
-export function factbookNames(posts: TopPosts): { type: TopPost; words: string }[] {
+/** "The CIA World Factbook names Muhammad bin Salman, Crown Prince and Prime Minister, since September 27, 2022, as head of government." The same for its list of world leaders. */
+export function ciaNames(posts: TopPosts): { type: TopPost; words: string }[] {
   return POSTS.flatMap((type) => {
     const post = posts[type];
     if (post?.instead) return [{ type, words: `${post.holder.person} hold the post of ${POST_WORDS[type]} together. ${insteadInWords(post.instead)}` }];
-    const holder = post?.body ? post.holder : namedByFactbook(post);
-    if (!holder) return [];
+    const holder = post?.body ? post.holder : namedByCia(post);
+    if (!post || !holder) return [];
     const { person, post: title, since } = holder;
     // One person in both posts is said once, in the same words for either.
-    const both = post?.body !== undefined && POSTS.every((each) => posts[each]?.body === post.body && posts[each]?.holder.person === person);
-    const words = `The CIA World Factbook names ${[person, title && title.toLowerCase() !== POST_WORDS[type] ? title : null, since && `since ${writtenDate(since)}`].filter(Boolean).join(", ")}, as ${both ? joinWords(POSTS.map((each) => POST_WORDS[each])) : POST_WORDS[type]}.`;
-    return [{ type, words: post?.body ? `${words} ${bodyInWords(post.body)}` : words }];
+    const both = post.body !== undefined && POSTS.every((each) => posts[each]?.body === post.body && posts[each]?.holder.person === person);
+    const words = `${namesIt(post.source === "roster" ? "roster" : "cia", post)} ${[person, title && title.toLowerCase() !== POST_WORDS[type] ? title : null, since && `since ${writtenDate(since)}`].filter(Boolean).join(", ")}, as ${both ? joinWords(POSTS.map((each) => POST_WORDS[each])) : POST_WORDS[type]}.`;
+    return [{ type, words: post.body ? `${words} ${bodyInWords(post.body)}` : words }];
   });
 }
 
@@ -97,9 +116,9 @@ export function postsFinding(posts: TopPosts): string | null {
   return said.length > 0 ? said.join(", and ") : null;
 }
 
-/** The person the Factbook names for a post where the officeholder record has somebody else. */
-export function namedByFactbook(post: PostToday | null): Holder | null {
+/** The person the CIA names for a post where the officeholder record has somebody else. */
+export function namedByCia(post: PostToday | null): Holder | null {
   if (post?.instead) return post.instead.named[0];
   if (!post?.other) return null;
-  return post.source === "cia" ? post.holder : post.other.holder;
+  return post.source === "wikidata" ? post.other.holder : post.holder;
 }
