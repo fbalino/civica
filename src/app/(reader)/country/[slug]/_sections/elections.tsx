@@ -82,7 +82,7 @@ export function electionsSection({ name, appointed, chambers, votes, unread, dat
           key={vote.year}
           beside
           title={title}
-          description={<p>Vote for {vote.office}{dayOf(vote, "first") ? `, ${dayOf(vote, "first")}` : ""}, in one round. The shares are the source’s own.</p>}
+          description={<p>Single-round election for {vote.office}{dayOf(vote, "first") ? ` held on ${dayOf(vote, "first")}` : ""}, showing each candidate’s published share of the vote.</p>}
           measure="Share of the vote"
           rowName="Candidate"
           rows={vote.first.map(({ id, name: person, party, share }) => ({ id, label: party ? `${person} (${party})` : person, value: share }))}
@@ -92,16 +92,18 @@ export function electionsSection({ name, appointed, chambers, votes, unread, dat
         />
       );
     }
+    const marginNote = margin === null ? null : cite("margin")[0];
     return (
       <ElectionRounds
         key={vote.year}
         beside
         title={title}
-        description={<p>Vote for {vote.office}, in two rounds.{margin === null ? null : <> The margin is Civica’s arithmetic.<SourceMark notes={cite("margin")} /></>}</p>}
+        description={<p>Two-round election for {vote.office}, comparing candidate vote shares in the first round and the runoff.{margin === null ? null : <SourceMark notes={cite("margin")} />}</p>}
         first={{ name: "First round", date: dayOf(vote, "first"), shares: vote.first.map(wear) }}
         runoff={{ name: "Runoff", date: dayOf(vote, "runoff"), shares: vote.runoff.map((row) => ({ ...wear(row), color: wear(vote.first.find(({ id }) => id === row.id) ?? row).color })) }}
         elected={vote.elected ?? undefined}
-        source={<SourceLine notes={cite("cia", "margin")} />}
+        about={marginNote ? <p>{marginNote.name} Connecting bands track the same candidate between rounds and do not show how votes from eliminated candidates transferred.</p> : undefined}
+        source={<SourceLine notes={cite("cia")} />}
       />
     );
   };
@@ -136,9 +138,20 @@ export function electionsSection({ name, appointed, chambers, votes, unread, dat
       ) : null}
       {lines.length > 0 ? (
         <FigureSection
-          title="Dates on record"
-          notes={<p>An estimate gives a year, never a day. No date here is an official timetable, and none has a time of day.{lines.some((line) => line.how !== null && !isRenewal(line)) ? " Indirect means that a parliament or a college votes, and not the voters." : null}{open ? ` ${open}` : null}</p>}
-          source={<SourceLine notes={cite(...new Set([...electionNotes(lines), ...(open ? (["cia"] as const) : [])]), ...(lines.some(({ turnout }) => turnout !== null) ? (["idea"] as const) : []))} />}
+          title="Election dates"
+          notes={open ? <p>{open}</p> : undefined}
+          source={
+            <SourceLine
+              notes={cite(...new Set([...electionNotes(lines), ...(open ? (["cia"] as const) : [])]), ...(lines.some(({ turnout }) => turnout !== null) ? (["idea"] as const) : []))}
+              about={
+                <p>
+                  Scheduled dates reflect published election calendars and may change, whereas estimated dates give only a projected year based on the statutory term length rather than an official timetable.
+                  {lines.some((line) => line.how !== null && !isRenewal(line)) ? " Indirect elections are decided by a legislature or electoral college rather than by popular vote." : null}
+                </p>
+              }
+              aboutLabel="About these dates"
+            />
+          }
         >
           <DataTable
             caption={`Elections, ${name}`}

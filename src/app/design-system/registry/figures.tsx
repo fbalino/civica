@@ -92,8 +92,8 @@ export const figures: RegistryGroup = {
     {
       name: "ChartFigure",
       file: "src/components/charts/ChartFigure.tsx",
-      purpose: "The frame of every chart: the finding, how to read it, the drawing, its source, and its table.",
-      rule: "The title states the finding in a sentence. The description says what is plotted and in which unit. The source names the publisher and the release. Every value drawn is in the table. Marks listed in marks can be read by pointing, tapping, or with the arrow keys, as one tab stop.",
+      purpose: "The frame of every chart: the finding, how to read it, the drawing, its compact source row, and its table.",
+      rule: "The title states the finding in a sentence. Keep short reading caveats in notes; put definitions, calculations, and method links in about (behind the info button). The compact footer row shows short publisher names, the info button when about is set, and Show as a table. Marks listed in marks can be read by pointing, tapping, or with the arrow keys, as one tab stop.",
       examples: [
         { state: "A drawing made of parts", wide: true, show: <LifeAndIncome /> },
         {

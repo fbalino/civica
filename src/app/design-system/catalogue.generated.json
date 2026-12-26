@@ -322,12 +322,16 @@
      "purpose": "How several publishers give one fact, how far apart they are, and why one of them is shown."
     },
     {
+     "name": "InfoNote",
+     "purpose": "An icon button that holds definitions, calculations, and method links one press away."
+    },
+    {
      "name": "SourceMark",
      "purpose": "The number of a publisher's note, or the letter of a Civica calculation, after a value or a sentence."
     },
     {
      "name": "SourceNotes",
-     "purpose": "The notes themselves: all of them at the foot of the page, or a line of them under one figure."
+     "purpose": "The notes themselves: all of them at the foot of the page, or one compact row of short publisher names under a figure."
     },
     {
      "name": "SourceDot",
@@ -436,7 +440,7 @@
    "parts": [
     {
      "name": "ChartFigure",
-     "purpose": "The frame of every chart: the finding, how to read it, the drawing, its source, and its table."
+     "purpose": "The frame of every chart: the finding, how to read it, the drawing, its compact source row, and its table."
     },
     {
      "name": "PlotLine",
@@ -1104,7 +1108,18 @@
     {
      "name": "notes",
      "type": "ReactNode",
-     "note": "Limits a reader must know: what is missing, left out or unnamed."
+     "note": "Limits that change how a number is read (missing years, broken line, forecast, clipped axis). Kept short and visible."
+    },
+    {
+     "name": "about",
+     "type": "ReactNode",
+     "note": "Definitions, calculations, interval explanations, and method links held one press away behind the info button."
+    },
+    {
+     "name": "aboutLabel",
+     "type": "string",
+     "default": "\"About this chart\"",
+     "note": "Accessible name and heading for the `about` info popover. Defaults to \"About this chart\"."
     },
     {
      "name": "arrival",
@@ -2059,6 +2074,22 @@
     }
    ],
    "figure": true
+  },
+  "InfoNote": {
+   "props": [
+    {
+     "name": "label",
+     "type": "string",
+     "required": true,
+     "note": "Names the button for screen readers, the card at its top, and the disclosure without scripts."
+    },
+    {
+     "name": "children",
+     "type": "ReactNode",
+     "required": true,
+     "note": "Notes, definitions, calculations, and method links held one press away."
+    }
+   ]
   },
   "InfoTip": {
    "props": [
@@ -3131,6 +3162,76 @@
     }
    ]
   },
+  "PopoverSurface": {
+   "props": [
+    {
+     "name": "label",
+     "type": "string",
+     "required": true,
+     "note": "Names the card, at its top and for a screen reader."
+    },
+    {
+     "name": "anchorRef",
+     "type": "RefObject<HTMLElement | null>",
+     "required": true,
+     "note": "Ref to the trigger element the card anchors beside."
+    },
+    {
+     "name": "root",
+     "type": "HTMLElement | null",
+     "required": true,
+     "note": "Portal mount root, resolved when opening so a card inside a modal stays inside it."
+    },
+    {
+     "name": "mode",
+     "type": "\"closed\" | \"hovered\" | \"pinned\" | \"sheet\"",
+     "required": true
+    },
+    {
+     "name": "cardId",
+     "type": "string",
+     "required": true
+    },
+    {
+     "name": "sides",
+     "type": "readonly Side[]",
+     "default": "DEFAULT_SIDES"
+    },
+    {
+     "name": "focusCard",
+     "type": "boolean",
+     "default": "false",
+     "note": "Move focus into the card once it opens, for keyboard triggers."
+    },
+    {
+     "name": "onFocusHandled",
+     "type": "() => void"
+    },
+    {
+     "name": "onPin",
+     "type": "() => void",
+     "required": true
+    },
+    {
+     "name": "onClose",
+     "type": "(returnFocus?: boolean) => void",
+     "required": true
+    },
+    {
+     "name": "onPointerEnter",
+     "type": "() => void"
+    },
+    {
+     "name": "onPointerLeave",
+     "type": "() => void"
+    },
+    {
+     "name": "children",
+     "type": "ReactNode",
+     "required": true
+    }
+   ]
+  },
   "Radio": {
    "props": [
     {
@@ -3828,6 +3929,23 @@
      "name": "notes",
      "type": "readonly SourceNote[]",
      "required": true
+    },
+    {
+     "name": "about",
+     "type": "ReactNode",
+     "note": "Extra explanation or definitions held one press away beside the publishers."
+    },
+    {
+     "name": "aboutLabel",
+     "type": "string",
+     "default": "\"About these figures\"",
+     "note": "Accessible name and heading for the info popover when `about` is shown."
+    },
+    {
+     "name": "showCalculations",
+     "type": "boolean",
+     "default": "true",
+     "note": "Set to `false` when the enclosing `ChartFigure` already prints the calculation in `about`."
     }
    ]
   },

@@ -26,10 +26,13 @@ const figure = {
 const row = (id: string, value: number) => ({ id, label: id, value, marks: h(PlotDot, { x: x(value) }) });
 
 test("a figure states its finding, explanation and source, and carries its data as a table", () => {
-  const html = render(h(ChartFigure, { ...figure, children: h(RowPlot, { x: { scale: x }, rows: [row("a", 7)] }) }));
+  const html = render(h(ChartFigure, { ...figure, about: h("p", null, "Scale explanation."), children: h(RowPlot, { x: { scale: x }, rows: [row("a", 7)] }) }));
   assert.match(html, /<h3[^>]*>Two of three countries score above five<\/h3>/);
   assert.match(html, /Score from 0 to 10\./);
-  assert.match(html, /<figcaption[^>]*>Source: the publisher\.<\/figcaption>/);
+  assert.match(html, /<div class="chart-figure__foot"><figcaption class="chart-figure__source">Source: the publisher\.<\/figcaption>/);
+  assert.match(html, /aria-label="About this chart"/);
+  assert.match(html, /Scale explanation\./);
+  assert.match(html, /Show <span class="sr-only">this chart <\/span>as a table/);
   assert.match(html, /<th scope="row">Borduria<\/th><td data-numeric="">0<\/td>/);
 });
 
