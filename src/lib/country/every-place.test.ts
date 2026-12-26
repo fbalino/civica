@@ -20,6 +20,7 @@ import { officialNames } from "./names";
 import { governmentFinding, readGovernment } from "./powers";
 import { womenInWords } from "./members";
 import { withBelievedParties } from "./party-on-record";
+import { readOfficeholders } from "./officeholders";
 import { principalsOf } from "./principals";
 import { remarksOn } from "./remarks";
 import { latestLists } from "@/lib/factbook/heads-lists";
@@ -40,7 +41,11 @@ const TODAY = "2026-12-25";
 
 /** The CIA's lists of world leaders, as the site reads them. */
 const LISTS = latestLists([]);
-const postsOf = (slug: string) => topPosts(PLACES[slug].leaders, PLACES[slug].government, TODAY, LISTS.get(slug) ?? null);
+const NO_MEDIA = { partyColor: null, photoUrl: null, dateOfBirth: null, photoLicense: null, photoCredit: null };
+/** The stored rows of one place as its page and every file give them. */
+const readingOf = (slug: string) => readOfficeholders({ rows: PLACES[slug].leaders.map((row) => ({ ...NO_MEDIA, ...row })), government: PLACES[slug].government, list: LISTS.get(slug) ?? null, rosterDay: null, today: TODAY });
+const postsOf = (slug: string) => readingOf(slug).posts;
+const principalsIn = (slug: string) => principalsOf({ ...readingOf(slug), government: PLACES[slug].government, today: TODAY }).principals;
 
 const places = Object.entries(PLACES).map(([slug, { type, government, leaders }]) => {
   const isOwnState = type !== "dependency_or_territory" && type !== "aggregate_or_special_area";
@@ -96,9 +101,8 @@ test("Bosnia: no two people have a title only one can have, and each member of t
     ["Željka Cvijanović", "Member of the Presidency of Bosnia and Herzegovina", "2022-11-16"],
   ]);
   assert.equal(chairInWords(state!.chair!), "In January 2026 the CIA World Factbook named Željko Komšić as chairperson, since July 16, 2025. The chair rotates every 8 months.");
-  none("one title twice", ({ slug, government, leaders }) => {
-    const rows = leaders.map((row) => ({ partyColor: null, photoUrl: null, dateOfBirth: null, photoLicense: null, photoCredit: null, ...row }));
-    const { principals } = principalsOf({ rows, posts: postsOf(slug), government, rosterDay: null, today: TODAY });
+  none("one title twice", ({ slug }) => {
+    const principals = principalsIn(slug);
     // Where the sources name two people for a post, each card says who names them.
     const titles = principals.filter(({ named }) => !named).map(({ office }) => office).filter((office) => !/^(?:Member|Co-)/i.test(office));
     return titles.find((title, i) => titles.indexOf(title) !== i);
@@ -160,8 +164,7 @@ test("Guyana, Eswatini and Tuvalu: a name the CIA's list refutes is on no page, 
     const posts = postsOf(slug);
     const head = posts.head_of_government!;
     assert.deepEqual([head.holder.person, head.holder.post, head.holder.since, head.other], [person, post, since, null]);
-    const rows = PLACES[slug].leaders.map((row) => ({ partyColor: null, photoUrl: null, dateOfBirth: null, photoLicense: null, photoCredit: null, ...row }));
-    const { principals } = principalsOf({ rows, posts, government: PLACES[slug].government, rosterDay: null, today: TODAY });
+    const principals = principalsIn(slug);
     const said = JSON.stringify([principals, ciaNames(posts), postsFinding(posts)]);
     assert.doesNotMatch(said, new RegExp(head.refuted!.record.person));
     assert.match(said, /The name Wikidata gives for the prime minister is not shown, because the CIA’s list of world leaders of/);
@@ -227,10 +230,7 @@ test("a first of January is a day only where the Factbook prints it too", () => 
 
 /** The rows as the page reads them, with the parties it believes. */
 const believed = (slug: string) => withBelievedParties(PLACES[slug].leaders, PLACES[slug].government, TODAY);
-const cardOf = (slug: string, person: string) => {
-  const rows = believed(slug).map((row) => ({ partyColor: null, photoUrl: null, dateOfBirth: null, photoLicense: null, photoCredit: null, ...row }));
-  return principalsOf({ rows, posts: postsOf(slug), government: PLACES[slug].government, rosterDay: null, today: TODAY }).principals.find(({ name }) => name === person);
-};
+const cardOf = (slug: string, person: string) => principalsIn(slug).find(({ name }) => name === person);
 
 test("no party is given as somebody's own that has ended, or that another result or a later membership contradicts", () => {
   const left = Object.keys(PLACES).flatMap((slug) => {

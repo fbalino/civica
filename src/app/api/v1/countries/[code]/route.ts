@@ -6,18 +6,11 @@ import {
   CORS_HEADERS,
 } from "@/lib/api/helpers";
 import { db } from "@/lib/db";
-import { getChamberCompositions } from "@/lib/db/queries-chamber-composition";
+import { getGivenHierarchy } from "@/lib/db/queries-officeholders";
 import { publicChamberComposition } from "@/lib/legislatures/chamber-view";
 import { buildGovernmentClassificationMap } from "@/lib/db/government-taxonomy";
-import {
-  jurisdictions,
-  governmentBodies,
-  offices,
-  terms,
-  persons,
-  constitutions,
-} from "@/lib/db/schema";
-import { eq, sql, asc } from "drizzle-orm";
+import { jurisdictions, constitutions } from "@/lib/db/schema";
+import { eq, sql } from "drizzle-orm";
 import {
   getCanonicalFactsForJurisdiction,
   buildApiProvenanceEntry,
@@ -45,10 +38,7 @@ import {
   parsePathContract,
   parseQueryContract,
 } from "@/lib/api/request-contract";
-import {
-  isUnlistedRosterOffice,
-  publishedTermStartDate,
-} from "@/lib/factbook/cabinet-roster";
+import { officesInContract } from "@/lib/api/contract/offices";
 
 type CountryDetailGovernment = z.infer<typeof zCountryDetail>["government"];
 type CountryDetailBody = CountryDetailGovernment[string][number];
@@ -129,39 +119,10 @@ export async function GET(
     }
     const classificationMap = await buildGovernmentClassificationMap([country]);
 
-    const bodies = await db
-      .select()
-      .from(governmentBodies)
-      .where(eq(governmentBodies.jurisdictionId, country.id))
-      .orderBy(asc(governmentBodies.hierarchyLevel));
-
-    const bodyIds = bodies.map((b) => b.id);
-
-    let allOffices: (typeof offices.$inferSelect)[] = [];
-    let currentTerms: {
-      term: typeof terms.$inferSelect;
-      person: typeof persons.$inferSelect;
-    }[] = [];
-
-    if (bodyIds.length > 0) {
-      allOffices = await db
-        .select()
-        .from(offices)
-        .where(sql`${offices.bodyId} IN ${bodyIds}`);
-
-      const officeIds = allOffices.map((o) => o.id);
-      if (officeIds.length > 0) {
-        currentTerms = await db
-          .select({ term: terms, person: persons })
-          .from(terms)
-          .innerJoin(persons, eq(terms.personId, persons.id))
-          .where(
-            sql`${terms.officeId} IN ${officeIds} AND ${terms.isCurrent} = true`,
-          );
-      }
-    }
-
-    const compositions = await getChamberCompositions(country.id);
+    // The holders as the country's page gives them: an office whose stored
+    // holder no page names has none here.
+    const { bodies, offices, terms, heldOffices, compositions } =
+      await getGivenHierarchy(country);
 
     const constitutionResults = await db
       .select({
@@ -281,50 +242,11 @@ export async function GET(
       if (entry) provenance[flatField] = entry;
     }
 
-    // DAT-037: one deterministic holder per office (a multi-seat roster title
-    // keeps every holder in storage; this field publishes the first by name),
-    // no historical unlisted roster titles, and no stored date on an undated
-    // roster office.
-    const orderedTerms = [...currentTerms].sort(
-      (a, b) =>
-        a.person.name.localeCompare(b.person.name, "en") ||
-        (a.person.id < b.person.id ? -1 : a.person.id > b.person.id ? 1 : 0),
-    );
     const branches = bodies.reduce<CountryDetailGovernment>((acc, body) => {
       const branch = body.branch ?? "other";
       if (!acc[branch]) acc[branch] = [];
 
-      const bodyOffices = allOffices
-        .filter((o) => o.bodyId === body.id)
-        .filter(
-          (o) =>
-            !isUnlistedRosterOffice(
-              o,
-              orderedTerms.some((t) => t.term.officeId === o.id),
-            ),
-        )
-        .map((office) => {
-          const holder = orderedTerms.find(
-            (t) => t.term.officeId === office.id,
-          );
-          return {
-            id: office.id,
-            name: office.name,
-            type: office.officeType,
-            isElected: office.isElected,
-            currentHolder: holder
-              ? {
-                  name: holder.person.name,
-                  party: holder.term.partyName,
-                  since: publishedTermStartDate(
-                    office.officeType,
-                    holder.term.startDate,
-                  ),
-                  photoUrl: holder.person.photoUrl,
-                }
-              : null,
-          };
-        });
+      const bodyOffices = officesInContract(body.id, { offices, terms, heldOffices });
 
       const { partyComposition, parties } = publicChamberComposition(
         compositions.get(body.id),

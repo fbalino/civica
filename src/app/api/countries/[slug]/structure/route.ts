@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getGovernmentHierarchy } from "@/lib/db/queries-government";
+import { getGivenHierarchy } from "@/lib/db/queries-officeholders";
 import { getJurisdictionBySlug } from "@/lib/db/queries-jurisdictions";
 import { enforceRequestRateLimit } from "@/lib/api/rate-limit-request";
 import { getRequestRateLimitPolicy } from "@/lib/api/rate-limit-runtime-policy";
@@ -31,16 +31,16 @@ export async function GET(
     const {
       bodies,
       offices: allOffices,
-      currentTerms,
+      terms,
+      heldOffices,
       compositions,
-    } = await getGovernmentHierarchy(jurisdiction.id);
+      remarks,
+    } = await getGivenHierarchy(jurisdiction);
     // DAT-037: a roster title the latest CIA page no longer lists, with no
     // current holder, is historical rather than a vacant current office.
-    const heldOffices = new Set(currentTerms.map((t) => t.term.officeId));
     const offices = allOffices.filter(
       (o) => !isUnlistedRosterOffice(o, heldOffices.has(o.id)),
     );
-    const officeTypeById = new Map(allOffices.map((o) => [o.id, o.officeType]));
 
     return NextResponse.json({
       country: jurisdiction.name,
@@ -65,19 +65,13 @@ export async function GET(
         officeType: o.officeType,
         reportsToOfficeId: o.reportsToOfficeId ?? null,
       })),
-      currentTerms: currentTerms.map((t) => ({
+      currentTerms: terms.map((t) => ({
         term: {
-          officeId: t.term.officeId,
-          partyName: t.term.partyName,
-          partyColor: t.term.partyColor,
-          startDate: publishedTermStartDate(
-            officeTypeById.get(t.term.officeId),
-            t.term.startDate,
-          ),
-          endDate: publishedTermStartDate(
-            officeTypeById.get(t.term.officeId),
-            t.term.endDate,
-          ),
+          officeId: t.officeId,
+          partyName: t.partyName,
+          partyColor: t.partyColor,
+          startDate: publishedTermStartDate(t.officeType, t.startDate),
+          endDate: publishedTermStartDate(t.officeType, t.endDate),
         },
         person: {
           name: t.person.name,
@@ -85,6 +79,8 @@ export async function GET(
           wikidataQid: t.person.wikidataQid,
         },
       })),
+      // Whom the CIA names, and which names on record are left out and why, in the words of the country's page.
+      remarks,
       parties: bodies.flatMap((b) =>
         publicChamberComposition(compositions.get(b.id)).parties.map((p) => ({
           bodyId: b.id,

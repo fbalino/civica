@@ -12,6 +12,7 @@ const FIELDS = { head_of_state: "chief of state", head_of_government: "head of g
 
 export type TopPosts = Readonly<Record<TopPost, PostToday | null>>;
 const POSTS = ["head_of_state", "head_of_government"] as const;
+export const isTopPost = (type: string): type is TopPost => (POSTS as readonly string[]).includes(type);
 
 /**
  * The two highest posts of a country by the rule of its own page: where

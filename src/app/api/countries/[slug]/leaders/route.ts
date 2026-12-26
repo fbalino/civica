@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getLeaderTimeline } from "@/lib/db/queries-government";
+import { getGivenLeaders } from "@/lib/db/queries-officeholders";
 import { getJurisdictionBySlug } from "@/lib/db/queries-jurisdictions";
 import { enforceRequestRateLimit } from "@/lib/api/rate-limit-request";
 import { getRequestRateLimitPolicy } from "@/lib/api/rate-limit-runtime-policy";
@@ -24,7 +24,7 @@ export async function GET(
     const jurisdiction = await getJurisdictionBySlug(slug);
     if (!jurisdiction) return apiProblem("NOT_FOUND");
 
-    const rawLeaders = await getLeaderTimeline(jurisdiction.id);
+    const { given: rawLeaders, remarks } = await getGivenLeaders(jurisdiction);
 
     // Deduplicate: group by person+office, keep the term with the earliest start date
     const seen = new Map<string, (typeof rawLeaders)[number]>();
@@ -55,6 +55,8 @@ export async function GET(
     return NextResponse.json({
       country: jurisdiction.name,
       leaders,
+      // Whom the CIA names, and which names on record are left out and why, in the words of the country's page.
+      remarks,
     });
   });
 }

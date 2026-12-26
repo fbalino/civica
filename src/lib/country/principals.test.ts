@@ -1,17 +1,18 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import { readOfficeholders } from "./officeholders";
 import { gapsInPosts, principalsOf } from "./principals";
-import { postsFinding, topPosts } from "./top-posts";
+import { postsFinding } from "./top-posts";
 
-type Rows = Parameters<typeof principalsOf>[0]["rows"];
+type Rows = Parameters<typeof principalsOf>[0]["given"];
 const TODAY = "2026-12-08";
 const row = (personName: string, officeType: string, officeName: string, more: Partial<Rows[number]> = {}): Rows[number] => ({
   personName, officeType, officeName, partyName: null, partyColor: null, startDate: null, endDate: null, isCurrent: true, photoUrl: null, dateOfBirth: null, photoLicense: null, photoCredit: null, ...more,
 });
 const read = (rows: Rows, government: unknown = null) => {
-  const posts = topPosts(rows, government, TODAY, null);
-  return { finding: postsFinding(posts), ...principalsOf({ rows, posts, government, rosterDay: null, today: TODAY }) };
+  const reading = readOfficeholders({ rows, government, list: null, rosterDay: null, today: TODAY });
+  return { finding: postsFinding(reading.posts), ...principalsOf({ ...reading, government, today: TODAY }) };
 };
 /** A Factbook government section with these two lines. */
 const factbook = (state: string, head: string) => ({ "Executive branch": { "chief of state": state, "head of government": head } });

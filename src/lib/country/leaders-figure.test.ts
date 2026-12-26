@@ -8,21 +8,22 @@ import { openingAnswers, type OpeningInput } from "@/app/(reader)/country/[slug]
 import { leadersFigure } from "@/app/(reader)/country/[slug]/_sections/leaders";
 import type { Cite } from "@/app/(reader)/country/[slug]/_sections/notes";
 import { cabinetOf, type LeaderRow } from "./leaders";
+import { readOfficeholders } from "./officeholders";
 import { principalsOf } from "./principals";
 import { readGovernment } from "./powers";
 import { topPosts } from "./top-posts";
 import { NO_ELECTIONS } from "./elections";
 import type { HeadsList } from "@/lib/factbook/listed-heads";
 
-type Rows = Parameters<typeof principalsOf>[0]["rows"];
+type Rows = Parameters<typeof principalsOf>[0]["given"];
 const TODAY = "2026-12-08";
 const cite = ((...keys: string[]) => keys.map((key, i) => ({ kind: "publisher", mark: String(i + 1), id: `source-${key}`, name: `Publisher ${key}` }))) as unknown as Cite;
 const row = (personName: string, officeType: string, officeName: string, startDate: string | null): Rows[number] => ({ personName, officeType, officeName, startDate, endDate: null, isCurrent: true, partyName: null, partyColor: null, photoUrl: null, dateOfBirth: null, photoLicense: null, photoCredit: null });
 const factbook = (state: string, head: string) => ({ "Executive branch": { "chief of state": state, "head of government": head } });
 function draw(rows: Rows, government: unknown = null, list: HeadsList | null = null): string {
-  const posts = topPosts(rows, government, TODAY, list);
-  const { principals } = principalsOf({ rows, posts, government, rosterDay: null, today: TODAY });
-  return renderToStaticMarkup(leadersFigure({ slug: "ardenia", principals, posts, readOn: TODAY }, cite));
+  const reading = readOfficeholders({ rows, government, list, rosterDay: null, today: TODAY });
+  const { principals } = principalsOf({ ...reading, government, today: TODAY });
+  return renderToStaticMarkup(leadersFigure({ slug: "ardenia", principals, posts: reading.posts, readOn: TODAY }, cite));
 }
 
 const NOTHING: Omit<OpeningInput, "head" | "state"> = { lapsed: null, authority: null, chambers: [], seatSources: [], legislature: null, allAppointed: false, partyList: null, seatsInWords: null, elections: NO_ELECTIONS };

@@ -2,10 +2,10 @@ import type { getGovernmentStructure, getLeaderTimeline } from "@/lib/db/queries
 import { isCiaRosterOfficeType, isUnlistedRosterOffice, publishedTermStartDate } from "@/lib/factbook/cabinet-roster";
 import { buildOtherOfficeBranches, OFFICE_RANK, type OfficeStint, type PersonGroup, type PersonMedia } from "@/lib/factbook/leader-branches";
 import { titleCaseTitle } from "@/lib/text/title-case";
-import { highestOf, isOvertaken, officeTitle, roleInWords, rosterName, sameName, samePerson, sharedTitle } from "./leaders";
+import { officeTitle, roleInWords, rosterName, sameName, samePerson } from "./leaders";
 import { joinWords } from "@/lib/charts/words";
 import { resultInWords } from "./party-on-record";
-import { alsoInWords, isRefuted, lapsedPosts, POST_WORDS, startInPost, type TopPost, type TopPosts } from "./top-posts";
+import { alsoInWords, isTopPost, lapsedPosts, POST_WORDS, type TopPost, type TopPosts } from "./top-posts";
 
 type OfficeRow = Awaited<ReturnType<typeof getLeaderTimeline>>[number];
 
@@ -34,7 +34,6 @@ export interface OtherPosts {
 }
 
 const TOP: readonly TopPost[] = ["head_of_state", "head_of_government"];
-const isTop = (type: string): type is TopPost => (TOP as readonly string[]).includes(type);
 
 /**
  * The people in the two highest posts with their portraits, and everybody on
@@ -47,38 +46,32 @@ const isTop = (type: string): type is TopPost => (TOP as readonly string[]).incl
  * gives no appointment date (DAT-037): the day it was read is never shown as
  * time in office. No record holds the day a term ended.
  */
-export function principalsOf({ rows, posts, government, rosterDay, today }: {
-  rows: readonly OfficeRow[];
+export function principalsOf({ given, posts, government, today }: {
+  /** The rows a page prints, and the two highest posts, as `readOfficeholders` gives them. */
+  given: readonly OfficeRow[];
   posts: TopPosts;
   /** The Factbook's section on the government. */
   government: unknown;
-  rosterDay: string | null;
   today: string;
 }): { principals: Principal[]; others: OtherPosts[] } {
-  const highest = highestOf(Object.values(posts));
   // Whom only the CIA names: Wikidata has nobody in the post, a council as a whole, or somebody else.
   const printed = TOP.flatMap((type) => {
     const post = posts[type];
     const holder = post && (post.source !== "wikidata" ? post.holder : post.other?.holder);
     if (!holder) return [];
     // One person under two spellings has one card, in the record's. Who holds this same post by the record is somebody else, and a son's name holds his father's.
-    const known = rows.find(({ isCurrent, officeType, personName }) => isCurrent && isTop(officeType) && officeType !== type && sameName(personName, holder.person) && samePerson({ person: personName, since: null }, { person: holder.person, since: null }))?.personName;
-    return [{ type, holder: { ...holder, person: known ?? holder.person }, body: post.body }];
+    const known = given.find(({ isCurrent, officeType, personName }) => isCurrent && isTopPost(officeType) && officeType !== type && sameName(personName, holder.person) && samePerson({ person: personName, since: null }, { person: holder.person, since: null }))?.personName;
+    return [{ type, holder: { ...holder, person: known ?? holder.person } }];
   });
   const over = lapsedPosts(posts, government, today).map(({ type }) => type);
-  const isGone = (row: OfficeRow) =>
-    (row.officeType === "head_of_government" && posts.head_of_state?.outdated !== undefined) ||
-    printed.some(({ type, body }) => type === row.officeType && body === row.personName) ||
-    (isTop(row.officeType) && isRefuted(posts[row.officeType], row.personName)) ||
-    isOvertaken(row, highest, rosterDay);
   const people = byPerson([
     ...printed.map(({ type, holder }): OfficeRow => ({ personName: holder.person, officeName: holder.post, officeType: type, partyName: null, partyColor: null, startDate: holder.since, endDate: null, isCurrent: true, photoUrl: null, dateOfBirth: null, photoLicense: null, photoCredit: null })),
-    ...rows.filter((row) => row.isCurrent && !isGone(row)),
-  ].map((row) => readTop(row, posts)));
+    ...given.filter(({ isCurrent }) => isCurrent),
+  ]);
   const rank = ({ officeType }: OfficeStint) => OFFICE_RANK[officeType] ?? 99;
   const principals = people
     .flatMap(({ personName, stints, media }) => {
-      const offices = stints.filter(({ officeType }) => isTop(officeType) && !over.includes(officeType)).sort((a, b) => rank(a) - rank(b));
+      const offices = stints.filter(({ officeType }) => isTopPost(officeType) && !over.includes(officeType)).sort((a, b) => rank(a) - rank(b));
       return offices.length > 0 ? [{ personName, offices, media }] : [];
     })
     .sort((a, b) => rank(a.offices[0]) - rank(b.offices[0]))
@@ -116,16 +109,9 @@ export function principalsOf({ rows, posts, government, rosterDay, today }: {
 export function gapsInPosts({ offices, currentTerms }: Pick<Awaited<ReturnType<typeof getGovernmentStructure>>, "offices" | "currentTerms">): { vacant: string[]; isUnsourced: boolean } {
   const held = new Set(currentTerms.map(({ term }) => term.officeId));
   return {
-    vacant: [...new Set(offices.filter((office) => !isTop(office.officeType) && !held.has(office.id) && !isUnlistedRosterOffice(office, false)).map(({ name }) => roleInWords(name)))],
+    vacant: [...new Set(offices.filter((office) => !isTopPost(office.officeType) && !held.has(office.id) && !isUnlistedRosterOffice(office, false)).map(({ name }) => roleInWords(name)))],
     isUnsourced: offices.some(({ id, officeType, displayOrder }) => isCiaRosterOfficeType(officeType) && displayOrder === null && held.has(id)),
   };
-}
-
-/** One of the two highest posts with its start and its title as every page reads them. Co-holders share a title, and a stored first of January can mean a year. */
-function readTop(row: OfficeRow, posts: TopPosts): OfficeRow {
-  const post = isTop(row.officeType) ? posts[row.officeType] : null;
-  if (!post) return row;
-  return { ...row, startDate: startInPost(post, row).since, officeName: post.each ? sharedTitle(row.officeName) : row.officeName };
 }
 
 /** A later row of the same person may carry the portrait or the birthday the first did not. */

@@ -19,12 +19,11 @@ import { chambersOf, englishName, fieldOf, lineOf, partyListAnchor, postOf, pres
 import { cabinetOf, highestOf, rosterBefore, type Holder, type PostToday } from "@/lib/country/leaders";
 import { isBillsSupportedSlug } from "@/lib/bills/coverage";
 import { officialNames } from "@/lib/country/names";
-import { withBelievedParties } from "@/lib/country/party-on-record";
+import { readOfficeholders } from "@/lib/country/officeholders";
 import { gapsInPosts, principalsOf } from "@/lib/country/principals";
 import { readGovernment } from "@/lib/country/powers";
 import { remarksOn } from "@/lib/country/remarks";
 import { capitalsInWords, peopleInWords, placeInWords } from "@/lib/country/sentence";
-import { topPosts } from "@/lib/country/top-posts";
 import { getCountryBounds } from "@/lib/data/country-bounds";
 import { getCountryGallery } from "@/lib/data/country-photos";
 import { sectionDataHasNormalizableGeographicName } from "@/lib/data/geographic-name-normalization";
@@ -162,18 +161,16 @@ export default async function CountryFactbookTab({ params }: { params: Promise<{
   const renamesGulf = sectionDataHasNormalizableGeographicName(stored.geography);
 
   // Who holds the two highest posts, from both sources that name them.
-  const leaders = withBelievedParties(atlasSurfaceQueryValue(leadersResult) ?? [], government, today);
   const chief = postOf(government, "chief of state");
-  const headsList = atlasSurfaceQueryValue(headsResult)?.get(slug) ?? null;
-  const posts = topPosts(leaders, government, today, headsList);
+  const roster = atlasSurfaceQueryValue(rosterResult);
+  const { posts, given } = readOfficeholders({ rows: atlasSurfaceQueryValue(leadersResult) ?? [], government, list: atlasSurfaceQueryValue(headsResult)?.get(slug) ?? null, rosterDay: roster?.rosterUpdated ?? null, today });
   const { head_of_government: head, head_of_state: state } = posts;
   const reading = readGovernment(government, { headOfState: state ? inBox(state) : undefined, headOfGovernment: head ? inBox(head) : undefined, headOfGovernmentPost: head?.holder.post, onePerson: head !== null && state !== null && head.holder.person === state.holder.person });
   const remarks = remarksOn(government);
   const related = COVERED_IN_PARTS[slug] ?? [];
   const status = jurisdiction.jurisdictionStatus;
   const isOwnState = status.type !== "dependency_or_territory" && status.type !== "aggregate_or_special_area";
-  const roster = atlasSurfaceQueryValue(rosterResult);
-  const { principals, others: otherPosts } = principalsOf({ rows: leaders, posts, government, rosterDay: roster?.rosterUpdated ?? null, today });
+  const { principals, others: otherPosts } = principalsOf({ given, posts, government, today });
   const structure = atlasSurfaceQueryValue(postsResult);
   const rosterDate = roster?.rosterUpdated ? formatPublicDate(roster.rosterUpdated, "long") : null;
   // The heads can come from a later list than the stored cabinet.
@@ -264,7 +261,7 @@ export default async function CountryFactbookTab({ params }: { params: Promise<{
   };
   const parts = [
     governmentSection(
-      { name, slug, government, reading, remarks: remarks.others, isOwnState, leaders: leadersFigure({ slug, principals, posts, readOn: dates.get(NOTE_SOURCES.wikidata) ?? null }, cite), cabinet: cabinetOf(leaders, highestOf([head, state]), roster?.rosterUpdated ?? null), others: otherPosts, ...(structure ? gapsInPosts(structure) : { vacant: [], isUnsourced: false }), isRoster: roster?.hasRosterRows ?? false, rosterDate, isRosterOld: isCabinetRosterStale(roster?.rosterUpdated), rosterBefore: rosterBefore(head, roster?.hasRosterRows ? roster.rosterUpdated : null) },
+      { name, slug, government, reading, remarks: remarks.others, isOwnState, leaders: leadersFigure({ slug, principals, posts, readOn: dates.get(NOTE_SOURCES.wikidata) ?? null }, cite), cabinet: cabinetOf(given, highestOf([head, state]), roster?.rosterUpdated ?? null), others: otherPosts, ...(structure ? gapsInPosts(structure) : { vacant: [], isUnsourced: false }), isRoster: roster?.hasRosterRows ?? false, rosterDate, isRosterOld: isCabinetRosterStale(roster?.rosterUpdated), rosterBefore: rosterBefore(head, roster?.hasRosterRows ? roster.rosterUpdated : null) },
       cite,
     ),
     legislatureSection({ name, slug, hasBills: isBillsSupportedSlug(slug), chambers, governing: [...new Set(recorded.flatMap(({ parties, governingPartyIds }) => parties.filter((party) => governingPartyIds.includes(party.id)).map((party) => party.name)))], seatSources, seatPages: recorded.flatMap((chamber) => { const url = seatSourceOf(chamber)?.url; return url ? [[chamber.name, url] as const] : []; }), sizes: sizeGaps(chambers, factbookChambers), sizesBy, partyList: partyListAnchor(government), factbook: factbookChambers, held: elections.held, facts: atlasSurfaceQueryValue(contextResult)?.keyFacts ?? null }, cite),

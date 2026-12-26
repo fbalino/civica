@@ -6,7 +6,9 @@
  * change identity).
  */
 import { and, eq } from "drizzle-orm";
+import { isTopPost } from "@/lib/country/top-posts";
 import { db } from "@/lib/db";
+import { isNameWithheld } from "@/lib/db/queries-officeholders";
 import {
   governmentBodies,
   jurisdictions,
@@ -58,6 +60,7 @@ export function buildPersonCitation(
   };
 }
 
+/** Null where nobody has the id, and where the country's page withholds the name on record: a citation would state it. */
 export async function resolvePersonCitation(
   id: string,
 ): Promise<PersonCitation | null> {
@@ -71,7 +74,7 @@ export async function resolvePersonCitation(
 
   const [currentTermRows, source, revision] = await Promise.all([
     db
-      .select({ jurisdictionSlug: jurisdictions.slug })
+      .select({ jurisdictionId: jurisdictions.id, jurisdictionSlug: jurisdictions.slug, officeType: offices.officeType })
       .from(terms)
       .innerJoin(offices, eq(terms.officeId, offices.id))
       .innerJoin(governmentBodies, eq(offices.bodyId, governmentBodies.id))
@@ -79,11 +82,13 @@ export async function resolvePersonCitation(
         jurisdictions,
         eq(governmentBodies.jurisdictionId, jurisdictions.id),
       )
-      .where(and(eq(terms.personId, id), eq(terms.isCurrent, true)))
-      .limit(1),
+      .where(and(eq(terms.personId, id), eq(terms.isCurrent, true))),
     fetchSourceCitation(deriveHeuristicSourceId(row)),
     fetchRevisionRelease("persons", id),
   ]);
+
+  const led = currentTermRows.find(({ officeType }) => isTopPost(officeType));
+  if (led && (await isNameWithheld({ id: led.jurisdictionId, slug: led.jurisdictionSlug }, row.name))) return null;
 
   return buildPersonCitation(
     row,

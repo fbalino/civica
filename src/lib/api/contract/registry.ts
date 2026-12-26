@@ -337,7 +337,7 @@ export const API_ROUTES: RouteContract[] = [
     filePath: "src/app/api/v1/countries/[code]/route.ts",
     versioned: true,
     summary:
-      "Detailed government structure and sourced status for a single Atlas jurisdiction. Look up by slug or an available ISO alpha-2/alpha-3 code.",
+      "Detailed government structure and sourced status for a single Atlas jurisdiction. Look up by slug or an available ISO alpha-2/alpha-3 code. Officeholders read as on the country's page: an office whose stored holder the page does not name has a null currentHolder, and a party or first day the page withholds is null.",
     params: [
       {
         name: ":code",

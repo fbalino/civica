@@ -9,6 +9,16 @@ const field = (group: string, name: string) =>
 
 const LAST_VOTE = "most recent election date";
 
+/** The whole Government section of one place, as stored. */
+export async function getFactbookGovernment(jurisdictionId: string): Promise<unknown> {
+  const [section] = await db
+    .select({ government: countryFactbookSections.sectionData })
+    .from(countryFactbookSections)
+    .where(and(eq(countryFactbookSections.jurisdictionId, jurisdictionId), eq(countryFactbookSections.sectionName, "government")))
+    .limit(1);
+  return section?.government ?? null;
+}
+
 export interface FactbookGovernmentText {
   /** What it says of the seats of the only or lower chamber. */
   seats: string | null;
