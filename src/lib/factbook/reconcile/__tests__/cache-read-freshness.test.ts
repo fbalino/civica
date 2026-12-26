@@ -116,7 +116,7 @@ test("the home page and the countries API cannot bypass the timestamp-aware read
   assert.doesNotMatch(homeGrid, /<CountrySearchCombobox[^>]*\bcountries=/);
   // Its one population is the resolver's, with every source beside it.
   const homeData = readFileSync(resolve(process.cwd(), "src/lib/home/load.ts"), "utf8");
-  assert.match(homeData, /buildFactSourcePanel\(EXAMPLE\.factKey, example\)/);
+  assert.match(homeData, /buildFactSourcePanel\(EXAMPLE_FACT_KEY,\s*output\)/);
   assert.doesNotMatch(homeGrid + homeData, /\.population\b/);
 
   const countriesRoute = readFileSync(

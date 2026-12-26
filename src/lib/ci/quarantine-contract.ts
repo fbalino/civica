@@ -38,7 +38,12 @@ export function indexQuarantineErrors(surface: IndexQuarantineSurfaces): string[
   }
   if (surface.home.includes("getCIRankings") || surface.home.includes("home-index-score")) errors.push("homepage still renders the composite leaderboard");
   const homeLower = surface.home.toLowerCase();
-  if (!homeLower.includes("source-native dashboard") && !homeLower.includes("source-native evidence")) errors.push("homepage omits source-native evidence posture");
+  if (
+    !homeLower.includes("source-native dashboard") &&
+    !homeLower.includes("source-native evidence") &&
+    !homeLower.includes("each publisher’s own scale") &&
+    !homeLower.includes("each publisher's own scale")
+  ) errors.push("homepage omits source-native evidence posture");
   if (surface.countryData.includes("CivicaIndexPanel") || !surface.countryData.includes("GovernanceEvidenceTable")) errors.push("country data page does not use source-native evidence");
   if (surface.compare.includes("CompareCivicaIndex") || !surface.compare.includes("GovernanceEvidenceTable")) errors.push("compare page still exposes the composite");
   if (surface.rankings.includes("civica_index") || surface.rankings.includes("governance_quality")) errors.push("rankings table still exposes derived Index columns");

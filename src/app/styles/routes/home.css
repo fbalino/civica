@@ -1,33 +1,23 @@
-/* The home page: the states, then a few statements with a figure each. */
+/* The home page: opening map, seven live previews, country-page showcase, source comparison, and colophon. */
 @layer routes {
   .home {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--s-24);
-    padding-top: var(--s-8);
+    gap: var(--s-12);
+    padding-top: var(--s-6);
   }
 
-  /* The gap between the statements is enough: no lines. */
   .home > .page-section {
     margin-top: 0;
-    padding-top: 0;
-    border-top: 0;
   }
 
-  .home .page-section__lead,
-  .home .chart-figure[data-lead] > .chart-figure__description {
+  .home .page-section__head {
+    padding-bottom: var(--s-5);
+  }
+
+  .home .page-section__lead {
     align-self: end;
     font-size: var(--text-16);
-  }
-
-  .home .chart-figure[data-lead] > .chart-figure__title {
-    max-width: none;
-  }
-
-  @media (min-width: 961px) {
-    .home .chart-figure[data-lead] > .chart-figure__title {
-      font-size: var(--text-40);
-    }
   }
 
   .home-opening {
@@ -36,7 +26,6 @@
     max-width: var(--width-text);
   }
 
-  /* As many words as fit on a line: the column is narrow. */
   .home-atlas h1 {
     text-wrap: wrap;
   }
@@ -47,138 +36,191 @@
     text-wrap: pretty;
   }
 
-  /* Six ways on, three to a column, each with its words under it. */
-  @media (min-width: 768px) {
-    .home #holds .link-rows {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      column-gap: var(--s-10);
-    }
-
-    .home #holds .link-rows > li {
-      grid-template-columns: minmax(0, 1fr);
-      align-content: start;
-    }
-  }
-
-  /* ── A few countries ─────────────────────────────────────────────── */
-  .briefs {
-    margin: 0;
-    padding: 0;
+  /* ── What you can look up: seven live previews in three rows ─────── */
+  .lookup-grid {
     border-top: var(--hair) solid var(--ink-1);
-    list-style: none;
   }
 
-  .briefs > li {
+  .lookup-row {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
-    border-bottom: var(--hair) solid var(--ink-1);
   }
 
-  .briefs__country {
-    position: relative;
-    padding-block: var(--s-3) var(--s-6);
+  .lookup-row--lead {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
   }
 
-  .briefs__country > h3 {
+  .lookup-row--asymmetric {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+
+  .lookup-row--thirds {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .lookup-more,
+  .lookup-phone-cell {
+    min-width: 0;
+  }
+
+  .lookup-phone-cell {
     display: flex;
+    border-inline-start: var(--hair) solid var(--rule-hair);
+    border-bottom: var(--hair) solid var(--rule-hair);
+  }
+
+  .lookup-phone-cell > .disclosure--phone {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    margin-top: 0;
+  }
+
+  .lookup-phone-cell > .disclosure--phone > .disclosure__body {
+    display: flex;
+    flex: 1;
+    margin-top: 0;
+  }
+
+  .lookup-phone-cell .lookup-box {
+    flex: 1;
+    padding-inline-end: 0;
+    border-inline-start: 0;
+    border-bottom: 0;
+  }
+
+  .lookup-more > .disclosure--phone {
+    margin-top: 0;
+  }
+
+  .lookup-more > .disclosure--phone > .disclosure__body {
+    margin-top: 0;
+  }
+
+  .lookup-box {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--s-3);
+    min-width: 0;
+    padding: var(--s-4) var(--s-6) var(--s-5);
+    border-bottom: var(--hair) solid var(--rule-hair);
+    border-inline-start: var(--hair) solid var(--rule-hair);
+  }
+
+  .lookup-row > .lookup-box:first-child {
+    padding-inline-start: 0;
+    border-inline-start: 0;
+  }
+
+  .lookup-row > .lookup-box:last-child {
+    padding-inline-end: 0;
+  }
+
+  /* Clicking anywhere in the box body opens its main page; source links, info buttons, and secondary links stay interactive above it. */
+  .lookup-box__body {
+    position: relative;
+    display: grid;
+    gap: var(--s-3);
+    align-content: start;
+    min-width: 0;
+  }
+
+  .lookup-box__head {
+    display: grid;
     gap: var(--s-2);
-    align-items: baseline;
+    min-width: 0;
+  }
+
+  .lookup-box__head h3 {
     margin: 0;
-    font-size: var(--text-28);
+    font-size: var(--text-22);
+    font-weight: var(--weight-head);
     line-height: var(--lead-head);
     letter-spacing: var(--track-head);
   }
 
-  .briefs__country > h3 > a {
+  .lookup-box__lead {
     text-decoration: none;
   }
 
-  .briefs__country > h3 > a:hover {
+  .lookup-box__lead::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-base);
+  }
+
+  .lookup-box__lead:is(:hover, :focus-visible) {
     text-decoration: underline;
     text-decoration-thickness: var(--hair);
     text-underline-offset: 0.15em;
   }
 
-  .briefs__country > p {
-    margin: var(--s-1) 0 0;
-    color: var(--ink-2);
-    font-size: var(--text-14);
-  }
-
-  .briefs__country > .briefs__open {
-    display: none;
-  }
-
-  .briefs dl {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+  .lookup-box__head p {
     margin: 0;
+    color: var(--ink-2);
     font-size: var(--text-14);
     line-height: var(--lead-small);
-  }
-
-  .briefs dl > div {
-    padding: var(--s-4) var(--s-4) var(--s-6);
-    border-inline-start: var(--hair) solid var(--rule-hair);
-  }
-
-  .briefs dl > [data-wide] {
-    grid-column: span 2;
-  }
-
-  .briefs :is(dt, dd) {
-    margin: 0;
-    color: var(--ink-2);
     text-wrap: pretty;
   }
 
-  .briefs .briefs__value {
-    padding-block: var(--s-half);
-    color: var(--ink-1);
-    font-size: var(--text-18);
-    font-weight: var(--weight-head);
-    line-height: var(--lead-head);
-    text-wrap: balance;
-  }
-
-  /* ── Votes and arrivals ──────────────────────────────────────────── */
-  .home-now {
-    display: grid;
-    grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr);
-    gap: var(--s-16) var(--s-12);
-  }
-
-  .home-now > section {
+  .lookup-preview {
     min-width: 0;
   }
 
-  .home-now h2 {
-    margin: 0 0 var(--s-6);
-    font-size: var(--text-40);
-    letter-spacing: var(--track-head);
+  /* Mini CountryBand inside "Look up a country" — matches the neighbouring chart height. */
+  .lookup-preview--band .country-band {
+    --poster-block: var(--s-24);
+    height: var(--context);
   }
 
-  .home-now__also,
-  .home-source {
-    max-width: var(--width-note);
-    margin: var(--s-4) 0 0;
-    color: var(--ink-2);
+  .lookup-preview--band .country-band__top {
+    display: none;
+  }
+
+  .lookup-preview--band .country-band__name {
+    padding-inline: var(--s-5);
+  }
+
+  /* Compact chart previews: keep the drawing and the compact foot row (sources + info button + table), leave out extra legends and notes. */
+  .lookup-preview--compact .chart-figure {
+    margin: 0;
+  }
+
+  .lookup-preview--compact .chart-figure__title {
+    font-size: var(--text-16);
+    line-height: var(--lead-snug);
+  }
+
+  .lookup-preview--compact .chart-figure > :not(.chart-figure__title, .chart-stage, .chart-figure__foot) {
+    display: none;
+  }
+
+  .lookup-preview--compact .chart-figure__foot,
+  .lookup-leaders__foot {
+    position: relative;
+    z-index: var(--z-rule);
+    font-size: var(--text-12);
+  }
+
+  .lookup-leaders__title {
+    margin: 0 0 var(--s-2);
     font-size: var(--text-14);
-    line-height: var(--lead-small);
+    font-weight: var(--weight-head);
+    line-height: var(--lead-snug);
   }
 
-  .home-source {
-    color: var(--ink-3);
-    font-size: var(--text-13);
+  .lookup-leaders__foot {
+    margin-top: var(--s-3);
   }
 
-  .home-source > p {
-    margin: var(--s-1) 0 0;
-  }
-
-  .home-source > p a {
-    color: var(--ink-1);
+  .lookup-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2) var(--s-4);
+    font-size: var(--text-14);
+    font-weight: var(--weight-label);
   }
 
   .marked-country {
@@ -188,6 +230,8 @@
   }
 
   .marked-country > a {
+    position: relative;
+    z-index: var(--z-rule);
     text-decoration: none;
   }
 
@@ -199,7 +243,7 @@
   .arrivals {
     margin: 0;
     padding: 0;
-    border-top: var(--stroke) solid var(--ink-1);
+    border-top: var(--hair) solid var(--ink-1);
     font-size: var(--text-14);
     line-height: var(--lead-small);
     list-style: none;
@@ -209,7 +253,7 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     gap: var(--s-half) var(--s-4);
-    padding-block: var(--s-3);
+    padding-block: var(--s-2);
     border-bottom: var(--hair) solid var(--rule-hair);
   }
 
@@ -225,33 +269,305 @@
     color: var(--ink-2);
   }
 
+  /* ── What is on a country page: live CountryBand (without breadcrumbs) + tabs + short labels */
+  .country-showcase {
+    display: grid;
+    gap: 0;
+    border: var(--hair) solid var(--ink-1);
+    background: var(--surface-raised);
+  }
+
+  .country-showcase__band .country-band {
+    --poster-block: var(--s-24);
+    height: var(--rail);
+  }
+
+  .country-showcase__band .country-band__top,
+  .country-showcase__band .country-band__name {
+    max-width: none;
+    padding-inline: var(--s-6);
+  }
+
+  .country-showcase__band .country-band__note {
+    margin-inline-start: auto;
+  }
+
+  .country-showcase__pages {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-bottom: var(--hair) solid var(--rule-hair);
+    background: var(--surface-page);
+  }
+
+  .country-showcase__page {
+    display: grid;
+    gap: var(--s-half);
+    padding: var(--s-4) var(--s-6);
+    border-inline-start: var(--hair) solid var(--rule-hair);
+    text-decoration: none;
+  }
+
+  .country-showcase__page:first-child {
+    border-inline-start: 0;
+  }
+
+  .country-showcase__page--active {
+    border-bottom: var(--stroke) solid var(--ink-1);
+    background: var(--surface-raised);
+  }
+
+  .country-showcase__page b {
+    font-size: var(--text-16);
+    font-weight: var(--weight-head);
+    line-height: var(--lead-snug);
+  }
+
+  .country-showcase__page span {
+    color: var(--ink-2);
+    font-size: var(--text-13);
+    line-height: var(--lead-small);
+  }
+
+  .country-showcase__page:hover {
+    background: var(--surface-sunken);
+  }
+
+  .country-showcase__sections {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .country-showcase__sections > li {
+    min-width: 0;
+    border-top: var(--hair) solid var(--rule-hair);
+    border-inline-start: var(--hair) solid var(--rule-hair);
+  }
+
+  .country-showcase__sections > li:nth-child(-n + 3) {
+    border-top: 0;
+  }
+
+  .country-showcase__sections > li:nth-child(3n + 1) {
+    border-inline-start: 0;
+  }
+
+  .country-showcase__sections a {
+    display: grid;
+    gap: var(--s-half);
+    padding: var(--s-4) var(--s-6);
+    text-decoration: none;
+  }
+
+  .country-showcase__sections a:hover {
+    background: var(--surface-sunken);
+  }
+
+  .country-showcase__sections b {
+    font-size: var(--text-14);
+    font-weight: var(--weight-head);
+    line-height: var(--lead-snug);
+  }
+
+  .country-showcase__sections span {
+    color: var(--ink-2);
+    font-size: var(--text-13);
+    line-height: var(--lead-small);
+  }
+
+  /* Three smaller country headers underneath */
+  .country-others {
+    margin-top: var(--s-6);
+  }
+
+  .country-others__label {
+    margin: 0 0 var(--s-3);
+    color: var(--ink-3);
+    font-size: var(--text-13);
+    font-weight: var(--weight-label);
+  }
+
+  .country-others__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .country-others__card {
+    position: relative;
+    min-width: 0;
+  }
+
+  .country-others__band .country-band {
+    --poster-block: var(--s-16);
+    height: var(--rail-compact);
+  }
+
+  .country-others__band .country-band__top {
+    display: none;
+  }
+
+  .country-others__band .country-band__name {
+    padding-inline: var(--s-4);
+  }
+
+  .country-others__link {
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-base);
+    display: block;
+  }
+
+  .country-others__card:has(.country-others__link:is(:hover, :focus-visible)) {
+    outline: var(--stroke) solid var(--ink-1);
+    outline-offset: var(--s-half);
+  }
+
+  /* ── Where the facts come from ───────────────────────────────────── */
+  .home-example-label {
+    max-width: var(--width-note);
+    margin: 0 0 var(--s-4);
+    color: var(--ink-2);
+    font-size: var(--text-14);
+    line-height: var(--lead-small);
+  }
+
+  /* ── About Civica, Using the data, and The Record ────────────────── */
+  .home-about {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: var(--s-8) var(--s-10);
+    padding-top: var(--s-4);
+    border-top: var(--stroke) solid var(--ink-1);
+  }
+
+  .home-about__col {
+    display: grid;
+    gap: var(--s-3);
+    align-content: start;
+    min-width: 0;
+  }
+
+  .home-about h2,
+  .home-about h3 {
+    margin: 0;
+    font-size: var(--text-22);
+    font-weight: var(--weight-head);
+    line-height: var(--lead-head);
+    letter-spacing: var(--track-head);
+  }
+
+  .home-about p {
+    margin: 0;
+    color: var(--ink-2);
+    font-size: var(--text-14);
+    line-height: var(--lead-text);
+    text-wrap: pretty;
+  }
+
+  .home-utility-list,
+  .home-record-list {
+    margin: 0;
+    padding: 0;
+    border-top: var(--hair) solid var(--rule-hair);
+    font-size: var(--text-14);
+    line-height: var(--lead-small);
+    list-style: none;
+  }
+
+  .home-utility-list > li,
+  .home-record-list > li {
+    padding-block: var(--s-2);
+    border-bottom: var(--hair) solid var(--rule-hair);
+  }
+
+  .home-record-list > li {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--s-3);
+  }
+
+  .home-record-list time {
+    color: var(--ink-3);
+    font-size: var(--text-13);
+    white-space: nowrap;
+  }
+
+  .home-sources-section {
+    min-width: 0;
+  }
+
+  /* ── Responsive breakpoints (canonical widths only) ──────────────── */
   @media (max-width: 1200px) {
-    .home-now {
+    .lookup-row--lead,
+    .lookup-row--asymmetric,
+    .lookup-row--thirds {
       grid-template-columns: minmax(0, 1fr);
     }
 
-    .briefs > li {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
-    .briefs__country {
-      padding-bottom: 0;
-    }
-
-    .briefs dl > div:first-child {
-      padding-inline-start: 0;
+    .lookup-box {
+      padding-inline: 0;
       border-inline-start: 0;
+    }
+
+    .lookup-phone-cell {
+      border-inline-start: 0;
+    }
+
+    .lookup-phone-cell .lookup-box {
+      padding-inline: 0;
     }
   }
 
   @media (max-width: 960px) {
     .home .page-section__head {
       grid-template-columns: minmax(0, 1fr);
-      padding-bottom: var(--s-6);
+      padding-bottom: var(--s-5);
     }
 
-    .home :is(.page-section__head > h2, .home-now h2) {
+    .home .page-section__head > h2 {
       font-size: var(--text-28);
+    }
+
+    .country-showcase__pages {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .country-showcase__page {
+      border-inline-start: 0;
+      border-top: var(--hair) solid var(--rule-hair);
+    }
+
+    .country-showcase__page:first-child {
+      border-top: 0;
+    }
+
+    .country-showcase__sections {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .country-showcase__sections > li {
+      border-top: var(--hair) solid var(--rule-hair);
+      border-inline-start: var(--hair) solid var(--rule-hair);
+    }
+
+    .country-showcase__sections > li:nth-child(-n + 2) {
+      border-top: 0;
+    }
+
+    .country-showcase__sections > li:nth-child(odd) {
+      border-inline-start: 0;
+    }
+
+    .home-about {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--s-6);
     }
   }
 
@@ -263,85 +579,91 @@
 
   @media (max-width: 767px) {
     .home {
-      gap: var(--s-12);
-      padding-top: var(--s-6);
+      gap: var(--s-6);
+      padding-top: var(--s-4);
     }
 
     .home .page-section__head {
-      padding-bottom: var(--s-4);
-    }
-
-    .home-now {
-      row-gap: var(--s-12);
-    }
-
-    .home-now h2 {
-      margin-bottom: var(--s-4);
-    }
-
-    /* Each place and its words as one short paragraph. */
-    .home #holds .link-rows > li {
-      display: block;
-      padding-block: var(--s-3);
-      line-height: var(--lead-small);
-    }
-
-    .home #holds .link-rows a {
-      margin-inline-end: var(--s-2);
-      font-size: var(--text-16);
-    }
-
-    .home #holds .link-rows__text {
-      font-size: var(--text-14);
-    }
-
-    .home .chart-figure[data-lead] > .chart-figure__description {
-      font-size: var(--text-14);
-    }
-
-    .briefs__country {
-      padding-block: var(--s-3);
-    }
-
-    .briefs dl {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      column-gap: var(--s-4);
-    }
-
-    .briefs dl > div {
-      padding: 0 0 var(--s-4);
-      border-inline-start: 0;
-    }
-  }
-
-  /* On a phone a country is its name and class until it is tapped. */
-  @media screen and (scripting: enabled) and (max-width: 767px) {
-    .briefs > li:not([data-open]) > .briefs__country {
       padding-bottom: var(--s-3);
     }
 
-    /* The whole head takes the tap. The name stays a link above it. */
-    .briefs__country > .briefs__open {
-      position: absolute;
-      inset: 0;
-      display: inline-flex;
-      justify-content: flex-end;
-      padding-inline: var(--s-3);
+    .lookup-box {
+      gap: var(--s-3);
+      padding-block: var(--s-4);
     }
 
-    .briefs__country > h3 > a {
-      position: relative;
-      z-index: var(--z-base);
+    .lookup-preview--band .country-band {
+      height: var(--rail);
     }
 
-    /* The answers under it show that it is open. */
-    .briefs__country > .briefs__open:is(:hover, :active, [aria-expanded="true"]) {
-      border-color: transparent;
-      background: none;
+    .lookup-phone-cell {
+      display: block;
+      padding-block: var(--s-3);
     }
 
-    .briefs > li:not([data-open]) > dl {
-      display: none;
+    .lookup-phone-cell > .disclosure--phone,
+    .lookup-phone-cell > .disclosure--phone > .disclosure__body {
+      display: block;
+    }
+
+    .lookup-more {
+      padding-block: var(--s-3);
+      border-bottom: var(--hair) solid var(--rule-hair);
+    }
+
+    .country-showcase__band .country-band {
+      height: var(--rail);
+    }
+
+    .country-showcase__band .country-band__top,
+    .country-showcase__band .country-band__name,
+    .country-showcase__page,
+    .country-showcase__sections a {
+      padding-inline: var(--s-4);
+    }
+
+    .country-showcase__page {
+      padding-block: var(--s-3);
+    }
+
+    .country-showcase__sections {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .country-showcase__sections > li,
+    .country-showcase__sections > li:nth-child(odd) {
+      border-inline-start: 0;
+      border-top: var(--hair) solid var(--rule-hair);
+    }
+
+    .country-showcase__sections > li:first-child {
+      border-top: 0;
+    }
+
+    .country-others__grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--s-2);
+    }
+
+    .country-others__band .country-band {
+      --poster-block: var(--s-10);
+      height: var(--s-24);
+    }
+
+    .country-others__band .country-band__name {
+      padding: 0 var(--s-2) var(--s-2);
+    }
+
+    .home-utility-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--s-2) var(--s-4);
+      padding-top: var(--s-2);
+    }
+
+    .home-utility-list > li {
+      padding-block: 0;
+      border-bottom: 0;
     }
   }
 }

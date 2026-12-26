@@ -10,6 +10,5 @@ export { AgeBars } from "./AgeBars";
 export { AmountBars } from "./AmountBars";
 export { PartsBar, type InlinePart } from "./PartsBar";
 export { SeatMeter } from "./SeatMeter";
-export { SeatStrip } from "./SeatStrip";
 export { YearRun } from "./YearRun";
 export type { ItemAttributes } from "./item";

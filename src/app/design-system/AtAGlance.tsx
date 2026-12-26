@@ -6,7 +6,7 @@ import type { CSSProperties, ReactNode } from "react";
 
 import { ClassMark } from "@/components/country/ClassMark";
 import { ChartArrival } from "@/components/charts";
-import { PartsBar, SeatStrip, YearRun } from "@/components/charts/inline";
+import { PartsBar, SeatMeter, YearRun } from "@/components/charts/inline";
 import { Button } from "@/components/editorial/Button";
 import { Tag } from "@/components/editorial/Tag";
 import { readTokenModel } from "@/lib/design/token-model";
@@ -94,10 +94,7 @@ export function AtAGlance() {
       </Panel>
       <Panel title="Chart kit" href="/design-system/figures" about="One frame, one set of marks, and finished forms. No chart is drawn outside it.">
         <ChartArrival className="ds-glance__parts" onLoad>
-          <div>
-            Green List, 62 of 150 seats
-            <SeatStrip chamber={{ id: "sample", name: "Assembly", total: 150, parties: [{ id: "a", name: "Green List", seats: 62 }, { id: "b", name: "National Union", seats: 48 }, { id: "c", name: "Liberal Forum", seats: 25 }, { id: "d", name: "Others", seats: 15, remainder: true }] }} />
-          </div>
+          <SeatMeter name="Assembly" held={62} total={150} />
           <PartsBar whole={100} parts={[{ name: "Services", value: 58, text: "58%" }, { name: "Industry", value: 27, text: "27%" }, { name: "Farming", value: 15, text: "15%" }]} />
           <YearRun points={[{ year: 2023, value: 7.9, text: "7.9%" }, { year: 2024, value: 8.4, text: "8.4%" }, { year: 2025, value: 8.1, text: "8.1%" }]} />
           <p className="ds-glance__note">Invented values.</p>

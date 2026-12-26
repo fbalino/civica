@@ -28,7 +28,6 @@
     /* And no darker than this in a reading, which is dark in both themes. */
     --chart-tip-low: 0.62;
 
-    --chart-faint: color-mix(in oklab, var(--mark-soft) 60%, var(--surface-page));
     --chart-highlight: color-mix(in oklab, var(--mark-soft) 12%, transparent);
     --chart-period: color-mix(in oklab, var(--mark-soft) 18%, transparent);
 
