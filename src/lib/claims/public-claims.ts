@@ -67,7 +67,7 @@ export const PUBLIC_CLAIMS = [
     surface: "home",
     routeOrArtifact: "/",
     exactClaim:
-      "Civica Atlas is a provenance-first comparative reference to how every country is governed, with country profiles covering institutions, constitutions, elections, and source-linked facts.",
+      "Civica Atlas is an independent, open reference on how every country is governed, with profiles covering institutions, constitutions, elections, and the published source behind each figure.",
     tier: "institutional-posture",
     evidenceSources: [
       "src/app/page.tsx",
@@ -80,7 +80,7 @@ export const PUBLIC_CLAIMS = [
     source: {
       path: "src/app/page.tsx",
       fragment:
-        "Civica Atlas is a provenance-first comparative reference to how every country is governed, with country profiles covering institutions, constitutions, elections, and source-linked facts.",
+        "Civica Atlas is an independent, open reference on how every country is governed, with profiles covering institutions, constitutions, elections, and the published source behind each figure.",
     },
   },
   {
@@ -88,7 +88,7 @@ export const PUBLIC_CLAIMS = [
     surface: "home",
     routeOrArtifact: "/ — visible hero",
     exactClaim:
-      "Civica Atlas is a provenance-first comparative reference to how every country is governed.",
+      "Civica Atlas is an independent, nonpartisan reference on how every country is governed, built on published records from named sources.",
     tier: "institutional-posture",
     evidenceSources: [
       "src/components/home/HomeGrid.tsx",
@@ -101,7 +101,7 @@ export const PUBLIC_CLAIMS = [
     source: {
       path: "src/components/home/HomeGrid.tsx",
       fragment:
-        "Civica Atlas is a provenance-first comparative reference to how every country is governed.",
+        "Civica Atlas is an independent, nonpartisan reference on how every country is governed, built on published records from named sources.",
       mirrors: ["src/components/SiteFooter.tsx"],
     },
   },
@@ -110,7 +110,7 @@ export const PUBLIC_CLAIMS = [
     surface: "home",
     routeOrArtifact: "/ — Governance Evidence feature",
     exactClaim:
-      "The Governance Evidence Dashboard presents source-native observations without averaging them into a Civica country ranking.",
+      "Compare how established research groups measure democracy, rights, and the rule of law on each publisher’s own scale, with published uncertainty intervals and without combining them into a single Civica score.",
     tier: "institutional-posture",
     evidenceSources: [
       "src/components/home/HomeGrid.tsx",
@@ -123,7 +123,7 @@ export const PUBLIC_CLAIMS = [
     source: {
       path: "src/components/home/HomeGrid.tsx",
       fragment:
-        "The dashboard presents governance observations on their original scales",
+        "Compare how established research groups measure democracy, rights, and the rule of law on each publisher’s own scale",
     },
   },
   {

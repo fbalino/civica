@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { IntentLink } from "@/components/IntentLink";
 
-import { ClassMark } from "@/components/country/ClassMark";
-import { AmountBars, PartsBar, SeatStrip } from "@/components/charts/inline";
-import { readChamber } from "@/components/charts/power/chamber";
+import type { Measure } from "@/components/charts/distribution";
 import { incomeLayer, regimeLayer, StateTiles } from "@/components/charts/world";
+import { ClassMark } from "@/components/country/ClassMark";
+import { CountryBand } from "@/components/country/CountryBand";
 import { CountrySearchCombobox } from "@/components/CountrySearchCombobox";
 import { DataTable } from "@/components/editorial/DataTable";
 import { Disclosure } from "@/components/editorial/Disclosure";
@@ -16,46 +16,52 @@ import { SourceMark } from "@/components/sources/SourceMark";
 import { SourceLine, SourceNotes } from "@/components/sources/SourceNotes";
 import { atlasLayerEdition, regimeYearWords } from "@/lib/atlas/layer-edition";
 import { formatChartDate, formatChartValue } from "@/lib/charts/format";
-import { CHART_CATEGORICAL, REGIME_CLASSES } from "@/lib/charts/palette";
+import { REGIME_CLASSES } from "@/lib/charts/palette";
 import { MISSING_CLASSES_NOTE, regimeAnchor, REGIME_DEFINITIONS, REGIME_PAPER } from "@/lib/country/regime-definitions";
 import { NO_REGIME_CLASS, regimeMark } from "@/lib/country/regime-mark";
 import { CIA_FACTBOOK_RETRIEVED_AT, sourceLabel } from "@/lib/data/sources";
 import { countReferenceJurisdictions } from "@/lib/db/queries-jurisdictions";
 import { calendarDate } from "@/lib/elections/date-status";
 import { type NextVote } from "@/lib/elections/next-votes";
-import { loadHome, type FactBarRow, type HomeData, type HomeState } from "@/lib/home/load";
+import { EVIDENCE_MEASURES } from "@/lib/governance-evidence/measures";
+import { withNamedFinding } from "@/lib/home/example-rule";
+import { loadHome, type HomeData, type HomeState } from "@/lib/home/load";
 import { rethrowDatabaseFailure } from "@/lib/platform/cached-render";
 import { CALCULATION_NOTES, createSourceNotes, type PublisherSource } from "@/lib/provenance/source-notes";
 import { plural } from "@/lib/text/plural";
+import { HomeBeeswarm, HomeElectionCalendar, HomeIndicatorPanels, HomeMeasureRows } from "./HomeCharts";
 import { HomeSourcesFold } from "./HomeSourcesFold";
 
 /** Votes shown before linking to the full calendar. */
 const FIRST_VOTES = 3;
 /** Recent office changes shown before linking to the full directory. */
 const FIRST_ARRIVALS = 4;
-/** Countries offered as direct entry points to a country page. */
-const SAMPLE_COUNTRIES = [
-  { slug: "brazil", name: "Brazil" },
-  { slug: "germany", name: "Germany" },
-  { slug: "japan", name: "Japan" },
+
+/** The six sections of every country's Factbook page, tied to its anchors. */
+const COUNTRY_GUIDE_SECTIONS = [
+  { id: "power", label: "Government", note: "Executive offices, cabinet, and courts" },
+  { id: "legislature", label: "Legislature", note: "Party seats and majority threshold" },
+  { id: "elections", label: "Elections", note: "Past results, voting rules, and next vote" },
+  { id: "evidence", label: "Evidence and history", note: "Multi-year publisher indicators" },
+  { id: "differ", label: "Where sources differ", note: "Reconciliation across publishers" },
+  { id: "factbook", label: "Almanac", note: "Geography, people, economy, and sources" },
 ] as const;
 
 /** The Factbook is read in one edition, so its uses on the page share one note. */
 const factNoteKey = (sourceId: string) => (sourceId === "cia_factbook" ? sourceId : `fact-${sourceId}`);
 
-/** Shared year label when all rows come from the same year, or null when years vary. */
-function sharedYear(rows: readonly { year: number | null }[]): number | null {
-  const years = [...new Set(rows.map(({ year }) => year).filter((y): y is number => y !== null))];
-  return years.length === 1 ? years[0] : null;
+/** Median of a non-empty numeric list, for concise figure headlines. */
+function medianOf(values: readonly number[]): number {
+  const sorted = [...values].sort((a, b) => a - b);
+  return sorted[Math.floor(sorted.length / 2)];
 }
 
 /** Every publisher the page may cite. Each is numbered when it is first cited. */
 function publishersOf({
   layers,
   example,
-  compareSample,
-  conditionsSample,
-  specimenChamber,
+  rankingDots,
+  evidencePreview,
   leadersReadAt,
   wikidataElectionsReadAt,
   termsReadAt,
@@ -72,36 +78,26 @@ function publishersOf({
       },
     ]),
   );
-  const fromBars = Object.fromEntries(
-    [...compareSample, ...conditionsSample].map((row): [string, PublisherSource] => [
-      factNoteKey(row.sourceId),
-      {
-        source: row.sourceId,
-        name: row.publisher,
-        edition: row.year ? `Figure for ${row.year}` : "Current record",
-        retrievedAt: row.retrievedAt,
-      },
-    ]),
-  );
-  const chamberEntry: Record<string, PublisherSource> = specimenChamber?.source
+
+  const rankingEntry: Record<string, PublisherSource> = rankingDots.sourceId
     ? {
-        [`seats-${specimenChamber.source.id}`]: {
-          source: specimenChamber.source.id,
-          name: `${sourceLabel(specimenChamber.source.id)}, seats by party`,
+        ranking: {
+          source: rankingDots.sourceId,
+          name: sourceLabel(rankingDots.sourceId),
           edition: "Current record",
-          retrievedAt: specimenChamber.source.retrievedAt,
-          url: specimenChamber.source.id === "ipu_parline" ? "https://data.ipu.org/" : undefined,
+          retrievedAt: rankingDots.retrievedAt,
         },
       }
     : {};
 
+  const evidenceYear = evidencePreview?.year ?? 2024;
+
   return {
-    ...fromBars,
     ...fromPanel,
-    ...chamberEntry,
+    ...rankingEntry,
     vdem: {
       source: "vdem",
-      name: "V-Dem, Regimes of the World",
+      name: "V-Dem, Regimes of the World & Liberal Democracy Index",
       edition: atlasLayerEdition(layers.regime),
       retrievedAt: layers.regime.lastSyncedAt,
       url: layers.regime.sourceUrl ?? undefined,
@@ -116,9 +112,23 @@ function publishersOf({
     constitute: {
       source: "constitute_project",
       name: "Constitute Project",
-      edition: "Indexed constitutions",
+      edition: "National constitutions in English",
       retrievedAt: null,
       url: "https://www.constituteproject.org/",
+    },
+    wgi: {
+      source: "worldbank_wgi",
+      name: "World Bank, Worldwide Governance Indicators",
+      edition: `Frozen evidence release (${evidenceYear})`,
+      retrievedAt: null,
+      url: "https://www.worldbank.org/en/publication/worldwide-governance-indicators",
+    },
+    ti: {
+      source: "transparency_intl",
+      name: "Transparency International, Corruption Perceptions Index",
+      edition: `Frozen evidence release (${evidenceYear})`,
+      retrievedAt: null,
+      url: "https://www.transparency.org/en/cpi",
     },
     leaders: {
       source: "wikidata",
@@ -152,8 +162,8 @@ function publishersOf({
 }
 
 const CALCULATIONS = {
-  classes: "Civica counted the sovereign states in each class and region.",
-  constitutions: "Civica grouped indexed constitutions by enactment year.",
+  classes: "Civica counted the sovereign states in each regime and income class.",
+  median: "Civica calculated the median across the states with a recorded figure.",
   gap: CALCULATION_NOTES.gap,
   due: "Civica added the length of a term to the last election to find the year the next one is due.",
 };
@@ -169,9 +179,6 @@ function Marked({ country: { name, slug, regime } }: { country: Pick<HomeState, 
     </span>
   );
 }
-
-/** Unique publisher note keys across a short list of reconciled bar rows. */
-const barSourceKeys = (rows: readonly FactBarRow[]) => [...new Set(rows.map(({ sourceId }) => factNoteKey(sourceId)))];
 
 export async function HomeGrid() {
   const today = calendarDate(new Date());
@@ -194,7 +201,7 @@ export async function HomeGrid() {
         <section className="home-opening" aria-labelledby="home-title">
           <h1 id="home-title" className="page-header__title">How every country is governed</h1>
           <p className="home-atlas__lede">
-            A free, independent reference on who holds power, how leaders are elected, what constitutions say, and where every fact comes from.
+            Civica Atlas is an independent, open reference on government across every country—who holds office, how legislatures are seated, what constitutions establish, and where each figure originates.
           </p>
           <CountrySearchCombobox placeholder="Find a country" ariaLabel="Search countries and areas" />
           {catalogAvailable ? null : (
@@ -212,7 +219,22 @@ export async function HomeGrid() {
 
 /** Exported for unit rendering tests of the homepage layout without a database. */
 export function HomeSections({ data, catalogCount }: { data: HomeData; catalogCount: number | null }) {
-  const { states, regions, layers, example, compareSample, conditionsSample, constitutions, specimenChamber, votes, newInOffice, recordPosts } = data;
+  const {
+    states,
+    layers,
+    example,
+    lookupBand,
+    compareLines,
+    calendarPreview,
+    constitutionDots,
+    rankingDots,
+    evidencePreview,
+    anatomyMain,
+    anatomyOthers,
+    votes,
+    newInOffice,
+    recordPosts,
+  } = data;
   const notes = createSourceNotes({ publishers: publishersOf(data) as Record<string, PublisherSource>, calculations: CALCULATIONS });
 
   // Cited in reading order down the page.
@@ -221,27 +243,49 @@ export function HomeSections({ data, catalogCount }: { data: HomeData; catalogCo
     income: notes.cite("income"),
     counted: notes.cite("classes"),
   };
-  const compareNotes = compareSample.length > 0 ? notes.cite(...barSourceKeys(compareSample)) : [];
+  const compareNotes = compareLines ? notes.cite("vdem") : [];
   const voteNotes = notes.cite("wikidata", "cia_factbook", ...(votes.yearOnly.length > 0 ? (["terms", "due"] as const) : []));
-  const constitutionNotes = constitutions.dated > 0 ? notes.cite("constitute", "constitutions") : [];
-  const conditionsNotes = conditionsSample.length > 0 ? notes.cite(...barSourceKeys(conditionsSample)) : [];
-  const specimenNotes = specimenChamber?.source ? notes.cite(`seats-${specimenChamber.source.id}`) : [];
+  const constitutionNotes = constitutionDots.dated.length > 1 ? notes.cite("constitute", "median") : [];
+  const rankingNotes = rankingDots.values.length > 1 ? notes.cite(...(rankingDots.sourceId ? (["ranking", "median"] as const) : (["median"] as const))) : [];
+  const evidenceNotes = evidencePreview ? notes.cite("vdem", "wgi", "ti") : [];
   const compared = example ? notes.cite(...new Set(example.panel.rows.map(({ sourceId }) => factNoteKey(sourceId))), "gap") : [];
   const gap = notes.cite("gap");
   const arrived = notes.cite("leaders");
   const listed = notes.list();
 
   const settled = votes.dated.filter(({ unconfirmed }) => !unconfirmed);
-  const totalUpcoming = settled.length + votes.yearOnly.length;
-  const totalRegions = regions.reduce((sum, { count }) => sum + count, 0);
-  const classYear = `The mark beside a country is V-Dem’s class for ${regimeYearWords(layers.regime)}.`;
-  const specimenReading = specimenChamber ? readChamber(specimenChamber.reading) : null;
-  const compareYear = sharedYear(compareSample);
-  const conditionsYear = sharedYear(conditionsSample);
+  const classYear = `The mark beside a country is V-Dem’s regime class for ${regimeYearWords(layers.regime)}.`;
+  const namedPanel = example ? withNamedFinding(example.panel, example.country.name) : null;
+
+  const constitutionMedian = constitutionDots.dated.length > 1 ? medianOf(constitutionDots.dated.map(({ value }) => value)) : null;
+  const rankingMedian = rankingDots.values.length > 1 ? medianOf(rankingDots.values.map(({ value }) => value)) : null;
+
+  const evidenceMeasures: Measure[] = evidencePreview
+    ? evidencePreview.rows.flatMap(({ id, value, interval }): Measure[] => {
+        const meta = EVIDENCE_MEASURES.find((each) => each.id === id);
+        if (!meta) return [];
+        return [
+          {
+            id: meta.id,
+            label: meta.name,
+            publisher: `${meta.publisher}, ${evidencePreview.year}`,
+            scale: meta.scale,
+            estimates: [
+              {
+                id: evidencePreview.country.slug,
+                label: evidencePreview.country.name,
+                value,
+                ...(interval ? { interval } : null),
+              },
+            ],
+          },
+        ];
+      })
+    : [];
 
   return (
     <>
-      {/* 1. Opening: plain definition, country search, and the world tile map */}
+      {/* 1. Opening: what Civica Atlas is, country search, and the world tile map */}
       {/* PROVENANCE_COVERAGE: home.records */}
       <section className="home-atlas" aria-labelledby="home-title">
         <StateTiles
@@ -257,7 +301,7 @@ export function HomeSections({ data, catalogCount }: { data: HomeData; catalogCo
                   <SourceMark notes={opening.counted} />
                   <Disclosure look="line" summary="What the classes mean">
                     <p>
-                      {atlasLayerEdition(layers.regime)}. Round marks are the classes <span className="nowrap">V-Dem</span> calls democracies; square marks are autocracies. {MISSING_CLASSES_NOTE}
+                      {atlasLayerEdition(layers.regime)}. Round marks denote the classes <span className="nowrap">V-Dem</span> classifies as democracies; square marks denote autocracies. {MISSING_CLASSES_NOTE}
                     </p>
                     {REGIME_CLASSES.map(({ key, label, color }) => (
                       <p key={key}>
@@ -266,7 +310,7 @@ export function HomeSections({ data, catalogCount }: { data: HomeData; catalogCo
                       </p>
                     ))}
                     <p>
-                      In Civica’s words, after <a href={REGIME_PAPER.url} rel="external noreferrer">V-Dem’s own definitions</a>. The classes are names, not grades.
+                      Summarised from <a href={REGIME_PAPER.url} rel="external noreferrer">V-Dem’s published definitions</a>. These classes are categories, not grades.
                     </p>
                   </Disclosure>
                 </>
@@ -286,99 +330,116 @@ export function HomeSections({ data, catalogCount }: { data: HomeData; catalogCo
         >
           <h1 id="home-title" className="page-header__title">How every country is governed</h1>
           <p className="home-atlas__lede">
-            A free, independent reference on who holds power, how leaders are elected, what constitutions say, and where every fact comes from. Select any tile to open a country.
+            Civica Atlas is an independent, open reference on government across every country—who holds office, how legislatures are seated, what constitutions establish, and where each figure originates. Select any tile to open a country.
           </p>
         </StateTiles>
       </section>
 
-      {/* 2. What you can look up: six reader-goal modules, each with a small real data picture */}
+      {/* 2. What you can look up: six real previews drawn from the pages they open */}
       <PageSection
         id="lookup"
         title="What you can look up"
-        lead={<p>Start with what you want to check. Each part opens live records with their publisher and year.</p>}
+        lead={<p>Six ways into the atlas. Each preview is drawn from the live data on the page it opens.</p>}
       >
-        <div className="lookup-matrix">
+        <div className="lookup-grid">
           <div className="lookup-row lookup-row--lead">
-            <article className="lookup-cell">
-              <h3><Link href="/country">Look up a country</Link></h3>
-              <p>Institutional profiles for sovereign states and territories: branches of power, parliament seats, elections, and source trails.</p>
-              {totalRegions > 0 ? (
-                <div className="lookup-visual">
-                  <p className="lookup-caption">
-                    Sovereign states by region ({formatChartValue(totalRegions)})
-                    <SourceMark notes={opening.counted} />
+            {/* Box 1: Look up a country — black CountryBand with parliament SeatPoster */}
+            <article className="lookup-box">
+              <div className="lookup-box__body">
+                <div className="lookup-box__head">
+                  <h3><Link href="/country" className="lookup-box__lead">Look up a country</Link></h3>
+                  <p>
+                    See who governs a country, who sits in its parliament, and when it votes next, with provenance (the publisher, date, and reuse terms) attached to every figure.
                   </p>
-                  <PartsBar
-                    whole={totalRegions}
-                    parts={regions.map(({ region, count }, i) => ({
-                      name: region,
-                      value: count,
-                      text: formatChartValue(count),
-                      color: CHART_CATEGORICAL[i % CHART_CATEGORICAL.length],
-                    }))}
-                  />
                 </div>
-              ) : null}
+                {lookupBand ? (
+                  <div className="lookup-preview lookup-preview--band" aria-hidden="true">
+                    <CountryBand name={lookupBand.name} nameAs="p" breadcrumbs={[]} art={lookupBand.art} />
+                  </div>
+                ) : null}
+              </div>
               <div className="lookup-links">
-                <Link href="/country">Countries</Link>
+                <Link href="/country">All countries</Link>
                 <Link href="/atlas">World map</Link>
                 <Link href="/organizations">Organizations</Link>
               </div>
             </article>
 
-            <article className="lookup-cell">
-              <h3><Link href="/compare">Compare countries</Link></h3>
-              <p>Place two or three countries side by side across offices, legislatures, elections, and multi-year indicators.</p>
-              {compareSample.length > 0 ? (
-                <div className="lookup-visual">
-                  <p className="lookup-caption">
-                    Example: population{compareYear ? `, ${compareYear}` : ""}
-                    <SourceMark notes={compareNotes} />
-                  </p>
-                  <AmountBars
-                    rows={compareSample.map(({ name, value, display, year }) => ({
-                      name: compareYear || !year ? name : `${name} (${year})`,
-                      value,
-                      text: display,
-                    }))}
-                    color={CHART_CATEGORICAL[0]}
-                  />
-                </div>
-              ) : null}
-              <div className="lookup-links">
-                <Link href="/compare">Compare countries</Link>
-                {compareSample.length >= 2 ? (
-                  <Link href={`/compare?${compareSample.map(({ slug }) => `c=${encodeURIComponent(slug)}`).join("&")}`}>
-                    Open this example
-                  </Link>
-                ) : null}
-              </div>
-            </article>
+            {/* Box 2: Compare countries — stays beside Box 1 on desktop, folded cleanly on phones */}
+            <div className="lookup-phone-cell">
+              <PhoneFold summary="Compare two countries side by side">
+                <article className="lookup-box">
+                  <div className="lookup-box__body">
+                    <div className="lookup-box__head">
+                      <h3><Link href="/compare" className="lookup-box__lead">Compare countries</Link></h3>
+                      <p>
+                        Place two or three countries side by side across legislatures, elections, and multi-year indicators so differences in scale and timing appear together.
+                      </p>
+                    </div>
+                    {compareLines ? (
+                      <div className="lookup-preview lookup-preview--compact">
+                        <HomeIndicatorPanels
+                          headingLevel={4}
+                          title={`${compareLines.countries[0].name} and ${compareLines.countries[1].name}, ${compareLines.years[0]} to ${compareLines.years[1]}`}
+                          description="V-Dem Liberal Democracy Index on its full 0 to 1 scale."
+                          source={<SourceLine notes={compareNotes} />}
+                          countries={compareLines.countries.map(({ slug, name }) => ({ key: slug, label: name }))}
+                          years={compareLines.years}
+                          panels={[
+                            {
+                              id: "vdem-libdem",
+                              measure: "Liberal democracy",
+                              publisher: "V-Dem, via Our World in Data",
+                              range: [0, 1],
+                              reading: "Higher means more liberal-democratic",
+                              format: { digits: 2 },
+                              values: compareLines.values,
+                            },
+                          ]}
+                        />
+                      </div>
+                    ) : null}
+                  </div>
+                  <div className="lookup-links">
+                    <Link href="/compare">Compare tool</Link>
+                    {compareLines ? (
+                      <Link href={`/compare?c=${compareLines.countries[0].slug}&c=${compareLines.countries[1].slug}`}>
+                        {compareLines.countries[0].name} vs. {compareLines.countries[1].name}
+                      </Link>
+                    ) : null}
+                  </div>
+                </article>
+              </PhoneFold>
+            </div>
           </div>
 
           <div className="lookup-more">
-            <PhoneFold summary="More to look up: elections, constitutions, rankings, and conditions">
-              <div className="lookup-row lookup-row--medium">
-                <article className="lookup-cell">
-                  <h3><Link href="/elections">Elections and leaders</Link></h3>
-                  <p>Upcoming national elections, voting systems, political parties, and current heads of state and government.</p>
-                  {totalUpcoming > 0 ? (
-                    <div className="lookup-visual">
-                      <p className="lookup-caption">
-                        National votes tracked through {votes.until}
-                        <SourceMark notes={voteNotes} />
+            <PhoneFold summary="More to look up: elections, constitutions, rankings, and evidence">
+              <div className="lookup-row lookup-row--asymmetric">
+                {/* Box 3: Elections and leaders — 3-month ElectionCalendar from /elections */}
+                <article className="lookup-box">
+                  <div className="lookup-box__body">
+                    <div className="lookup-box__head">
+                      <h3><Link href="/elections" className="lookup-box__lead">Elections and leaders</Link></h3>
+                      <p>
+                        Follow upcoming national elections, compare electoral systems, and check who currently serves as head of state and head of government.
                       </p>
-                      <PartsBar
-                        whole={totalUpcoming}
-                        parts={[
-                          { name: "Dated or expected", value: settled.length, text: formatChartValue(settled.length), color: CHART_CATEGORICAL[0] },
-                          ...(votes.yearOnly.length > 0
-                            ? [{ name: "Year due on record", value: votes.yearOnly.length, text: formatChartValue(votes.yearOnly.length), color: CHART_CATEGORICAL[3] }]
-                            : []),
-                        ]}
-                      />
                     </div>
-                  ) : null}
+                    {calendarPreview ? (
+                      <div className="lookup-preview lookup-preview--compact">
+                        <HomeElectionCalendar
+                          headingLevel={4}
+                          title={`${plural(calendarPreview.contests.length, "national vote")} in the next three months`}
+                          description="Each cell is one month; marks show whether a day or only a month is on record."
+                          source={<SourceLine notes={voteNotes} />}
+                          contests={calendarPreview.contests}
+                          from={calendarPreview.from}
+                          to={calendarPreview.to}
+                          outside="table"
+                        />
+                      </div>
+                    ) : null}
+                  </div>
                   <div className="lookup-links">
                     <Link href="/elections">Elections</Link>
                     <Link href="/leaders">World leaders</Link>
@@ -386,171 +447,190 @@ export function HomeSections({ data, catalogCount }: { data: HomeData; catalogCo
                   </div>
                 </article>
 
-                <article className="lookup-cell">
-                  <h3><Link href="/constitution">Constitutions</Link></h3>
-                  <p>Full indexed constitutional texts searchable by topic, rights, and amendment history.</p>
-                  {constitutions.dated > 0 ? (
-                    <div className="lookup-visual">
-                      <p className="lookup-caption">
-                        Indexed constitutions by enactment year
-                        <SourceMark notes={constitutionNotes} />
+                {/* Box 4: Constitutions — Beeswarm of constitutions along the years enacted */}
+                <article className="lookup-box">
+                  <div className="lookup-box__body">
+                    <div className="lookup-box__head">
+                      <h3><Link href="/constitution" className="lookup-box__lead">Constitutions</Link></h3>
+                      <p>
+                        Read national constitutions in full, compare clauses across countries by topic, and trace when each text was enacted or amended.
                       </p>
-                      <AmountBars
-                        stacked
-                        rows={[
-                          { name: "1990 or later", value: constitutions.modern, text: formatChartValue(constitutions.modern) },
-                          { name: "1950 to 1989", value: constitutions.postwar, text: formatChartValue(constitutions.postwar) },
-                          { name: "Before 1950", value: constitutions.earlier, text: formatChartValue(constitutions.earlier) },
-                        ]}
-                        color={CHART_CATEGORICAL[3]}
-                      />
                     </div>
-                  ) : null}
+                    {constitutionDots.dated.length > 1 && constitutionMedian !== null ? (
+                      <div className="lookup-preview lookup-preview--compact">
+                        <HomeBeeswarm
+                          headingLevel={4}
+                          title={`Half of recorded constitutions date from ${constitutionMedian} or later`}
+                          description="One mark per constitution at the year enacted."
+                          source={<SourceLine notes={constitutionNotes} />}
+                          measure="Year enacted"
+                          format={{ year: true }}
+                          radius={2.5}
+                          values={constitutionDots.dated}
+                          population={{ count: constitutionDots.total, name: "constitutions" }}
+                          table={{ href: "/constitution", label: "Browse all constitutions" }}
+                        />
+                      </div>
+                    ) : null}
+                  </div>
                   <div className="lookup-links">
                     <Link href="/constitution">Constitutions</Link>
                     <Link href="/constitution/search">Search texts</Link>
                   </div>
                 </article>
+              </div>
 
-                <article className="lookup-cell">
-                  <h3><Link href="/rankings">Rankings and living conditions</Link></h3>
-                  <p>Sortable tables of publisher measures and living-conditions indicators on their original scales.</p>
-                  {conditionsSample.length > 0 ? (
-                    <div className="lookup-visual">
-                      <p className="lookup-caption">
-                        Example: life expectancy at birth, years{conditionsYear ? ` (${conditionsYear})` : ""}
-                        <SourceMark notes={conditionsNotes} />
+              <div className="lookup-row lookup-row--even">
+                {/* Box 5: Rankings and living conditions — untouched Beeswarm dot cloud */}
+                <article className="lookup-box">
+                  <div className="lookup-box__body">
+                    <div className="lookup-box__head">
+                      <h3><Link href="/rankings" className="lookup-box__lead">Rankings and living conditions</Link></h3>
+                      <p>
+                        Compare countries across demographic, economic, and living-conditions indicators while keeping each publisher’s own units and scale intact.
                       </p>
-                      <AmountBars
-                        stacked
-                        max={100}
-                        rows={conditionsSample.map(({ name, value, display, year }) => ({
-                          name: conditionsYear || !year ? name : `${name} (${year})`,
-                          value,
-                          text: display,
-                        }))}
-                        color={CHART_CATEGORICAL[2]}
-                      />
                     </div>
-                  ) : null}
+                    {rankingDots.values.length > 1 && rankingMedian !== null ? (
+                      <div className="lookup-preview lookup-preview--compact">
+                        <HomeBeeswarm
+                          headingLevel={4}
+                          title={`Median life expectancy at birth is ${formatChartValue(rankingMedian, { maxDigits: 1 })} years`}
+                          description="Each dot is one sovereign state on the publisher’s reported figure."
+                          source={<SourceLine notes={rankingNotes} />}
+                          measure="Life expectancy at birth, years"
+                          format={{ maxDigits: 1, unit: "years" }}
+                          radius={2.5}
+                          values={rankingDots.values}
+                          population={{ count: rankingDots.populationCount, name: "sovereign states" }}
+                          table={{ href: "/rankings", label: "Open full rankings table" }}
+                        />
+                      </div>
+                    ) : null}
+                  </div>
                   <div className="lookup-links">
                     <Link href="/rankings">Rankings</Link>
-                    <Link href="/civica-conditions">Conditions</Link>
+                    <Link href="/civica-conditions">Living conditions</Link>
+                  </div>
+                </article>
+
+                {/* Box 6: Check the evidence — MeasureRows of established publishers on native scales */}
+                <article className="lookup-box">
+                  <div className="lookup-box__body">
+                    <div className="lookup-box__head">
+                      <h3><Link href="/governance-evidence" className="lookup-box__lead">Check the evidence</Link></h3>
+                      {/* PUBLIC_CLAIM: home.secondary-research */}
+                      <p>
+                        Compare how established research groups measure democracy, rights, and the rule of law on each publisher’s own scale, with published uncertainty intervals and without combining them into a single Civica score.
+                      </p>
+                    </div>
+                    {evidencePreview && evidenceMeasures.length > 0 ? (
+                      <div className="lookup-preview lookup-preview--compact">
+                        <HomeMeasureRows
+                          headingLevel={4}
+                          title={`Three publishers on ${evidencePreview.country.name}, each on its own scale`}
+                          description={`Estimates and published uncertainty intervals for ${evidencePreview.year}.`}
+                          source={<SourceLine notes={evidenceNotes} />}
+                          intervalName="Publisher’s interval"
+                          measures={evidenceMeasures}
+                        />
+                      </div>
+                    ) : null}
+                  </div>
+                  <div className="lookup-links">
+                    <Link href="/governance-evidence">Governance evidence</Link>
+                    <Link href="/methodology/approach">Methodology</Link>
                   </div>
                 </article>
               </div>
             </PhoneFold>
           </div>
-
-          <article className="lookup-cell lookup-cell--band">
-            <div className="lookup-band__copy">
-              <h3><Link href="/governance-evidence">Check the evidence</Link></h3>
-              {/* PUBLIC_CLAIM: home.secondary-research */}
-              <p>
-                The dashboard presents governance observations on their original scales. It does not average them into a Civica country ranking.
-              </p>
-            </div>
-            {example ? (
-              <div className="lookup-band__visual">
-                <SourceComparison panel={example.panel} size="inline" href="#sources-differ" gapMark={<SourceMark notes={gap} />} />
-              </div>
-            ) : null}
-            <div className="lookup-links">
-              <Link href="/governance-evidence">Governance evidence</Link>
-              <Link href="/methodology/approach">Methodology</Link>
-            </div>
-          </article>
         </div>
       </PageSection>
 
-      {/* 3. What is on a country page */}
+      {/* 3. What is on a country page: real header, its three tabs, six short labels, and three more headers */}
       <PageSection
         id="inside-a-country"
         title="What is on a country page"
-        lead={<p>Every country profile uses the same three tabs and six sections, so you always know where to look.</p>}
+        lead={<p>Every country follows the same structure across three tabs: Factbook, Among all states, and Constitution, so institutions, comparisons, and primary texts stay in predictable places.</p>}
       >
-        <div className="country-anatomy">
-          <div className="country-anatomy__pages">
-            <ol className="anatomy-pages">
-              <li>
-                <b>Factbook</b>
-                <span>Who governs today, parliament seats, elections, publisher evidence, where sources differ, and the almanac.</span>
-              </li>
-              <li>
-                <b>Among all states</b>
-                <span>Where the country stands across global rankings, living conditions, legislation, organizations, and downloads.</span>
-              </li>
-              <li>
-                <b>Constitution</b>
-                <span>The full indexed text with section links, topics, enactment year, and amendment history.</span>
-              </li>
-            </ol>
-            <div className="anatomy-samples">
-              <span>Open a country:</span>
-              {SAMPLE_COUNTRIES.map(({ slug, name }) => (
-                <IntentLink key={slug} href={`/country/${slug}`}>{name}</IntentLink>
-              ))}
+        {/* PROVENANCE_COVERAGE: home.country-card */}
+        {anatomyMain ? (
+          <div className="country-showcase">
+            <div className="country-showcase__band">
+              <CountryBand
+                name={anatomyMain.name}
+                nameAs="p"
+                breadcrumbs={[{ label: "Countries", href: "/country" }]}
+                art={anatomyMain.art}
+                note={anatomyMain.note ? `${anatomyMain.note.words}. ${anatomyMain.note.source}` : undefined}
+              />
             </div>
-          </div>
 
-          {/* PROVENANCE_COVERAGE: home.country-card */}
-          <PhoneFold summary="Six sections on every country page">
-            <ul className="anatomy-sections">
-              <li>
-                <b>Government</b>
-                <span>Heads of state and government, cabinet, courts, and constitutional form.</span>
-              </li>
-              <li>
-                <b>Legislature</b>
-                <span>Seats by party with the majority line marked.</span>
-                {specimenChamber && specimenReading && !specimenReading.problem ? (
-                  <div className="anatomy-specimen">
-                    <SeatStrip chamber={specimenChamber.reading} />
-                    <span className="anatomy-specimen__note">
-                      Example: <IntentLink href={`/country/${specimenChamber.country.slug}`}>{specimenChamber.country.name}</IntentLink>,{" "}
-                      {specimenReading.name.replace(/^German /, "")} ({formatChartValue(specimenReading.total)} seats).
-                      <SourceMark notes={specimenNotes} />
-                    </span>
+            <nav className="country-showcase__pages" aria-label={`Example tabs on ${anatomyMain.name}’s country page`}>
+              <IntentLink href={`/country/${anatomyMain.slug}`} className="country-showcase__page country-showcase__page--active">
+                <b>Factbook</b>
+                <span>Who governs, parliament, elections, sources</span>
+              </IntentLink>
+              <IntentLink href={`/country/${anatomyMain.slug}/civica-data`} className="country-showcase__page">
+                <b>Among all states</b>
+                <span>Rankings, conditions, bills, downloads</span>
+              </IntentLink>
+              <IntentLink href={`/country/${anatomyMain.slug}/constitution`} className="country-showcase__page">
+                <b>Constitution</b>
+                <span>Full text, topics, amendments</span>
+              </IntentLink>
+            </nav>
+
+            <PhoneFold summary={`Six sections inside ${anatomyMain.name}’s Factbook`}>
+              <ul className="country-showcase__sections">
+                {COUNTRY_GUIDE_SECTIONS.map(({ id, label, note }) => (
+                  <li key={id}>
+                    <IntentLink href={`/country/${anatomyMain.slug}#${id}`}>
+                      <b>{label}</b>
+                      <span>{note}</span>
+                    </IntentLink>
+                  </li>
+                ))}
+              </ul>
+            </PhoneFold>
+          </div>
+        ) : null}
+
+        {anatomyOthers.length > 0 ? (
+          <div className="country-others">
+            <p className="country-others__label">Open another country page</p>
+            <ul className="country-others__grid">
+              {anatomyOthers.map((country) => (
+                <li key={country.slug} className="country-others__card">
+                  <div className="country-others__band" aria-hidden="true">
+                    <CountryBand name={country.name} nameAs="p" breadcrumbs={[]} art={country.art} />
                   </div>
-                ) : null}
-              </li>
-              <li>
-                <b>Elections</b>
-                <span>Past election results, turnout, voting rules, and when the country votes next.</span>
-              </li>
-              <li>
-                <b>Evidence and history</b>
-                <span>Multi-year publisher series kept on their original scales.</span>
-              </li>
-              <li>
-                <b>Where sources differ</b>
-                <span>Every publisher’s figure side by side with the rule used to choose one.</span>
-              </li>
-              <li>
-                <b>Almanac and sources</b>
-                <span>Geography, people, and economy with citations, import dates, and reuse terms.</span>
-              </li>
+                  <IntentLink href={`/country/${country.slug}`} className="country-others__link">
+                    <span className="sr-only">Open {country.name}</span>
+                  </IntentLink>
+                </li>
+              ))}
             </ul>
-          </PhoneFold>
-        </div>
+          </div>
+        ) : null}
       </PageSection>
 
       {/* 4. Where the facts come from: one worked example chosen by a written rule */}
-      {example ? (
+      {example && namedPanel ? (
         <PageSection
           id="sources-differ"
           title="Where the facts come from"
           lead={
             <p>
-              Publishers often report different figures for the same country and year. Civica keeps every figure it collects, shows one by a written rule, and puts the rest beside it.
+              Publishers often report different figures for the same country and year because they rely on different definitions, censuses, or revision cycles. Through reconciliation—our written rule for choosing one displayed value while preserving the rest—we show every collected figure alongside the reason one is selected.
             </p>
           }
         >
           <p className="home-example-label">
-            Example: <IntentLink href={`/country/${example.country.slug}`}>{example.country.name}</IntentLink>, population. Chosen by rule from widely known states with a visible same-year difference between publishers.
+            Example: <IntentLink href={`/country/${example.country.slug}`}>{example.country.name}</IntentLink>, population. Selected from widely known states where multiple publishers report differing figures for the same year.
           </p>
           <SourceComparison
-            panel={example.panel}
+            panel={namedPanel}
             size="figure"
             place={example.country.name}
             gapMark={<SourceMark notes={gap} />}
@@ -571,11 +651,13 @@ export function HomeSections({ data, catalogCount }: { data: HomeData; catalogCo
           ) : null}
           <div className="home-source">
             <SourceLine notes={voteNotes} />
-            <p>{classYear}</p>
-            <p>
-              The CIA World Factbook stopped in January 2026, so dates moved since then are not in it.{" "}
-              <Link href="/elections">Full election calendar</Link>
-            </p>
+            <Disclosure look="line" summary="Notes on marks, dates, and the Factbook">
+              <p>{classYear}</p>
+              <p>
+                The CIA World Factbook was archived in January 2026, so dates moved since then do not appear in it. Where no publisher sets a day or month, Civica estimates the election year from the length of the previous term.
+              </p>
+            </Disclosure>
+            <p><Link href="/elections">Full election calendar</Link></p>
           </div>
         </section>
 
@@ -616,10 +698,10 @@ function AboutBand({ catalogCount, posts }: { catalogCount: number | null; posts
         <h2 id="home-about-title">About Civica</h2>
         {/* PUBLIC_CLAIM: home.visible-positioning */}
         <p>
-          Civica Atlas is a provenance-first comparative reference to how every country is governed. Independent and nonpartisan, it is built on source-native evidence.
+          Civica Atlas is an independent, nonpartisan reference on how every country is governed, built on published records from named sources.
           {/* PROVENANCE_COVERAGE: home.catalog-count */}
           {catalogCount ? ` It covers ${catalogCount} countries and territories.` : null}
-          {" "}Free to read, with no ads or paywalls.
+          {" "}Every page is free to read, with no advertising or paywalls.
         </p>
         <div className="lookup-links">
           <Link href="/about">About and funding</Link>
@@ -649,7 +731,7 @@ function AboutBand({ catalogCount, posts }: { catalogCount: number | null; posts
             ))}
           </ul>
         ) : (
-          <p>Essays on government and the data behind it.</p>
+          <p>Essays on government and the evidence behind it.</p>
         )}
         <div className="lookup-links">
           <Link href="/blog">All pieces in The Record</Link>
@@ -683,26 +765,28 @@ function VoteTable({ caption, votes }: { caption: string; votes: readonly NextVo
       rows={votes}
       rowKey={({ id }) => id}
       columns={[
-        { id: "when", label: "When", cell: ({ when }) => <span className="nowrap">{when}</span> },
-        { id: "country", label: "Country", cell: ({ country }) => <Marked country={country} /> },
-        { id: "votes", label: "What is voted on", cell: ({ votes: what }) => what },
         {
-          id: "certainty",
-          label: "How sure is the date",
-          cell: ({ certainty, recordUrl, country }) => (
-            <>
-              {certainty}
-              {recordUrl ? (
-                <>
-                  {" "}
-                  <a href={recordUrl} rel="external noreferrer">
-                    Record<span className="sr-only"> of the vote in {country.name}</span>
-                  </a>
-                </>
-              ) : null}
-            </>
+          id: "date",
+          label: "Date",
+          cell: ({ when, certainty, recordUrl, country }) => (
+            <span className="vote-date">
+              <span className="nowrap">{when}</span>
+              <span className="vote-date__basis">
+                {certainty}
+                {recordUrl ? (
+                  <>
+                    {" "}
+                    <a href={recordUrl} rel="external noreferrer">
+                      Record<span className="sr-only"> of the vote in {country.name}</span>
+                    </a>
+                  </>
+                ) : null}
+              </span>
+            </span>
           ),
         },
+        { id: "country", label: "Country", cell: ({ country }) => <Marked country={country} /> },
+        { id: "vote", label: "Vote", cell: ({ votes: what }) => what },
       ]}
     />
   );

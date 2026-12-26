@@ -6,11 +6,11 @@ import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared
 import { createElement as h, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
-const render = (element: ReactElement) => renderToStaticMarkup(h(AppRouterContext.Provider, { value: {} as never }, element));
-
 import type { FactSourcePanel } from "@/lib/api/contract/fact-source-panel";
 import type { HomeData } from "@/lib/home/load";
 import { HomeSections } from "./HomeGrid";
+
+const render = (element: ReactElement) => renderToStaticMarkup(h(AppRouterContext.Provider, { value: {} as never }, element));
 
 function fixturePanel(): FactSourcePanel {
   return {
@@ -23,8 +23,8 @@ function fixturePanel(): FactSourcePanel {
         publisher: "World Bank",
         when: "2025",
         year: 2025,
-        numeric: 212_812_405,
-        display: "212,812,405",
+        number: 58_915_656,
+        display: "58,915,656",
         role: "shown",
         isProjected: false,
         projection: null,
@@ -41,8 +41,8 @@ function fixturePanel(): FactSourcePanel {
         publisher: "United Nations",
         when: "2025",
         year: 2025,
-        numeric: 211_998_573,
-        display: "211,998,573",
+        number: 59_342_867,
+        display: "59,342,867",
         role: "measurement",
         isProjected: false,
         projection: null,
@@ -59,8 +59,8 @@ function fixturePanel(): FactSourcePanel {
         publisher: "CIA World Factbook",
         when: "2025",
         year: 2025,
-        numeric: 216_422_446,
-        display: "216,422,446",
+        number: 60_924_851,
+        display: "60,924,851",
         role: "measurement",
         isProjected: false,
         projection: null,
@@ -78,9 +78,9 @@ function fixturePanel(): FactSourcePanel {
       sources: 3,
       forecasts: 0,
       differs: true,
-      summary: "3 sources · 2.1% apart",
-      finding: "The three figures printed for 2025 are 2.1% apart",
-      spread: { kind: "apart", amount: "2.1%" },
+      summary: "3 sources · 3.4% apart",
+      finding: "The two figures printed for 2025 are 3.4% apart",
+      spread: { kind: "apart", amount: "3.4%" },
       ticks: null,
       choice: { sentence: "The World Bank figure is shown by Civica's rule." },
       steps: [],
@@ -89,43 +89,82 @@ function fixturePanel(): FactSourcePanel {
 }
 
 function fixtureData(): HomeData {
-  const brazil = { id: "bra", slug: "brazil", iso3: "BRA", name: "Brazil", regime: "electoral_democracy", income: "upper_middle" };
+  const italy = { id: "ita", slug: "italy", iso3: "ITA", name: "Italy", regime: "liberal_democracy", income: "high" };
   const germany = { id: "deu", slug: "germany", iso3: "DEU", name: "Germany", regime: "liberal_democracy", income: "high" };
   const japan = { id: "jpn", slug: "japan", iso3: "JPN", name: "Japan", regime: "liberal_democracy", income: "high" };
+  const brazil = { id: "bra", slug: "brazil", iso3: "BRA", name: "Brazil", regime: "electoral_democracy", income: "upper_middle" };
+  const band = (slug: string, name: string) => ({
+    slug,
+    name,
+    art: { kind: "seats" as const, blocs: [{ seats: 200, color: "var(--party-1)" }, { seats: 120, color: "var(--party-2)" }] },
+    note: { words: "Bundestag: 630 seats, one dot each", source: "IPU Parline" },
+    seatSource: { id: "ipu_parline", retrievedAt: "2026-07-02" },
+  });
+
   return {
-    states: [brazil, germany, japan],
-    regions: [
-      { region: "Africa", count: 54 },
-      { region: "Asia", count: 48 },
-      { region: "Europe", count: 44 },
-    ],
+    states: [italy, germany, japan, brazil],
     layers: {
       regime: { sourceUrl: "https://www.v-dem.net/", lastSyncedAt: "2026-07-15", vintage: "2022", label: "V-Dem" } as unknown as HomeData["layers"]["regime"],
       income: { sourceUrl: null, lastSyncedAt: "2026-10-02", vintage: "2026", label: "World Bank" } as unknown as HomeData["layers"]["income"],
     },
-    example: { country: brazil, panel: fixturePanel() },
-    compareSample: [
-      { slug: "brazil", name: "Brazil", value: 212_812_405, display: "212,812,405", year: 2025, sourceId: "world_bank", publisher: "World Bank", retrievedAt: "2026-10-01" },
-      { slug: "germany", name: "Germany", value: 84_000_000, display: "84,000,000", year: 2025, sourceId: "world_bank", publisher: "World Bank", retrievedAt: "2026-10-01" },
-    ],
-    conditionsSample: [
-      { slug: "japan", name: "Japan", value: 84.5, display: "84.5 years", year: 2024, sourceId: "world_bank", publisher: "World Bank", retrievedAt: "2026-10-01" },
-      { slug: "brazil", name: "Brazil", value: 75.8, display: "75.8 years", year: 2024, sourceId: "world_bank", publisher: "World Bank", retrievedAt: "2026-10-01" },
-    ],
-    constitutions: { modern: 108, postwar: 60, earlier: 18, dated: 186, total: 186 },
-    specimenChamber: {
-      country: { slug: "germany", name: "Germany" },
-      reading: {
-        id: "deu-bundestag",
-        name: "Bundestag",
-        total: 630,
-        parties: [
-          { id: "cdu", name: "CDU/CSU", seats: 208 },
-          { id: "spd", name: "SPD", seats: 120 },
+    example: { country: italy, panel: fixturePanel() },
+    lookupBand: band("japan", "Japan"),
+    compareLines: {
+      countries: [
+        { slug: "brazil", name: "Brazil" },
+        { slug: "south-korea", name: "South Korea" },
+      ],
+      years: [1980, 2024],
+      values: {
+        brazil: [
+          { year: 1980, value: 0.21 },
+          { year: 2000, value: 0.72 },
+          { year: 2024, value: 0.69 },
+        ],
+        "south-korea": [
+          { year: 1980, value: 0.14 },
+          { year: 2000, value: 0.76 },
+          { year: 2024, value: 0.78 },
         ],
       },
-      source: { id: "ipu_parline", retrievedAt: "2026-07-02" },
     },
+    calendarPreview: {
+      from: "2027-01",
+      to: "2027-04",
+      contests: [
+        { id: "deu-2027-01-30", country: "Germany", contest: "Presidential election", branch: "executive", date: "2027-01-30", basis: "On record" },
+        { id: "nga-2027-02-27", country: "Nigeria", contest: "Presidential election", branch: "executive", date: "2027-02-27", basis: "Expected" },
+      ],
+    },
+    constitutionDots: {
+      total: 3,
+      dated: [
+        { key: "germany", name: "Germany", value: 1949 },
+        { key: "brazil", name: "Brazil", value: 1988 },
+        { key: "japan", name: "Japan", value: 1947 },
+      ],
+    },
+    rankingDots: {
+      values: [
+        { key: "japan", name: "Japan", value: 84.9 },
+        { key: "germany", name: "Germany", value: 81.2 },
+        { key: "brazil", name: "Brazil", value: 76.0 },
+      ],
+      populationCount: 4,
+      sourceId: "world_bank",
+      retrievedAt: "2026-10-01",
+    },
+    evidencePreview: {
+      country: { slug: "brazil", name: "Brazil" },
+      year: 2024,
+      rows: [
+        { id: "vdem:v2x_libdem", value: 0.692, interval: { low: 0.63, high: 0.75 } },
+        { id: "worldbank_wgi:rl.est", value: -0.31, interval: { low: -0.52, high: -0.1 } },
+        { id: "transparency_intl:score", value: 36, interval: { low: 33, high: 39 } },
+      ],
+    },
+    anatomyMain: band("germany", "Germany"),
+    anatomyOthers: [band("brazil", "Brazil"), band("japan", "Japan")],
     newInOffice: [
       { id: "bra-1", name: "Ana Example", office: "Head of state", country: { id: "bra", name: "Brazil", slug: "brazil" }, start: "2026-11-10", regime: "electoral_democracy" },
     ],
@@ -155,64 +194,58 @@ function fixtureData(): HomeData {
   };
 }
 
-test("homepage renders plain section names, opening definition, six lookup visuals, country anatomy, labelled example, and omits retired sections", () => {
+test("homepage renders signature previews, country showcase, named disagreement headline, clean election headers, and updated voice", () => {
   const html = render(h(HomeSections, { data: fixtureData(), catalogCount: 253 }));
 
   // 1. Opening
   assert.match(html, /How every country is governed/);
-  assert.match(html, /A free, independent reference on who holds power/);
   assert.match(html, /What the classes mean/);
 
-  // 2. Six lookup groups with real chart-kit visuals
-  for (const heading of [
-    "What you can look up",
-    "Look up a country",
-    "Compare countries",
-    "Elections and leaders",
-    "Constitutions",
-    "Rankings and living conditions",
-    "Check the evidence",
-  ]) {
-    assert.ok(html.includes(heading), `missing heading: ${heading}`);
-  }
-  assert.match(html, /amount-bars/);
-  assert.match(html, /parts-bar/);
-  assert.match(html, /source-inline/);
+  // 2. Six true previews drawn from the kit
+  assert.match(html, /country-band/);
+  assert.match(html, /seat-poster/);
+  assert.match(html, /Brazil and South Korea, 1980 to 2024/);
+  assert.match(html, /world-months/);
+  assert.match(html, /Year enacted/);
+  assert.match(html, /Life expectancy at birth, years/);
+  assert.match(html, /Three publishers on Brazil/);
 
-  // 3. Country page anatomy with live legislature strip
+  // 3. Country-page showcase with tabs, six labels, and additional headers
   assert.match(html, /What is on a country page/);
+  assert.match(html, /country-showcase__pages/);
   assert.match(html, /Among all states/);
-  assert.match(html, /seat-strip/);
+  assert.match(html, /Open another country page/);
 
-  // 4. Labelled example under plain idea heading
-  assert.match(html, /Where the facts come from/);
-  assert.match(html, /Example:.*Brazil.*population/);
-  assert.match(html, /life expectancy at birth, years/);
-  assert.match(html, /Sources and calculations/);
+  // 4. Disagreement example names country & fact clearly
+  assert.match(html, /Two publishers’ figures for Italy’s population in 2025 are 3\.4% apart/);
 
-  // 5 & 6. Plain section titles and colophon
-  assert.match(html, />Elections<\/h2>/);
-  assert.match(html, />World leaders<\/h2>/);
-  assert.match(html, />About Civica<\/h2>/);
+  // 5. Elections uses Date and Vote, not "How sure is the date"
+  assert.match(html, />Date<\/th>/);
+  assert.match(html, />Vote<\/th>/);
+  assert.doesNotMatch(html, /How sure is the date/);
+  assert.match(html, /Notes on marks, dates, and the Factbook/);
+
+  // 6. About & voice cleanup
   assert.match(html, /It covers 253 countries and territories\./);
-  assert.match(html, /Welcome to Civica/);
-
-  // Retired sections are gone
+  assert.doesNotMatch(html, /provenance-first/);
+  assert.doesNotMatch(html, /source-native evidence/);
   assert.doesNotMatch(html, /Four classes, four countries/);
   assert.doesNotMatch(html, /Next votes/);
   assert.doesNotMatch(html, /New in office/);
-  assert.doesNotMatch(html, /heads of government took office/);
 });
 
-test("homepage soft-falls back cleanly when optional data samples are missing", () => {
+test("homepage soft-falls back cleanly when optional previews are missing", () => {
   const empty: HomeData = {
     ...fixtureData(),
-    regions: [],
     example: null,
-    compareSample: [],
-    conditionsSample: [],
-    constitutions: { modern: 0, postwar: 0, earlier: 0, dated: 0, total: 0 },
-    specimenChamber: null,
+    lookupBand: null,
+    compareLines: null,
+    calendarPreview: null,
+    constitutionDots: { total: 0, dated: [] },
+    rankingDots: { values: [], populationCount: 0, sourceId: null, retrievedAt: null },
+    evidencePreview: null,
+    anatomyMain: null,
+    anatomyOthers: [],
     newInOffice: [],
     votes: { dated: [], yearOnly: [], until: 2027 },
     recordPosts: [],

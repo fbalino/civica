@@ -15,10 +15,7 @@ const expectations: Expectation[] = [
     path: "src/components/home/HomeGrid.tsx",
     present: [
       "How every country is governed",
-      "Civica Atlas is a provenance-first comparative reference to how every country is governed.",
-      // The independence label and the source-native posture are one sentence
-      // beside the coverage count.
-      "Independent and nonpartisan, it is built on source-native evidence.",
+      "Civica Atlas is an independent, nonpartisan reference on how every country is governed, built on published records from named sources.",
     ],
   },
   {
