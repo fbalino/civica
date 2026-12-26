@@ -25,8 +25,6 @@ export async function POST(
   return withPrivateSafeJsonErrors(
     "api/pulse-coding/adjudications/[assignmentId]",
     async () => {
-      const mutationGuard = guardAdminMutationRequest(request);
-      if (!mutationGuard.ok) return mutationGuard.response;
       const session = await getPulseCodingSession();
       if (
         !session ||
@@ -34,6 +32,8 @@ export async function POST(
         session.role !== "adjudicator"
       )
         return apiProblem("UNAUTHORIZED");
+      const mutationGuard = guardAdminMutationRequest(request);
+      if (!mutationGuard.ok) return mutationGuard.response;
       const routeParams = await params;
       const parsedAssignmentId = requestUuidSchema.safeParse(
         routeParams.assignmentId,

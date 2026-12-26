@@ -26,11 +26,11 @@ export async function POST(
   { params }: { params: Promise<{ id: string }> },
 ) {
   return withPrivateSafeJsonErrors("api/pulse-coding/assignments/[id]", async () => {
-    const mutationGuard = guardAdminMutationRequest(request);
-    if (!mutationGuard.ok) return mutationGuard.response;
     const session = await getPulseCodingSession();
     if (!session || session.kind !== "participant")
       return apiProblem("UNAUTHORIZED");
+    const mutationGuard = guardAdminMutationRequest(request);
+    if (!mutationGuard.ok) return mutationGuard.response;
     const routeParams = await params;
     const parsedAssignmentId = requestUuidSchema.safeParse(routeParams.id);
     if (!parsedAssignmentId.success)
