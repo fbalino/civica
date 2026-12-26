@@ -200,3 +200,29 @@ test("two chambers side by side keep their lists apart, whatever a chamber is ca
   expect(upper.top).toBe(lower.top);
   expect(lower.right).toBeLessThan(upper.left);
 });
+
+test("the parliament photograph stands close under its figure, in the drawing's column", async ({ page }) => {
+  await open(page, "uruguay");
+  const photo = page.locator("#legislature .plate[data-photograph]");
+  for (const width of [390, 1024, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    const seen = await photo.evaluate((plate) => {
+      const figure = plate.previousElementSibling!;
+      const box = plate.getBoundingClientRect();
+      return { left: box.left - figure.querySelector(".chart-stage")!.getBoundingClientRect().left, gap: box.top - figure.getBoundingClientRect().bottom, caption: getComputedStyle(plate.querySelector("figcaption")!).fontSize };
+    });
+    expect(Math.abs(seen.left), `${width}px`).toBeLessThanOrEqual(1);
+    expect(seen.gap, `${width}px`).toBeLessThanOrEqual(33);
+    expect(seen.caption).toBe("14px");
+  }
+  // The next part keeps the distance it has from a figure without a picture.
+  const below = () => page.locator("#legislature").evaluate((section) => {
+    const parts = [...document.querySelectorAll(".country-section")];
+    const last = section.lastElementChild!;
+    const end = last.getBoundingClientRect().bottom - parseFloat(getComputedStyle(last).paddingBottom);
+    return Math.round(parts[parts.indexOf(section) + 1].getBoundingClientRect().top - end);
+  });
+  const under = await below();
+  await open(page, "pakistan");
+  expect(Math.abs((await below()) - under)).toBeLessThanOrEqual(2);
+});

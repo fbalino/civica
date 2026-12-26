@@ -65,6 +65,11 @@
     padding-bottom: 0;
   }
 
+  /* The room the figure gave up stands under the picture instead. */
+  .country-section > .chart-figure + .plate {
+    padding-bottom: var(--s-10);
+  }
+
   @media (min-width: 1201px) {
     .country-section > .chart-figure[data-beside] + .plate {
       margin-inline-start: 25%;
