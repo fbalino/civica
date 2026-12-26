@@ -79,7 +79,7 @@ const tier1HeadlineProse = `${tier1HeadlineFour.join(", ")}, and ${tier1Headline
 
 export const metadata: Metadata = {
   title: `Factbook Reconciliation Methodology (${reconciliation.version})`,
-  description: `How Civica picks one canonical value per country fact across the CIA Factbook, ${tier1Shipped.length} multilateral publishers, ${nsoActive.length} national statistical offices, and Wikidata — source allowlist, resolver rules, vintaging, and worked examples.`,
+  description: `How Civica chooses one figure per country fact across the CIA Factbook, ${tier1Shipped.length} multilateral publishers, ${nsoActive.length} national statistical offices, and Wikidata — accepted sources, selection rules, quarterly releases, and worked examples.`,
   alternates: {
     canonical:
       "https://civicaatlas.org/country/methodology/reconciliation",
@@ -92,15 +92,15 @@ const SECTIONS = [
   { id: "live-examples", label: "The rules at work" },
   { id: "scope", label: "Scope" },
   { id: "sources", label: "Sources" },
-  { id: "resolver", label: "The resolver" },
+  { id: "resolver", label: "Selection rules" },
   { id: "value-types", label: "Measurement vs projection" },
   { id: "cia-vintage", label: "CIA vintage stamps" },
-  { id: "multi-canonical", label: "Multi-canonical scope" },
-  { id: "two-fact-keys", label: "Two-fact-key splits" },
+  { id: "multi-canonical", label: "Scopes" },
+  { id: "two-fact-keys", label: "Split measures" },
   { id: "vintaging", label: "Vintaging" },
   { id: "source-dot", label: "Reading a source mark" },
-  { id: "editorial-canonical", label: "Editorial vs displayed" },
-  { id: "canonical-flips", label: "Canonical-flip handoffs" },
+  { id: "editorial-canonical", label: "Preferred publisher" },
+  { id: "canonical-flips", label: "Changes of publisher" },
   { id: "disputes", label: "Disputes" },
   { id: "replication", label: "Replication" },
   { id: "version-policy", label: "Version policy" },
@@ -184,8 +184,7 @@ export default async function ReconciliationMethodologyPage() {
         breadcrumbs: [{ label: "Methodology", href: "/methodology" }, { label: "Reconciliation" }],
         description: (
           <>
-            How Civica picks one canonical value per country fact when multiple sources disagree, and how readers can
-            audit the choice.
+            How Civica chooses one figure when publishers disagree, and how to check the choice.
           </>
         ),
       }}
@@ -199,7 +198,7 @@ export default async function ReconciliationMethodologyPage() {
       <section className="editorial-section" id="how-civica-chooses">
         <h2>How Civica chooses a figure</h2>
         <p className="document-lede">
-          Every figure goes through the same six steps. The figures that were not chosen are kept and shown beside it.
+          Publishers often report different figures for the same country and measure, because they measure at different dates, use different definitions or copy one another. Reconciliation is Civica&rsquo;s set of fixed rules for choosing the one a page shows, so that a reader can see why it was chosen and what the others say. The rules are in beta: no one outside the project has reviewed them, and they change only by new, numbered versions. Every figure goes through the same six steps below, and the figures that were not chosen are kept and shown beside it.
         </p>
         <div className="reconciliation-steps">
           <SourceSteps steps={[...STEPS_IN_BRIEF]} />
@@ -209,7 +208,7 @@ export default async function ReconciliationMethodologyPage() {
       <section className="editorial-section" id="what-this-is">
         <h2>What this is</h2>
         <p className="document-lede">
-          A rule-based system for picking one canonical value per country fact when multiple sources disagree.
+          A set of fixed rules that choose the value a page shows, called the canonical value, when publishers disagree.
         </p>
         {lead ? (
           <div className="reconciliation-lead">
@@ -233,23 +232,17 @@ export default async function ReconciliationMethodologyPage() {
           date and reference chain.
         </p>
         <p>
-          The reconciliation layer is the rule-based system that
-          picks one value to display, preserves the rest for
-          transparency, and escalates disagreements that look like
-          data errors or contested changes. The rules are
-          deterministic: no language model, no confidence scores, no
-          convergence loops. A third party with our inputs and the
-          source allowlist must be able to reproduce the choice.
+          Reconciliation picks one value to show, keeps the rest in view, and sends disagreements that look like data errors or contested changes to a person. The rules are deterministic and use no language model and no confidence scores, so anyone with the same inputs and the same list of accepted sources must be able to reproduce the choice.
         </p>
         <p>
-          In the current live database, the canonical-fact layer holds{" "}
+          The database currently holds{" "}
           {stats
-            ? `${formatPublicNumber(stats.totalFacts)} rows across ${stats.distinctFactKeys} fact-keys and ${stats.activeSources} active sources`
-            : "rows across the declared fact-keys and active sources"}
+            ? `${formatPublicNumber(stats.totalFacts)} rows across ${stats.distinctFactKeys} measures and ${stats.activeSources} active sources`
+            : "rows across the measures and active sources it tracks"}
           .{" "}
           {headlineFactKeyProse
-            ? `Current publisher depth is greatest for these reconciled fact-keys, counting the deepest single-country coverage per key: ${headlineFactKeyProse}.`
-            : "Current publisher depth is greatest for economic and demographic fact-keys such as unemployment, population, inflation, and life expectancy."}
+            ? `The measures with the most publishers, counted for the best-covered country, are ${headlineFactKeyProse}.`
+            : "Economic and demographic measures such as unemployment, population, inflation, and life expectancy have the most publishers."}
         </p>
       </section>
 
@@ -257,8 +250,7 @@ export default async function ReconciliationMethodologyPage() {
         <section className="editorial-section" id="live-examples">
           <h2>The rules at work</h2>
           <p>
-            The same comparison for {others.length} more facts, each of them hard in its own way. The resolver chose
-            every figure below from the records held on {heldOn}, and the sentence beside each comparison is its
+            The same comparison for {others.length} more facts, each of them hard in its own way. The rules chose every figure below from the records held on {heldOn}, and the sentence beside each comparison is its
             reason. The worked examples further down are different: they are frozen at{" "}
             {reconciliation.firstVintage}, so their figures can differ from these.
           </p>
@@ -283,9 +275,7 @@ export default async function ReconciliationMethodologyPage() {
       <section className="editorial-section" id="scope">
         <h2>Scope</h2>
         <p>
-          We classify each fact into one of three groups by an explicit
-          per-fact-key decision, not at runtime. The group determines
-          how the resolver weights freshness against authority.
+          Each measure, such as total population or inflation, is assigned in advance to one of three groups. The group determines how much a newer figure counts against a more authoritative one.
         </p>
 
         <DataTable
@@ -303,7 +293,7 @@ export default async function ReconciliationMethodologyPage() {
 
         <Disclosure summary={<h3>Out of scope</h3>}>
         <p>
-          The reconciliation layer does not govern judgment claims —
+          Reconciliation does not cover judgment claims —
           regime classification, human-rights status, contested
           geopolitical labels, &ldquo;is X a democracy.&rdquo; Each of
           these has a named primary source with its own published
@@ -318,7 +308,7 @@ export default async function ReconciliationMethodologyPage() {
           constitutional text from the Constitute Project.
           Officeholders (heads of state, heads of government) and
           party seat counts are also out of scope — they have
-          purpose-built sync paths that predate this layer.
+          their own collection process, which is older than these rules.
         </p>
         </Disclosure>
 
@@ -360,8 +350,7 @@ export default async function ReconciliationMethodologyPage() {
         <p>
           A Wikidata claim is accepted only if its references — via
           the <code>P248</code> &ldquo;stated in&rdquo; property or
-          the <code>P854</code> reference URL — point to an entry on
-          the allowlist. Allowlist entries are organised in four
+          the <code>P854</code> reference URL — point to an entry on the list of accepted sources, or allowlist. Its entries are organised in four
           tiers; the full list lives in{" "}
           <Link href="https://github.com/fbalino/civica/blob/main/src/lib/factbook/reconcile/source-allowlist.ts">
             <code>src/lib/factbook/reconcile/source-allowlist.ts</code>
@@ -393,11 +382,11 @@ export default async function ReconciliationMethodologyPage() {
           </li>
           <li>
             <Link href="https://www.who.int/data/gho">WHO Global Health Observatory</Link>{" "}
-            — health indicators canonical.
+            — preferred publisher for health indicators.
           </li>
           <li>
             <Link href="https://uis.unesco.org">UNESCO Institute for Statistics</Link>{" "}
-            — literacy and education canonical.
+            — preferred publisher for literacy and education.
           </li>
           <li>
             <Link href="https://stats.oecd.org">OECD.Stat</Link> —
@@ -409,19 +398,15 @@ export default async function ReconciliationMethodologyPage() {
           </li>
           <li>
             <Link href="https://ilostat.ilo.org">ILO ILOSTAT</Link>{" "}
-            — unemployment canonical (with measured-vs-projected
-            partition for ILOEST nowcasts).
+            — preferred publisher for unemployment (its modeled ILOEST estimates of the present are kept apart from measurements).
           </li>
           <li>
             <Link href="https://ec.europa.eu/eurostat">Eurostat</Link>{" "}
-            — EU-27 + EFTA-4 scope; multi-canonical-with-scope-predicate
-            origin pattern.
+            — preferred for the EU-27 and EFTA-4 only, the first case of a publisher preferred within a scope.
           </li>
           <li>
             <Link href="https://stats.wto.org">WTO Stats</Link> —
-            merchandise trade canonical (with two-fact-key split
-            against the World Bank&rsquo;s goods-and-services
-            aggregate).
+            preferred publisher for merchandise trade (a separate measure from the World Bank&rsquo;s total of goods and services).
           </li>
         </ul>
         <p>
@@ -429,7 +414,7 @@ export default async function ReconciliationMethodologyPage() {
           <strong>scrapped on May 4, 2026</strong> after legal review:
           the IEA Terms of Use restrict redistribution to no more than five data
           points on an &ldquo;occasional, ad-hoc basis,&rdquo; which
-          is incompatible with Civica&rsquo;s quarterly cron and broad
+          is incompatible with Civica&rsquo;s quarterly schedule and broad
           cross-country redistribution model. No commercial budget was
           allocated to upgrade. The audit trail for the scrap
           decision is preserved as an internal resolution document;
@@ -447,7 +432,7 @@ export default async function ReconciliationMethodologyPage() {
           during early design. {nsoActive.length} are live in v1 and{" "}
           {nsoDeferred.length} are not included yet, for the reasons given
           below. New NSOs are added on demand — when a
-          fact-key for a specific country has no Tier-1 coverage, an NSO
+          measure for a specific country has no Tier-1 coverage, an NSO
           publishes the relevant official national series, or readers ask for
           it. The
           long-term goal is roughly {nsoTarget.min}–{nsoTarget.max} NSO
@@ -481,7 +466,7 @@ export default async function ReconciliationMethodologyPage() {
             Brazil. First Portuguese-only NSO precedent.
           </li>
           <li>
-            <strong>Stats SA</strong> (live) — PDF release ingest via
+            <strong>Stats SA</strong> (live) — reads PDF releases through
             Anthropic SDK native PDF support; population, CPI
             inflation, QLFS unemployment, quarterly GDP for South
             Africa. First PDF-extraction NSO precedent.
@@ -511,13 +496,13 @@ export default async function ReconciliationMethodologyPage() {
         </p>
         </Disclosure>
 
-        <Disclosure summary={<h3>Tier 4 — Wikidata as a structured pipe</h3>}>
+        <Disclosure summary={<h3>Tier 4 — Wikidata as a structured route to sources</h3>}>
         <p>
           A Wikidata claim is never &ldquo;self-citing&rdquo; for our
           purposes. What we trust is the Tier-1 or Tier-2 source the
           claim points at; Wikidata is the structured query path. A
           Wikidata claim with no allow-listed reference is rejected
-          at sync time and never enters the canonical store.
+          when it is collected and is never stored as a candidate.
         </p>
         </Disclosure>
 
@@ -538,11 +523,9 @@ export default async function ReconciliationMethodologyPage() {
       </section>
 
       <section className="editorial-section" id="resolver">
-        <h2>The resolver</h2>
+        <h2>The selection rules</h2>
         <p>
-          Given a country and a fact key, the resolver returns one
-          canonical value plus the full list of alternates. Rules are
-          evaluated in order. If only one source row exists for a
+          For one country and one measure, the rules return the value to show together with every other value held, called the alternates. They are applied in order. If only one source row exists for a
           fact, that value is used. Otherwise the rules below apply
           by group.
         </p>
@@ -550,8 +533,7 @@ export default async function ReconciliationMethodologyPage() {
           For Groups A and C, when sources agree within tolerance
           (within 2% for counts, within 0.5 percentage points for
           rates, exact match for strings after Unicode normalisation),
-          CIA is preferred when present. For Group B the resolver
-          does not short-circuit on agreement — even when CIA and a
+          CIA is preferred when present. For Group B, agreement does not end the comparison — even when CIA and a
           fresher source agree within tolerance, the fresher
           allow-listed source wins and CIA is preserved as an
           alternate. This is because freshness is the whole point for
@@ -566,7 +548,7 @@ export default async function ReconciliationMethodologyPage() {
             in a year, GDP nominal in USD &gt; 80%, inflation and
             public-debt ratios &gt; 300 percentage points) is rejected as likely
             data corruption or a unit-of-measure error. A dispute row
-            is created and the prior canonical value remains until
+            is created and the value shown before stays until
             reviewed.
           </li>
           <li>
@@ -578,11 +560,7 @@ export default async function ReconciliationMethodologyPage() {
         </ul>
         <p>
           These ordered rules are versioned as{" "}
-          <code>source-precedence/v1</code>. Every canonical selection now
-          carries a machine-readable decision trace covering row eligibility,
-          the measurement/projection partition, the selected source family,
-          the precedence rule, guard results, and the effective vintage used
-          for the final choice. Public API provenance returns the same trace,
+          <code>source-precedence/v1</code>. Every choice now carries a machine-readable record of its steps: which rows were eligible, how measurements and forecasts were separated, which producer was selected, which precedence rule applied, the results of the checks and the year used for the final choice. Public API provenance returns the same trace,
           so <code>fresher_winner</code> is no longer the only explanation a
           reader receives.
         </p>
@@ -597,12 +575,10 @@ export default async function ReconciliationMethodologyPage() {
             Frozen worked examples — methodology {reconciliation.firstVintageVersion},
             vintage {reconciliation.firstVintage}.
           </strong>{" "}
-          The eight examples that follow record the rows and resolver
-          outcomes from that frozen release; they are not live database
+          The eight examples that follow record the rows and outcomes from that frozen release; they are not live database
           readouts, and their figures do not change. Each illustrates a
           distinct reconciliation pattern: which source is chosen and which
-          stay as alternates. Every value was probed against the resolver
-          before this page shipped.
+          stay as alternates. Every value was checked against the rules before publication.
         </p>
 
         <Disclosure summary={<h3 id="example-argentina-inflation">
@@ -610,15 +586,13 @@ export default async function ReconciliationMethodologyPage() {
           swing
         </h3>}>
         <p>
-          <strong>Pattern.</strong> Group B fresher-source-wins under an
-          elevated material-error threshold reserved for high-volatility
-          fact-keys. <code>inflation_rate</code> and{" "}
+          <strong>Pattern.</strong> Group B, newer source wins, under a
+          higher material-error threshold reserved for measures that can swing sharply. <code>inflation_rate</code> and{" "}
           <code>public_debt_pct_gdp</code> both carry a{" "}
           {INFLATION_MATERIAL_ERROR_PP_THRESHOLD}{" "}
           percentage-point
           material-error ceiling — wider than the ceiling on most
-          Group B percentage fact-keys — because genuine hyperinflation
-          and sovereign-debt-crisis episodes can move a country&rsquo;s
+          Group B percentage fact-keys — because genuine hyperinflation and sovereign-debt-crisis episodes can move a country&rsquo;s
           reading by more than 100 percentage points in a single year
           without that swing being a data error.
         </p>
@@ -630,15 +604,13 @@ export default async function ReconciliationMethodologyPage() {
           {ARGENTINA_INFLATION_CIA_PCT_2022}% (2022, frozen).
         </p>
         <p>
-          <strong>Resolver outcome.</strong> The World Bank&rsquo;s{" "}
-          {ARGENTINA_INFLATION_WORLD_BANK_PCT_2024}% (2024) wins
-          canonical with{" "}
+          <strong>Outcome.</strong> The World Bank&rsquo;s{" "}
+          {ARGENTINA_INFLATION_WORLD_BANK_PCT_2024}% (2024) is shown, with the reason code{" "}
           <code>decisionReason=&apos;fresher_winner&apos;</code>. The
           gap between the World Bank&rsquo;s reading and the CIA&rsquo;s
           frozen {ARGENTINA_INFLATION_CIA_PCT_2022}% reading is{" "}
           {ARGENTINA_INFLATION_GAP_PP} percentage points — within the{" "}
-          {INFLATION_MATERIAL_ERROR_PP_THRESHOLD} pp threshold for this
-          fact-key, so the fresher reading is accepted rather than
+          {INFLATION_MATERIAL_ERROR_PP_THRESHOLD} pp threshold for this measure, so the fresher reading is accepted rather than
           rejected as implausible. The CIA value moves to alternate.
         </p>
         <p>
@@ -650,21 +622,15 @@ export default async function ReconciliationMethodologyPage() {
           <code>public_debt_pct_gdp</code> carry the wider{" "}
           {INFLATION_MATERIAL_ERROR_PP_THRESHOLD} pp ceiling specifically
           so that genuine hyperinflation- and debt-crisis-scale swings
-          clear the material-error guard instead of pinning the
-          canonical pick to a stale reading. Under this rule the
-          resolver accepts the World Bank&rsquo;s fresher measurement
-          and moves the CIA&rsquo;s outdated reading to the alternates
-          panel.
+          pass the material-error check instead of leaving an out-of-date figure on the page. Under this rule the World Bank&rsquo;s newer measurement is accepted and the CIA&rsquo;s older one becomes an alternate.
         </p>
         </Disclosure>
 
         <Disclosure summary={<h3 id="example-usa-life-expectancy">
-          Worked example 2 — United States life expectancy, editorial
-          canonical vs freshest
+          Worked example 2 — United States life expectancy, preferred publisher and newest figure
         </h3>}>
         <p>
-          <strong>Pattern.</strong> Editorial-canonical assertion
-          preserved alongside freshness-driven canonical pick. Two
+          <strong>Pattern.</strong> The preferred publisher for a subject is named even when a newer figure is the one shown. Two
           honest answers to two different questions: <em>who measured
           this</em> versus <em>what&rsquo;s the most recent
           measurement</em>.
@@ -673,38 +639,30 @@ export default async function ReconciliationMethodologyPage() {
           <strong>Frozen example rows.</strong> The World Bank reports 78.89
           years (2024). The CIA reports 80.9 years (2024, frozen).
           WHO Global Health Observatory reports 76.37 years (2021),
-          tagged{" "}
-          <code>civicaRole=&apos;canonical&apos;</code> as the
-          editorial-domain authority. UN WPP reports 77.05 years
+          recorded as the preferred publisher for health. UN WPP reports 77.05 years
           (2024). UNDP HDI reports 79.30 years (2023). Wikidata
           reports 77.0 years (2022).
         </p>
         <p>
-          <strong>Resolver outcome.</strong> UN WPP&rsquo;s 77.05
-          (2024) wins canonical with{" "}
+          <strong>Outcome.</strong> UN WPP&rsquo;s 77.05
+          (2024) is shown, with the reason code{" "}
           <code>decisionReason=&apos;fresher_winner&apos;</code>.
           Multiple Tier-1 publishers (UN, World Bank, CIA) all carry
           a 2024 reading; under <code>source-precedence/v1</code>, equal-vintage
           ties resolve deterministically by source precedence (national office,
           then UN Data and primary producers ahead of republishers, Wikidata,
           and the archived Factbook). The alternates panel
-          renders WHO 76.37 (2021) labelled as the editorial canonical
+          shows WHO 76.37 (2021), labelled as the preferred publisher,
           alongside the World Bank, CIA, UNDP, and Wikidata rows.
         </p>
         <p>
-          <strong>Story.</strong> WHO is the editorial canonical for{" "}
+          <strong>Story.</strong> WHO is the preferred publisher for{" "}
           <code>life_expectancy_years</code> because nearly every
           other major publisher republishes WHO&rsquo;s underlying
           GHO methodology. But WHO&rsquo;s last release for the
           United States was 2021 on its publisher cycle; UN, the
           World Bank, and the CIA all have 2024 readings that are
-          fresher. Civica&rsquo;s resolver picks the freshest
-          within-envelope row, while the alternates panel discloses
-          the editorial canonical alongside. When WHO ships its 2024
-          release, the canonical pick will move back to WHO
-          automatically — no methodology change needed. The longer
-          expansion of this pattern lives in the &ldquo;Editorial
-          canonical vs displayed value&rdquo; section below.
+          fresher. The rules show the newest plausible figure, and the source card names the preferred publisher beside it. When WHO publishes a 2024 figure, the page will return to WHO without any change of method. The section &ldquo;Preferred publisher and displayed value&rdquo; below explains this further.
         </p>
         </Disclosure>
 
@@ -714,7 +672,7 @@ export default async function ReconciliationMethodologyPage() {
         </h3>}>
         <p>
           <strong>Pattern.</strong> Growth-methodology comparability
-          rule, fact-key-scoped to <code>gdp_real_growth_rate</code>.
+          rule, which applies only to <code>gdp_real_growth_rate</code>.
           Publishers report GDP growth on different measurement bases,
           and the raw numbers are <em>not</em> directly comparable. Each
           source row carries a <code>growth_methodology</code> label
@@ -722,14 +680,13 @@ export default async function ReconciliationMethodologyPage() {
           Bank, IMF, Eurostat, and most national statistics offices),{" "}
           <code>four_quarter_accumulated_yoy</code> (Brazil&rsquo;s IBGE),
           and <code>qoq_seasonally_adjusted</code> (South
-          Africa&rsquo;s Stats SA). The resolver reads this label to
-          keep the canonical pick comparable.
+          Africa&rsquo;s Stats SA). The rules read this label so that the figure shown is comparable.
         </p>
         <p>
           <strong>The rule.</strong> When two or more publishers cover
-          the same country on this fact-key and at least one reports
+          the same country on this measure and at least one reports
           annual year-on-year while at least one reports on a different
-          basis, the resolver prefers the annual-YoY publisher &mdash;{" "}
+          basis, the rules prefer the annual-YoY publisher &mdash;{" "}
           <em>unless</em> the non-annual publisher is more than twelve
           months fresher. A single quarter&rsquo;s quarter-on-quarter
           print should not outrank the comparable annual figure everyone
@@ -741,10 +698,9 @@ export default async function ReconciliationMethodologyPage() {
           four-quarter accumulated basis (2025); the World Bank reports
           3.4% annual year-on-year (2024). The IBGE figure is exactly
           twelve months fresher &mdash; not <em>more than</em> twelve
-          &mdash; so the comparable annual-YoY World Bank value wins
-          canonical with{" "}
+          &mdash; so the comparable annual-YoY World Bank value is shown, with the reason code{" "}
           <code>decisionReason=&apos;fresher_winner&apos;</code>. IBGE
-          stays in the alternates panel, labelled with its
+          stays on the source card, labelled with its
           four-quarter methodology.
         </p>
         <p>
@@ -752,14 +708,12 @@ export default async function ReconciliationMethodologyPage() {
           Stats SA reports 0.4% quarter-on-quarter, seasonally adjusted
           (2025); the World Bank reports 0.5% annual year-on-year
           (2024). Stats SA is roughly two years fresher &mdash; well
-          past the twelve-month edge &mdash; so it keeps the canonical
-          pick with{" "}
+          past the twelve-month edge &mdash; so it stays on the page, with the reason code{" "}
           <code>decisionReason=&apos;incumbent_held&apos;</code>. Beside
           the reconciled figure the country page shows an info tip whose
           text reads &ldquo;Quarter-on-quarter, seasonally adjusted &mdash;
           growth from the previous quarter, not directly comparable to
-          annual figures,&rdquo; and the full basis is recorded in the
-          alternates panel. The reader is never handed a number measured
+          annual figures,&rdquo; and the full basis is recorded on the source card. The reader is never handed a number measured
           on an undisclosed basis.
         </p>
         </Disclosure>
@@ -778,8 +732,8 @@ export default async function ReconciliationMethodologyPage() {
           (2031, projected). The CIA reports 3.3% (2024, frozen).
         </p>
         <p>
-          <strong>Resolver outcome.</strong> ONS-UK&rsquo;s 3.9%
-          (2025) wins canonical with{" "}
+          <strong>Outcome.</strong> ONS-UK&rsquo;s 3.9%
+          (2025) is shown, with the reason code{" "}
           <code>decisionReason=&apos;fresher_winner&apos;</code>. CPIH
           (the UK&rsquo;s statistical concept that includes
           owner-occupied housing) has been the ONS headline measure
@@ -788,13 +742,10 @@ export default async function ReconciliationMethodologyPage() {
         <p>
           <strong>Story.</strong> ONS publishes UK inflation 3–9 months
           ahead of the World Bank or IMF, so freshness decides this example.{" "}
-          <code>civicaRole=&apos;canonical&apos;</code> is editorial
-          metadata, not a resolver input. When dates are equal, the registered
+          Being the preferred publisher is a label and does not affect the choice. When dates are equal, the registered
           national statistical office takes the tie for its own country. The
           same rule applies to the active national offices:{" "}
-          {nsoActiveNamesProse}. CPI as a separate ONS measure is
-          deferred to v1.1 with a future <code>inflation_rate_cpi</code>{" "}
-          fact-key extension; for v1, only CPIH ships.
+          {nsoActiveNamesProse}. CPI as a separate ONS measure is not carried yet; only CPIH is.
         </p>
         </Disclosure>
 
@@ -802,42 +753,34 @@ export default async function ReconciliationMethodologyPage() {
           Worked example 5 — South Africa unemployment, PDF-extraction NSO
         </h3>}>
         <p>
-          <strong>Pattern.</strong> Novel ingest pattern — PDF
+          <strong>Pattern.</strong> A source read from PDF files — PDF
           extraction via the Anthropic SDK&rsquo;s native PDF support.
           Stats SA has no API; its data ships as monthly and
           quarterly PDF releases at stable URLs. The methodology is
-          &ldquo;scrape with a deterministic LLM call, not a
-          regex.&rdquo;
+          to read the table with a language model set to give the same output each time, not with text patterns.
         </p>
         <p>
           <strong>Frozen example rows.</strong> Stats SA reports 31.4% (Q4
           2025, with <code>as_of=2025-12-31</code>) from the LU1 row
           of Quarterly Labour Force Survey Table A. The World Bank
           reports 32.39% (2025). ILO ILOSTAT reports 32.59% (2027,
-          tagged as an ILOEST nowcast projection — excluded from the
-          candidate pool). The IMF reports 31.9% (2031, projected).
+          tagged as an ILOEST nowcast projection — not considered). The IMF reports 31.9% (2031, projected).
           The CIA reports 33.2% (2024, frozen). Wikidata holds an
           older 27.2% (2018) claim.
         </p>
         <p>
-          <strong>Resolver outcome.</strong> Stats SA&rsquo;s 31.4%
-          (Q4 2025) wins canonical with{" "}
+          <strong>Outcome.</strong> Stats SA&rsquo;s 31.4%
+          (Q4 2025) is shown, with the reason code{" "}
           <code>decisionReason=&apos;fresher_winner&apos;</code>.
         </p>
         <p>
           <strong>Story.</strong> Stats SA publishes the Quarterly
           Labour Force Survey (P0211) as a 5 MB PDF at a stable URL
-          pattern. The R.19 sync uses a Claude Haiku call with{" "}
-          <code>temperature: 0</code> to extract Table A&rsquo;s LU1
-          row deterministically, with the prompt structured as a
-          tool-use call so the output JSON is shape-stable. There is
-          no <code>pdftotext</code> binary available in the
-          deployment runtime, no <code>pdf-parse</code> dependency
-          added, and no fragile regex against template-rejigs at the
-          publisher. The cost is roughly $0.01 per quarterly sync.
+          pattern. Civica uses a Claude Haiku call with{" "}
+          <code>temperature: 0</code> to extract the LU1 row of Table A into a fixed structure, which avoids text patterns that break when the publisher changes its layout.
           The same pattern applies to inflation (P0141) and quarterly
           GDP growth (P0441). The pattern is reusable for any future
-          NSO whose primary release surface is PDF rather than a
+          statistics office that publishes PDF files rather than a
           machine-readable API.
         </p>
         </Disclosure>
@@ -848,10 +791,7 @@ export default async function ReconciliationMethodologyPage() {
         <p>
           <strong>Pattern.</strong> The <code>value_type</code>{" "}
           partition. IMF WEO ships forward projections through the
-          current year + 5 years. The resolver requires the
-          canonical pick to be a measurement whenever any measurement
-          exists for the same (jurisdiction, fact-key) pair.
-          Projections only win canonical when no measurement exists
+          current year + 5 years. Where any measurement exists for a country and measure, the figure shown must be a measurement. A forecast is shown only when no measurement exists
           (e.g., <code>fiscal_balance_pct_gdp</code> for IMF-only
           countries).
         </p>
@@ -870,32 +810,19 @@ export default async function ReconciliationMethodologyPage() {
           older 44,938,712 (2019, measured) claim.
         </p>
         <p>
-          <strong>Resolver outcome.</strong> Two partitions decide this
-          fact. First, the IMF&rsquo;s 50.4 M (2031 projection) is
-          excluded from the candidate pool by the
-          measurement-vs-projection partition; it surfaces in the
-          alternates panel labelled <em>(projected)</em>. Second, among
+          <strong>Outcome.</strong> Two distinctions decide this case. First, the IMF&rsquo;s 50.4 M (2031 projection) is
+          set aside because it is a forecast; it appears on the source card labelled <em>(projected)</em>. Second, among
           the surviving measurements the CIA&rsquo;s{" "}
           <code>(2025 est.)</code> nowcast is aged to its 2024
           measurement vintage, so it no longer outranks the UN WPP 2024
           reading it was derived from. UN WPP&rsquo;s 45,696,160 (2024)
-          wins canonical with{" "}
-          <code>decisionReason=&apos;fresher_winner&apos;</code> (the
-          World Bank republishes the identical value); the CIA reading
-          moves to the alternates panel with its published{" "}
+          is shown, with the reason code{" "} <code>decisionReason=&apos;fresher_winner&apos;</code> (the World Bank republishes the identical value); the CIA reading
+          becomes an alternate with its published{" "}
           <code>(2025 est.)</code> stamp intact.
         </p>
         <p>
-          <strong>Story.</strong> An explicit <code>value_type</code>{" "}
-          enum on <code>country_facts</code> (<code>measured</code> |{" "}
-          <code>projected</code>) prevents a future-dated forecast from
-          outranking a current measurement. IMF sync classifies rows with a
-          year-based discriminator:{" "}
-          <code>fact_year &gt; current_year → projected</code>. The
-          resolver&rsquo;s candidate pool filters to{" "}
-          <code>value_type=&apos;measured&apos;</code> first; IMF
-          projections appear in the alternates panel with a
-          projection flag. The underlying methodology is documented further
+          <strong>Story.</strong> Every stored row is marked <code>measured</code> or <code>projected</code>, which stops a forecast for a future year from outranking a current measurement. IMF rows are classified by year:{" "}
+          <code>fact_year &gt; current_year → projected</code>. Measurements are considered first, and IMF forecasts appear on the source card marked as forecasts. The underlying methodology is documented further
           in the &ldquo;Measurement vs projection&rdquo; section below.
         </p>
         </Disclosure>
@@ -912,7 +839,7 @@ export default async function ReconciliationMethodologyPage() {
         <p>
           <strong>Frozen example rows.</strong> IBGE reports 213,421,040
           (2025), tagged{" "}
-          <code>civicaRole=&apos;canonical&apos;</code> for Brazil.
+          recorded as the preferred publisher for Brazil.
           The CIA reports 221,359,387 (2025, frozen). The World Bank
           reports 211,998,573 (2024). UN WPP reports 211,998,573
           (2024, bit-exact match — World Bank republishes UN). The
@@ -920,24 +847,22 @@ export default async function ReconciliationMethodologyPage() {
           an older 203,062,512 (2022) claim.
         </p>
         <p>
-          <strong>Resolver outcome.</strong> IBGE&rsquo;s 213.4 M
-          (2025) wins canonical with{" "}
+          <strong>Outcome.</strong> IBGE&rsquo;s 213.4 M
+          (2025) is shown, with the reason code{" "}
           <code>decisionReason=&apos;fresher_winner&apos;</code>. The
           CIA&rsquo;s 221.4 M (2025) is the second-place alternate.
         </p>
         <p>
-          <strong>Story.</strong> Brazil is the showcase reconciliation
-          case: the same fact has six values from five publishers,
+          <strong>Story.</strong> Brazil shows several of these rules at once: the same fact has six values from five publishers,
           all at different vintages and using slightly different
-          methodology. IBGE wins canonical because it is the freshest
+          methodology. IBGE is shown because it is the freshest
           measurement from the country&rsquo;s own statistical office.
           The CIA&rsquo;s 221.4 M (2025) is a CIA Factbook 2025
           projection that diverges from IBGE&rsquo;s 213.4 M actual
           estimate by about 3.7%, reflecting different underlying
           demographic models. UN/WB&rsquo;s 211.99 M (2024) is one
           year older. The IMF&rsquo;s 216.99 M (2031) is a forecast.
-          The alternates panel shows all six rows labelled by
-          methodology, vintage, and source role.
+          The source card shows all six rows with their method, year and publisher&rsquo;s role.
         </p>
         </Disclosure>
 
@@ -952,8 +877,7 @@ export default async function ReconciliationMethodologyPage() {
           a dispute rather than silently averaged, because the
           disagreement reflects a genuine definitional split, not a
           typo. A reviewer adjudicated the pair; resolving a dispute
-          demotes only the <em>losing</em> row, leaving every other
-          source active in the alternates panel.
+          demotes only the <em>losing</em> row, leaving every other source in view.
         </p>
         <p>
           <strong>Frozen example rows.</strong> The CIA reports 82,011 with a{" "}
@@ -966,17 +890,14 @@ export default async function ReconciliationMethodologyPage() {
           the other four sources stay active.
         </p>
         <p>
-          <strong>Resolver outcome.</strong> With the CIA outlier out of
-          the candidate pool, the resolver picks canonical over the
-          survivors: UN WPP and the World Bank both report 37,548 (2024,
+          <strong>Outcome.</strong> With the CIA outlier set aside, the rules choose among the remaining values: UN WPP and the World Bank both report 37,548 (2024,
           the reviewer&rsquo;s value), so the incumbent UN WPP
           measurement holds via{" "}
           <code>decisionReason=&apos;incumbent_held&apos;</code> and the
           fact is no longer flagged <code>(disputed)</code>. The
           CIA&rsquo;s 82,011 stays demoted — recorded for the
           provenance trail, but excluded from the pick; the IMF
-          projection and the older Wikidata claim remain visible as
-          alternates. The disputes log is at{" "}
+          projection and the older Wikidata claim remain visible as alternates. The disputes log is at{" "}
           <Link href="/country/methodology/reconciliation/disputes">
             /country/methodology/reconciliation/disputes
           </Link>
@@ -1007,27 +928,13 @@ export default async function ReconciliationMethodologyPage() {
           Outlook and the ILO ILOEST nowcasts — ship rows whose{" "}
           <code>as_of</code> date is in the future, because the row is
           a forward projection rather than a historical measurement.
-          The resolver requires the canonical pick to be a
-          measurement whenever any measurement exists for the same
-          (jurisdiction, fact-key) pair, by tagging every row with an
-          explicit <code>value_type</code> enum (<code>measured</code>{" "}
-          | <code>projected</code>) and partitioning the candidate
-          pool to <code>measured</code> first. Projections only win
-          canonical as a fallback (the IMF&rsquo;s{" "}
+          Where any measurement exists for a country and measure, the figure shown must be a measurement. Every row is marked <code>measured</code> or <code>projected</code>, measurements are considered first, and a forecast is shown only as a fallback (the IMF&rsquo;s{" "}
           <code>fiscal_balance_pct_gdp</code> for countries with no
-          alternate publisher is the canonical singleton case). The
-          methodology is documented in detail in the internal
-          forecast-vs-measurement resolution document; the
-          implementation pins the year-based discriminator
-          (<code>fact_year &gt; current_year → projected</code>) at
-          sync time per publisher.
+          alternate publisher is the one case). The detailed reasoning is in an unpublished working document; the rule that a future year means a forecast (<code>fact_year &gt; current_year → projected</code>) is applied when each publisher&rsquo;s data are collected.
         </p>
         <p>
-          Because of this partition, the alternates panel always
-          shows the IMF projection alongside the canonical
-          measurement, labelled with a projection flag. Worked
-          Example 6 above (Argentina population) is the canonical
-          illustration.
+          The source card therefore always shows the IMF forecast beside the chosen measurement, marked as a forecast. Worked
+          Example 6 above (Argentina population) illustrates this.
         </p>
       </section>
 
@@ -1035,10 +942,7 @@ export default async function ReconciliationMethodologyPage() {
         <h2>CIA vintage stamps</h2>
         <p>
           A CIA World Factbook entry carries a prose-derived vintage
-          stamp such as <code>(2025 est.)</code>. For most fact-keys that
-          stamp is the year of the underlying measurement, and the
-          resolver treats it as the row&rsquo;s freshness. Five
-          demographic fact-keys are the documented exception:
+          stamp such as <code>(2025 est.)</code>. For most measures that year is when the measurement was taken, and the rules treat it as the age of the row. Five demographic measures are the documented exception:
           population, birth rate, death rate, population growth rate, and
           median age. CIA&rsquo;s published methodology constructs these
           as current-year <em>estimates</em> built from the prior
@@ -1052,32 +956,25 @@ export default async function ReconciliationMethodologyPage() {
         <p>
           Left unadjusted, that stamp reads as fresher than a primary
           publisher&rsquo;s actual measurement carrying a one-year-older
-          date — so the CIA nowcast would win the freshness-driven
-          canonical pick over the measurement it was derived from. To
-          keep the canonical value the real measurement, Civica records a
+          date — so the CIA nowcast would win the comparison over the measurement it was derived from. To keep the real measurement on the page, Civica records a
           derived measurement year in a dedicated{" "}
-          <code>data_vintage_year</code> field for exactly those five
-          demographic fact-keys, set to one year before CIA&rsquo;s prose
+          <code>data_vintage_year</code> field for exactly those five demographic measures, set to one year before CIA&rsquo;s prose
           stamp — but only where that stamp carries the{" "}
           <code>(YYYY est.)</code> estimate qualifier. A bare{" "}
           <code>(YYYY)</code> reading is a real measurement in that year,
           not a nowcast off prior-year data — a small-territory census such
           as the Falkland Islands, Norfolk Island, or Vatican City — and
-          keeps its stamp unchanged. The resolver&rsquo;s freshness
-          comparator reads <code>data_vintage_year</code> when present and
-          otherwise falls back to the publisher&rsquo;s{" "}
+          keeps its stamp unchanged. The comparison of ages uses <code>data_vintage_year</code> when present and otherwise the publisher&rsquo;s{" "}
           <code>as_of</code> / <code>fact_year</code> stamp.
         </p>
         <p>
           CIA&rsquo;s original stamp is never overwritten. The Factbook
           row keeps its published <code>fact_year</code> and{" "}
           <code>as_of</code> exactly as issued; the measurement year lives
-          alongside it in <code>data_vintage_year</code>, and the
-          alternates panel still shows the CIA reading with its own label.
-          Every other CIA fact-key — and any of the five with no year
+          alongside it in <code>data_vintage_year</code>, and the source card still shows the CIA reading with its own label.
+          Every other CIA measure — and any of the five with no year
           stamp to derive from — leaves <code>data_vintage_year</code>{" "}
-          empty and keeps CIA&rsquo;s stamp as its freshness, with this
-          caveat. The correction is a statement about data vintage, not a
+          empty and keeps CIA&rsquo;s stamp as its age, with this caveat. The correction is a statement about data vintage, not a
           judgement about CIA&rsquo;s reliability: the Factbook is a
           high-quality reference, and this simply records the republication
           posture its own documentation describes.
@@ -1087,62 +984,38 @@ export default async function ReconciliationMethodologyPage() {
           For the United States, for instance, population and median age
           resolve to the US Census Bureau&rsquo;s current measurement
           rather than CIA&rsquo;s later projection of it; for countries
-          without a national statistical office in this layer, the same
-          five keys resolve to the UN or World Bank measurement CIA
-          nowcasts from. Worked Example 7 above (Brazil population) shows
-          the freshness-driven pick with an NSO in play.
+          without a national statistical office in this layer, the same five measures come from the UN or World Bank measurement CIA
+          nowcasts from. Worked Example 7 above (Brazil population) shows this with a national statistics office involved.
         </p>
         </ReadOn>
       </section>
 
       <section className="editorial-section" id="multi-canonical">
-        <h2>Multi-canonical with scope predicate</h2>
+        <h2>Preferred publishers with different scopes</h2>
         <p>
-          Sometimes two or three publishers are designated canonical
-          for the same fact-key at different documented scopes. Eurostat is
-          canonical for EU-27 + EFTA-4
-          jurisdictions on macroeconomic indicators; the IMF is
-          canonical globally. ONS-UK is canonical for the United
-          Kingdom; the World Bank is canonical globally. IBGE is
-          canonical for Brazil; the IMF and World Bank stay canonical
-          globally. Civica resolves this with a per-row{" "}
-          <code>civicaRole</code> tag scoped by jurisdiction predicate,
-          rather than forcing one publisher to alternate for the
-          same fact-key.
+          Sometimes two or three publishers are each preferred for the same measure within a stated scope. Eurostat is preferred for EU-27 + EFTA-4
+          jurisdictions on macroeconomic indicators and the IMF globally; ONS-UK for the United Kingdom and the World Bank globally; IBGE for Brazil, with the IMF and World Bank still preferred globally. Each row records the scope in which its publisher is preferred, so that no publisher has to be demoted for the same measure.
         </p>
-        <ReadOn subject="Multi-canonical with scope predicate">
+        <ReadOn subject="Preferred publishers with different scopes">
         <p>
-          The pattern matters because the alternates panel will
-          sometimes show two or three rows tagged <em>canonical</em>,
+          This matters because the source card will sometimes mark two or three rows as <em>preferred</em>,
           each labelled with its scope. A reader inspecting
-          Germany&rsquo;s GDP growth sees Eurostat tagged canonical
-          (EU+EFTA), the World Bank tagged canonical (global), and
-          the IMF row tagged as a projection. None of this requires
-          resolver schema changes — the resolver itself remains a
-          freshness-driven engine; the editorial role tags are
-          layered metadata that the alternates panel surfaces.
+          Germany&rsquo;s GDP growth sees Eurostat marked as preferred (EU+EFTA), the World Bank as preferred (global) and the IMF row as a forecast. These labels do not change how the value is chosen; they tell the reader who is authoritative where.
         </p>
         <p>
-          The pattern was first surfaced by OECD&rsquo;s member-only
-          scope on <code>public_debt_pct_gdp</code>, then formalised
-          by the Eurostat resolution which named the
-          &ldquo;multi-canonical with scope predicate&rdquo;
-          primitive, then extended by NSO Wave 1 which applied the
-          same pattern to country-singleton scopes. Worked Example 4
-          (UK inflation) above is the canonical illustration.
+          The arrangement began with the OECD&rsquo;s member-only scope on <code>public_debt_pct_gdp</code>, was formalised for Eurostat and was then extended to national statistics offices, each for its own country. Worked Example 4 (UK inflation) above illustrates it.
         </p>
         </ReadOn>
       </section>
 
       <section className="editorial-section" id="two-fact-keys">
-        <h2>Two-fact-key splits</h2>
+        <h2>Splitting one measure into two</h2>
         <p>
           A different methodology question arises when two publishers
           measure <em>different things</em> under similar names. When
-          this happens, Civica declares two distinct fact-keys rather
-          than forcing one to alternate.
+          this happens, Civica records two separate measures instead of treating one figure as an alternative to the other.
         </p>
-        <ReadOn subject="Two-fact-key splits">
+        <ReadOn subject="Splitting one measure into two">
         <p>
           The first established case is trade aggregates. The World
           Trade Organization publishes{" "}
@@ -1167,15 +1040,13 @@ export default async function ReconciliationMethodologyPage() {
           <code>public_debt_pct_gdp</code> measure (IMF General-Government
           Gross Debt, Maastricht-style). ONS&rsquo;s PSND excludes public-sector
           banks and applies UK-specific accounting; the IMF measure
-          applies harmonised international accounting. Keeping them as sibling
-          fact keys avoids mixing incommensurable series and shows both on the
+          applies harmonised international accounting. Keeping them as two related measures avoids mixing series that cannot be compared and shows both on the
           United Kingdom page.
         </p>
         <p>
           The shape mirrors what reference institutions like Our
           World in Data already do: when two upstream publishers
-          measure genuinely different things, surface both with
-          honest labels.
+          measure genuinely different things, show both with accurate labels.
         </p>
         </ReadOn>
       </section>
@@ -1194,9 +1065,7 @@ export default async function ReconciliationMethodologyPage() {
           <code>Stats SA 2026Q2</code>). On top of those per-row
           upstream vintages, Civica freezes a quarterly{" "}
           <strong>reconciled-fact vintage</strong>. From methodology
-          v0.3-beta onward, the cut contains every normalized candidate the
-          resolver received, the source or observation hash, the producing
-          adapter hash, the resolver-code hash, and an immutable pointer from
+          v0.3-beta onward, the release contains every candidate the rules received in a standard form, a fingerprint (hash) of each source or observation, of the code that read it and of the rules’ code, and an immutable pointer from
           each winner back to its candidate row. The cadence is{" "}
           <strong>15 days after each calendar quarter end</strong>:
           15 January, 15 April, 15 July, 15 October at 04:00 UTC. The
@@ -1219,9 +1088,8 @@ export default async function ReconciliationMethodologyPage() {
             </code>
           </strong>
           , cut on{" "}
-          {formatPublicDate(reconciliation.firstVintageCutDate, "long")}. It preserves canonical values, but predates complete candidate-set
-          retention and is marked <code>canonical_only_legacy</code> in API and
-          export metadata. It cannot support a full historical resolver replay.
+          {formatPublicDate(reconciliation.firstVintageCutDate, "long")}. It preserves the values shown, but predates the keeping of every candidate and is marked <code>canonical_only_legacy</code> in API and
+          export metadata. The choices in it cannot be replayed in full.
           The first complete-candidate cut is{" "}
           <code>Civica Atlas Reconciled v0.3-beta — vintage 2026-Q2</code>.
           The methodology version is embedded in the
@@ -1267,8 +1135,7 @@ export default async function ReconciliationMethodologyPage() {
           </li>
           <li>
             <strong>Under review.</strong> These words follow a figure with
-            an open dispute. The fact continues to render its prior
-            canonical value while the dispute is open.
+            an open dispute. The page keeps showing the earlier value while the dispute is open.
           </li>
         </ul>
         <p>
@@ -1277,7 +1144,7 @@ export default async function ReconciliationMethodologyPage() {
           that fact: the one shown, the alternates, forecasts with a shape
           of their own, and rejected rows with the reason. Each publisher
           links to its reference, records that repeat one producer say so,
-          and &ldquo;Every step&rdquo; lists the resolver&rsquo;s six steps,
+          and &ldquo;Every step&rdquo; lists the six steps,
           the editions read, their terms, and any published change. The
           foot of the card carries the methodology version.
         </p>
@@ -1292,50 +1159,38 @@ export default async function ReconciliationMethodologyPage() {
       </section>
 
       <section className="editorial-section" id="editorial-canonical">
-        <h2>Editorial canonical vs displayed value</h2>
+        <h2>Preferred publisher and displayed value</h2>
         <p>
-          Sometimes the source Civica regards as the editorial
-          authority for a fact is not the source whose number ends up
+          Sometimes the publisher Civica regards as the authority for a subject is not the source whose number ends up
           on the country page. This is intentional. Civica separates
           two questions:
         </p>
         <ul>
           <li>
-            <strong>Who measured this?</strong> The editorial
-            canonical — the publisher Civica designates for the fact and
-            documented scope. For health facts
+            <strong>Who measured this?</strong> The preferred publisher, which Civica names for the measure and its scope. For health facts
             like life expectancy and infant mortality, that is the
             World Health Organization (WHO). For trade
             (merchandise), the World Trade Organization. For
             unemployment, the International Labour Organization. For
-            literacy, UNESCO. For HDI, UNDP. Civica records this as a
-            tag (<code>civicaRole: &ldquo;canonical&rdquo;</code>) on
-            the source row.
+            literacy, UNESCO. For HDI, UNDP. Civica records this on the source row.
           </li>
           <li>
             <strong>What&rsquo;s the most recent measurement?</strong>{" "}
-            The displayed value — the freshest within-envelope row
-            from any allow-listed source. The resolver picks this by
-            date. The alternates panel surfaces the editorial
-            canonical alongside, clearly labelled.
+            The displayed value, the newest plausible figure from any accepted source, chosen by date. The source card shows the preferred publisher beside it, labelled.
           </li>
         </ul>
-        <ReadOn subject="Editorial canonical vs displayed value">
+        <ReadOn subject="Preferred publisher and displayed value">
         <p>
-          When the editorial canonical happens to also be the freshest
-          source, both questions resolve to the same row and there is
-          nothing to explain. But canonical publishers often release
+          When the preferred publisher also has the newest figure, both questions have the same answer. But preferred publishers often release
           on slow cycles — the UN Population Division refreshes its
           World Population Prospects dataset every two years, and the
           WHO GHO ships life-expectancy on a similar slow cadence.
           While that cycle runs, fresher data from the CIA, the
           World Bank, or an NSO may sit on the same fact and win on
-          freshness. The country page shows the freshest value; the
-          alternates panel shows the editorial canonical alongside.
+          freshness. The country page shows the newest value, and the source card shows the preferred publisher beside it.
           Worked Example 2 above (United States life expectancy,
           where UN WPP&rsquo;s 77.05 (2024) wins display
-          while WHO&rsquo;s 76.37 (2021) is editorially canonical) is
-          the textbook case.
+          while WHO remains the preferred publisher with 76.37 (2021)) is the clearest case.
         </p>
         <p>
           The frozen {reconciliation.firstVintage} example shows the same
@@ -1346,67 +1201,43 @@ export default async function ReconciliationMethodologyPage() {
           221,359,387 (2025); the World Bank 211,998,573 (2024); UN
           WPP 211,998,573 (2024, bit-exact match); the IMF
           216,988,990 (2031, projected); Wikidata 203,062,512 (2022).
-          UN is the editorial canonical for population because nearly
+          The UN is the preferred publisher for population because nearly
           every other source — including the World Bank — derives
           its number from UN WPP. IBGE wins on freshness in 2025
           because the country&rsquo;s own statistical office
-          publishes ahead of UN&rsquo;s biennial revision. When UN
-          ships the next WPP revision, the canonical pick will move
-          back to UN automatically — no methodology change needed.
+          publishes ahead of the UN&rsquo;s two-yearly revision. When the UN publishes the next one, the page will return to the UN without any change of method.
         </p>
         <p>
-          This is not a contradiction. It is how Civica balances two
-          honest answers to two different questions:{" "}
+          These are answers to two different questions,{" "}
           <em>who measured this</em>, and{" "}
-          <em>what&rsquo;s the most recent measurement</em>. A reader
-          who sees an NSO value on the country page and a UN or WHO
-          label on the alternates panel is seeing the system working
-          as designed.
+          <em>what&rsquo;s the most recent measurement</em>. so a country page can show a national office&rsquo;s value while the source card names the UN or WHO as preferred publisher.
         </p>
         </ReadOn>
       </section>
 
       <section className="editorial-section" id="canonical-flips">
-        <h2>Canonical-flip handoffs and shared canonical publishers</h2>
+        <h2>Changes of preferred publisher, and shared producers</h2>
         <p>
-          Two refinements of the editorial-canonical convention are
-          worth surfacing here so a reader who notices the unusual
-          pattern in the alternates panel can understand why.
+          Two further cases explain labels on a source card that might otherwise look odd.
         </p>
-        <ReadOn subject="Canonical-flip handoffs and shared canonical publishers">
+        <ReadOn subject="Changes of preferred publisher, and shared producers">
         <p>
-          <strong>Canonical-flip handoffs.</strong> When Civica adds
-          a new sync orchestrator that ingests data directly from an
-          upstream-of-record publisher, fact-keys previously sourced
-          from a downstream republisher get their editorial role
-          flipped — the upstream publisher becomes canonical, the
-          republisher becomes alternate. The values do not change;
+          <strong>A change of preferred publisher.</strong> When Civica begins to read a producer directly, for measures it had taken from a publisher that repeats that producer, the producer becomes the preferred publisher and the other an alternate. The values do not change;
           only the citation label moves.
         </p>
         <p>
-          The flagship example: in early 2026, Civica ingested mean
+          The flagship example: in early 2026, Civica read mean
           and expected years of schooling from the UN Development
           Programme&rsquo;s Human Development Report. UNDP HDR was
-          tagged canonical because it was the only Tier-1 source
-          Civica ingested for those two indicators. The fact-key
-          registry expansion later added a direct UNESCO Institute
-          for Statistics sync for the same indicators. UNESCO is the
-          upstream-of-record — UNDP republishes UNESCO&rsquo;s
-          figures as inputs to the HDI composite. The editorial
-          canonical flipped to UNESCO; UNDP rows in{" "}
-          <code>country_facts</code> were re-written on the next
-          idempotent sync with the alternate label. Same values, same
+          marked as preferred because it was the only Tier-1 source Civica read for those two indicators. Civica later began to read the UNESCO Institute for Statistics directly. UNESCO is the original producer — UNDP republishes UNESCO&rsquo;s
+          figures as inputs to the HDI composite. UNESCO therefore became the preferred publisher, and the UNDP rows were relabelled as alternates. Same values, same
           citation count, more accurate attribution.
         </p>
         <p>
-          <strong>Shared canonical publishers.</strong> A small number
-          of fact-keys are computed by two independent Tier-1
-          publishers using the same joint methodology. When this
-          happens, both publishers ship as canonical — neither is the
-          &ldquo;true&rdquo; upstream.
+          <strong>Shared producers.</strong> A few measures are computed by two independent Tier-1 publishers using a method they developed together. Both are then preferred, since neither copies the other.
         </p>
         <p>
-          The first such case landed at{" "}
+          The first such case is{" "}
           <code>health_expenditure_pct_gdp</code>: the WHO Global
           Health Expenditure Database (broad global coverage) and the OECD
           System of Health Accounts (OECD members and participating SHA
@@ -1418,20 +1249,10 @@ export default async function ReconciliationMethodologyPage() {
           submissions; values converge to within ~0.1 percentage
           points and the small remaining noise reflects GDP-revision
           pickup timing rather than real methodological disagreement.
-          The resolver picks the fresher row within envelope; the
-          alternates panel renders both as editorial canonical for
-          their respective coverage scopes.
+          The newer plausible row is shown, and the source card marks both as preferred within their coverage.
         </p>
         <p>
-          A reader who sees two canonical labels next to one fact is
-          looking at the second pattern. A reader who sees a UNESCO
-          canonical label on a row that used to cite UNDP is looking
-          at the first. These patterns are distinct from the
-          multi-canonical-with-scope-predicate pattern documented
-          above (where two publishers are canonical for the same
-          fact-key in different scopes); here the two publishers are
-          jointly methodologically responsible for the measurement
-          itself.
+          This differs from the case of different scopes above: here the two publishers are jointly responsible for how the measurement is made.
         </p>
         </ReadOn>
       </section>
@@ -1441,33 +1262,27 @@ export default async function ReconciliationMethodologyPage() {
 
         <p>
           A dispute row is opened automatically when a numeric
-          disagreement exceeds the material-error guard, when a
-          Group A or Group C silent-override would have been
-          required, when a claim is rejected per the plausibility
-          envelope, or when a Wikidata claim flips from
-          non-deprecated to deprecated rank for an existing canonical
-          value.
+          disagreement exceeds the material-error guard, when a name or category in Group A or Group C would have had to be replaced without review, when a claim falls outside plausible bounds, or when a Wikidata claim flips from
+          non-deprecated to deprecated rank for a value in use.
         </p>
         <LinkRows
           rows={[
             {
               href: "/country/methodology/reconciliation/disputes",
               title: "Browse the public disputes log",
-              text: "Every open, resolved, and auto-resolved conflict the resolver flagged — with source attribution, outcomes, and the reviewer’s methodology rationale where one was recorded. Filter by status, kind, fact-key, and more.",
+              text: "Every open, resolved, and auto-resolved conflict the rules flagged — with source attribution, outcomes, and the reviewer’s methodology rationale where one was recorded. Filter by status, kind, measure, and more.",
             },
           ]}
         />
         <ReadOn subject="Disputes">
         <p>
-          The full dispute log is published as a public read-only
-          surface at{" "}
+          The full dispute log is public and read-only, at{" "}
           <Link href="/country/methodology/reconciliation/disputes">
             /country/methodology/reconciliation/disputes
           </Link>{" "}
           — every open dispute, every resolved dispute, the system
           actions taken on each, and the methodology rationale where
-          one was recorded. Reviewer identity is redacted; submitter
-          PII is stripped. The Marshall Islands population case
+          one was recorded. Reviewer identity is redacted; the submitter&rsquo;s personal details are removed. The Marshall Islands population case
           (Worked Example 8 above) is a live entry in that log.
         </p>
         <p>
@@ -1480,34 +1295,23 @@ export default async function ReconciliationMethodologyPage() {
           <Link href="/civica-index/corrections">
             /civica-index/corrections
           </Link>
-          . Each submission becomes a row in the operator queue.
+          . Each submission joins a queue for review.
         </p>
         <p>
-          Operators review through an admin shell. They see both
+          A reviewer sees both
           values, both citations, both measurement dates, a diff
-          highlight, the resolver&rsquo;s proposed action and
-          rationale, and three buttons: accept the proposal, override
-          and pick a specific source, or hold for further
-          investigation. Every action writes to an audit log with
-          before-and-after JSON snapshots, the reviewer&rsquo;s
-          identity, the action, and any notes.
+          highlight, and the proposed action with its reason, and can accept the proposal, choose a specific source instead or hold the case for investigation. Every action is logged with the state before and after, the reviewer&rsquo;s identity and any notes.
         </p>
         <p>
-          A daily auto-resolve cron at 02:30 UTC re-evaluates every
-          open <code>material_error</code> dispute against the current
-          resolver output. If the resolver no longer proposes the
-          dispute because the governing threshold or underlying values
-          no longer produce a conflict, the cron marks it{" "}
-          <code>resolved_auto_stale</code> with an audit-log row. Group A,
-          Group C, and plausibility-envelope disputes are{" "}
+          A daily job at 02:30 UTC re-evaluates every open <code>material_error</code> dispute against the current rules. If they no longer raise the dispute because the governing threshold or underlying values
+          no longer produce a conflict, the job marks it{" "}
+          <code>resolved_auto_stale</code> with an audit-log row. Group A, Group C, and plausible-bounds disputes are{" "}
           <em>never</em> auto-resolved — identity and categorical
           conflicts always require human eyes.
         </p>
         </ReadOn>
         <p>
-          Resolution targets — these are targets, not gates; the fact
-          continues to render the prior canonical value while the
-          dispute is open:
+          Resolution targets — these are targets, not gates; the page keeps showing the earlier value while a dispute is open:
         </p>
         <ul>
           <li>
@@ -1521,13 +1325,12 @@ export default async function ReconciliationMethodologyPage() {
             Group C breakdown overrides — {disputeSla.group.C} days.
           </li>
           <li>
-            Plausibility-envelope rejections (likely data corruption)
+            Values outside plausible bounds (likely data corruption)
             —{" "}
             {disputeSla.group.plausibility === 1
               ? "1 day"
               : `${disputeSla.group.plausibility} days`}
-            , since these are usually pipeline bugs rather than data
-            questions.
+            , since these are usually faults in collection rather than questions about the data.
           </li>
         </ul>
       </section>
@@ -1535,73 +1338,56 @@ export default async function ReconciliationMethodologyPage() {
       <section className="editorial-section" id="replication">
         <h2>Replication</h2>
         <p>
-          The resolver is a pure function. Given a fixed snapshot of
-          the inputs, it produces the same output every time. A third
-          party can reproduce a complete-candidate vintage from its exported
+          The same inputs always give the same result. A third party can reproduce a release that kept every candidate from its exported
           offline package without contacting a publisher or Civica&rsquo;s database.
         </p>
         <ReadOn subject="Replication">
         <p>The deterministic inputs are:</p>
         <ul>
           <li>
-            The git-tagged schema (DDL for the country-facts and
-            related tables).
+            The database schema at the release&rsquo;s git tag.
           </li>
           <li>
-            The source allowlist file at the same git tag —{" "}
+            The list of accepted sources at the same git tag —{" "}
             <code>src/lib/factbook/reconcile/source-allowlist.ts</code>.
-            The allowlist is immutable per methodology version; the
+            The list does not change within a version of the method; the
             git history is its change log.
           </li>
           <li>
-            The sync scripts that populate the source rows — for the
-            CIA file, for Wikidata via the SPARQL query interface,
-            for each multilateral agency adapter, and for each NSO
-            adapter.
+            The scripts that collect the source rows: from the CIA file, from Wikidata by SPARQL query, and from each agency and national statistics office.
           </li>
           <li>
-            The resolver itself, at the same git tag —{" "}
+            The selection code at the same git tag —{" "}
             <code>src/lib/factbook/reconcile/resolver.ts</code>.
           </li>
           <li>
-            The vintage snapshot script and cron route that write the
-            quarterly vintage rows.
+            The script and scheduled job that write each quarterly release.
           </li>
           <li>
-            The candidate snapshot. Each normalized resolver input carries an
-            exact content hash and adapter version. Where the adapter retained
+            The candidate snapshot. Each input, in a standard form, carries an exact content hash and the version of the code that read it. Where that code retained
             an upstream payload hash, the candidate points to it; older rows
             without one use a clearly typed normalized-observation hash rather
             than claiming a raw payload archive exists.
           </li>
         </ul>
         <p>
-          Crucially, the resolver does not call a language model.
-          Fact reconciliation is rule-based — that is the entire
-          point of the design. A language model can summarise a
-          dispute for an operator, and a deterministic LLM call is
-          used at sync time for the Stats SA PDF-extraction case
-          (Worked Example 5 above), but the canonical resolver output
-          is deterministic boolean and numeric logic only.
+          The selection rules call no language model. A language model can summarise a
+          dispute for an operator, and a language model set to repeat its output is used when collecting data for the Stats SA PDF-extraction case
+          (Worked Example 5 above), but the choice of value is made by fixed logical and numerical rules alone.
         </p>
         <p>
           The repository command <code>npm run replay:reconciliation-release</code>{" "}
-          exports a complete-candidate cut and replays its winners from the
-          compressed local package with network access disabled. The Q1
-          canonical-only cut remains stable for value citation, but its missing
-          historical alternates cannot be reconstructed honestly and are not
+          exports a release with all its candidates and replays the choices from the
+          compressed local package with network access disabled. The first-quarter release holds only the values shown; it remains stable for citation, but its missing alternates cannot be reconstructed honestly and are not
           presented as replayable.
         </p>
         </ReadOn>
       </section>
 
       <section className="editorial-section" id="version-policy">
-        <h2>Version policy and the perpetual-beta posture</h2>
+        <h2>Versions and beta status</h2>
       <Notice tone="warning">
-        <strong>Methodology in perpetual beta.</strong> Civica is a
-        research lab. Methodology decisions ship as version bumps
-        (<code>{reconciliation.version}</code> → next-revision → ...)
-        rather than as a graduation event. Each quarterly vintage
+        <strong>Methodology in perpetual beta.</strong> Changes to the method are published as new versions, starting from <code>{reconciliation.version}</code>, and no single event will end its beta status. Each quarterly vintage
         embeds the methodology version that produced it, so a
         citation pinned to{" "}
         <code>
@@ -1611,24 +1397,13 @@ export default async function ReconciliationMethodologyPage() {
         is stable: the underlying rules are tied to the label.
       </Notice>
         <p>
-          Civica maintains versioned working records for load-bearing
-          methodology calls, including peer grouping, the
-          forecast-vs-measurement partition, the
-          trade-aggregate two-fact-key split, the canonical-pick
-          material-error thresholds, and the vintage cadence framework. These records improve internal
+          Civica keeps versioned working records of its main decisions, including peer grouping, the separation of forecasts from measurements, the split of trade measures, the material-error thresholds and the release schedule. These records improve internal
           auditability but have not all been published or independently reviewed.
         </p>
         <p>
-          The methodology version stamp stays in beta indefinitely.
-          Version bumps (<code>{reconciliation.version}</code> →
-          successor revisions) signal a methodology refinement; they
-          do not signal a graduation event. Civica&rsquo;s posture is
-          that the reconciliation rules will continue to refine as new
-          publishers ship, new fact-keys are added, and external
-          reviewers contribute feedback. There is no calendar gate at
-          which the methodology stops being beta.
+          The method stays in beta indefinitely. A new version marks a refinement, not the end of beta, because the rules will keep changing as publishers and measures are added and as outside reviewers comment. No date is set for leaving beta.
         </p>
-        <ReadOn subject="Version policy and the perpetual-beta posture">
+        <ReadOn subject="Versions and beta status">
         <p>
           What this does <em>not</em> mean: vintaged data is not
           unstable. The vintage label embeds the methodology version,
@@ -1644,20 +1419,14 @@ export default async function ReconciliationMethodologyPage() {
           remain as stable historical citations.
         </p>
         <p>
-          External review is an explicit project goal, not a
-          hypothetical. The {""}
+          External review is an explicit goal of the project. The {""}
           <Link href="/contact">contact form</Link> is the route in
           for reviewers — data-quality specialists, statistical
           agency staff, computational journalists, comparative
-          politics scholars. The methodology version will bump when
-          reviewer feedback is incorporated; the audit trail in the
-          resolution document corpus tracks the reasoning.
+          politics scholars. A new version is issued when reviewers&rsquo; comments are adopted, and the working records keep the reasoning.
         </p>
         <p>
-          The methodology resolution corpus is currently held as
-          working documents, available to academic reviewers on
-          request. Public publication of a curated subset is on the
-          v1.x roadmap. The {""}
+          Those records are unpublished working documents, available to academic reviewers on request, and a selection may be published later. The {""}
           <Link href="/methodology">methodology hub</Link> indexes
           the published methodology pages and summarises the
           unpublished corpus.
@@ -1723,7 +1492,7 @@ export default async function ReconciliationMethodologyPage() {
           </em>
         </p>
         <p>
-          (The earlier canonical-only cut is{" "}
+          (The earlier release, which holds only the values shown, is{" "}
           <code>
             Civica Atlas Reconciled {reconciliation.firstVintageVersion} — vintage{" "}
             {reconciliation.firstVintage}
