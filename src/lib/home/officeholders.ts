@@ -1,5 +1,4 @@
 import type { ChartDate } from "@/lib/charts/dates";
-import { comparePublicLabels } from "@/lib/i18n/presentation";
 import type { LeaderDirectoryRow } from "@/lib/leaders/directory";
 import { officeTitle } from "@/lib/country/leaders";
 import type { HeadsList } from "@/lib/factbook/listed-heads";
@@ -46,62 +45,6 @@ export function officeRecords(rows: readonly Row[], factbook: ReadonlyMap<string
 }
 
 const headsOf = <R extends OfficeRecord>(rows: readonly R[], office: Row["officeType"]) => rows.filter(({ officeType, jurisdictionStatus }) => officeType === office && jurisdictionStatus === "sovereign_state");
-
-/** "President of Ghana", "president": a president of the country, and not of a council or a senate. */
-const isPresident = (office: string) => /^president\b(?! of (?:the )?(?:government|council|senate|pontifical|council of ministers)\b)/i.test(office.trim());
-
-/** The offices of the record that name two different presidents of one country, so one of them has left. */
-function twoPresidents(rows: readonly OfficeRecord[]): Set<string> {
-  const states = new Map(headsOf(rows, "head_of_state").map((row) => [row.jurisdictionId, row]));
-  return new Set(
-    headsOf(rows, "head_of_government").flatMap((head) => {
-      const state = states.get(head.jurisdictionId);
-      return state && state.personId !== head.personId && isPresident(state.officeName) && /^president\b/i.test(head.officeName) && (isPresident(head.officeName) || /\bsenate\b/i.test(head.officeName)) ? [head.jurisdictionId] : [];
-    }),
-  );
-}
-
-export interface GovernmentStart {
-  id: string;
-  name: string;
-  office: string;
-  place: string;
-  start: ChartDate | null;
-}
-
-export interface GovernmentStarts {
-  people: GovernmentStart[];
-  /** Countries whose record cannot be repeated as it stands, by the reason. */
-  leftOut: { twoPresidents: string[]; contradicted: string[] };
-}
-
-/**
- * Heads of government of sovereign states with the day they took office. A
- * country is named and left out where the record contradicts itself, with one
- * president as head of state and another as head of government, and where the
- * CIA names somebody else.
- */
-export function governmentStarts(rows: readonly OfficeRecord[]): GovernmentStarts {
-  const doubled = twoPresidents(rows);
-  const heads = headsOf(rows, "head_of_government");
-  const namesOf = (some: readonly OfficeRecord[]) => [...new Set(some.map(({ jurisdictionName }) => jurisdictionName))].sort((a, b) => comparePublicLabels(a, b));
-  return {
-    people: heads
-      .filter(({ jurisdictionId, contradicted }) => !doubled.has(jurisdictionId) && !contradicted)
-      // Printed on every mark, reading, and row, so it is short.
-      .map(({ personName, officeName, jurisdictionName, start }, i) => ({
-        id: `g${i}`,
-        name: personName,
-        office: officeName.charAt(0).toUpperCase() + officeName.slice(1),
-        place: jurisdictionName,
-        start,
-      })),
-    leftOut: {
-      twoPresidents: namesOf(heads.filter(({ jurisdictionId }) => doubled.has(jurisdictionId))),
-      contradicted: namesOf(heads.filter(({ jurisdictionId, contradicted }) => contradicted && !doubled.has(jurisdictionId))),
-    },
-  };
-}
 
 export interface NewInOffice {
   id: string;
