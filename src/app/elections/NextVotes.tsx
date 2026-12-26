@@ -131,7 +131,7 @@ export function TermsEnding({ model }: { model: ElectionsPageModel }) {
             <a href="https://data.ipu.org/">IPU Parline</a>
             {counted.some(({ branch }) => branch === "executive") ? <>, <a href="https://www.wikidata.org/">Wikidata</a></> : null}
           </span>
-          <InfoNote label="About these estimates">
+          <InfoNote label="About this estimate">
             <p>{ESTIMATE_NOTE} Where two chambers have different terms, the year is the lower chamber’s. Early elections and delays are not predicted. An estimated year is a Civica calculation.</p>
             <p>
               Expected years: CIA World Factbook, public domain. Last election and length of term: IPU Parline, CC BY-NC-SA 4.0
