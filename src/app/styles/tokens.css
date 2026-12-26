@@ -86,7 +86,6 @@
   --rail-compact: 12.5rem; /* The same, on a smaller screen */
   --context: 20rem; /* A column of notes, or the narrowest card */
   --plate: 30rem; /* A picture beside a heading */
-  --photograph: 56rem; /* A photograph in a section of its own */
   --bar: 3.5rem; /* The height of the header and of a docked strip */
 
   /* Lines and shape. Corners are square. */

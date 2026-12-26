@@ -55,8 +55,20 @@
     border-top: 0;
   }
 
+  /* A photograph belongs to the figure it follows: close under it, and on a
+     wide page in the column of the drawing, past the words beside it. */
   .country-section > .plate {
     margin-top: var(--s-8);
+  }
+
+  .country-section > .chart-figure:has(+ .plate) {
+    padding-bottom: 0;
+  }
+
+  @media (min-width: 1201px) {
+    .country-section > .chart-figure[data-beside] + .plate {
+      margin-inline-start: 25%;
+    }
   }
 
   /* Several of these in a row read as a short list. */

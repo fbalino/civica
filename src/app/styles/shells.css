@@ -118,9 +118,14 @@
   height: auto;
 }
 
-/* A real photograph stands wide, in its own shape. */
+/* A real photograph stands as wide as running text, in its own shape, and
+   its line of credit is set to be read. */
 .plate[data-photograph] {
-  max-width: var(--photograph);
+  max-width: var(--width-text);
+}
+
+.plate[data-photograph] > .plate__caption {
+  font-size: var(--text-14);
 }
 
 /* An upright picture takes the height of a wide one, not twice it. */

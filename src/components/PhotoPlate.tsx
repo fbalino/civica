@@ -11,7 +11,7 @@ export function PhotoPlate({ photo }: { photo: ParliamentPhoto }) {
     <figure className="plate" data-photograph="">
       <span className="plate__frame">
         <picture>
-          <source type="image/webp" srcSet={`${photoPath(photo, small)} ${small.width}w, ${photoPath(photo, large)} ${large.width}w`} sizes="(max-width: 960px) 100vw, 56rem" />
+          <source type="image/webp" srcSet={`${photoPath(photo, small)} ${small.width}w, ${photoPath(photo, large)} ${large.width}w`} sizes="(max-width: 767px) 100vw, 44rem" />
           <img src={photoPath(photo, large)} width={large.width} height={large.height} alt={photo.alt} loading="lazy" decoding="async" />
         </picture>
       </span>

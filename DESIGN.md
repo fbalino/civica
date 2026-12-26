@@ -119,7 +119,7 @@ The name is white and reads 3:1 or better over any color: the picture is dimmed 
 
 ### Photographs
 
-`<PhotoPlate>` shows a real photograph, from a checked record (`src/lib/country/parliament-photos.json`). Real photographs only, of the thing the section is about: never as decoration, never behind words, never recolored or retouched. Under it one line: what and where, a few plain words where the picture is not simply where parliament meets today, the author, the licence as a link, and the file on Wikimedia Commons. It is shown whole, in its own shape, no wider than `--photograph`, with its size reserved. A place without a photograph shows nothing in its stead.
+`<PhotoPlate>` shows a real photograph, from a checked record (`src/lib/country/parliament-photos.json`). Real photographs only, of the thing the section is about: never as decoration, never behind words, never recolored or retouched. Under it one line: what and where, a few plain words where the picture is not simply where parliament meets today, the author, the licence as a link, and the file on Wikimedia Commons. It is shown whole, in its own shape, no wider than running text (`--width-text`), with its size reserved and its line of credit at `--text-14`. In a country section it follows the figure closely, and on a wide page stands in the drawing’s column, past the words beside it. A place without a photograph shows nothing in its stead.
 
 ### Alternative text
 
