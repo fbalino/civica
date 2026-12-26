@@ -168,6 +168,8 @@ export interface FactbookChamber {
   inParts: boolean;
   /** When it was last filled, as printed: "11/20/2025", or a sentence. */
   lastVote: string | null;
+  /** The source says that nobody sits there, and in which way. Its counts of members are then of nobody. */
+  unseated: "had been dissolved" | "was not functional" | null;
   slot: "lower" | "upper" | "only";
 }
 
@@ -199,6 +201,27 @@ export function englishName(name: string): string {
   return own.replace(/^Parlement\b.*$/, "Parliament").replace(/^Législature nationale$/, "National Legislature");
 }
 
+const daysIn = (text: string): string[] => [...text.matchAll(/\b\d{1,2} [A-Z][a-z]+ (?:19|20)\d\d\b/g)].flatMap(([day]) => isoDateOf(day) ?? []);
+
+/**
+ * Whether the source says that a chamber has no members. Its own heading may
+ * say so, in a remark or after the day of its last vote; the heading of the
+ * whole legislature counts where it names the chamber. A dissolution before
+ * the chamber was last filled is of the one it replaced.
+ */
+function unseatedIn(government: unknown, heading: string, name: string): FactbookChamber["unseated"] {
+  const filled = daysIn(lineOf(government, heading, "most recent election date")?.replace(/\(.*/, "") ?? "").toSorted().at(-1) ?? "";
+  const own = ["note", "most recent election date"].map((field) => fieldOf(government, heading, field) ?? "");
+  const shared = heading === "Legislative branch" ? "" : (fieldOf(government, "Legislative branch", "note") ?? "");
+  const clauses = [...own.join("\n").split(/\n|; /), ...shared.split(/\n|; /).filter((clause) => clause.includes(name))];
+  for (const clause of clauses) {
+    const state = /\bnot functional\b/i.test(clause) ? "was not functional" : /\bdissolved\b(?! the government\b)/i.test(clause) ? "had been dissolved" : null;
+    const day = daysIn(clause).at(-1);
+    if (state && (day === undefined || day > filled)) return state;
+  }
+  return null;
+}
+
 export function chambersOf(government: unknown): FactbookChamber[] {
   return CHAMBERS.flatMap(([heading, slot]): FactbookChamber[] => {
     const seats = lineOf(government, heading, "number of seats");
@@ -221,6 +244,7 @@ export function chambersOf(government: unknown): FactbookChamber[] {
         women: lineOf(government, heading, "percentage of women in chamber"),
         inParts: /^partial\b/i.test(lineOf(government, heading, "scope of elections") ?? ""),
         lastVote: lineOf(government, heading, "most recent election date"),
+        unseated: unseatedIn(government, heading, englishName(name)),
         slot,
       },
     ];

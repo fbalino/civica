@@ -136,17 +136,17 @@ const sameOffice = (a: ElectionLine, b: ElectionLine) => (a.office === null && b
 const ONE_VOTE_DAYS = 120;
 const dayIn = (date: string) => Date.parse(date.padEnd(10, "-01").slice(0, 10));
 /**
- * The month in which the Factbook's entry on a legislature ends, for each
- * chamber that was filled again since: what the entry says of its members is
- * then said of the ones before. The source now and then swaps the dates of two
- * chambers, so the later one stands for both.
+ * The chambers that were filled again after the last vote the Factbook's entry
+ * on a legislature knows: what the entry says of its members is then said of
+ * the ones before. The source now and then swaps the dates of two chambers, so
+ * the later one stands for both.
  */
-export function entryOvertaken(chambers: readonly FactbookChamber[], held: readonly ElectionLine[]): Map<FactbookChamber["slot"], string> {
+export function entryOvertaken(chambers: readonly FactbookChamber[], held: readonly ElectionLine[]): Set<FactbookChamber["slot"]> {
   const last = chambers.flatMap(({ lastVote }) => (lastVote && partialDate(lastVote)?.date) || []).sort().at(-1);
-  if (!last) return new Map();
-  return new Map(chambers.flatMap((chamber) => {
+  if (!last) return new Set();
+  return new Set(chambers.flatMap((chamber) => {
     const newest = held.find((line) => mayFill(line, officeAt(chamber)));
-    return newest && (dayIn(newest.date) - dayIn(last)) / 86_400_000 > ONE_VOTE_DAYS ? [[chamber.slot, writtenDate(last.slice(0, 7))] as const] : [];
+    return newest && (dayIn(newest.date) - dayIn(last)) / 86_400_000 > ONE_VOTE_DAYS ? [chamber.slot] : [];
   }));
 }
 

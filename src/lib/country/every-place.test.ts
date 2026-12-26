@@ -18,6 +18,7 @@ import { chambersOf, isName, lineOf, partyListAnchor, postOf, presidentialVotes,
 import { cabinetOf, highestOf, lastChange, type LeaderRow } from "./leaders";
 import { officialNames } from "./names";
 import { governmentFinding, readGovernment } from "./powers";
+import { womenInWords } from "./members";
 import { remarksOn } from "./remarks";
 import { latestLists } from "@/lib/factbook/heads-lists";
 import { headKind } from "@/lib/factbook/listed-heads";
@@ -181,6 +182,18 @@ test("the next election is the earliest one still to come", () => {
   const next = (slug: string) => places.find((place) => place.slug === slug)?.elections.ahead[0];
   assert.deepEqual([next("india")?.name, next("india")?.date, next("india")?.how], ["Presidential election", "2027-07", "indirect"]);
   assert.equal(next("austria")?.date, "2028");
+});
+
+test("a chamber the source calls dissolved or not functional has no share of women, and a real zero stands", () => {
+  const said = (slug: string) => { const place = places.find((each) => each.slug === slug)!; return womenInWords(chambersOf(place.government), place.elections.held); };
+  const empty = places.flatMap(({ slug, government }) => chambersOf(government).flatMap(({ name, unseated }) => (unseated ? [`${slug}: ${name} ${unseated}`] : [])));
+  assert.deepEqual(empty, ["haiti: Chamber of Deputies was not functional", "haiti: Senate was not functional", "nepal: House of Representatives had been dissolved", "thailand: House of Representatives had been dissolved"]);
+  assert.equal(said("nepal"), "Women hold 37.3% of seats in the National Assembly. When the Factbook’s entry was archived in January 2026, the House of Representatives had been dissolved, so no share of women is given for it.");
+  assert.equal(said("haiti"), "When the Factbook’s entry was archived in January 2026, the Chamber of Deputies was not functional, so no share of women is given for it.");
+  assert.equal(said("tuvalu"), "Women hold 0% of seats.");
+  assert.match(said("oman")!, /Women hold 0% of seats in the Shura Council/);
+  // Councils put in the place of a dissolved parliament have members.
+  for (const slug of ["guinea", "mali", "niger", "ecuador"]) assert.match(said(slug)!, /^Women hold \d/);
 });
 
 test("Nepal: the day of a vote for parliament is not the day of a president elected by a college until 2028", () => {

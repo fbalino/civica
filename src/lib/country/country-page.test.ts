@@ -6,6 +6,7 @@ import { APPOINTED, electionLines, electionOutlook, entryOvertaken, monthOnly, n
 import { factbookVotes, partialDate, type FactbookVote } from "./factbook-elections";
 import { chambersOf } from "./factbook-government";
 import { firstClause } from "./dates";
+import { womenInWords } from "./members";
 import { peopleInWords, placeInWords } from "./sentence";
 import { latestValues, longView, measureSeries, tenYearFinding } from "./evidence";
 
@@ -265,9 +266,11 @@ test("what the Factbook counts of a chamber elected again since is said of the o
   const two = (lower: string, upper: string) => chambersOf({ "Legislative branch - lower chamber": chamber("House", lower), "Legislative branch - upper chamber": chamber("Senate", upper) });
   const held = (office: "lower" | "upper", date: string) => ({ office, date, name: `${office} election` }) as ElectionLine;
   // The source gives each of Japan's chambers the other's date: the later of the two stands for both.
-  assert.deepEqual([...entryOvertaken(two("20 July 2025", "27 October 2024"), [held("lower", "2026-02-08"), held("upper", "2025-07-20")])], [["lower", "July 2025"]]);
-  assert.deepEqual([...entryOvertaken(two("22 October 2023", "22 October 2023"), [held("upper", "2025-10-26"), held("lower", "2025-10-26")])], [["lower", "October 2023"], ["upper", "October 2023"]]);
+  assert.deepEqual([...entryOvertaken(two("20 July 2025", "27 October 2024"), [held("lower", "2026-02-08"), held("upper", "2025-07-20")])], ["lower"]);
+  assert.deepEqual([...entryOvertaken(two("22 October 2023", "22 October 2023"), [held("upper", "2025-10-26"), held("lower", "2025-10-26")])], ["lower", "upper"]);
   // A runoff weeks later is the same vote, and without a date nothing can be said.
   assert.equal(entryOvertaken(two("27 September 2025 to 11 October 2025", "27 September 2025 to 11 October 2025"), [held("lower", "2025-11-08")]).size, 0);
   assert.equal(entryOvertaken(two("", ""), [held("lower", "2025-11-08")]).size, 0);
+  // The entry is dated by its edition. The last vote it knows of is no date of the entry.
+  assert.equal(womenInWords(two("20 July 2020", "27 October 2023"), [held("lower", "2026-02-08")]), "Women hold 30% of seats in the Senate. In the Factbook’s entry, archived in January 2026 and older than the latest vote, women held 30% of seats in the House.");
 });
