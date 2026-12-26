@@ -68,6 +68,17 @@ test.describe("on a phone", () => {
     await page.locator('.source-mark a[href="#source-vdem"]').first().tap();
     await expect(note).toBeInViewport();
   });
+
+  test("nothing stays folded without a control when the window becomes wide", async ({ page }) => {
+    await page.goto("/", { waitUntil: "domcontentloaded" });
+    await waitForReactHydration(page.locator(".briefs > li").first().getByRole("button"));
+    const folds = page.locator("details.disclosure--phone");
+    await expect(folds.first()).not.toHaveAttribute("open", "");
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await expect(page.locator("details.disclosure--phone:not([open])")).toHaveCount(0);
+    await expect(page.locator(".briefs dl:visible")).toHaveCount(await page.locator(".briefs > li").count());
+    await expect(page.locator("#holds").getByRole("link", { name: "Countries" })).toBeVisible();
+  });
 });
 
 test("the directory narrows by kind and region, and keeps both in the address", async ({ page }) => {
