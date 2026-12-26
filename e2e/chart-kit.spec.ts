@@ -131,7 +131,7 @@ test("choosing another country names its parties and says which are left out", a
   await chooseCountry(chart, field, "Cedar");
   await expect(chart.locator(".chart-label:visible", { hasText: "Liberal Forum, 2017" })).toHaveCount(1);
   await expect(chart.getByRole("status")).toContainText("Cedar: 4 parties");
-  await expect(chart).toContainText("Independents: no coded position");
+  await expect(chart).toContainText("Independents: not rated");
   // One with nothing to draw can be asked for too, and says why.
   await chooseCountry(chart, field, "Dogwood");
   await expect(chart.getByRole("status")).toContainText("No party of Dogwood has a position that can be drawn.");

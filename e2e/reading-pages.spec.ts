@@ -36,7 +36,7 @@ test("the frozen examples and the six steps are in the page without scripts", as
   await expect(page.locator("#example-marshall-islands")).toBeAttached();
   await expect(page.locator("body")).toContainText("CIA’s 82,011 stays demoted");
   await page.locator("details", { has: page.locator("#example-marshall-islands") }).locator("> summary").click();
-  await expect(page.getByText("Resolver outcome.").last()).toBeVisible();
+  await expect(page.getByText("Outcome.").last()).toBeVisible();
   await context.close();
 });
 

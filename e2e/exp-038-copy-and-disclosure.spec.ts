@@ -223,12 +223,14 @@ test("correction routes use the dedicated intake while contact and GitHub remain
 test("a country's evidence says its release was put together later, and its error report names a record", async ({ page, errors }) => {
   needsRecords();
   await page.goto("/governance-evidence/andorra", { waitUntil: "domcontentloaded" });
+  await page.getByRole("button", { name: "About this release" }).click();
   await expect(
-    page.getByText(
+    page.getByRole("dialog", { name: "About this release" }).getByText(
       "not retained. This release was assembled later from harmonized publisher series and is not an as-published 2024 snapshot",
       { exact: false },
     ),
   ).toBeVisible();
+  await page.keyboard.press("Escape");
   await page.goto("/country/andorra/constitution", { waitUntil: "domcontentloaded" });
   await expect(page.locator("main")).toBeVisible();
   await page.goto("/report-data-issue", { waitUntil: "domcontentloaded" });
