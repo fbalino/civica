@@ -1,5 +1,6 @@
 "use client";
 
+import { BrandMark } from "@/components/BrandMark";
 import { IntentLink } from "@/components/IntentLink";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -16,8 +17,8 @@ const PLACES = [TOP, ...COUNTRY_SECTIONS.map(({ id }) => id)];
 
 /**
  * The three pages of a country, in a strip that stays at the top edge and says
- * whose they are. It looks like `<SectionNav>` but moves between pages. The name
- * and the three pages never leave it, at any width. On the first page its
+ * whose they are. It looks like `<SectionNav>` but moves between pages. The mark
+ * that leads home, the name and the three pages never leave it, at any width. On the first page its
  * sections follow in the same strip, and they alone slide when there is no room:
  * beside the pages on a wide window, in a line under them on a narrow one. At
  * its end stands what a reader can do with the country from any of the three:
@@ -55,6 +56,9 @@ export function CountryTabBar({ slug, name, mark, ask = false }: {
 
   return (
     <nav ref={navRef} aria-label="Country sections" className="section-nav section-nav--country" data-stuck={stuck ? "" : undefined}>
+      <IntentLink href="/" className="section-nav__home" aria-label="Civica Atlas home">
+        <BrandMark />
+      </IntentLink>
       <ul className="section-nav__pages">
         <li>
           <a href="#main-content" className="section-nav__lead">
