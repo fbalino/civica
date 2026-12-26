@@ -145,7 +145,7 @@ function Topics({ slug, country, topics, topicCount }: Pick<ConstitutionGuidePro
   return (
     <>
       <p className="constitution-guide__note">
-        Civica’s index places {topicCount} of the Constitute Project’s topics in this text. It misses some that stand inside numbered clauses. Follow one to its place, or set it beside other countries.
+        Civica’s index places {topicCount} of the Constitute Project’s topics in this text. It misses some that sit inside numbered clauses. Open one in the text, or compare it with other countries.
       </p>
       <TopicFinder
         label={`Find a topic in the constitution of ${country}`}

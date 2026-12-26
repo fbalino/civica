@@ -37,8 +37,8 @@ export async function generateMetadata({
   const { slug } = await params;
   const jurisdiction = await getJurisdictionBySlug(slug);
   if (!jurisdiction) return { title: "Country Not Found" };
-  const title = `${jurisdiction.name} — Constitution, Full Text`;
-  const description = `The full constitutional text of ${jurisdiction.name}, indexed article by article from the Constitute Project with topic cross-references and provenance.`;
+  const title = `${jurisdiction.name}: full text of the constitution`;
+  const description = `The full text of the constitution of ${jurisdiction.name}, article by article, with topics to compare. Text from the Constitute Project.`;
   const url = `https://civicaatlas.org/country/${slug}/constitution`;
   return {
     title,
@@ -95,12 +95,12 @@ export default async function CountryConstitutionTab({
         aria-labelledby="constitution-heading"
       >
         <h2 id="constitution-heading" className="constitution-heading">
-          {unavailable ? "Temporarily unavailable" : "Not yet indexed"}
+          {unavailable ? "Temporarily unavailable" : "No constitution text"}
         </h2>
         <EmptyState
           title={
             unavailable
-              ? `${jurisdiction.name}’s constitutional text could not be loaded right now.`
+              ? `The text of ${jurisdiction.name}’s constitution did not load.`
               : `Civica does not have the text of ${jurisdiction.name}’s constitution.`
           }
           action={
@@ -117,7 +117,7 @@ export default async function CountryConstitutionTab({
           <p>
             {unavailable
               ? "This does not mean that there is no text. Please try again in a moment."
-              : "Civica shows the texts that the Constitute Project supplies, and this one is not among them. That says nothing about whether the country has one."}
+              : "Civica shows the texts the Constitute Project supplies, and this one is not among them. The country may still have a constitution."}
           </p>
         </EmptyState>
       </section>

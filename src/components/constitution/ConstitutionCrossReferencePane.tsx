@@ -75,7 +75,7 @@ export function ConstitutionCrossReferencePane({ slug, slugs, countries, present
     <div className="constitution-compare" data-chosen={known ? "" : undefined}>
       <div className="constitution-compare__topics" id="constitution-topics">
         <h2>Topics</h2>
-        <p className="constitution-guide__note">Civica’s index has no passage of this constitution for the topics in grey. It misses some that stand inside numbered clauses.</p>
+        <p className="constitution-guide__note">Gray topics have no passage in Civica’s index for this constitution. The index misses some that sit inside numbered clauses.</p>
         <TopicFinder
           key={known?.categoryKey}
           label="Find a topic to compare"
@@ -100,7 +100,7 @@ export function ConstitutionCrossReferencePane({ slug, slugs, countries, present
           </>
         ) : (
           <EmptyState
-            title="Choose a topic to see how constitutions answer it"
+            title="Choose a topic to compare"
             action={
               <ul className="constitution-compare__first">
                 {first.map((key) => (
@@ -109,7 +109,7 @@ export function ConstitutionCrossReferencePane({ slug, slugs, countries, present
               </ul>
             }
           >
-            <p>Each passage stands under its country, with the article it comes from. You can set up to {DEFAULT_MAX_SLUGS} constitutions side by side.</p>
+            <p>Each passage appears under its country, with its article. You can compare up to {DEFAULT_MAX_SLUGS} constitutions.</p>
           </EmptyState>
         )}
       </div>
@@ -135,7 +135,7 @@ function Beside({ slugs, countries, nameOf, topic }: { slugs: string[]; countrie
       {slugs.length < DEFAULT_MAX_SLUGS ? (
         <CountrySearchCombobox countries={options} excludeSlugs={slugs} placeholder="Add a country to compare" ariaLabel="Add a constitution to compare" onSelect={({ slug }) => show([...slugs, slug])} />
       ) : (
-        <p>{DEFAULT_MAX_SLUGS} constitutions fit side by side. Remove one to add another.</p>
+        <p>You can compare {DEFAULT_MAX_SLUGS} constitutions. Remove one to add another.</p>
       )}
     </div>
   );
@@ -175,14 +175,14 @@ function Passages({ slug, slugs, nameOf, topic, topicLabel, sourceRetrievedAt }:
   if (loaded.state === "failed") {
     return (
       <Notice tone="danger" live="alert">
-        These comparison passages could not be loaded. Try this topic again in a moment.
+        The passages did not load. Try again in a moment.
       </Notice>
     );
   }
   const { chosen, others } = loaded;
   return (
     <>
-      {others.length > 0 ? <p className="constitution-compare__others">Beside {inSentence(nameOf.get(slug) ?? slug)}: the most populous countries with a passage on this topic. Add a country above to choose your own.</p> : null}
+      {others.length > 0 ? <p className="constitution-compare__others">Shown next to {inSentence(nameOf.get(slug) ?? slug)}: the most populous countries with a passage on this topic. Add a country above to choose your own.</p> : null}
       <div className="constitution-columns" data-count={slugs.length + others.length}>
         {slugs.map((each) => {
           const entry = chosen.find((country) => country.slug === each);
@@ -191,7 +191,7 @@ function Passages({ slug, slugs, nameOf, topic, topicLabel, sourceRetrievedAt }:
           ) : (
             <section key={each} className="constitution-column">
               <h3><IntentLink href={constitutionReaderPath([each])}>{nameOf.get(each) ?? each}</IntentLink></h3>
-              <p className="constitution-column__none">Civica’s index has no passage of this constitution on the topic. The index misses topics marked inside numbered clauses, so the text may still answer it.</p>
+              <p className="constitution-column__none">Civica’s index has no passage on this topic. It misses some inside numbered clauses, so the text may still cover it.</p>
               <IntentLink href={constitutionReaderPath([each])}>Read the constitution</IntentLink>
             </section>
           );
