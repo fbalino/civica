@@ -354,15 +354,15 @@ export function handlerReturnsApprovedErrorBoundary(
     true,
     ts.ScriptKind.TS,
   );
-  const approvedBoundaryNames = [
-    "withSafeJsonErrors",
-    "withPrivateSafeJsonErrors",
+  const approvedBoundaries = [
+    { name: "withSafeJsonErrors", module: "@/lib/api/problem-response" },
+    { name: "withPrivateSafeJsonErrors", module: "@/lib/api/problem-response" },
+    { name: "withCountryApiRoute", module: "@/lib/api/country-route" },
   ] as const;
-  const importedBoundary = approvedBoundaryNames.find(
-    (name) =>
-      hasNamedImport(source, name, "@/lib/api/problem-response") &&
-      !hasLocalDeclaration(source, name),
-  );
+  const importedBoundary = approvedBoundaries.find(
+    ({ name, module }) =>
+      hasNamedImport(source, name, module) && !hasLocalDeclaration(source, name),
+  )?.name;
   if (!importedBoundary) {
     return false;
   }

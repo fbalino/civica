@@ -1,10 +1,6 @@
 import { NextResponse } from "next/server";
 import { getGivenHierarchy } from "@/lib/db/queries-officeholders";
-import { getJurisdictionBySlug } from "@/lib/db/queries-jurisdictions";
-import { enforceRequestRateLimit } from "@/lib/api/rate-limit-request";
-import { getRequestRateLimitPolicy } from "@/lib/api/rate-limit-runtime-policy";
-import { parsePathContract } from "@/lib/api/request-contract";
-import { apiProblem, withSafeJsonErrors } from "@/lib/api/problem-response";
+import { withCountryApiRoute } from "@/lib/api/country-route";
 import { publicChamberComposition } from "@/lib/legislatures/chamber-view";
 import {
   isUnlistedRosterOffice,
@@ -15,27 +11,19 @@ export async function GET(
   req: Request,
   { params }: { params: Promise<{ slug: string }> },
 ) {
-  return withSafeJsonErrors("api/countries/[slug]/structure", async () => {
-    const limited = await enforceRequestRateLimit(
-      req,
-      getRequestRateLimitPolicy("public-dynamic-read"),
-    );
-    if (limited) return limited;
-
-    const path = await parsePathContract(params, "jurisdiction-slug-params/v1");
-    if (!path.ok) return path.response;
-    const { slug } = path.data;
-    const jurisdiction = await getJurisdictionBySlug(slug);
-    if (!jurisdiction) return apiProblem("NOT_FOUND");
-
-    const {
-      bodies,
-      offices: allOffices,
-      terms,
-      heldOffices,
-      compositions,
-      remarks,
-    } = await getGivenHierarchy(jurisdiction);
+  return withCountryApiRoute(
+    "api/countries/[slug]/structure",
+    req,
+    params,
+    async ({ jurisdiction }) => {
+      const {
+        bodies,
+        offices: allOffices,
+        terms,
+        heldOffices,
+        compositions,
+        remarks,
+      } = await getGivenHierarchy(jurisdiction);
     // DAT-037: a roster title the latest CIA page no longer lists, with no
     // current holder, is historical rather than a vacant current office.
     const offices = allOffices.filter(
@@ -91,5 +79,6 @@ export async function GET(
         })),
       ),
     });
-  });
+    },
+  );
 }

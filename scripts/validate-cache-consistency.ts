@@ -901,6 +901,13 @@ const FIXED_CACHE_BOUNDARIES = new Map<
     },
   ],
   [
+    "withCountryApiRoute",
+    {
+      module: "@/lib/api/country-route",
+      profileId: "public-live",
+    },
+  ],
+  [
     "withPrivateSafeJsonErrors",
     {
       module: "@/lib/api/problem-response",

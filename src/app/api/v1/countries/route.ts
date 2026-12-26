@@ -208,6 +208,90 @@ async function resolveListDisplayFacts(
   };
 }
 
+const JURISDICTION_LIST_SELECT = {
+  id: jurisdictions.id,
+  slug: jurisdictions.slug,
+  name: jurisdictions.name,
+  iso2: jurisdictions.iso2,
+  iso3: jurisdictions.iso3,
+  continent: jurisdictions.continent,
+  capital: cachedJurisdictionColumns.capital,
+  population: cachedJurisdictionColumns.population,
+  governmentType: jurisdictions.governmentType,
+  governmentTypeDetail: jurisdictions.governmentTypeDetail,
+  gdpBillions: cachedJurisdictionColumns.gdpBillions,
+  areaSqKm: cachedJurisdictionColumns.areaSqKm,
+  factCacheRefreshedAt: cachedJurisdictionColumns.factCacheRefreshedAt,
+  flagUrl: jurisdictions.flagUrl,
+  type: jurisdictions.type,
+  statusSourceIds: jurisdictions.statusSourceIds,
+  statusReviewedAt: jurisdictions.statusReviewedAt,
+  statusNote: jurisdictions.statusNote,
+  administeringJurisdictionIso3: jurisdictions.administeringJurisdictionIso3,
+  statusDisputed: jurisdictions.statusDisputed,
+};
+
+function mapCountryListRow<
+  T extends {
+    id: string;
+    slug: string;
+    name: string;
+    iso2: string | null;
+    iso3: string | null;
+    continent: string | null;
+    governmentType: string | null;
+    governmentTypeDetail: string | null;
+    flagUrl: string | null;
+    type: string | null;
+    statusSourceIds: string[] | null;
+    statusReviewedAt: Date | null;
+    statusNote: string | null;
+    administeringJurisdictionIso3: string | null;
+    statusDisputed: boolean | null;
+    factCacheRefreshedAt: Date | null;
+  },
+>(
+  row: T,
+  displayFacts: Map<string, ListDisplayFacts>,
+  governmentClassification: ReturnType<
+    Awaited<ReturnType<typeof buildGovernmentClassificationMap>>["get"]
+  > | null,
+) {
+  const {
+    id,
+    type,
+    statusSourceIds,
+    statusReviewedAt,
+    statusNote,
+    administeringJurisdictionIso3,
+    statusDisputed,
+    factCacheRefreshedAt: _factCacheRefreshedAt,
+    ...publicCountry
+  } = row;
+  void _factCacheRefreshedAt;
+  const d = displayFacts.get(id);
+  return shapeCountryListItem({
+    ...publicCountry,
+    jurisdictionStatus: buildJurisdictionStatusPresentation({
+      slug: row.slug,
+      iso3: row.iso3,
+      type,
+      statusSourceIds,
+      statusReviewedAt,
+      statusNote,
+      administeringJurisdictionIso3,
+      statusDisputed,
+    }),
+    // Resolver-canonical display facts override the cache,
+    // mirroring /api/v1/countries/[code].
+    capital: d?.capital ?? null,
+    population: d?.population ?? null,
+    gdpBillions: d?.gdpBillions ?? null,
+    areaSqKm: d?.areaSqKm ?? null,
+    governmentClassification,
+  });
+}
+
 export async function GET(request: Request) {
   const rateLimited = await withRateLimit(request);
   if (rateLimited) return withStructuralFamilyDeprecation(rateLimited);
@@ -286,30 +370,7 @@ export async function GET(request: Request) {
       governmentType
     ) {
       const countries = await db
-        .select({
-          id: jurisdictions.id,
-          slug: jurisdictions.slug,
-          name: jurisdictions.name,
-          iso2: jurisdictions.iso2,
-          iso3: jurisdictions.iso3,
-          continent: jurisdictions.continent,
-          capital: cachedJurisdictionColumns.capital,
-          population: cachedJurisdictionColumns.population,
-          governmentType: jurisdictions.governmentType,
-          governmentTypeDetail: jurisdictions.governmentTypeDetail,
-          gdpBillions: cachedJurisdictionColumns.gdpBillions,
-          areaSqKm: cachedJurisdictionColumns.areaSqKm,
-          factCacheRefreshedAt:
-            cachedJurisdictionColumns.factCacheRefreshedAt,
-          flagUrl: jurisdictions.flagUrl,
-          type: jurisdictions.type,
-          statusSourceIds: jurisdictions.statusSourceIds,
-          statusReviewedAt: jurisdictions.statusReviewedAt,
-          statusNote: jurisdictions.statusNote,
-          administeringJurisdictionIso3:
-            jurisdictions.administeringJurisdictionIso3,
-          statusDisputed: jurisdictions.statusDisputed,
-        })
+        .select(JURISDICTION_LIST_SELECT)
         .from(jurisdictions)
         .where(where)
         .orderBy(desc(jurisdictions.population), asc(jurisdictions.name));
@@ -333,38 +394,13 @@ export async function GET(request: Request) {
 
       const paged = filtered.slice(offset, offset + limit);
       const display = await resolveListDisplayFacts(paged, selection);
-      const displayFacts = display.values;
-      const pagedResolved = paged.map(({ id, ...country }) => {
-        const d = displayFacts.get(id);
-        const {
-          type,
-          statusSourceIds,
-          statusReviewedAt,
-          statusNote,
-          administeringJurisdictionIso3,
-          statusDisputed,
-          factCacheRefreshedAt: _factCacheRefreshedAt,
-          ...publicCountry
-        } = country;
-        void _factCacheRefreshedAt;
-        return shapeCountryListItem({
-          ...publicCountry,
-          jurisdictionStatus: buildJurisdictionStatusPresentation({
-            slug: country.slug,
-            iso3: country.iso3,
-            type,
-            statusSourceIds,
-            statusReviewedAt,
-            statusNote,
-            administeringJurisdictionIso3,
-            statusDisputed,
-          }),
-          capital: d?.capital ?? null,
-          population: d?.population ?? null,
-          gdpBillions: d?.gdpBillions ?? null,
-          areaSqKm: d?.areaSqKm ?? null,
-        });
-      });
+      const pagedResolved = paged.map((country) =>
+        mapCountryListRow(
+          country,
+          display.values,
+          country.governmentClassification,
+        ),
+      );
       return withStructuralFamilyDeprecation(
         apiResponse({
           data: pagedResolved,
@@ -382,30 +418,7 @@ export async function GET(request: Request) {
 
     const [countries, countResult] = await Promise.all([
       db
-        .select({
-          id: jurisdictions.id,
-          slug: jurisdictions.slug,
-          name: jurisdictions.name,
-          iso2: jurisdictions.iso2,
-          iso3: jurisdictions.iso3,
-          continent: jurisdictions.continent,
-          capital: cachedJurisdictionColumns.capital,
-          population: cachedJurisdictionColumns.population,
-          governmentType: jurisdictions.governmentType,
-          governmentTypeDetail: jurisdictions.governmentTypeDetail,
-          gdpBillions: cachedJurisdictionColumns.gdpBillions,
-          areaSqKm: cachedJurisdictionColumns.areaSqKm,
-          factCacheRefreshedAt:
-            cachedJurisdictionColumns.factCacheRefreshedAt,
-          flagUrl: jurisdictions.flagUrl,
-          type: jurisdictions.type,
-          statusSourceIds: jurisdictions.statusSourceIds,
-          statusReviewedAt: jurisdictions.statusReviewedAt,
-          statusNote: jurisdictions.statusNote,
-          administeringJurisdictionIso3:
-            jurisdictions.administeringJurisdictionIso3,
-          statusDisputed: jurisdictions.statusDisputed,
-        })
+        .select(JURISDICTION_LIST_SELECT)
         .from(jurisdictions)
         .where(where)
         .orderBy(desc(jurisdictions.population), asc(jurisdictions.name))
@@ -420,46 +433,18 @@ export async function GET(request: Request) {
       buildGovernmentClassificationMap(countries),
       resolveListDisplayFacts(countries, selection),
     ]);
-    const displayFacts = display.values;
 
     const total = countResult[0]?.count ?? 0;
 
     return withStructuralFamilyDeprecation(
       apiResponse({
-        data: countries.map(({ id, ...country }) => {
-          const d = displayFacts.get(id);
-          const {
-            type,
-            statusSourceIds,
-            statusReviewedAt,
-            statusNote,
-            administeringJurisdictionIso3,
-            statusDisputed,
-            factCacheRefreshedAt: _factCacheRefreshedAt,
-            ...publicCountry
-          } = country;
-          void _factCacheRefreshedAt;
-          return shapeCountryListItem({
-            ...publicCountry,
-            jurisdictionStatus: buildJurisdictionStatusPresentation({
-              slug: country.slug,
-              iso3: country.iso3,
-              type,
-              statusSourceIds,
-              statusReviewedAt,
-              statusNote,
-              administeringJurisdictionIso3,
-              statusDisputed,
-            }),
-            // Resolver-canonical display facts override the cache,
-            // mirroring /api/v1/countries/[code].
-            capital: d?.capital ?? null,
-            population: d?.population ?? null,
-            gdpBillions: d?.gdpBillions ?? null,
-            areaSqKm: d?.areaSqKm ?? null,
-            governmentClassification: classificationMap.get(id) ?? null,
-          });
-        }),
+        data: countries.map((country) =>
+          mapCountryListRow(
+            country,
+            display.values,
+            classificationMap.get(country.id) ?? null,
+          ),
+        ),
         meta: shapeCountriesListMeta({
           total,
           limit,

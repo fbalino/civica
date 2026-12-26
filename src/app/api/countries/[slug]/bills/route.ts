@@ -7,10 +7,8 @@ import {
   sources,
 } from "@/lib/db/schema";
 import { getBillsForJurisdiction } from "@/lib/db/queries-bills";
-import { enforceRequestRateLimit } from "@/lib/api/rate-limit-request";
-import { getRequestRateLimitPolicy } from "@/lib/api/rate-limit-runtime-policy";
-import { parsePathContract } from "@/lib/api/request-contract";
-import { apiProblem, withSafeJsonErrors } from "@/lib/api/problem-response";
+import { withCountryApiRoute } from "@/lib/api/country-route";
+import { apiProblem } from "@/lib/api/problem-response";
 import {
   BILLS_SOURCE_LABELS,
   BILLS_STAGE_LABELS,
@@ -38,19 +36,7 @@ const SOURCE_TAG = BILLS_SOURCE_LABELS;
  * object naming which jurisdictions ARE covered instead of a bare empty
  * `bills: []` array with no explanation.
  */
-async function handleBills(
-  req: Request,
-  { params }: { params: Promise<{ slug: string }> },
-) {
-  const limited = await enforceRequestRateLimit(
-    req,
-    getRequestRateLimitPolicy("public-dynamic-read"),
-  );
-  if (limited) return limited;
-
-  const path = await parsePathContract(params, "jurisdiction-slug-params/v1");
-  if (!path.ok) return path.response;
-  const { slug } = path.data;
+async function handleBills(slug: string) {
   let result;
   try {
     result = await getBillsForJurisdiction(slug, 10);
@@ -169,9 +155,13 @@ async function handleBills(
 
 export async function GET(
   request: Request,
-  context: { params: Promise<{ slug: string }> },
+  { params }: { params: Promise<{ slug: string }> },
 ) {
-  return withSafeJsonErrors("api/countries/[slug]/bills", () =>
-    handleBills(request, context),
+  return withCountryApiRoute(
+    "api/countries/[slug]/bills",
+    request,
+    params,
+    ({ slug }) => handleBills(slug),
+    { resolveJurisdiction: false },
   );
 }

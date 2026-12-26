@@ -622,20 +622,24 @@ export const RATE_LIMIT_ROUTE_POLICIES: readonly RateLimitRoutePolicyMapping[] =
         "enforceRequestRateLimit(",
       ),
     ),
-    route(
+    ...[
       "api/countries/[slug]/bills/route.ts",
-      ["GET"],
-      CONFIRMED_PUBLIC_READ,
-    ),
-    route(
       "api/countries/[slug]/constitution/route.ts",
-      ["GET"],
-      CONFIRMED_PUBLIC_READ,
-    ),
-    route(
       "api/countries/[slug]/democracy/route.ts",
-      ["GET"],
-      CONFIRMED_PUBLIC_READ,
+      "api/countries/[slug]/international/route.ts",
+      "api/countries/[slug]/leaders/route.ts",
+      "api/countries/[slug]/structure/route.ts",
+    ].map((filePath) =>
+      route(
+        filePath,
+        ["GET"],
+        durableDb(
+          ["public-dynamic-read"],
+          "source-confirmed",
+          "Shared country API route wrapper enforces the durable public-dynamic-read rate limit before database reads.",
+          "withCountryApiRoute(",
+        ),
+      ),
     ),
     route("api/countries/[slug]/export/route.ts", ["GET"], CONFIRMED_EXPORT),
     route(
@@ -644,22 +648,7 @@ export const RATE_LIMIT_ROUTE_POLICIES: readonly RateLimitRoutePolicyMapping[] =
       CONFIRMED_EXPORT,
     ),
     route(
-      "api/countries/[slug]/international/route.ts",
-      ["GET"],
-      CONFIRMED_PUBLIC_READ,
-    ),
-    route(
-      "api/countries/[slug]/leaders/route.ts",
-      ["GET"],
-      CONFIRMED_PUBLIC_READ,
-    ),
-    route(
       "api/countries/[slug]/scores/route.ts",
-      ["GET"],
-      CONFIRMED_PUBLIC_READ,
-    ),
-    route(
-      "api/countries/[slug]/structure/route.ts",
       ["GET"],
       CONFIRMED_PUBLIC_READ,
     ),
