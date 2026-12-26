@@ -976,13 +976,6 @@ const FIXED_RESPONSE_HELPERS = new Map<
     { module: "@/lib/api/retired-index-route", profileId: "public-live" },
   ],
   [
-    "retiredPulseScalarResponse",
-    {
-      module: "@/lib/api/pulse-scalar-retirement",
-      profileId: "error-no-store",
-    },
-  ],
-  [
     "immutableArtifactResponse",
     {
       module: "@/lib/api/artifact-response",
