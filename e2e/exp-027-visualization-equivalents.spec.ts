@@ -119,7 +119,7 @@ test.describe("EXP-027 — research visualization equivalents", () => {
     const longitudinal = page.locator("#longitudinal");
     await waitForReactHydration(longitudinal.getByRole("radio", { name: "50 years" }));
     await longitudinal.scrollIntoViewIfNeeded();
-    await expect(longitudinal).toContainText("A line breaks where a year has no value");
+    await expect(longitudinal).toContainText("a line breaks where a year has no value");
 
     const downloads = longitudinal.locator("summary", { hasText: "Definitions, years and downloads" });
     await downloads.focus();

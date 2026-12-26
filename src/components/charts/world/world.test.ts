@@ -251,7 +251,7 @@ test("a contest outside the calendar is listed with its date, not dropped", () =
 
 test("a date another source gives has its own mark, under the vote and in its own month", () => {
   const html = calendar([contest("Aland", "2028-05-07", { elsewhere: [{ date: "2028-06-04", source: "A second publisher" }] }), contest("Borduria", "2028-08-01", { elsewhere: [{ date: "2028-08-02", source: "A second publisher" }] })]);
-  assert.match(text(html), /Sources disagree on 2 dates Aland, legislative: drawn at May 7, 2028 \(Tentative source date\)\. A second publisher: June 4, 2028\./);
+  assert.match(text(html), /Sources disagree on 2 dates Aland, legislative: May 7, 2028 \(Tentative source date\)\. A second publisher: June 4, 2028\./);
   const [may, june, august] = [cellOf(html, "May", 2028), cellOf(html, "June", 2028), cellOf(html, "August", 2028)];
   assert.match(may, /data-shape="tick".*?A second publisher: June 4, 2028/);
   assert.match(text(june), /4 Aland A second publisher, for the vote on May 7, 2028/);

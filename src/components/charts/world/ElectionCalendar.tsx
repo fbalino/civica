@@ -257,7 +257,7 @@ function OffCalendar({ listed, doubted, said }: { listed: readonly Contest[]; do
           <ul className="world-doubts">
             {doubted.map((contest) => (
               <li key={contest.id}>
-                {contest.country}, {insideSentence(contest.contest)}: drawn at {formatChartDate(contest.date)} ({contest.basis}). {said(contest)}.
+                {contest.country}, {insideSentence(contest.contest)}: {formatChartDate(contest.date)} ({contest.basis}). {said(contest)}.
               </li>
             ))}
           </ul>

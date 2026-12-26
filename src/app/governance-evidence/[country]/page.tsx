@@ -130,8 +130,9 @@ export default async function CountryGovernanceEvidencePage({ params }: Props) {
           <Disclosure summary="All figures, units, editions and terms">
             <GovernanceEvidenceTable countryName={country.name} rows={rows} />
             <Note>
-              A harmonized backcast is a series assembled after the fact from publishers’ later files. To cite this edition:{" "}
-              {series.citationLabel}. Release <code>{releaseId}</code>.
+              {rows.some((row) => row.seriesType === "harmonized_backcast") ? "A harmonized backcast is assembled later from publishers’ series for earlier years, so it was not published in this form at the time. " : null}
+              To cite this edition: {series.citationLabel}. Release{" "}
+              <code>{releaseId}</code>.
             </Note>
           </Disclosure>
           <div>

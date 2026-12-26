@@ -22,12 +22,12 @@ import "@/app/styles/routes/politics.css";
 export const revalidate = 2592000;
 
 export const metadata: Metadata = {
-  title: "How Electoral Systems Work — FPTP, PR, Mixed & More",
+  title: "Electoral systems",
   description:
     "How the legislatures classified in IPU Parline turn votes into seats: First Past the Post, proportional representation, mixed-member, ranked choice, and two-round systems.",
   alternates: { canonical: "https://civicaatlas.org/elections/systems" },
   openGraph: withOg({
-    title: "How Electoral Systems Work — FPTP, PR, Mixed & More · Civica Atlas",
+    title: "Electoral systems · Civica Atlas",
     description:
       "First Past the Post, proportional representation, mixed-member, ranked choice, and two-round systems, with per-country data from IPU Parline.",
     url: "https://civicaatlas.org/elections/systems",
@@ -71,7 +71,7 @@ export default async function ElectoralSystemsPage() {
     <>
       <PageHeader
         titleId="elsys-hero-title"
-        title="How electoral systems work"
+        title="Electoral systems"
         breadcrumbs={[{ label: "Elections", href: "/elections" }, { label: "Electoral systems" }]}
         description={
           <>
