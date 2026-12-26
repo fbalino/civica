@@ -4,7 +4,7 @@ import { insideSentence } from "@/lib/text/votes";
 import { splitByElectionDate } from "@/lib/elections/date-status";
 import { borrowedTurnouts } from "@/lib/elections/turnout";
 import type { QualifiedElection } from "@/lib/db/queries-elections";
-import { datedWords, writtenDate } from "./dates";
+import { datedWords } from "./dates";
 import { chambersOf, postOf, type FactbookChamber } from "./factbook-government";
 import { factbookQuotes, factbookVotes, THROUGH_ELECTORS, howPresidentIsChosen, monthsIn, partialDate, type FactbookVote, type Office, type QuotedVote } from "./factbook-elections";
 

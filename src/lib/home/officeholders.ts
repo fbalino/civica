@@ -34,7 +34,7 @@ export function officeRecords(rows: readonly Row[], factbook: ReadonlyMap<string
   }
   const given = [...Map.groupBy(rows, ({ jurisdictionId }) => jurisdictionId)].flatMap(([id, own]) => underGivenNames(own, postsOf.get(id)!, { councils: true }));
   // Somebody whose term is over holds no office, and nobody on record followed.
-  return given.filter(({ jurisdictionId, officeType }) => !over.has(`${jurisdictionId} ${officeType}`)).map(({ startDate, byCia: _, ...row }) => {
+  return given.filter(({ jurisdictionId, officeType }) => !over.has(`${jurisdictionId} ${officeType}`)).map(({ startDate, ...row }) => {
     const { since } = startInPost(postsOf.get(row.jurisdictionId)?.[row.officeType] ?? null, { personName: row.personName, startDate });
     return {
       ...row,
