@@ -8,27 +8,31 @@
  * Usage:
  *   npm run docs:search -- "how are pages cached"
  *   npm run docs:search -- --history "revalidate = 0"
+ *   npm run docs:search -- --fast "where are restricted downloads cached"
  *   npm run docs:search -- --lex "CRON_SECRET"
  *   npm run docs:search -- --vec "practice restoring database"
  *   npm run docs:embed [-- --current-only]
  */
 
 import { execFileSync, spawnSync } from "node:child_process";
-import { accessSync, constants, existsSync } from "node:fs";
+import { accessSync, constants, existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 import {
-  buildKeywordFallbackQuery,
   buildMissingQmdNotice,
   buildQmdArgs,
-  extractKeywordTerms,
   formatQmdHit,
+  fuseRankingsRrf,
   hasEmbeddedVectors,
   isCurrentDocPath,
   isHistoryDocPath,
   orderQmdCandidates,
+  parseCurrentCollectionChanges,
   parseDocsSearchArgs,
+  rankDocumentsBm25,
   resolveQmdCommand,
+  shouldRefreshCurrentEmbeddings,
+  type IndexedTextDoc,
   type QmdSearchHit,
 } from "./docs-search-lib";
 
@@ -65,7 +69,7 @@ function resolveQmdBinary(): string | null {
   return null;
 }
 
-function runRgFallback(root: string, query: string, history: boolean, limit: number): void {
+function loadIndexedDocs(root: string, history: boolean): IndexedTextDoc[] {
   const tracked = execFileSync("git", ["ls-files", "*.md"], {
     cwd: root,
     encoding: "utf8",
@@ -73,48 +77,23 @@ function runRgFallback(root: string, query: string, history: boolean, limit: num
     .split(/\r?\n/)
     .filter((file) => isCurrentDocPath(file) || (history && isHistoryDocPath(file)));
 
-  const terms = extractKeywordTerms(query);
-  const pattern = (terms.length > 0 ? terms : [query])
-    .map((term) => term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
-    .join("|");
-
-  const counts = new Map<string, { terms: Set<string>; line: number; text: string; total: number }>();
-  try {
-    const out = execFileSync(
-      "rg",
-      ["--no-heading", "--color=never", "-n", "-i", pattern, ...tracked],
-      { cwd: root, encoding: "utf8", maxBuffer: 20 * 1024 * 1024 },
-    );
-    const termRegex = new RegExp(pattern, "gi");
-    for (const row of out.split(/\r?\n/)) {
-      const match = row.match(/^([^:]+):(\d+):(.*)$/);
-      if (!match) continue;
-      const [, file, lineStr, text] = match;
-      const hits = text!.match(termRegex) ?? [];
-      let entry = counts.get(file!);
-      if (!entry) {
-        entry = { terms: new Set(), line: Number(lineStr), text: text!.trim(), total: 0 };
-        counts.set(file!, entry);
-      }
-      for (const hit of hits) entry.terms.add(hit.toLowerCase());
-      entry.total += hits.length;
+  return tracked.flatMap((file) => {
+    try {
+      return [{ file, content: readFileSync(path.join(root, file), "utf8") }];
+    } catch {
+      return [];
     }
-  } catch (err: unknown) {
-    if ((err as { status?: number })?.status !== 1) throw err;
-  }
+  });
+}
 
-  const ranked = [...counts.entries()]
-    .sort((a, b) => b[1].terms.size - a[1].terms.size || b[1].total - a[1].total || a[0].localeCompare(b[0]))
-    .slice(0, limit);
-
-  if (ranked.length === 0) {
-    console.log("No matches found.");
-    return;
-  }
-  for (const [file, info] of ranked) {
-    const tag = isHistoryDocPath(file) ? " [history]" : "";
-    console.log(`${file}:${info.line}${tag}\n  > ${info.text}`);
-  }
+function bm25ToQmdHits(hits: ReturnType<typeof rankDocumentsBm25>): QmdSearchHit[] {
+  const maxScore = hits[0]?.score || 1;
+  return hits.map((hit) => ({
+    file: `qmd://${isHistoryDocPath(hit.file) ? "history" : "current"}/${hit.file}`,
+    line: hit.line,
+    score: hit.score / maxScore,
+    snippet: hit.snippet,
+  }));
 }
 
 function runQmdJson(qmdBin: string, root: string, args: string[]): QmdSearchHit[] {
@@ -128,19 +107,36 @@ function runQmdJson(qmdBin: string, root: string, args: string[]): QmdSearchHit[
   return JSON.parse(raw) as QmdSearchHit[];
 }
 
+function printHits(hits: QmdSearchHit[], json: boolean, history: boolean): void {
+  if (json) {
+    console.log(JSON.stringify(hits, null, 2));
+    return;
+  }
+  if (hits.length === 0) {
+    console.log(
+      history
+        ? "No matches found in current or history docs."
+        : "No matches found in current docs. Try rephrasing or add --history.",
+    );
+    return;
+  }
+  console.log(hits.map(formatQmdHit).join("\n\n"));
+}
+
 function printHelp(): void {
   console.log(
     [
       "Usage: npm run docs:search -- [options] \"<question or keywords>\"",
       "",
       "Options:",
-      "  --history       Also search the historical archive (plan/evidence, research, releases, legacy memory)",
-      "  --lex           Force fast keyword (BM25) search",
-      "  --vec           Force vector similarity search (requires npm run docs:embed)",
-      "  --query         Force full hybrid search with reranking (default when embeddings exist)",
+      "  --history       Also search the historical archive (finished plans, evidence, research, releases, proposals)",
+      "  --fast          Skip LLM reranking (~0.65 s instead of ~2.3 s; RRF of BM25 + hybrid retrieval)",
+      "  --lex           Fast keyword-only Okapi BM25 search (~10 ms)",
+      "  --vec           Vector similarity search only (requires npm run docs:embed)",
+      "  --query         Force full hybrid + BM25 RRF fusion (default when embeddings exist)",
       "  -n, --limit <n> Maximum results (1-50, default 5)",
       "  --json          Output raw JSON hits",
-      "  --no-refresh    Skip the quick index refresh before searching",
+      "  --no-refresh    Skip refreshing the index and current embeddings before searching",
       "  --embed         Build optional local embeddings (used by npm run docs:embed)",
       "  --current-only  With --embed, embed only the current collection (~6s)",
       "  -h, --help      Show this help",
@@ -177,15 +173,29 @@ function main(): void {
     process.exit(1);
   }
 
+  const docs = loadIndexedDocs(root, opts.history);
+  const candidateLimit = Math.max(10, opts.limit * 2);
+
   if (!qmdBin) {
     console.error(buildMissingQmdNotice(opts.query, opts.history));
     console.error("");
-    runRgFallback(root, opts.query, opts.history, opts.limit);
+    printHits(bm25ToQmdHits(rankDocumentsBm25(docs, opts.query, opts.limit)), opts.json, opts.history);
     return;
   }
 
+  if (opts.mode === "lex") {
+    printHits(bm25ToQmdHits(rankDocumentsBm25(docs, opts.query, opts.limit)), opts.json, opts.history);
+    return;
+  }
+
+  let currentChanges = 0;
   if (!opts.noRefresh) {
-    execFileSync(qmdBin, ["update"], { cwd: root, stdio: ["ignore", "ignore", "ignore"] });
+    const updateOut = execFileSync(qmdBin, ["update"], {
+      cwd: root,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    });
+    currentChanges = parseCurrentCollectionChanges(updateOut);
   }
 
   const statusOutput = execFileSync(qmdBin, ["status"], {
@@ -194,46 +204,42 @@ function main(): void {
     stdio: ["ignore", "pipe", "ignore"],
   });
   const embeddingsPresent = hasEmbeddedVectors(statusOutput);
-  const command = resolveQmdCommand(opts.mode, embeddingsPresent);
 
-  if (opts.mode !== "auto" && opts.mode !== "lex" && !embeddingsPresent) {
-    console.error("No local embeddings yet; falling back to keyword search. Run npm run docs:embed to enable meaning-based search.");
+  if (shouldRefreshCurrentEmbeddings(embeddingsPresent, currentChanges, opts.noRefresh)) {
+    console.error(`Refreshing embeddings for ${currentChanges} changed current doc(s)...`);
+    execFileSync(qmdBin, ["embed", "-c", "current"], {
+      cwd: root,
+      stdio: ["ignore", "ignore", "ignore"],
+    });
   }
 
-  const primaryArgs = buildQmdArgs({
-    command,
-    query: opts.query,
-    limit: opts.limit,
-    history: opts.history,
-  });
-  let hits = runQmdJson(qmdBin, root, primaryArgs);
-
-  if (hits.length === 0 && command === "search") {
-    const fallbackQuery = buildKeywordFallbackQuery(opts.query);
-    if (fallbackQuery) {
-      hits = runQmdJson(
-        qmdBin,
-        root,
-        buildQmdArgs({ command: "search", query: fallbackQuery, limit: opts.limit, history: opts.history }),
-      );
+  if (!embeddingsPresent) {
+    if (opts.mode !== "auto") {
+      console.error("No local embeddings yet; using local BM25 keyword search. Run npm run docs:embed to enable meaning-based search.");
     }
-  }
-
-  if (opts.json) {
-    console.log(JSON.stringify(hits, null, 2));
+    printHits(bm25ToQmdHits(rankDocumentsBm25(docs, opts.query, opts.limit)), opts.json, opts.history);
     return;
   }
 
-  if (hits.length === 0) {
-    console.log(
-      opts.history
-        ? "No matches found in current or history docs."
-        : "No matches found in current docs. Try rephrasing or add --history.",
-    );
-    return;
-  }
+  const command = resolveQmdCommand(opts.mode, embeddingsPresent);
+  const bm25Hits = rankDocumentsBm25(docs, opts.query, candidateLimit);
+  const qmdHits = runQmdJson(
+    qmdBin,
+    root,
+    buildQmdArgs({
+      command,
+      query: opts.query,
+      limit: candidateLimit,
+      history: opts.history,
+      noRerank: opts.mode === "fast",
+    }),
+  );
 
-  console.log(hits.map(formatQmdHit).join("\n\n"));
+  const hits = opts.mode === "vec"
+    ? qmdHits.slice(0, opts.limit)
+    : fuseRankingsRrf(bm25Hits, qmdHits, opts.limit);
+
+  printHits(hits, opts.json, opts.history);
 }
 
 main();

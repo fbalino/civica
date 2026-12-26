@@ -1,0 +1,72 @@
+[
+  {
+    "id": "held-01",
+    "category": "direct",
+    "query": "may I run a sync script against the database",
+    "expected": "docs/agent-context/data.md",
+    "rationale": "Owner approval rule before running sync/seed/ingest/migrate scripts against .env.local."
+  },
+  {
+    "id": "held-02",
+    "category": "direct",
+    "query": "how do we know which party controls a legislature",
+    "expected": "docs/agent-context/statements.md",
+    "rationale": "Single shared reading whoControls in src/lib/country/chamber-answer.ts."
+  },
+  {
+    "id": "held-03",
+    "category": "direct",
+    "query": "what percentage of API requests are sampled for latency telemetry",
+    "expected": "data/ROUTE-PERFORMANCE-TELEMETRY.md",
+    "rationale": "Uniform 1 in 20 (5%) sample rate for public-live and private-live API handlers."
+  },
+  {
+    "id": "held-04",
+    "category": "direct",
+    "query": "how do we handle a pull request preview build vs a production build",
+    "expected": "docs/agent-context/checks.md",
+    "rationale": "vercel-build.ts runs PREVIEW_GATES on PR previews and full build:core on production."
+  },
+  {
+    "id": "held-05",
+    "category": "direct",
+    "query": "why did my country page not refresh overnight",
+    "expected": "docs/agent-context/pages.md",
+    "rationale": "operations.refresh-pages 07:00 UTC rebuild rules and readingOn date tracking."
+  },
+  {
+    "id": "held-06",
+    "category": "paraphrase",
+    "query": "where are restricted publisher downloads cached locally for reproducing stats without checking them into Git",
+    "expected": "data/RESEARCH-INPUT-CACHE.md",
+    "rationale": "CIVICA_RESEARCH_INPUT_DIR content-addressed sha256 cache under data/research-input-cache/."
+  },
+  {
+    "id": "held-07",
+    "category": "paraphrase",
+    "query": "what should I do when an upstream data feed breaks or returns zero rows",
+    "expected": "data/OPERATIONAL-RUNBOOKS.md",
+    "rationale": "Runbook 1: Upstream data-source breakage containment and recovery."
+  },
+  {
+    "id": "held-08",
+    "category": "paraphrase",
+    "query": "which checks verify that my changes don't break protected Index files",
+    "expected": "docs/agent-context/checks.md",
+    "rationale": "Index change control via INDEX_PROTECTED_FILES and validate:index-change-control."
+  },
+  {
+    "id": "held-09",
+    "category": "paraphrase",
+    "query": "how does a daily pipeline monitor alert us when a scheduled import fails or misses its slot",
+    "expected": "data/PIPELINE-OBSERVABILITY.md",
+    "rationale": "operations.pipeline-alerts at 10:30 UTC with 2-hour grace and 72-hour reminder."
+  },
+  {
+    "id": "held-10",
+    "category": "paraphrase",
+    "query": "is this repository open source and can people bulk export sources whose terms are pending",
+    "expected": "docs/agent-context/statements.md",
+    "rationale": "LICENSE reserves all rights; pending source terms are never exported in bulk."
+  }
+]

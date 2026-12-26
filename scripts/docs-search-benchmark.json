@@ -3,8 +3,8 @@
     "id": "direct-01",
     "category": "direct",
     "query": "how are public pages cached and revalidated",
-    "expected": "AGENTS.md",
-    "rationale": "Page caching rule: revalidate = 2592000 and nightly operations.refresh-pages."
+    "expected": "docs/agent-context/pages.md",
+    "rationale": "Page caching rule moved from AGENTS.md to docs/agent-context/pages.md."
   },
   {
     "id": "direct-02",
@@ -185,9 +185,9 @@
     "id": "trap-01",
     "category": "history-trap",
     "query": "should database-backed pages set revalidate = 0",
-    "expected": "AGENTS.md",
+    "expected": "docs/agent-context/pages.md",
     "historyConflict": "plan/caching-restoration-scope.md",
-    "rationale": "Old doc says 63 files declare revalidate = 0; AGENTS.md now mandates 2592000 and nightly refresh."
+    "rationale": "Old doc says 63 files declare revalidate = 0; docs/agent-context/pages.md explains LIVE_PAGE_ROUTES vs 2592000."
   },
   {
     "id": "trap-02",
@@ -225,9 +225,9 @@
     "id": "trap-06",
     "category": "history-trap",
     "query": "are hero illustrations monochrome sepia engravings or painterly watercolor",
-    "expected": "docs/decisions/ADR-2026-001-modernization-and-rigor-boundary.md",
+    "expected": "plan/current-handoff.md",
     "historyConflict": "plan/PROGRESS.md",
-    "rationale": "ADR-2026-001 replaces monochrome sepia locks with watercolor pilot."
+    "rationale": "Current handoff records that real parliament photographs replaced painted pictures on country pages."
   },
   {
     "id": "trap-07",
@@ -257,8 +257,8 @@
     "id": "trap-10",
     "category": "history-trap",
     "query": "what is the current modernization roadmap and wave plan",
-    "expected": "plan/MODERNIZATION-PLAN.md",
-    "historyConflict": "plan/civica-feature-roadmap-2026-06-30.md",
-    "rationale": "MODERNIZATION-PLAN.md supersedes the historical June 2026 feature roadmap."
+    "expected": "plan/2026-12-25-overhaul-plan.md",
+    "historyConflict": "plan/MODERNIZATION-PLAN.md",
+    "rationale": "MODERNIZATION-PLAN.md is marked finished/replaced; 2026-12-25-overhaul-plan.md is the active wave plan."
   }
 ]
