@@ -22,7 +22,8 @@ source is `src/app/design-system/registry/`.
 - Shared components live in `src/components/editorial/`,
   `src/components/sources/`, `src/components/country/`,
   `src/components/almanac/` and beside them in `src/components/`. Every chart
-  comes from `src/components/charts/`.
+  comes from `src/components/charts/`. Compose these. Do not write a style block,
+  a class or an element that repeats one.
 - Stylesheets are layered: shared styles in `src/app/styles/`, one route's in
   `src/app/styles/routes/`, one component's beside the component. Import them
   where they are used, never in the root layout.
@@ -39,9 +40,13 @@ down. After you add a component or change its properties, run
 ## Page caching
 
 Public pages that read the database set `export const revalidate = 2592000;`
-(30 days, a safety net). Never set a public page to `revalidate = 0`. Never call
-`revalidatePath()` to refresh a page: it marks the page stale, and the next
-visitor pays for the rebuild (`validate:cache-consistency`).
+(30 days, a safety net). The few that must be live are listed in
+`LIVE_PAGE_ROUTES` (`src/lib/platform/cache-consistency.ts`), and only those use
+`revalidate = 0`. `validate:cache-consistency` enforces both.
+
+Do not call `revalidatePath()` to refresh a page: it marks the page stale, and the
+next visitor pays for the rebuild. The one call, in the nightly job, is for
+addresses of countries that no longer exist. No check enforces this.
 
 A page that depends on a country, release or series takes it from the path, not
 from `searchParams`, which would render it on every request. Other view state is

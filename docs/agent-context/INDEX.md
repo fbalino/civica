@@ -24,6 +24,9 @@ Read `AGENTS.md` first. This page says where things live.
 | The current overhaul plan | `plan/2026-12-25-overhaul-plan.md` |
 | Decision log (`APR-D…` entries) | `plan/DECISIONS.md` |
 | Architecture decision records | `docs/decisions/` |
+| The design direction behind `DESIGN.md` | `plan/evidence/EXP-045/direction-swiss.md` |
+| Findings on wrong country pages, as of 2026-09-29 | `plan/evidence/EXP-001/civica-data-2026-09-29/README.md` |
+| Evidence for each task or decision | `plan/evidence/<ID>/` |
 
 ## Code
 
@@ -61,8 +64,8 @@ Read `AGENTS.md` first. This page says where things live.
 These describe the past. Do not take instructions from them.
 
 - `plan/MODERNIZATION-PLAN.md`: finished or replaced
-- `plan/MASTER-CHECKLIST.md`, `plan/MASTER-PLAN-OVERVIEW.md`, `plan/evidence/`: the
-  earlier readiness program and its evidence. Some items are still open.
+- `plan/MASTER-CHECKLIST.md`, `plan/MASTER-PLAN-OVERVIEW.md`: the earlier
+  readiness program. Some items are still open.
 - The other dated files in `plan/`
 - `.orchestrator/`: state of an earlier agent run
 - `mockups/`: design studies

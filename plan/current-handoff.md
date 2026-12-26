@@ -12,7 +12,9 @@
 - A round of changes the owner asked for is under way on branches that start from
   `feat/swiss-redesign`.
 
-## Waiting for the owner's yes
+## Waiting for the owner
+
+A yes is needed before:
 
 1. Publishing the redesign, after the owner has seen the real pages.
 2. Raising the database size for launch day.
@@ -21,18 +23,21 @@
    the Bjornskov-Rode six-way government class in place of Civica's
    reconstruction.
 
-## Also open
+A decision is also open on:
 
 - May green pull requests that only change behavior be merged? A merge deploys.
-- The implementation amendment to APR-D179 (`plan/DECISIONS.md`) is marked as
+- The implementation amendment to APR-D179 (`plan/DECISIONS.md`), marked as
   awaiting sign-off.
 - What to do with the Index and outcomes research components that no page reaches.
-- The Pulse runner on the owner's Mac was paused on December 13 (ADR-2026-001).
-- A decision about the South Sudan cabinet shrinkage guard was open on December
-  13. Nobody has checked it since.
+- The South Sudan cabinet shrinkage guard. It was open on December 13 and was not
+  rechecked on December 26.
+
+## Open work
+
 - Wave 5 of `plan/2026-12-25-overhaul-plan.md`: a fixture database for the browser
   checks, Linux visual baselines and a final blind audit. The specs waiting for
   these are listed in `src/lib/qa/browser-suites.ts`.
+- The Pulse runner on the owner's Mac was paused on December 13 (ADR-2026-001).
 
 ## Before you work
 

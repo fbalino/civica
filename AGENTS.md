@@ -46,9 +46,10 @@ baselines only go down.
 
 - **Footer invariants:** the footer keeps links to The Record, API Docs, Design
   System, Status Page, Licensing, Contact and GitHub.
-- **Page caching:** public database pages export `revalidate = 2592000`, never
-  `0`. A nightly job rebuilds them in place where data changed, so nothing calls
-  `revalidatePath()` to refresh one (`validate:cache-consistency`).
+- **Page caching:** public database pages export `revalidate = 2592000`; only
+  pages on the live list use `0` (`validate:cache-consistency`). A nightly job
+  rebuilds them in place where data changed. Do not call `revalidatePath()` to
+  refresh a page.
 
 ## Database
 
