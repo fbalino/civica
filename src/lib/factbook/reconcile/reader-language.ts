@@ -150,7 +150,7 @@ export const STEP_TITLES: Record<DecisionTraceCode, string> = {
 export const STEPS_IN_BRIEF: readonly { code: DecisionTraceCode; title: string; sentence: string }[] = (
   [
     ["row_eligibility", "Records without a value, and records that failed a check or that a reviewer set aside, are kept but not used."],
-    ["measurement_partition", "Measurements go before forecasts, and a forecast is shown only where no measurement is held. Here a forecast means a figure for a future year, so a producer’s projection for this year or an earlier one is treated as a measurement, and the source card says that it is a projection."],
+    ["measurement_partition", "Measurements go before forecasts, and a forecast is shown only where no measurement is held. For this rule a forecast means a figure for a future year, so a producer’s projection for this year or an earlier one is treated as a measurement, and the source card says that it is a projection."],
     ["source_lineage", "A publisher that repeats another is joined to it, so it never counts as a second opinion."],
     ["precedence_rule", `${CHOICE_RULES.newest} ${CHOICE_RULES.publisher_order} ${CHOICE_RULES.factbook_fixed}`],
     ["guard_result", "A figure impossibly far from the one it would replace waits for a reviewer. One that names no source Civica accepts is not chosen."],
