@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 import { AmountBars } from "@/components/charts/inline";
 import { DataTable } from "@/components/editorial/DataTable";
-import { Note } from "@/components/editorial/Notice";
+import { InfoNote } from "@/components/sources/InfoNote";
 import { SourceDot } from "@/components/SourceDot";
 import type { ComparedPlace } from "@/lib/compare/compared";
 import { CONTESTS, latestContests, type ContestKind, type StoredChamber } from "@/lib/compare/contests";
@@ -190,9 +190,12 @@ export function CompareElections({ countries }: CompareElectionsProps) {
         rowKey={({ id }) => id}
         columns={compareColumns(countries.map(({ place }) => place), "Election")}
       />
-      <Note>
-        Election dates are calendar days, with no time or time zone.
-      </Note>
+      <div className="source-line-bar">
+        <span>Sources are shown beside each date and result.</span>
+        <InfoNote label="About these dates">
+          <p>Election dates are calendar days, with no time or time zone.</p>
+        </InfoNote>
+      </div>
     </>
   );
 }

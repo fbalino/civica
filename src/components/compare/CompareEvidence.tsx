@@ -35,14 +35,18 @@ export function CompareEvidence({ countries, evidence, children }: {
               Each publisher uses its own scale, and where the intervals around two countries’
               figures overlap, their order is uncertain.
             </p>
-            <p>
-              Civica counted the intervals, but it does not average or rank the
-              measures.
-            </p>
           </>
         }
         intervalName="Publisher’s interval"
-        notes={measures.filter(({ caution }) => caution).map(({ id, name, caution }) => <p key={id}>{name}: {caution}{id === "freedom_house:pr_cl_total" ? " The scale runs from 14 to 2, so further right is freer. The score under Over time is a different one, from 0 to 100, where higher is freer." : null}</p>)}
+        notes={measures.filter(({ caution }) => caution).map(({ id, name, caution }) => <p key={id}>{name}: {caution}</p>)}
+        about={
+          <>
+            <p>Civica counted the intervals, but it does not average or rank the measures.</p>
+            {measures.some(({ id }) => id === "freedom_house:pr_cl_total") ? (
+              <p>Freedom House’s scale here runs from 14 to 2, so further right is freer. The score under Over time is a different one, from 0 to 100, where higher is freer.</p>
+            ) : null}
+          </>
+        }
         source="Each publisher is named under its measure."
         measures={measures.map(({ id, name, publisher, year, scale, estimates, retrievedAt, reversed, calculation }) => ({
           id,

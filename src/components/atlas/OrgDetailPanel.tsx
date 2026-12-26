@@ -4,6 +4,7 @@ import { IntentLink } from "@/components/IntentLink";
 import { MembershipMap } from "@/components/charts/world";
 import { PageHeader } from "@/components/PageHeader";
 import { SourceDot } from "@/components/SourceDot";
+import { InfoNote } from "@/components/sources/InfoNote";
 import { StatPair, StatPairs } from "@/components/country/StatPair";
 import { Disclosure } from "@/components/editorial/Disclosure";
 import { Popover } from "@/components/editorial/Popover";
@@ -45,10 +46,15 @@ export function OrgDetailPanel({ organization, roster, members }: { organization
   const Capital = noun === "members" ? "Members" : "Members and observers";
   const sources = (
     <>
-      Source: <a href={source.url}>{source.label}</a>, retrieved <time dateTime={source.retrievedAt}>{checkedOn}</time>. {source.license}. The list is not offered as a download: see the{" "}
-      <a href="/licensing#rights-manifest">source-rights policy</a>.{" "}
+      Source: <a href={source.url}>{source.label}</a> ({source.license}).{" "}
       {source.release ? <SourceDot source={source.release.sourceId} retrievedAt={source.retrievedAt} upstreamVintage={source.vintage} /> : null}
     </>
+  );
+  const aboutSource = (
+    <p>
+      Retrieved <time dateTime={source.retrievedAt}>{checkedOn}</time>. The list is not offered as a download: see the{" "}
+      <a href="/licensing#rights-manifest">source-rights policy</a>.
+    </p>
   );
   const list = <OrgMembers current={currentMembers.map(listedMember)} former={formerMembers.map(listedMember)} complete={complete} noun={noun} />;
   const map = (
@@ -59,7 +65,7 @@ export function OrgDetailPanel({ organization, roster, members }: { organization
       title={complete ? finding(currentMembers, complete, memberCount, noun) : `Listed ${noun}`}
       description={
         complete
-          ? `The list was complete on ${checkedOn}, so a country without color is not a member. Select a country to read it.`
+          ? `The list was complete on ${checkedOn}, so a country without color is not a member.`
           : "Select a country to read it."
       }
       countries={MAP_COUNTRIES}
@@ -72,6 +78,7 @@ export function OrgDetailPanel({ organization, roster, members }: { organization
       }}
       defaultView={regions.size === 1 ? VIEW[[...regions][0]] : undefined}
       source={sources}
+      about={aboutSource}
     />
   );
 
@@ -113,7 +120,10 @@ export function OrgDetailPanel({ organization, roster, members }: { organization
           <section className="politics-section politics-section--lead">
             <SectionHeader title={finding(currentMembers, complete, memberCount, noun)} dek="A country that is not listed may still be a member, so no shares are calculated." />
             {list}
-            <p className="politics-source">{sources}</p>
+            <div className="politics-source source-line-bar">
+              <span>{sources}</span>
+              <InfoNote label="About this list">{aboutSource}</InfoNote>
+            </div>
             <Disclosure summary="The same list on a map">{map}</Disclosure>
           </section>
         )}

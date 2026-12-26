@@ -59,8 +59,13 @@ export function CompareIndicatorHistory({
             </div>
           </>
         }
-        notes={change ? <p>The change in the title is Civica&rsquo;s subtraction of two published values, over the years that all the countries have.</p> : undefined}
-        source="Each publisher is named under its measure. All except the World Bank’s figures come through Our World in Data."
+        about={
+          <>
+            {change ? <p>The change in the title is Civica&rsquo;s subtraction of two published values, over the years that all the countries have.</p> : null}
+            <p>All except the World Bank&rsquo;s figures come through Our World in Data.</p>
+          </>
+        }
+        source="Each publisher is named under its measure."
         years={years}
         countries={countries.map(({ place }) => ({ key: place.slug, label: place.name, color: place.color }))}
         panels={panels.map(({ entry, scale, values }) => ({
