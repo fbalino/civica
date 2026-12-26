@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import "./unfold.css";
 
@@ -37,16 +37,24 @@ export function LongText({ children, name }: { children: ReactNode; /** What the
   const { ref, open, toggle } = useUnfold();
   const id = useId();
   const body = useRef<HTMLDivElement>(null);
-  const [fits, setFits] = useState(false);
-  useEffect(() => {
+  // Measured in the commit that draws the text, and written straight onto the
+  // element: a link further down the page scrolls in that same commit, and
+  // Safari holds no place when a button above it goes away afterwards.
+  useLayoutEffect(() => {
+    const whole = ref.current;
     const text = body.current;
-    if (!text || open) return;
-    const sizes = new ResizeObserver(() => setFits(text.scrollHeight <= text.clientHeight + 1));
+    if (!whole || !text || open) return;
+    const measure = () => whole.toggleAttribute("data-fits", text.scrollHeight <= text.clientHeight + 1);
+    measure();
+    const sizes = new ResizeObserver(measure);
     sizes.observe(text);
-    return () => sizes.disconnect();
-  }, [open]);
+    return () => {
+      sizes.disconnect();
+      whole.removeAttribute("data-fits");
+    };
+  }, [ref, open]);
   return (
-    <div ref={ref} className="long-text" data-unfolds="" data-open={open ? "" : undefined} data-fits={fits && !open ? "" : undefined}>
+    <div ref={ref} className="long-text" data-unfolds="" data-open={open ? "" : undefined}>
       <div ref={body} id={id} className="long-text__body">{children}</div>
       <button type="button" className="long-text__more" aria-expanded={open} aria-controls={id} aria-label={`${open ? "Show less" : "Show all"}: ${name}`} onClick={toggle}>
         {open ? "Show less" : "Show all"}
