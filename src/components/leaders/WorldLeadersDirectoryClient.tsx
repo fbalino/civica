@@ -56,7 +56,7 @@ function Offices({ offices }: { offices: readonly LeaderEntryOffice[] }) {
   );
 }
 
-const BY_FACTBOOK = "dated by the CIA World Factbook";
+const BY_FACTBOOK = "date from the CIA World Factbook";
 
 /** One date, or each office's own where they differ or one is missing. */
 function Since({ since, offices }: { since: string; offices: readonly LeaderEntryOffice[] }) {
@@ -67,7 +67,7 @@ function Since({ since, offices }: { since: string; offices: readonly LeaderEntr
       {offices.some(({ startDate, byFactbook }) => startDate === since && byFactbook) ? <span className="data-table__meta">{BY_FACTBOOK}</span> : null}
       {others.map(({ type, startDate, byFactbook }) => (
         <span key={type} className="data-table__meta">
-          {startDate ? `${ROLE[type]} since ${writtenDate(startDate)}${byFactbook ? `, ${BY_FACTBOOK}` : ""}` : `Start as ${ROLE[type].toLowerCase()} not on record`}
+          {startDate ? `${ROLE[type]} since ${writtenDate(startDate)}${byFactbook ? `, ${BY_FACTBOOK}` : ""}` : `Start date as ${ROLE[type].toLowerCase()} unknown`}
         </span>
       ))}
     </>
@@ -102,7 +102,7 @@ const columnsFor = (oneReading: boolean): Column<LeaderListEntry>[] => [
   { id: "since", label: "In office since", sortValue: ({ since }) => since ?? null, cell: ({ since, offices }) => (since ? <Since since={since} offices={offices} /> : null) },
   {
     id: "record",
-    label: "Record",
+    label: "Source",
     sortValue: ({ sourceRetrievedAt }) => sourceRetrievedAt,
     cell: ({ sourceId, sourceUrl, sourceRetrievedAt, personId }) => (
       <>
@@ -124,7 +124,7 @@ const ROLES = [
   { value: "head_of_government", label: "Heads of government" },
 ];
 
-/** Everybody on record, once for each country they lead, to search in any alphabet, narrow, and sort. */
+/** Every leader, once for each country they lead, to search in any alphabet, narrow, and sort. */
 export function WorldLeadersDirectoryClient({ entries }: { entries: readonly LeaderListEntry[] }) {
   const [query, setQuery] = useState("");
   const [role, setRole] = useState(ALL);
@@ -157,7 +157,7 @@ export function WorldLeadersDirectoryClient({ entries }: { entries: readonly Lea
           <SourceDotLegend scope={SOURCE_SCOPE} dots={entries.map(({ sourceId, sourceRetrievedAt }) => ({ source: sourceId, retrievedAt: sourceRetrievedAt }))} />
           <DataTable
             key={`${query} ${role} ${continent}`}
-            caption="Heads of state and heads of government on record"
+            caption="Heads of state and heads of government"
             captionHidden
             columns={columns}
             rows={shown}
@@ -168,8 +168,8 @@ export function WorldLeadersDirectoryClient({ entries }: { entries: readonly Lea
           />
         </>
       ) : (
-        <EmptyState title="No leader on record matches.">
-          <p>Try fewer letters or all regions. A name that is missing here may be missing from the record, not from office.</p>
+        <EmptyState title="No leader matches.">
+          <p>Try fewer letters or all regions. A missing name may be a gap in the data.</p>
         </EmptyState>
       )}
     </>

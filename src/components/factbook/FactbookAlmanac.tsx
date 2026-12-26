@@ -268,7 +268,7 @@ export function FactbookAlmanac({
               }
             />
           ) : (
-            <EmptyState title="No place matches this choice." />
+            <EmptyState title="No places match." />
           )
         ) : (
           <CountryDirectory
@@ -280,9 +280,9 @@ export function FactbookAlmanac({
           />
         )}
         <p className="factbook-almanac-source">
-          The mark is V-Dem&rsquo;s class of the regime for {regimeYears}, and the income groups are the World Bank&rsquo;s. Their editions
-          and terms are with the <Link href="/atlas#atlas-sources">world map</Link>. The status of a territory or a
-          disputed area is explained, with its sources, on its own page.
+          The marks show V-Dem&rsquo;s regime class for {regimeYears}; income groups are the World Bank&rsquo;s. Editions and terms are on
+          the <Link href="/atlas#atlas-sources">world map</Link> page. Each territory or disputed area explains its status on its own
+          page.
         </p>
       </div>
     </div>
