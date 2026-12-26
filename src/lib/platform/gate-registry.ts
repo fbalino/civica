@@ -53,6 +53,7 @@ const BUILD_GATES = [
   "validate:route-inventory",
   "validate:internationalization",
   "validate:editorial-illustrations",
+  "validate:parliament-photos",
   "validate:blog-media",
   "validate:alt-text-policy",
   "validate:landmarks",

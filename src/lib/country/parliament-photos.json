@@ -1,0 +1,3150 @@
+[
+ {
+  "slug": "albania",
+  "building": "Parliament Building (Kuvendi i Shqipërisë)",
+  "city": "Tirana",
+  "alt": "A white columned building with a red door and the eagle emblem, between tall cedars behind an iron fence.",
+  "file": "File:Tirana, Albania – National Assembly 2015 01.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Tirana,_Albania_%E2%80%93_National_Assembly_2015_01.jpg",
+  "author": "Pasztilla aka Attila Terbócs",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "original": {
+   "width": 4534,
+   "height": 3002
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 847,
+    "sha256": "9ba90c41311402fcc0a98fac3c9f0493b92bf49e28f0d667dda43e2fac891e2b"
+   },
+   "small": {
+    "width": 640,
+    "height": 424,
+    "sha256": "cd542e7b21a71c92bea8b83c43ab16284631e7a146b92522a6cef4e5bc100386"
+   }
+  }
+ },
+ {
+  "slug": "andorra",
+  "building": "Nova seu del Consell General",
+  "city": "Andorra la Vella",
+  "note": "The old Casa de la Vall is on the left, the new Consell General building on the right.",
+  "alt": "A paved square with an old stone house on the left and a modern stone and glass building on the right, under a mountain.",
+  "file": "File:Casa de la Vall and Consell General d'Andorra 20231128 075456.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Casa_de_la_Vall_and_Consell_General_d%27Andorra_20231128_075456.jpg",
+  "author": "FrankAndProust",
+  "licence": "CC0",
+  "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "original": {
+   "width": 4000,
+   "height": 2252
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 721,
+    "sha256": "858c2792256b4cfffbc51fff03a2613736e8d3dc106fe1a92ced2eaaa7388264"
+   },
+   "small": {
+    "width": 640,
+    "height": 361,
+    "sha256": "edd7cc41b7d4cb9d38844e4ad108e7a624326909738698a4624fb71865abc7ae"
+   }
+  }
+ },
+ {
+  "slug": "antigua-and-barbuda",
+  "building": "Parliament Building",
+  "city": "St. John's",
+  "alt": "A white building with a curved front of tall cream columns and a short path through the garden.",
+  "file": "File:Parliament Building in St. John's.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Parliament_Building_in_St._John%27s.jpg",
+  "author": "Jeffrey Beall",
+  "licence": "CC BY-SA 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+  "original": {
+   "width": 5184,
+   "height": 3456
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 853,
+    "sha256": "061d7bb2a20b3f7b1d2aafc2e1fa873fbd30c9ad0bc2387e6344e93b11add296"
+   },
+   "small": {
+    "width": 640,
+    "height": 427,
+    "sha256": "c7627fa621b5d3e63d6d8231e3592bc114ef94ce94c0c55b5c0c17689280a93d"
+   }
+  }
+ },
+ {
+  "slug": "argentina",
+  "building": "Palace of the Argentine National Congress",
+  "city": "Buenos Aires",
+  "alt": "A long stone palace with a columned portico and a tall green copper dome, seen across a street.",
+  "file": "File:Congreso Nacional Buenos Aires.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Congreso_Nacional_Buenos_Aires.jpg",
+  "author": "Jacobo Tarrío",
+  "licence": "CC BY 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+  "original": {
+   "width": 2898,
+   "height": 1903
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 841,
+    "sha256": "3097e12f6739673241bb8e0410215b30711bab16d9c8c9bc2ea1c42ca67cc2a0"
+   },
+   "small": {
+    "width": 640,
+    "height": 421,
+    "sha256": "b37a5f925736b231ff3a8a56b1d42dda7f20065205197eb974b5da54746b84dc"
+   }
+  }
+ },
+ {
+  "slug": "armenia",
+  "building": "National Assembly Building",
+  "city": "Yerevan",
+  "alt": "A tan stone building with a columned front and two wings, above a garden with fir trees.",
+  "file": "File:National Assembly of Armenia.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:National_Assembly_of_Armenia.jpg",
+  "author": "Սէրուժ Ուրիշեան (Serouj Ourishian)",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "original": {
+   "width": 5184,
+   "height": 3456
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 853,
+    "sha256": "289db36145705060146f3a86df9047faa818091b4243eafb2713efbce55185e9"
+   },
+   "small": {
+    "width": 640,
+    "height": 427,
+    "sha256": "bfe045d38dc4572983f12f0d06396d318715ce2816d26daa44e76317a36e70b5"
+   }
+  }
+ },
+ {
+  "slug": "australia",
+  "building": "Parliament House",
+  "city": "Canberra",
+  "alt": "A low white building set into a grassy hill, with a tall steel flagpole over it.",
+  "file": "File:Canberra (AU), Parliament House -- 2019 -- 1746.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Canberra_(AU),_Parliament_House_--_2019_--_1746.jpg",
+  "author": "Dietmar Rabich",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "original": {
+   "width": 6612,
+   "height": 4436
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 859,
+    "sha256": "7ebc4edbcfa4911f752b322bfb84c5f6fec95d2aff0bd7827b7816351cd066a5"
+   },
+   "small": {
+    "width": 640,
+    "height": 430,
+    "sha256": "b98456d6342fc8c2b3b27292b366fcd4c4c39258ce542f2f644ec5875c5cd589"
+   }
+  }
+ },
+ {
+  "slug": "austria",
+  "building": "Austrian Parliament Building",
+  "city": "Vienna",
+  "alt": "A long classical building with a columned portico and a fountain in front, seen from above with the city behind.",
+  "file": "File:Wien - Parlamentsgebäude.JPG",
+  "page": "https://commons.wikimedia.org/wiki/File:Wien_-_Parlamentsgeb%C3%A4ude.JPG",
+  "author": "C.Stadler/Bwag",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "original": {
+   "width": 4614,
+   "height": 2596
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 720,
+    "sha256": "3c39f7077f4bdfaa5479fd4de327bf9d499545d1cf58a68c917564c06885d93f"
+   },
+   "small": {
+    "width": 640,
+    "height": 360,
+    "sha256": "7dd2ea9f71709c6c83581f0808bf9778289e95af4e515ef08c554cef1514da39"
+   }
+  }
+ },
+ {
+  "slug": "bangladesh",
+  "building": "Jatiya Sangsad Bhaban",
+  "city": "Dhaka",
+  "alt": "A monumental concrete building of cylinders and blocks with large triangular and round openings, above red brick steps and a lawn.",
+  "file": "File:বাংলাদেশের জাতীয় সংসদ ভবন 16.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:%E0%A6%AC%E0%A6%BE%E0%A6%82%E0%A6%B2%E0%A6%BE%E0%A6%A6%E0%A7%87%E0%A6%B6%E0%A7%87%E0%A6%B0_%E0%A6%9C%E0%A6%BE%E0%A6%A4%E0%A7%80%E0%A6%AF%E0%A6%BC_%E0%A6%B8%E0%A6%82%E0%A6%B8%E0%A6%A6_%E0%A6%AD%E0%A6%AC%E0%A6%A8_16.jpg",
+  "author": "MD SAIFUL AMIN",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "original": {
+   "width": 4928,
+   "height": 3264
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 848,
+    "sha256": "9088d81eaa132ebb7b27a3c3b1a61d5992c13d376343ef86250e64209d9b0ffa"
+   },
+   "small": {
+    "width": 640,
+    "height": 424,
+    "sha256": "b8e6a21db4190a4099aa6e257a0b6336bfcf7d374aa8efdf4bfda7e2cf4b559a"
+   }
+  }
+ },
+ {
+  "slug": "barbados",
+  "building": "Parliament Buildings (West Wing)",
+  "city": "Bridgetown",
+  "alt": "A stone building with arched galleries and a square clock tower, flying the flag, behind a green railing.",
+  "file": "File:Barbados, Karibik - The West-Wing of the Parliament of Barbados and the Clock Tower - panoramio.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Barbados,_Karibik_-_The_West-Wing_of_the_Parliament_of_Barbados_and_the_Clock_Tower_-_panoramio.jpg",
+  "author": "giggel",
+  "licence": "CC BY 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/3.0",
+  "original": {
+   "width": 3907,
+   "height": 2152
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 705,
+    "sha256": "96ab1b4313e55e9ba1efdcb86adb3f3c66c4d0e17ca777c5d09eeb3e1d25f80d"
+   },
+   "small": {
+    "width": 640,
+    "height": 353,
+    "sha256": "bc9da862c66885fa989818adbcfa0083f997e7e8eee7f7ffd9f71bfb6c1694bd"
+   }
+  }
+ },
+ {
+  "slug": "belarus",
+  "building": "Government House",
+  "city": "Minsk",
+  "alt": "A large pale office block with stepped wings behind a statue on a broad paved square.",
+  "file": "File:House of Government (Minsk) 20190502.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:House_of_Government_(Minsk)_20190502.jpg",
+  "author": "Suicasmo",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "original": {
+   "width": 5184,
+   "height": 3456
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 853,
+    "sha256": "f51019f1a5f2f40ed10347e1f10485453227b532a7e49a3d5e713e591dfd0e61"
+   },
+   "small": {
+    "width": 640,
+    "height": 427,
+    "sha256": "92c3d5f0e90b5eac289b9c3b28143f5e8125c77a99a2ce361c3184d143f98009"
+   }
+  }
+ },
+ {
+  "slug": "belgium",
+  "building": "Palace of the Nation",
+  "city": "Brussels",
+  "alt": "A grey stone palace with a columned front and flags, behind a clipped garden.",
+  "file": "File:Palace of the Nation Brussels.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Palace_of_the_Nation_Brussels.jpg",
+  "author": "Senate of Belgium",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "original": {
+   "width": 4229,
+   "height": 2819
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 853,
+    "sha256": "6e163c0ca2fcedd68c36c7102fd57f8257f68cbb0caabc376dfdde8a1d3c4d30"
+   },
+   "small": {
+    "width": 640,
+    "height": 427,
+    "sha256": "0e23b34e1b6721c499215186d4da0d40ef45c357af732f46b3ba25ebcc5079f5"
+   }
+  }
+ },
+ {
+  "slug": "belize",
+  "building": "National Assembly Building",
+  "city": "Belmopan",
+  "note": "Photographed during repair works in 2025.",
+  "alt": "Low concrete buildings at the top of wide steps, with tall palms under a blue sky.",
+  "file": "File:Belize National Assembly.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Belize_National_Assembly.jpg",
+  "author": "Nickknack00",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "original": {
+   "width": 3840,
+   "height": 2160
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 720,
+    "sha256": "d51de9b0b06a7a6c457e0ebd8e19817932695df530e2d0e7f0a962a6737bfc3c"
+   },
+   "small": {
+    "width": 640,
+    "height": 360,
+    "sha256": "3b074fcc44313d8648539c6abe3e5e29c58c1de8d58f676d3f7f37e753afc691"
+   }
+  }
+ },
+ {
+  "slug": "bolivia",
+  "building": "Plurinational Legislative Assembly Building",
+  "city": "La Paz",
+  "note": "The old palace, with the new legislative tower behind it.",
+  "alt": "A garden square with the old palace and its dome, and a tall dark tower behind it, against the morning sun.",
+  "file": "File:Plaza Murillo - La Paz - 2026.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Plaza_Murillo_-_La_Paz_-_2026.jpg",
+  "author": "VassilPhoto",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "original": {
+   "width": 3000,
+   "height": 1927
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 822,
+    "sha256": "e3cd00051ecff346fdbac8062010efc376bb0cb1bb5ac9f44f84888aaa3b6a22"
+   },
+   "small": {
+    "width": 640,
+    "height": 411,
+    "sha256": "82b78f97ab9f677d364fdc302b02f88622400f71c3857430bfffa16c55f86f8e"
+   }
+  }
+ },
+ {
+  "slug": "brazil",
+  "building": "National Congress Palace",
+  "city": "Brasília",
+  "alt": "Twin towers between a white dome and a white bowl on a long low roof, reflected in a pool.",
+  "file": "File:Palácio do Congresso Nacional (48205178252).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Pal%C3%A1cio_do_Congresso_Nacional_(48205178252).jpg",
+  "author": "Senado Federal",
+  "licence": "CC BY 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+  "original": {
+   "width": 5718,
+   "height": 3812
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 853,
+    "sha256": "93bbaf5babb774cec662240eab0ee9b045a5688512e485f743f2f728ab312e48"
+   },
+   "small": {
+    "width": 640,
+    "height": 427,
+    "sha256": "63c02e7bdba1e8933a9d089fb65ff2100aa8134298081eb99a1660996e2a8d46"
+   }
+  }
+ },
+ {
+  "slug": "brunei",
+  "building": "Legislative Council Building (Dewan Majlis)",
+  "city": "Bandar Seri Begawan",
+  "alt": "A white columned building with blue roofs and a blue dome, beyond a road and palm trees.",
+  "file": "File:Dewan Majlis Brunei 01.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Dewan_Majlis_Brunei_01.jpg",
+  "author": "Pangalau",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "original": {
+   "width": 5709,
+   "height": 3806
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 853,
+    "sha256": "65eb69dfc48b7a6246568959c4aeaacf1600019722d6aa431159184a3f0977b3"
+   },
+   "small": {
+    "width": 640,
+    "height": 427,
+    "sha256": "27372ee761856d64f43d3f40c6e6a44fabd6f3cd5a3ec4f2e1af387174e6eda2"
+   }
+  }
+ },
+ {
+  "slug": "bulgaria",
+  "building": "Former Party House",
+  "city": "Sofia",
+  "note": "The National Assembly sits here.",
+  "alt": "A grey and pale stone office building of five floors with rows of windows and a dark doorway.",
+  "file": "File:Party House Sofia IMG 0630.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Party_House_Sofia_IMG_0630.jpg",
+  "author": "Bjoertvedt",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "original": {
+   "width": 4608,
+   "height": 2592
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 720,
+    "sha256": "8b72efc9b9f8b880d19529692cc4b5da0add7a6616952a0f2c57db3e621a807a"
+   },
+   "small": {
+    "width": 640,
+    "height": 360,
+    "sha256": "cc99fe7e0257fa204a161c84b54f743475b1295753c24552e8cd3a6bec49e0d7"
+   }
+  }
+ },
+ {
+  "slug": "canada",
+  "building": "Parliament Hill",
+  "city": "Ottawa",
+  "note": "Photographed in 2009. As of 2026 Centre Block is being restored and the House of Commons sits in West Block.",
+  "alt": "Gothic buildings with green roofs and towers on a wooded hill above a river, under a cloudy sky.",
+  "file": "File:Ottawa - ON - Stadtansicht.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Ottawa_-_ON_-_Stadtansicht.jpg",
+  "author": "Wladyslaw (Taxiarchos228)",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "original": {
+   "width": 4114,
+   "height": 1975
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 614,
+    "sha256": "24e3bb927854664a6aba63de57ae2702d7c54edf557623ade642f9b0077ff390"
+   },
+   "small": {
+    "width": 640,
+    "height": 307,
+    "sha256": "ca8c808e8f4e82c1bd0eac7346eb2b64c002187bc27edfc859ac98051fd0cf1c"
+   }
+  }
+ },
+ {
+  "slug": "chile",
+  "building": "National Congress of Chile Building",
+  "city": "Valparaíso",
+  "alt": "A tall building with a great square opening, among the houses of a hillside city.",
+  "file": "File:Edificio del Congreso Nacional, Valparaíso 20230903 02.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Edificio_del_Congreso_Nacional,_Valpara%C3%ADso_20230903_02.jpg",
+  "author": "Carlos Figueroa Rojas",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "original": {
+   "width": 5681,
+   "height": 3787
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 853,
+    "sha256": "f9c03d30d6b7e6a306cdfc83b24544caa2f2938a8fcedcfd3728e631482653c0"
+   },
+   "small": {
+    "width": 640,
+    "height": 427,
+    "sha256": "51024cec209b206324c65d1d539ead4e98aab6b03036e94e735d2e57f412f839"
+   }
+  }
+ },
+ {
+  "slug": "china",
+  "building": "Great Hall of the People",
+  "city": "Beijing",
+  "alt": "A very long columned hall across a wide square, with a stone monument to the left.",
+  "file": "File:China Senate House.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:China_Senate_House.jpg",
+  "author": "Zheng Zhou",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "original": {
+   "width": 4320,
+   "height": 2430
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 720,
+    "sha256": "4671703fddaff4fd5889770cc19884a3a8e7ea8ee47be625fb10e25fed90bbb1"
+   },
+   "small": {
+    "width": 640,
+    "height": 360,
+    "sha256": "644f59df6cdd777244f570df6974f8a3252cbe87a5899da8631968940091c68a"
+   }
+  }
+ },
+ {
+  "slug": "colombia",
+  "building": "Capitolio Nacional",
+  "city": "Bogotá",
+  "alt": "A long sandstone building with a colonnade, facing a paved square with people and pigeons.",
+  "file": "File:Capitalio National de Colombia, Bogotá.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Capitalio_National_de_Colombia,_Bogot%C3%A1.jpg",
+  "author": "Bernard Gagnon",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "original": {
+   "width": 4030,
+   "height": 2085
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 662,
+    "sha256": "788fc4e7a0c8ad7785049cb8ab7c042d0291ac91ec4cfe2dbee0e2096aa80d4a"
+   },
+   "small": {
+    "width": 640,
+    "height": 331,
+    "sha256": "26d034a46b5f9d1dc22ca0f48469930f3fbd73e3d5c778d5b586d9082dd246ec"
+   }
+  }
+ },
+ {
+  "slug": "cook-islands",
+  "building": "Parliament Building",
+  "city": "Avarua",
+  "alt": "A single-storey white building with a sign reading Parliament of the Cook Islands, behind red flowers.",
+  "file": "File:PARLIAMENT BUILDING OF THE COOK ISLANDS, RAROTONGA.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:PARLIAMENT_BUILDING_OF_THE_COOK_ISLANDS,_RAROTONGA.jpg",
+  "author": "JERRYE AND ROY KLOTZ MD",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "original": {
+   "width": 2784,
+   "height": 1848
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 850,
+    "sha256": "eab708d8489963b5de617ee77d90b247a3d280e6a47fa50d469cdfd22d77ffe8"
+   },
+   "small": {
+    "width": 640,
+    "height": 425,
+    "sha256": "134cc548616f5cf466496f498cad3ba793a261ed8be26b39762d82e94205c348"
+   }
+  }
+ },
+ {
+  "slug": "croatia",
+  "building": "Croatian Parliament Building (Sabor)",
+  "city": "Zagreb",
+  "note": "Photographed in 2014. As of 2026 parliament sits elsewhere while the building is strengthened against earthquakes, until about 2028.",
+  "alt": "A yellow three-storey building with a columned centre and flags, on a cobbled square.",
+  "file": "File:Hrvatski sabor, Zagreb.JPG",
+  "page": "https://commons.wikimedia.org/wiki/File:Hrvatski_sabor,_Zagreb.JPG",
+  "author": "Geologicharka",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "original": {
+   "width": 4608,
+   "height": 3072
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 853,
+    "sha256": "fabb4a321eed708a0def16503800c6c6fa35adc8d8b9a6b2dfa76c756ba1480a"
+   },
+   "small": {
+    "width": 640,
+    "height": 427,
+    "sha256": "4733841f0d8709e36f9985e459d97432818a542eba46a02a6ac5a82c1d38b1d0"
+   }
+  }
+ },
+ {
+  "slug": "cuba",
+  "building": "El Capitolio",
+  "city": "Havana",
+  "alt": "A large domed white building seen from a rooftop, with the city and the sea behind it.",
+  "file": "File:El Capitolio Havana Cuba.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:El_Capitolio_Havana_Cuba.jpg",
+  "author": "Nigel Pacquette",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "original": {
+   "width": 3256,
+   "height": 2171
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 853,
+    "sha256": "9980caced62cd6ecf08d9e9bc2f0fec8a72e13289e30a2ba0d96d44ffea67670"
+   },
+   "small": {
+    "width": 640,
+    "height": 427,
+    "sha256": "2b3f905de352d969f44472f2aff77ea8c361affd144a5a27beaba087a5b488ed"
+   }
+  }
+ },
+ {
+  "slug": "czechia",
+  "building": "Wallenstein Palace",
+  "city": "Prague",
+  "chamber": "Senate",
+  "note": "Seat of the Senate only.",
+  "alt": "A palace with red roofs and an arched garden hall, seen from its gardens, with the cathedral spires behind.",
+  "file": "File:Valdstejnsky Palace garden autumn.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Valdstejnsky_Palace_garden_autumn.jpg",
+  "author": "V. Groulík",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "original": {
+   "width": 4256,
+   "height": 2848
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 857,
+    "sha256": "f2630865d9b77c4eb27d8c40d8917888ed25ffba1cd6348a1b8deb5f295f7f49"
+   },
+   "small": {
+    "width": 640,
+    "height": 429,
+    "sha256": "b14c5932734ae87e938986a53cc93241b574fa3124b9677090a349d2042ef7c2"
+   }
+  }
+ },
+ {
+  "slug": "denmark",
+  "building": "Christiansborg Palace",
+  "city": "Copenhagen",
+  "alt": "A wide dark stone palace with a tall central spire and two domed wings.",
+  "file": "File:Christiansborg Slot Copenhagen 2014 01.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Christiansborg_Slot_Copenhagen_2014_01.jpg",
+  "author": "Julian Herzog",
+  "licence": "CC BY 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+  "original": {
+   "width": 10186,
+   "height": 4454
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 560,
+    "sha256": "f98fdda516b8eb9420e7bf8da8d5293ad11de880cffc97ce1e1be4c04110021c"
+   },
+   "small": {
+    "width": 640,
+    "height": 280,
+    "sha256": "e8cd53fc56a3aed5c239ffe10d11e47addf4511079405f9da6760af6c23cce48"
+   }
+  }
+ },
+ {
+  "slug": "dominica",
+  "building": "House of Assembly Building",
+  "city": "Roseau",
+  "alt": "A pink and white two-storey building with a gabled porch, on a street corner.",
+  "file": "File:House of Assembly Roseau (2).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:House_of_Assembly_Roseau_(2).jpg",
+  "author": "Tournasol7",
+  "licence": "CC BY 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+  "original": {
+   "width": 4952,
+   "height": 3301
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 853,
+    "sha256": "d655214da81d0dab5dc14cfcfc462673a497a776010db32ae05d3630e6db20d4"
+   },
+   "small": {
+    "width": 640,
+    "height": 427,
+    "sha256": "8cebad6a507d9d3e5b22238f94096d4747e1f62b5a421f467ca74cdf9523a1e4"
+   }
+  }
+ },
+ {
+  "slug": "ecuador",
+  "building": "Palacio Legislativo",
+  "city": "Quito",
+  "alt": "A tall building faced with a silver screen, above a lower hall and a row of flags, with hills behind.",
+  "file": "File:Fachada de la Asamblea Nacional, Quito, 20 de agosto de 2019 - 10.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fachada_de_la_Asamblea_Nacional,_Quito,_20_de_agosto_de_2019_-_10.jpg",
+  "author": "Asamblea Nacional del Ecuador",
+  "licence": "CC BY-SA 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+  "original": {
+   "width": 4600,
+   "height": 3067
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 853,
+    "sha256": "455c168d281c2857dcbcdb4300ed10fed38a2fd9cb9190d1457a977e303f0435"
+   },
+   "small": {
+    "width": 640,
+    "height": 427,
+    "sha256": "ca2728465bea9ac9b89d900ee6676ebaa4f7847b583a89be5f32c5c4e88e1767"
+   }
+  }
+ },
+ {
+  "slug": "egypt",
+  "building": "House of Representatives Building",
+  "city": "New Administrative Capital",
+  "chamber": "House of Representatives",
+  "note": "Seat of the House of Representatives, one of the two chambers.",
+  "alt": "A large pale domed building beside a new road on open sandy ground.",
+  "file": "File:The Egyptian Parliament building.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:The_Egyptian_Parliament_building.jpg",
+  "author": "Abdelrhman 1990",
+  "licence": "CC BY 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+  "original": {
+   "width": 3189,
+   "height": 1793
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 720,
+    "sha256": "d29b598f1ab611bc29a99ccb438749264a771cbd076884064dbb3be6c7efc168"
+   },
+   "small": {
+    "width": 640,
+    "height": 360,
+    "sha256": "2330f28ac5aa1a0b57e7ee251b31488999382d1900577063fd6df10986760daa"
+   }
+  }
+ },
+ {
+  "slug": "el-salvador",
+  "building": "Palacio Legislativo",
+  "city": "San Salvador",
+  "alt": "Blue and white flags beside a gold national emblem and the words Asamblea Legislativa.",
+  "file": "File:Informe del 4o. año de Gestión. (42444599832).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Informe_del_4o._a%C3%B1o_de_Gesti%C3%B3n._(42444599832).jpg",
+  "author": "Presidencia El Salvador",
+  "licence": "CC0",
+  "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "original": {
+   "width": 6720,
+   "height": 4480
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 853,
+    "sha256": "2cda0f276a322c09dc0100a906f6c21d9fa67a6ddf9db638eb9e70efe130efaf"
+   },
+   "small": {
+    "width": 640,
+    "height": 427,
+    "sha256": "efd6a6ab2019867e99c5107378caf5a6b3f4ae9b8a7378d476edf16f6e2b235c"
+   }
+  }
+ },
+ {
+  "slug": "estonia",
+  "building": "Toompea Castle",
+  "city": "Tallinn",
+  "alt": "A stone castle with round towers on a snowy slope in low winter sun.",
+  "file": "File:Toompea loss 2014.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Toompea_loss_2014.jpg",
+  "author": "Abrget47j",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "original": {
+   "width": 6000,
+   "height": 3334
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 711,
+    "sha256": "1288dda96f00fe3e440bfd223976465fcb37e5420acad76269a6bd8aa9bcf1fa"
+   },
+   "small": {
+    "width": 640,
+    "height": 356,
+    "sha256": "7e7efe23f5ebc927faccdf2a16b778d1ddce7e610fc0389ee43479d4091c8309"
+   }
+  }
+ },
+ {
+  "slug": "eswatini",
+  "building": "Houses of Parliament",
+  "city": "Lobamba",
+  "alt": "A round brick building with a green faceted roof behind a lawn and a tree.",
+  "file": "File:Parliament building of Eswatini, Lobamba.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Parliament_building_of_Eswatini,_Lobamba.jpg",
+  "author": "Bernard Gagnon",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "original": {
+   "width": 2755,
+   "height": 1837
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 853,
+    "sha256": "d200e7abc40447b7766d6ad48b450f4d45eb977e45dfc8b94d4da3e7d840aed5"
+   },
+   "small": {
+    "width": 640,
+    "height": 427,
+    "sha256": "2e1d1fdc9b018bcaa57d5b62ecd2d0202f2be9e73ada4fbc71bb03359bf16b01"
+   }
+  }
+ },
+ {
+  "slug": "fiji",
+  "building": "Government Buildings",
+  "city": "Suva",
+  "note": "Parliament sits here.",
+  "alt": "Pale stone government buildings with flat roofs around a lawn.",
+  "file": "File:Gouvernment Building Suva MatthiasSuessen-8442.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Gouvernment_Building_Suva_MatthiasSuessen-8442.jpg",
+  "author": "User:Matthias Süßen",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "original": {
+   "width": 3581,
+   "height": 1733
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 619,
+    "sha256": "b8850fdc4b0aeda37692daea0259374e82bbd3253043b4caaafa5801919c350d"
+   },
+   "small": {
+    "width": 640,
+    "height": 310,
+    "sha256": "884e1d6b12c6c31f66872c51fc9d8eb82e05ceeeb7acd54084c0b4f691bc88a3"
+   }
+  }
+ },
+ {
+  "slug": "finland",
+  "building": "Parliament House (Eduskuntatalo)",
+  "city": "Helsinki",
+  "alt": "A grey granite building with a row of tall columns, seen from across the street.",
+  "file": "File:Eduskuntatalo 20211025.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Eduskuntatalo_20211025.jpg",
+  "author": "Santeri Viinamäki",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "original": {
+   "width": 5406,
+   "height": 3640
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 862,
+    "sha256": "8dcd2cda8220b1e3e369e1ffaa6f7d7b1161608c6c63e34153220a4f008d98ad"
+   },
+   "small": {
+    "width": 640,
+    "height": 431,
+    "sha256": "4ecf615b02166cd563d2ace41bc1dfc4b0da823868685e7ee2904d21671bc729"
+   }
+  }
+ },
+ {
+  "slug": "france",
+  "building": "Palais Bourbon",
+  "city": "Paris",
+  "chamber": "National Assembly",
+  "note": "Seat of the National Assembly, one of the two chambers.",
+  "alt": "A classical front of twelve columns under a carved pediment, with flags and a group of people before it.",
+  "file": "File:Façade Palais Bourbon 3.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fa%C3%A7ade_Palais_Bourbon_3.jpg",
+  "author": "ZeusUpsistos",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "original": {
+   "width": 4511,
+   "height": 3007
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 853,
+    "sha256": "1eafa5749e4c00a5c76106b0cc719a178940bccf44eafe0a028682af6c15c6e3"
+   },
+   "small": {
+    "width": 640,
+    "height": 427,
+    "sha256": "8fbc3378bf77109d267d911767a538240582ab23a2e52d5703a3315ac1643553"
+   }
+  }
+ },
+ {
+  "slug": "gabon",
+  "building": "Palais Léon M’ba",
+  "city": "Libreville",
+  "chamber": "National Assembly",
+  "note": "Seat of the National Assembly, one of the two chambers.",
+  "alt": "A curved tan building with long bands of windows and a zigzag canopy, above a planted slope.",
+  "file": "File:The Léon Mba Palace (National Assembly Palace) - 2023.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:The_L%C3%A9on_Mba_Palace_(National_Assembly_Palace)_-_2023.jpg",
+  "author": "Daniel Beloumou, © European Union, 2023",
+  "licence": "CC BY 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+  "original": {
+   "width": 4000,
+   "height": 2667
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 853,
+    "sha256": "9c3ac091c79c87bdf8f95b6c2f205158fbb4c9846c2cedfaca6818e399240f25"
+   },
+   "small": {
+    "width": 640,
+    "height": 427,
+    "sha256": "d131ed5c76ca790166708848a3eef1a1f29887e27f0bbe0284ba5fe1c515ada8"
+   }
+  }
+ },
+ {
+  "slug": "germany",
+  "building": "Reichstag Building",
+  "city": "Berlin",
+  "chamber": "Bundestag",
+  "note": "The Bundestag sits here.",
+  "alt": "A stone parliament building with a glass dome and German flag, under dark clouds, across a lawn.",
+  "file": "File:Reichstagsgebäude von Westen.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Reichstagsgeb%C3%A4ude_von_Westen.jpg",
+  "author": "Jörg Braukmann",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "original": {
+   "width": 8483,
+   "height": 5000
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 754,
+    "sha256": "e2106b286ee66f52c783ab0c0dfbc1206dbfc0c17a0afab406db506a59f772fc"
+   },
+   "small": {
+    "width": 640,
+    "height": 377,
+    "sha256": "6bfe2bba22edc7fe818837b33fc40a33ba4fbbadb7ec55d15fdff112b1d1fbdf"
+   }
+  }
+ },
+ {
+  "slug": "greece",
+  "building": "Old Royal Palace (Hellenic Parliament)",
+  "city": "Athens",
+  "alt": "A long ochre neoclassical building across a paved square in evening light.",
+  "file": "File:Griechisches Parlament.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Griechisches_Parlament.jpg",
+  "author": "Thomas Wolf, www.foto-tw.de",
+  "licence": "CC BY-SA 3.0 de",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en",
+  "original": {
+   "width": 5014,
+   "height": 3470
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 886,
+    "sha256": "777e42e52295aaff43c9c79302cb58873ccb25d3e9b8c4fa8175e1154ad9e1f5"
+   },
+   "small": {
+    "width": 640,
+    "height": 443,
+    "sha256": "d0be3d630ba549428ee6f99e05c5fdf06160f7a719cf30d3d2210f81175a0e69"
+   }
+  }
+ },
+ {
+  "slug": "grenada",
+  "building": "Parliament House (Mount Wheldale)",
+  "city": "St. George's",
+  "alt": "A modern white building with a row of slender columns under a blue sky.",
+  "file": "File:Parliament of Grenada.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Parliament_of_Grenada.jpg",
+  "author": "ZJREYN",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "original": {
+   "width": 1920,
+   "height": 1080
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 720,
+    "sha256": "66fac4808d7e13cdb5e1562eded13052770e4127dd86684e8993d222e527a89b"
+   },
+   "small": {
+    "width": 640,
+    "height": 360,
+    "sha256": "d7a2386d1f04ea83c16a5274ebf3bf4cfb8870f17e7023961e102d19cc09a2f1"
+   }
+  }
+ },
+ {
+  "slug": "guyana",
+  "building": "Public Buildings",
+  "city": "Georgetown",
+  "note": "Parliament sits here.",
+  "alt": "A long brick and stone colonial building with a central dome, seen from across the road.",
+  "file": "File:Guyana Parliament Building (23132292569).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Guyana_Parliament_Building_(23132292569).jpg",
+  "author": "Dan Sloan",
+  "licence": "CC BY-SA 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+  "original": {
+   "width": 5056,
+   "height": 3373
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 854,
+    "sha256": "10d1b6b753f0add132fe2602386aa5f30d7bc8ddc9789efd1a4c69323907728e"
+   },
+   "small": {
+    "width": 640,
+    "height": 427,
+    "sha256": "d34a0ebdd037143d0a3fd06327160fe21a744ce2fe0016a23d1f8d75fb74ae17"
+   }
+  }
+ },
+ {
+  "slug": "holy-see-vatican-city",
+  "building": "Palace of the Governorate",
+  "city": "Vatican City",
+  "alt": "A large pale palace seen from above, surrounded by gardens and trees.",
+  "file": "File:0 Palazzo del Governatorato - Vatican.JPG",
+  "page": "https://commons.wikimedia.org/wiki/File:0_Palazzo_del_Governatorato_-_Vatican.JPG",
+  "author": "Jean-Pol GRANDMONT",
+  "licence": "CC BY 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/3.0",
+  "original": {
+   "width": 3888,
+   "height": 2592
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 853,
+    "sha256": "4e343b61c6b9c3c033bffc197f095292d31c9e4c0faafe27b592c4c93cf5f101"
+   },
+   "small": {
+    "width": 640,
+    "height": 427,
+    "sha256": "4fcaf9d5b9ecff4ce43c46a1e8e7c857780bdaf452a818cb7a94fbd03b512853"
+   }
+  }
+ },
+ {
+  "slug": "hungary",
+  "building": "Hungarian Parliament Building",
+  "city": "Budapest",
+  "alt": "A vast Gothic Revival building with a central dome and many spires, on the bank of a river.",
+  "file": "File:Hungarian Parliament Building from across the Danube, 2025-01-11.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Hungarian_Parliament_Building_from_across_the_Danube,_2025-01-11.jpg",
+  "author": "Kilyann Le Hen",
+  "licence": "CC BY 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+  "original": {
+   "width": 4731,
+   "height": 2649
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 717,
+    "sha256": "02ce80f7bc478ec10257d82f568b99244269fdd67931553304f7e9df66cd268e"
+   },
+   "small": {
+    "width": 640,
+    "height": 359,
+    "sha256": "e85fb83873f750ac55883e4c0b3b190396d4a11376e844acc3269c22545356ba"
+   }
+  }
+ },
+ {
+  "slug": "iceland",
+  "building": "Alþingishúsið",
+  "city": "Reykjavík",
+  "alt": "A dark stone building with a rounded bay and arched windows, seen from its garden.",
+  "file": "File:Althinghus garden view Reykjavik.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Althinghus_garden_view_Reykjavik.jpg",
+  "author": "Kevstan",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "original": {
+   "width": 5312,
+   "height": 2988
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 720,
+    "sha256": "50adef227df3b42ebd8bf21bbf53085709666cb113bc838810fdbc60b221d2a5"
+   },
+   "small": {
+    "width": 640,
+    "height": 360,
+    "sha256": "486cfadee52e80aea68eaa008fe55ddb0cb67e2212fdad91780afd8732cc834c"
+   }
+  }
+ },
+ {
+  "slug": "iran",
+  "building": "Islamic Consultative Assembly Building",
+  "city": "Tehran",
+  "alt": "A pink stone pyramid-shaped roof behind a fence on a city street, under a deep blue sky.",
+  "file": "File:نمای جبهه غربی مجلس.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:%D9%86%D9%85%D8%A7%DB%8C_%D8%AC%D8%A8%D9%87%D9%87_%D8%BA%D8%B1%D8%A8%DB%8C_%D9%85%D8%AC%D9%84%D8%B3.jpg",
+  "author": "Ataramesh",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "original": {
+   "width": 5312,
+   "height": 2988
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 720,
+    "sha256": "74ae141884b342f142ad4fc1fafafe7d75cdce3337eb3312dd9b432532da7419"
+   },
+   "small": {
+    "width": 640,
+    "height": 360,
+    "sha256": "b64ba8a6bf66e3707369badf1763db1635cc08f58f677123c1cfeadadbd57dc1"
+   }
+  }
+ },
+ {
+  "slug": "ireland",
+  "building": "Leinster House",
+  "city": "Dublin",
+  "alt": "A grey Georgian house with three flags and a tall obelisk on the lawn in front.",
+  "file": "File:Leinster House.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Leinster_House.jpg",
+  "author": "Chris Rycroft",
+  "licence": "CC BY 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+  "original": {
+   "width": 5461,
+   "height": 3072
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 720,
+    "sha256": "75c9d9f12c488b39e268772c4662d53f7de57003eaea609cf2122b39aa1006bc"
+   },
+   "small": {
+    "width": 640,
+    "height": 360,
+    "sha256": "3d1e46c5f649f21edfbf088e5b95b4c7f096e59234d5ef5ffc9422248700fe35"
+   }
+  }
+ },
+ {
+  "slug": "israel",
+  "building": "Knesset Building",
+  "city": "Jerusalem",
+  "alt": "A flat-roofed colonnaded building on a hill among trees, with the city behind.",
+  "file": "File:KnessetBuildingNov152022.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:KnessetBuildingNov152022.jpg",
+  "author": "Hagai Agmon-Snir حچاي اچمون-سنير חגי אגמון-שניר",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "original": {
+   "width": 2274,
+   "height": 1514
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 852,
+    "sha256": "170387f67c72a51bc5453a7533b441c44c8addbb14efcd904dcfe6e5f55bdd67"
+   },
+   "small": {
+    "width": 640,
+    "height": 426,
+    "sha256": "5c05490273bbea1e3855fee7cf99d60c9e5766def99d7e7f6d8898dab29cd51a"
+   }
+  }
+ },
+ {
+  "slug": "italy",
+  "building": "Palazzo Madama",
+  "city": "Rome",
+  "chamber": "Senate",
+  "note": "Seat of the Senate only.",
+  "alt": "A four-storey Renaissance palace with rows of pedimented windows and flags over the door.",
+  "file": "File:Palazzo Madama (Roma).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Palazzo_Madama_(Roma).jpg",
+  "author": "Merulana",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "original": {
+   "width": 7444,
+   "height": 4896
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 842,
+    "sha256": "c735f939f9923a5a702a2e77f88eaea61548af6d4900dd142ffb7453a9b86e02"
+   },
+   "small": {
+    "width": 640,
+    "height": 421,
+    "sha256": "0bc804256780a0bb25a54a398a757a93e025d61a6ae8b9414e824cb65d5f053f"
+   }
+  }
+ },
+ {
+  "slug": "japan",
+  "building": "National Diet Building",
+  "city": "Tokyo",
+  "alt": "A symmetrical granite building with a stepped central tower at the end of a tree-lined drive.",
+  "file": "File:National Diet Building 02.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:National_Diet_Building_02.jpg",
+  "author": "Kakidai",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "original": {
+   "width": 2500,
+   "height": 1543
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 790,
+    "sha256": "682f0a979ac260dcd35f5cc42817db36d6566ef05d1d3a2e92ea991c76574f9b"
+   },
+   "small": {
+    "width": 640,
+    "height": 395,
+    "sha256": "b245353284c4ff5793c91545bbd7a589160ae540a1639ccddf35724b4ce58372"
+   }
+  }
+ },
+ {
+  "slug": "kenya",
+  "building": "Parliament Buildings",
+  "city": "Nairobi",
+  "alt": "A white building raised on a stone base behind palm trees and a gate, with people crossing the road.",
+  "file": "File:Parliament Buildings, Nairobi, Kenya-21April2010.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Parliament_Buildings,_Nairobi,_Kenya-21April2010.jpg",
+  "author": "Jorge Láscar",
+  "licence": "CC BY-SA 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+  "original": {
+   "width": 3216,
+   "height": 2136
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 850,
+    "sha256": "ddb05a75fd388cd7e5cb7931659aadc38c42a82d3fc9b625210a0031211a1dee"
+   },
+   "small": {
+    "width": 640,
+    "height": 425,
+    "sha256": "f9acd32f50f11524e5220c0c01d679f09c906acd0baf577ace43f17b240602da"
+   }
+  }
+ },
+ {
+  "slug": "kosovo",
+  "building": "Assembly of the Republic of Kosovo",
+  "city": "Pristina",
+  "alt": "A white multi-storey office building with a flag on the roof, behind trees.",
+  "file": "File:Parliament of the Republic of Kosovo.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Parliament_of_the_Republic_of_Kosovo.jpg",
+  "author": "Arianit",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "original": {
+   "width": 5829,
+   "height": 3633
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 798,
+    "sha256": "d91d1fd09e25901e54bd123fbbc1ab157f5daf4f8013650fe6f09948a6b3fc1d"
+   },
+   "small": {
+    "width": 640,
+    "height": 399,
+    "sha256": "3745aa7d1c8b2efa3330b94db80894741f91219b5792a28792844e0289ecad89"
+   }
+  }
+ },
+ {
+  "slug": "kuwait",
+  "building": "National Assembly Building",
+  "city": "Kuwait City",
+  "note": "The CIA World Factbook records that the National Assembly was dissolved in May 2024.",
+  "alt": "A white building with a sweeping curved roof beside a wide road lined with palms.",
+  "file": "File:Kuwait City Arabian Gulf Street 10.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Kuwait_City_Arabian_Gulf_Street_10.jpg",
+  "author": "Zairon",
+  "licence": "CC BY 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+  "original": {
+   "width": 4564,
+   "height": 2931
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 822,
+    "sha256": "7409fa45c0a247d692e4359a5dbcf216ea068e018aaf5fc40739c8ff8a2ae3da"
+   },
+   "small": {
+    "width": 640,
+    "height": 411,
+    "sha256": "163323fe55fb3ce1910d1ae8756a23bb92fc38853782c308d9d8ea70d39df274"
+   }
+  }
+ },
+ {
+  "slug": "latvia",
+  "building": "Saeima Building",
+  "city": "Riga",
+  "alt": "A tan three-storey stone building on a corner, with flags along its front.",
+  "file": "File:Flickr - Saeima - 4.maijs Saeimā (6).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Flickr_-_Saeima_-_4.maijs_Saeim%C4%81_(6).jpg",
+  "author": "Saeima",
+  "licence": "CC BY-SA 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+  "original": {
+   "width": 3000,
+   "height": 2000
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 853,
+    "sha256": "088afe32f1b181cc6ccd5ddc070dfdd11128180150b43d5c747041577ee375d2"
+   },
+   "small": {
+    "width": 640,
+    "height": 427,
+    "sha256": "65856503f1f54ec90ebd257576c2608d75b4c7d850a985bf34fe8e205d623f06"
+   }
+  }
+ },
+ {
+  "slug": "liechtenstein",
+  "building": "Landtagsgebäude",
+  "city": "Vaduz",
+  "alt": "A tall pointed gable of pale brick beside a long brick wing, with the flag in front and a cliff behind.",
+  "file": "File:Landtagsgebäude des Fürstentums Liechtenstein.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Landtagsgeb%C3%A4ude_des_F%C3%BCrstentums_Liechtenstein.jpg",
+  "author": "Presse- und Informationsamt, Vaduz",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "original": {
+   "width": 3543,
+   "height": 2300
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 831,
+    "sha256": "9beedbe77e6f75cb25e76a7e6fb84028d406405a8fe40309ae2c43708b835e0c"
+   },
+   "small": {
+    "width": 640,
+    "height": 416,
+    "sha256": "00f5e5f873a818b8abf607baf5754c69472d57c2f0a86782cd8fea478f8162b7"
+   }
+  }
+ },
+ {
+  "slug": "lithuania",
+  "building": "Seimas Palace",
+  "city": "Vilnius",
+  "alt": "A long low modern building with a row of narrow windows, across a street under white clouds.",
+  "file": "File:Lietuvos Respublikos Seimas (3).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Lietuvos_Respublikos_Seimas_(3).jpg",
+  "author": "Terminator216",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "original": {
+   "width": 6000,
+   "height": 4000
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 853,
+    "sha256": "bd5b0c3d6843f58974d51c7e4ae5f349514e349dd44d2d08556ae67d092dde55"
+   },
+   "small": {
+    "width": 640,
+    "height": 427,
+    "sha256": "903d8d2334e20b90017c0b312f80dd4899571507686b9d98a3bfed5e91224c3a"
+   }
+  }
+ },
+ {
+  "slug": "luxembourg",
+  "building": "Hôtel de la Chambre",
+  "city": "Luxembourg City",
+  "alt": "A dark double door between two lanterns above a stone balustrade, with the words Chambre des Députés.",
+  "file": "File:Hôtel Chambre Députés - Luxembourg (LU03) - 2026-09-27 - 4.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:H%C3%B4tel_Chambre_D%C3%A9put%C3%A9s_-_Luxembourg_(LU03)_-_2026-09-27_-_4.jpg",
+  "author": "Chabe01",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "original": {
+   "width": 3596,
+   "height": 2528
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 900,
+    "sha256": "022996a092eb380ccdc734dd5a83b7da7b8fa543ce0be4f21425406a31789708"
+   },
+   "small": {
+    "width": 640,
+    "height": 450,
+    "sha256": "6bab75745faf74ae2c1ffe1b8c4b8683dcc43f5db004f826d447a83674ae8000"
+   }
+  }
+ },
+ {
+  "slug": "madagascar",
+  "building": "Palais d’Anosy",
+  "city": "Antananarivo",
+  "chamber": "Senate",
+  "note": "Seat of the Senate only.",
+  "alt": "A modern building with blue glass and a curved roof behind a small monument, with hills beyond.",
+  "file": "File:Madagascar senate.JPG",
+  "page": "https://commons.wikimedia.org/wiki/File:Madagascar_senate.JPG",
+  "author": "Lemurbaby",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "original": {
+   "width": 4032,
+   "height": 3024
+  },
+  "cropped": true,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 853,
+    "sha256": "b0aa16ba70469ebbe76400e4615979558e261d8adfd8cecc99f9c3daabe61c2f"
+   },
+   "small": {
+    "width": 640,
+    "height": 427,
+    "sha256": "682ddc731cbc7962ea98ba7dd0cec5918f6f0214cc35537a559281b9dfe1bc91"
+   }
+  }
+ },
+ {
+  "slug": "malawi",
+  "building": "Parliament Building",
+  "city": "Lilongwe",
+  "alt": "A long columned building with a grey dome, seen across a road in hazy light.",
+  "file": "File:Parliamentbuilding.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Parliamentbuilding.jpg",
+  "author": "Timon Zingg",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "original": {
+   "width": 3648,
+   "height": 2736
+  },
+  "cropped": true,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 853,
+    "sha256": "67ae454546de2c9a30b3ec7b8aefc5913211dfa40562c04746e3dcc645097659"
+   },
+   "small": {
+    "width": 640,
+    "height": 427,
+    "sha256": "d87761e23a001eb34012562eeb225675d1c0d13684781b9e09c1986dbe4da7fe"
+   }
+  }
+ },
+ {
+  "slug": "malaysia",
+  "building": "Malaysian Houses of Parliament",
+  "city": "Kuala Lumpur",
+  "alt": "A tall white tower behind an entrance of two large curved arches.",
+  "file": "File:Kuala Lumpur Malaysia Bangunan Parlimen Malaysia-02.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Kuala_Lumpur_Malaysia_Bangunan_Parlimen_Malaysia-02.jpg",
+  "author": "CEphoto, Uwe Aranas",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "original": {
+   "width": 4711,
+   "height": 3141
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 853,
+    "sha256": "db5f5ab1fb59a2c583fddb8c0d13c81850b3dc343033d0195fc383beb17ef3d1"
+   },
+   "small": {
+    "width": 640,
+    "height": 427,
+    "sha256": "3f9dc5187aaabc092fa37f6f46872468e2954d9aec8bdb11528d3fcd80e3243e"
+   }
+  }
+ },
+ {
+  "slug": "malta",
+  "building": "Parliament House",
+  "city": "Valletta",
+  "alt": "A modern limestone building with a patterned stone skin and a broad flight of steps.",
+  "file": "File:Malta’s Parliament building in Valletta (cropped).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Malta%E2%80%99s_Parliament_building_in_Valletta_(cropped).jpg",
+  "author": "Joe Ambrogio",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "original": {
+   "width": 4032,
+   "height": 2340
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 743,
+    "sha256": "57d48418835ecdad3f2957820325f28173083c7672a21ebe00e0859a4535581d"
+   },
+   "small": {
+    "width": 640,
+    "height": 372,
+    "sha256": "a919d1812228fb468fe91d5f633f59d8d32ebd37dd2bd5383c3f4a34b20a867c"
+   }
+  }
+ },
+ {
+  "slug": "mauritius",
+  "building": "Government House",
+  "city": "Port Louis",
+  "note": "The National Assembly sits here.",
+  "alt": "A rounded grey front with a coat of arms, between older white and stone buildings.",
+  "file": "File:Port Louis, Parliament Building.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Port_Louis,_Parliament_Building.jpg",
+  "author": "Karsten Ratzke",
+  "licence": "CC0",
+  "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "original": {
+   "width": 6592,
+   "height": 3192
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 620,
+    "sha256": "0861662314f8388dc7af1d4fe17a61466e92bab259108e008427190de5452949"
+   },
+   "small": {
+    "width": 640,
+    "height": 310,
+    "sha256": "ec3f719fc4c73a3852f6ac08a9a399b28e209f5596a662f15c9d62eb024a72c4"
+   }
+  }
+ },
+ {
+  "slug": "mexico",
+  "building": "Palacio Legislativo de San Lázaro",
+  "city": "Mexico City",
+  "chamber": "Chamber of Deputies",
+  "note": "Seat of the Chamber of Deputies, one of the two chambers.",
+  "alt": "A drone view of two red brick wings around a green bronze wall with a round national emblem.",
+  "file": "File:Palacio Legislativo de San Lázaro obtenido con dron 02.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Palacio_Legislativo_de_San_L%C3%A1zaro_obtenido_con_dron_02.jpg",
+  "author": "ProtoplasmaKid",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "original": {
+   "width": 4032,
+   "height": 2268
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 720,
+    "sha256": "f7c66e24e8a6f18bdcd13c701e0008e61c1a0343e02c80123d188eefbf553e2a"
+   },
+   "small": {
+    "width": 640,
+    "height": 360,
+    "sha256": "0ce2ee29099117c10168e1123c9a3c530b4fef6a6d4c54defd024f7960085532"
+   }
+  }
+ },
+ {
+  "slug": "micronesia",
+  "building": "Capitol of the Federated States of Micronesia",
+  "city": "Palikir",
+  "note": "Congress shares this complex with the Supreme Court.",
+  "alt": "A dark path between lawns and tall palms leading to low buildings with brown roofs.",
+  "file": "File:Palikir Government Buildings.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Palikir_Government_Buildings.jpg",
+  "author": "MaxMonaco",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "original": {
+   "width": 4000,
+   "height": 2252
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 721,
+    "sha256": "b17d64060b7a6feb3bde44eb1da2748cb53d5254b91c66eaae9cddf599546658"
+   },
+   "small": {
+    "width": 640,
+    "height": 361,
+    "sha256": "86b4f04ff3081b4d91eb9b24358197610caad1460062bbde2c615cd8b3b6534e"
+   }
+  }
+ },
+ {
+  "slug": "moldova",
+  "building": "Parliament Building",
+  "city": "Chișinău",
+  "alt": "A tall curved office block with columns, a flag, and steps with the word Moldova planted below.",
+  "file": "File:Parliament Building in Chișinău.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Parliament_Building_in_Chi%C8%99in%C4%83u.jpg",
+  "author": "Pudelek",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "original": {
+   "width": 2775,
+   "height": 1975
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 911,
+    "sha256": "438f2678a9b913a7d541eaf65a4958a5f35b112d8fc329b7b8c38cff9c0ace35"
+   },
+   "small": {
+    "width": 640,
+    "height": 456,
+    "sha256": "5617b0bfebd47fef42691ec6f5eb9a1834f3d3434d256eac72eaffb7777d564f"
+   }
+  }
+ },
+ {
+  "slug": "mongolia",
+  "building": "Government Palace",
+  "city": "Ulaanbaatar",
+  "note": "The State Great Khural sits here.",
+  "alt": "A long white colonnaded building at the far side of a broad empty square.",
+  "file": "File:Mongolian Parliament House 2023.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Mongolian_Parliament_House_2023.jpg",
+  "author": "ノボホショコロトソ",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "original": {
+   "width": 6000,
+   "height": 4000
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 853,
+    "sha256": "f6cdfd7eeca530ecc100bb50ee80648fcf0de0b818bb853bbd6e98244f41af63"
+   },
+   "small": {
+    "width": 640,
+    "height": 427,
+    "sha256": "ffac22743559a5e3e6e5b62dce9243015df95aa59c6fa0e802a81322d7e62ff7"
+   }
+  }
+ },
+ {
+  "slug": "morocco",
+  "building": "Parliament of Morocco Building",
+  "city": "Rabat",
+  "alt": "A terracotta building with tall columns and red flags, behind a green fence.",
+  "file": "File:Moroccan Parliament Building.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Moroccan_Parliament_Building.jpg",
+  "author": "Fernando Pascullo",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "original": {
+   "width": 5516,
+   "height": 3103
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 720,
+    "sha256": "220d82d9d0d7128a14d9f33a1c32eaaffa5c520ac7724f55b8ba85d5d00c2085"
+   },
+   "small": {
+    "width": 640,
+    "height": 360,
+    "sha256": "379f59a44b4d8c7fe1cdd40775d8504a688f4bfd9f4f4a75beffd9cfb4d6c592"
+   }
+  }
+ },
+ {
+  "slug": "namibia",
+  "building": "Tintenpalast",
+  "city": "Windhoek",
+  "alt": "A cream two-storey building with a long veranda at the end of a palm garden.",
+  "file": "File:Tintenpalast, Windhoek, Namibia, 2018-08-04, DD 04.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Tintenpalast,_Windhoek,_Namibia,_2018-08-04,_DD_04.jpg",
+  "author": "Diego Delso",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "original": {
+   "width": 7958,
+   "height": 4965
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 799,
+    "sha256": "df77f92c82f67a81822e948e509a8fbe0cf3e8bf733a31dfc90fad10c17e86dc"
+   },
+   "small": {
+    "width": 640,
+    "height": 400,
+    "sha256": "9508e3db14468b1fcce52b1f8713e33a1f9767c96702d63f8b0a836d16f9d1e0"
+   }
+  }
+ },
+ {
+  "slug": "netherlands",
+  "building": "Bezuidenhoutseweg 67",
+  "city": "The Hague",
+  "chamber": "House of Representatives",
+  "note": "Temporary seat of the House of Representatives while the Binnenhof is renovated. Photographed in 2017.",
+  "alt": "A stepped modern office block of pale concrete with many windows, behind trees and a metal column.",
+  "file": "File:Den Haag - Bezuidenhoutseweg 67 (28056669789).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Den_Haag_-_Bezuidenhoutseweg_67_(28056669789).jpg",
+  "author": "Fred Romero",
+  "licence": "CC BY 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+  "original": {
+   "width": 5184,
+   "height": 3456
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 853,
+    "sha256": "890c023c9e7b6356184bcd9481733631573d7e928fd48bf2dd43e1b564b577d9"
+   },
+   "small": {
+    "width": 640,
+    "height": 427,
+    "sha256": "6a3ea830856edb1c3ea355677b3739defbfbc91be9aff25ee25d8c27312e8403"
+   }
+  }
+ },
+ {
+  "slug": "new-zealand",
+  "building": "Parliament House",
+  "city": "Wellington",
+  "alt": "A grey stone building with a colonnade, beside the round beehive-shaped government wing.",
+  "file": "File:Parliament House, Wellington, New Zealand (50).JPG",
+  "page": "https://commons.wikimedia.org/wiki/File:Parliament_House,_Wellington,_New_Zealand_(50).JPG",
+  "author": "Michal Klajban",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "original": {
+   "width": 3612,
+   "height": 2230
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 790,
+    "sha256": "f41c777cc847ce5c07f00491ad7e102f86dca3c2f03054dbdbc84aa0f7b3ad45"
+   },
+   "small": {
+    "width": 640,
+    "height": 395,
+    "sha256": "39c6e0b4fb878e0ecf7bb16262120c130f7346b2ea2041ed71052679b1e2b218"
+   }
+  }
+ },
+ {
+  "slug": "nicaragua",
+  "building": "National Assembly of Nicaragua Building",
+  "city": "Managua",
+  "alt": "A tan building with a long glazed wall and a dark roof, behind palms on a street.",
+  "file": "File:AsambleaNacionalManagua.JPG",
+  "page": "https://commons.wikimedia.org/wiki/File:AsambleaNacionalManagua.JPG",
+  "author": "AxeEffect",
+  "licence": "CC BY 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/3.0",
+  "original": {
+   "width": 4000,
+   "height": 3000
+  },
+  "cropped": true,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 853,
+    "sha256": "3e0f18ec2f3556921e705e2a7ec8fb1ee141bd550caedbac499cd2abf7bb0384"
+   },
+   "small": {
+    "width": 640,
+    "height": 427,
+    "sha256": "b8d6e0434bf15dd1a3e6818ec9e3f554355af397a5dfac6384dc2c3141b7fc42"
+   }
+  }
+ },
+ {
+  "slug": "nigeria",
+  "building": "National Assembly Complex",
+  "city": "Abuja",
+  "alt": "A white complex crowned by a green dome, with tiers of steps in front.",
+  "file": "File:National Assembly Building, Abuja, Nigeria.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:National_Assembly_Building,_Abuja,_Nigeria.jpg",
+  "author": "Kabusa16",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "original": {
+   "width": 5760,
+   "height": 3840
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 853,
+    "sha256": "55de9f7bad4843b5e1c87be0ee39bdbbde660db98b0b777ffd8a185a90b22fc4"
+   },
+   "small": {
+    "width": 640,
+    "height": 427,
+    "sha256": "66ea7c8eac54163e4decb68251771919870a789917df146d36df0774e9a4325f"
+   }
+  }
+ },
+ {
+  "slug": "north-korea",
+  "building": "Mansudae Assembly Hall",
+  "city": "Pyongyang",
+  "alt": "A long pale stone building behind a fence and lawns, under a white sky.",
+  "file": "File:Main building of Supreme People's Assembly.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Main_building_of_Supreme_People%27s_Assembly.jpg",
+  "author": "Jan Engelhardt",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "original": {
+   "width": 5504,
+   "height": 3096
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 720,
+    "sha256": "cb6e1d3cedd57add98852eb2c6388b0e09bfba2c47dcb6b1bbd64840af316571"
+   },
+   "small": {
+    "width": 640,
+    "height": 360,
+    "sha256": "306a00fee1f8b47c28cc4cabc7a76032b710c9bd66979f9d4b8854df9972685b"
+   }
+  }
+ },
+ {
+  "slug": "north-macedonia",
+  "building": "Sobranie Building",
+  "city": "Skopje",
+  "alt": "A tan building behind an equestrian statue and a tall flagpole, under a deep blue sky.",
+  "file": "File:Skopje, Macedonia (17106382131).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Skopje,_Macedonia_(17106382131).jpg",
+  "author": "Juan Antonio F. Segal",
+  "licence": "CC BY 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+  "original": {
+   "width": 5472,
+   "height": 3648
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 853,
+    "sha256": "bc093a9ad91067fba1e721663d45829a9d8b4e1e6e1527e0883d4b9c8b05f469"
+   },
+   "small": {
+    "width": 640,
+    "height": 427,
+    "sha256": "a83fbdc8e73f169a651b135619fb94e3ff8c471ac7547726ee71645690425c00"
+   }
+  }
+ },
+ {
+  "slug": "norway",
+  "building": "Storting Building",
+  "city": "Oslo",
+  "alt": "A yellow brick building with a rounded central bay and arched windows, with the flag flying.",
+  "file": "File:Storting building.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Storting_building.jpg",
+  "author": "Christian David",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "original": {
+   "width": 12287,
+   "height": 5702
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 594,
+    "sha256": "59227c89fba5eff04eaea4c57764e67a1d7b20e73eb287035bf171f31e2ebc09"
+   },
+   "small": {
+    "width": 640,
+    "height": 297,
+    "sha256": "478a6603f345e8e9687bbcdcad8b356549d2eeb085f2ef38c949600cedb15e8c"
+   }
+  }
+ },
+ {
+  "slug": "palau",
+  "building": "Capitol of Palau",
+  "city": "Ngerulmud",
+  "alt": "A white domed capitol with colonnades on a hill above thick green forest.",
+  "file": "File:בניין הקפיטול בבירת פלאו נגרולומוד 01530.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:%D7%91%D7%A0%D7%99%D7%99%D7%9F_%D7%94%D7%A7%D7%A4%D7%99%D7%98%D7%95%D7%9C_%D7%91%D7%91%D7%99%D7%A8%D7%AA_%D7%A4%D7%9C%D7%90%D7%95_%D7%A0%D7%92%D7%A8%D7%95%D7%9C%D7%95%D7%9E%D7%95%D7%93_01530.jpg",
+  "author": "Ben Shoshana",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "original": {
+   "width": 5278,
+   "height": 3480
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 844,
+    "sha256": "0fbf813dfbd4d8d2a84922b67d0a1824c519ad64a27f70571e4dc3c2ef1f88b8"
+   },
+   "small": {
+    "width": 640,
+    "height": 422,
+    "sha256": "747b7eb2dc821ec3170c2a6408ddcb6cbcec6d63ee46780822e1a9eb45eb154b"
+   }
+  }
+ },
+ {
+  "slug": "panama",
+  "building": "Palacio Justo Arosemena",
+  "city": "Panama City",
+  "alt": "A blue-windowed office tower and a low white wing among trees.",
+  "file": "File:Asamblea Nacional de Diputados.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Asamblea_Nacional_de_Diputados.jpg",
+  "author": "David A. Nuñez Linares",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "original": {
+   "width": 4272,
+   "height": 2848
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 853,
+    "sha256": "38698416e617f88cf566e538bbb209e155a1db96ce878233392571e2e90282c2"
+   },
+   "small": {
+    "width": 640,
+    "height": 427,
+    "sha256": "66dc8d8858d5ca34a08a4e4594b61b909990604b9b6d38d74e276204c730e822"
+   }
+  }
+ },
+ {
+  "slug": "papua-new-guinea",
+  "building": "National Parliament House",
+  "city": "Port Moresby",
+  "note": "Photographed in 1991.",
+  "alt": "A building with a steeply rising pointed roof behind a round pool, with two people seated at the edge.",
+  "file": "File:Papua New Guinea 1991-039 Parliament House, Port Moresby (33351725760).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Papua_New_Guinea_1991-039_Parliament_House,_Port_Moresby_(33351725760).jpg",
+  "author": "Brian ireland",
+  "licence": "CC BY-SA 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+  "original": {
+   "width": 6544,
+   "height": 4272
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 836,
+    "sha256": "fb367246413f582554022a8e6a6d979cec115bdb5a71553b2225db9eae99825a"
+   },
+   "small": {
+    "width": 640,
+    "height": 418,
+    "sha256": "04d5995ff042b2d648fb7557326698bb5cef57f65cd6b5b9efe9a4cda5d574ee"
+   }
+  }
+ },
+ {
+  "slug": "paraguay",
+  "building": "Palacio Legislativo",
+  "city": "Asunción",
+  "alt": "Wide dark steps up to a building with a mirrored glass front under a flat canopy.",
+  "file": "File:Palacio legislativo en Asunción.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Palacio_legislativo_en_Asunci%C3%B3n.jpg",
+  "author": "Mx. Granger",
+  "licence": "CC0",
+  "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "original": {
+   "width": 4160,
+   "height": 3120
+  },
+  "cropped": true,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 853,
+    "sha256": "a2dd4a70ba438d5285e52be1669c15a0e58952a13ef1e6781533a4fe35205b21"
+   },
+   "small": {
+    "width": 640,
+    "height": 427,
+    "sha256": "5c4a85329c7b6aef633114baf7d93e4cc115fa720392557a39f318ebe9ceb516"
+   }
+  }
+ },
+ {
+  "slug": "peru",
+  "building": "Palacio Legislativo del Perú",
+  "city": "Lima",
+  "alt": "An ornate white palace with columns and flags, with parked cars in front.",
+  "file": "File:Reforma de ley partidos políticos (7027341549).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Reforma_de_ley_partidos_pol%C3%ADticos_(7027341549).jpg",
+  "author": "Congreso de la República del Perú",
+  "licence": "CC BY 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+  "original": {
+   "width": 1988,
+   "height": 1201
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 773,
+    "sha256": "0f867ada82ceab2ec449f7f8edc9e0fb7bd517b5cb6f66062b1560a4e716a435"
+   },
+   "small": {
+    "width": 640,
+    "height": 387,
+    "sha256": "af4a3f5ff3e5701b33ff1d6c3ec54ac152d7c8423ac94a2573bc7fd526808af4"
+   }
+  }
+ },
+ {
+  "slug": "poland",
+  "building": "Sejm Building Complex",
+  "city": "Warsaw",
+  "alt": "White buildings around a car park, with a round pale hall behind a tree.",
+  "file": "File:Gmach Sejmu od strony ulicy Piotra Maszyńskiego.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Gmach_Sejmu_od_strony_ulicy_Piotra_Maszy%C5%84skiego.jpg",
+  "author": "Adrian Grycuk",
+  "licence": "CC BY-SA 3.0 pl",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/pl/deed.en",
+  "original": {
+   "width": 4682,
+   "height": 3071
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 840,
+    "sha256": "8409422efdd1545f9d39e5399ad1fc75c1a94845ea6676910e6c9b994761aa62"
+   },
+   "small": {
+    "width": 640,
+    "height": 420,
+    "sha256": "a66af41a1dd9514ebd23c228c8990ac23db048e6c5f7334e6c89d865b00c9008"
+   }
+  }
+ },
+ {
+  "slug": "portugal",
+  "building": "Palácio de São Bento",
+  "city": "Lisbon",
+  "alt": "A very wide white palace with a columned centre under a pediment.",
+  "file": "File:Parlamento April 2009-1a.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Parlamento_April_2009-1a.jpg",
+  "author": "Alvesgaspar",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "original": {
+   "width": 5051,
+   "height": 1617
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 410,
+    "sha256": "96c927a7e9926f53ef4801741d36cb63800a9009bc890419990657a0130cf489"
+   },
+   "small": {
+    "width": 640,
+    "height": 205,
+    "sha256": "975ce710de8ed1da94caad4279c9d65e63a2d3953043faf3fb5732525879339e"
+   }
+  }
+ },
+ {
+  "slug": "romania",
+  "building": "Palace of the Parliament",
+  "city": "Bucharest",
+  "alt": "A tree-lined boulevard with fountains leading to an enormous building in the distance.",
+  "file": "File:Avenida de la Unión, Bucarest, Rumanía, 2016-05-29, DD 57.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Avenida_de_la_Uni%C3%B3n,_Bucarest,_Ruman%C3%ADa,_2016-05-29,_DD_57.jpg",
+  "author": "Diego Delso",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "original": {
+   "width": 8688,
+   "height": 5792
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 853,
+    "sha256": "8a3642f8229f643e102e27f5a5280e1a8623575bba5645dbc29618842388ef49"
+   },
+   "small": {
+    "width": 640,
+    "height": 427,
+    "sha256": "d71ee815c1a542d70aaef5237ac76729f77140d452c2d415395cb69de0830062"
+   }
+  }
+ },
+ {
+  "slug": "russia",
+  "building": "State Duma Building (Okhotny Ryad)",
+  "city": "Moscow",
+  "chamber": "State Duma",
+  "note": "Seat of the State Duma, one of the two chambers.",
+  "alt": "A tall grey stone office block with square pilasters, over a busy city street.",
+  "file": "File:Building of Council of Labor and Defense, Moscow.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Building_of_Council_of_Labor_and_Defense,_Moscow.jpg",
+  "author": "Dmitry Ivanov",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "original": {
+   "width": 4176,
+   "height": 2964
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 909,
+    "sha256": "3eb42e68837ba38de909f7e32d648a7a0416e6c05d5b9814b317a4a4b6552013"
+   },
+   "small": {
+    "width": 640,
+    "height": 455,
+    "sha256": "1f6de9164e452578074326cbdcdd9bbf5076058dd711f46749868c443f4dbd6e"
+   }
+  }
+ },
+ {
+  "slug": "rwanda",
+  "building": "Parliament Building",
+  "city": "Kigali",
+  "alt": "An aerial view of a white and green parliament complex on a hillside, with the city behind.",
+  "file": "File:An aerial view of new look of Rwanda Parliament Building in Kimihurura, Kigali on May 16, 2019. Emmanuel Kwizera.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:An_aerial_view_of_new_look_of_Rwanda_Parliament_Building_in_Kimihurura,_Kigali_on_May_16,_2019._Emmanuel_Kwizera.jpg",
+  "author": "Emmanuelkwizera",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "original": {
+   "width": 5267,
+   "height": 2527
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 614,
+    "sha256": "861428bae27fa5d04d8aaa83b21e10017e46dfedf0e3cb182abeec19d65534a4"
+   },
+   "small": {
+    "width": 640,
+    "height": 307,
+    "sha256": "6bd3cbeef63764ceddb62603422a96360f72b8a8e2f025acd1066cc9775e0a66"
+   }
+  }
+ },
+ {
+  "slug": "saint-kitts-and-nevis",
+  "building": "Government Headquarters",
+  "city": "Basseterre",
+  "note": "The National Assembly sits here.",
+  "alt": "A pink building with white latticed balconies on a street corner.",
+  "file": "File:Saint Kitts and Nevis Government building 2.JPG",
+  "page": "https://commons.wikimedia.org/wiki/File:Saint_Kitts_and_Nevis_Government_building_2.JPG",
+  "author": "Gertjan R.",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "original": {
+   "width": 4320,
+   "height": 3240
+  },
+  "cropped": true,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 853,
+    "sha256": "516f54e00ee7c30b9abd98335893712a0f5a3957120f9b04bcf8453704404440"
+   },
+   "small": {
+    "width": 640,
+    "height": 427,
+    "sha256": "b77366463244e1f453ee7f729cb959fae087d5c30fd4d7c14dae4fda19c50ac6"
+   }
+  }
+ },
+ {
+  "slug": "san-marino",
+  "building": "Palazzo Pubblico",
+  "city": "San Marino",
+  "alt": "A stone palace with a crenellated clock tower and arched ground floor, beside a white statue.",
+  "file": "File:Palazzo pubblico (San Marino), July 2011.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Palazzo_pubblico_(San_Marino),_July_2011.jpg",
+  "author": "MichalPL",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "original": {
+   "width": 3888,
+   "height": 2592
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 853,
+    "sha256": "433d73943fbb492c2a4d0caef00f14137afb6b04de86acaab015c06c9bcdde1b"
+   },
+   "small": {
+    "width": 640,
+    "height": 427,
+    "sha256": "f302a00a67baf1f83d201dc5061308e3408256a1bda3528a9c7730f0d58d5e04"
+   }
+  }
+ },
+ {
+  "slug": "senegal",
+  "building": "Palais de l'Assemblée nationale",
+  "city": "Dakar",
+  "alt": "A glass entrance under a deep white canopy, with striped paving and potted plants.",
+  "file": "File:1-Assemblée Nationale de Dakar - Sénégal.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:1-Assembl%C3%A9e_Nationale_de_Dakar_-_S%C3%A9n%C3%A9gal.jpg",
+  "author": "Photowalk",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "original": {
+   "width": 5184,
+   "height": 3456
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 853,
+    "sha256": "d8da35a709b780797c01e08d99aac3a835fb89297aca6268c040af8272556872"
+   },
+   "small": {
+    "width": 640,
+    "height": 427,
+    "sha256": "8890b21cbff90c7e8e581ad949ac18e4825b3e2c9ccdbb85b311e3d16e65a714"
+   }
+  }
+ },
+ {
+  "slug": "serbia",
+  "building": "House of the National Assembly of Serbia",
+  "city": "Belgrade",
+  "alt": "A stone building with green copper domes and a columned portico, in evening light.",
+  "file": "File:Belgrade. National Assembly of Serbia building.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Belgrade._National_Assembly_of_Serbia_building.jpg",
+  "author": "Bestalex",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "original": {
+   "width": 4137,
+   "height": 2873
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 889,
+    "sha256": "9e5af705850057a4a72917b424612f70230787981728bc3787c62c81d653d86d"
+   },
+   "small": {
+    "width": 640,
+    "height": 445,
+    "sha256": "6b7cbf626f9612f3f1a51e592bde5d9eb55ea339c1eb26c6f2120248fc2725de"
+   }
+  }
+ },
+ {
+  "slug": "singapore",
+  "building": "Parliament House",
+  "city": "Singapore",
+  "alt": "A pale stone building with red banners and a tiled roof, with office towers behind.",
+  "file": "File:Parliament House Singapore 2023 079.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Parliament_House_Singapore_2023_079.jpg",
+  "author": "Mike Peel (www.mikepeel.net)",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "original": {
+   "width": 6960,
+   "height": 4640
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 853,
+    "sha256": "92e8ba20b4c235f01bf65f5be5fda2a426baab61e5afd741584f1ea2b0959943"
+   },
+   "small": {
+    "width": 640,
+    "height": 427,
+    "sha256": "25df7865ae662d8b904de901621215ab9cee120c5853f4abc500f1c5a0560ee1"
+   }
+  }
+ },
+ {
+  "slug": "slovakia",
+  "building": "National Council Building",
+  "city": "Bratislava",
+  "alt": "A white modern building with a band of windows at the top of broad steps, behind a statue.",
+  "file": "File:Slovakia-03059 - National Council (31909997640).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Slovakia-03059_-_National_Council_(31909997640).jpg",
+  "author": "Dennis G. Jarvis",
+  "licence": "CC BY-SA 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+  "original": {
+   "width": 6069,
+   "height": 4105
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 866,
+    "sha256": "97f8fdc3084591a014f695759ef606ca13e0b1b5d31c1ede6f80b20b1178b13e"
+   },
+   "small": {
+    "width": 640,
+    "height": 433,
+    "sha256": "ca9fad7a4c4b1e2caa7197fe6d7438bc0a5528e085415f398a92b3f6a9581fef"
+   }
+  }
+ },
+ {
+  "slug": "solomon-islands",
+  "building": "National Parliament Building",
+  "city": "Honiara",
+  "alt": "A conical roof with a ribbed crown above a sign reading National Parliament.",
+  "file": "File:Long shot of the Solomon Islands Parliament House. (10708895683).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Long_shot_of_the_Solomon_Islands_Parliament_House._(10708895683).jpg",
+  "author": "Department of Foreign Affairs and Trade",
+  "licence": "CC BY 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+  "original": {
+   "width": 3872,
+   "height": 2592
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 857,
+    "sha256": "7739eb4a47ba21575698ef055337fb639b3cdde5743171fced0e00521ed0e240"
+   },
+   "small": {
+    "width": 640,
+    "height": 429,
+    "sha256": "cf37ba1f88a994901e778415b78f0467f1c9f64b52f6d1d24f760113f98c4490"
+   }
+  }
+ },
+ {
+  "slug": "south-africa",
+  "building": "Houses of Parliament",
+  "city": "Cape Town",
+  "note": "As of 2026 the National Assembly sits in the Nieuwmeester Dome while the parliament buildings are rebuilt.",
+  "alt": "A red and white building with a portico of six tall white columns behind a railing.",
+  "file": "File:Cape Town (ZA), Parliament of South Africa -- 2024 -- 3487.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Cape_Town_(ZA),_Parliament_of_South_Africa_--_2024_--_3487.jpg",
+  "author": "Dietmar Rabich",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "original": {
+   "width": 6616,
+   "height": 4411
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 853,
+    "sha256": "3518b876b330beebd077092b433ee9af2da227340fcda604b78c315fae77333b"
+   },
+   "small": {
+    "width": 640,
+    "height": 427,
+    "sha256": "dd7819e391f5b60c62c5f0a5b348bd58e08d19181c9ac2da103ee393c74661fa"
+   }
+  }
+ },
+ {
+  "slug": "south-korea",
+  "building": "National Assembly Proceeding Hall",
+  "city": "Seoul",
+  "alt": "A wide colonnaded building under a pale green dome, across a lawn.",
+  "file": "File:Republic of Korea capitol.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Republic_of_Korea_capitol.jpg",
+  "author": "Cjb8293",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "original": {
+   "width": 4032,
+   "height": 2268
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 720,
+    "sha256": "ae0ee42a97a42d9055968b7caa036c3ac089e0573c8030ab0dc1b26240687204"
+   },
+   "small": {
+    "width": 640,
+    "height": 360,
+    "sha256": "5c2aa3e8435a67ffa79722561457570d73450228f0063d4253fb6bbeb966f91a"
+   }
+  }
+ },
+ {
+  "slug": "spain",
+  "building": "Palacio de las Cortes",
+  "city": "Madrid",
+  "chamber": "Congress of Deputies",
+  "note": "Seat of the Congress of Deputies, one of the two chambers.",
+  "alt": "A classical building with six columns, two bronze lions and the words Congreso de los Diputados.",
+  "file": "File:Congreso de los Diputados (España) 17.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Congreso_de_los_Diputados_(Espa%C3%B1a)_17.jpg",
+  "author": "Luis García (Zaqarbal)",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "original": {
+   "width": 3672,
+   "height": 1863
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 649,
+    "sha256": "6a19d4a9933c9b91711cba0c541829ea97ee69770adb8f3a323f9e6871ec693a"
+   },
+   "small": {
+    "width": 640,
+    "height": 325,
+    "sha256": "ef964a412b822bd6fb59de97fbdf5537ecb4dfcb72f0d5ba1bd91ebd59244611"
+   }
+  }
+ },
+ {
+  "slug": "sri-lanka",
+  "building": "Parliament of Sri Lanka",
+  "city": "Sri Jayawardenepura Kotte",
+  "alt": "Broad green tiered roofs beyond water, framed by a large tree.",
+  "file": "File:New Sri Lankan Parliament in Kotte.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:New_Sri_Lankan_Parliament_in_Kotte.jpg",
+  "author": "Dennis Sylvester Hurd",
+  "licence": "CC0",
+  "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "original": {
+   "width": 2941,
+   "height": 1656
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 721,
+    "sha256": "4e50bf3e4d1032476f09eb01e75a5f71b3c16cbf298fb1eb3a3cbea35b70ce0e"
+   },
+   "small": {
+    "width": 640,
+    "height": 361,
+    "sha256": "1fdf259ccc0247d577683db74accf766c9698b45cefad5725aa03fb91ffc8a9d"
+   }
+  }
+ },
+ {
+  "slug": "suriname",
+  "building": "National Assembly of Suriname Building",
+  "city": "Paramaribo",
+  "alt": "A white wooden building with green shutters and a grey metal roof.",
+  "file": "File:De Nationale Assemblee van de Staat Suriname gerlegen aan de Henck Arronstr en de Combeweg.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:De_Nationale_Assemblee_van_de_Staat_Suriname_gerlegen_aan_de_Henck_Arronstr_en_de_Combeweg.jpg",
+  "author": "Harveypinas",
+  "licence": "CC BY 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+  "original": {
+   "width": 6118,
+   "height": 3572
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 747,
+    "sha256": "4d1f5cca5d43c4abae06c4b0d02e855d9a65c83b873665cae1e581d1ba058ada"
+   },
+   "small": {
+    "width": 640,
+    "height": 374,
+    "sha256": "ff53d961e55b2a4750aade6f10c14662953082a1216522128c357e5bbcf7586c"
+   }
+  }
+ },
+ {
+  "slug": "sweden",
+  "building": "Riksdagshuset",
+  "city": "Stockholm",
+  "alt": "A grey stone building with a carved central pavilion behind a row of clipped trees.",
+  "file": "File:Stockholm Sweden Exterior-view-of-Riksdag-02.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Stockholm_Sweden_Exterior-view-of-Riksdag-02.jpg",
+  "author": "CEphoto, Uwe Aranas",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "original": {
+   "width": 4231,
+   "height": 2380
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 720,
+    "sha256": "e9c828b2a25799e087d82d0e73cbf8c67c1cf6964da24e2c1f7df7577ea17321"
+   },
+   "small": {
+    "width": 640,
+    "height": 360,
+    "sha256": "0dc1c92c638af629ea120fb7b8a323554e4edebddf814273276b255a716b3338"
+   }
+  }
+ },
+ {
+  "slug": "switzerland",
+  "building": "Federal Palace of Switzerland (Bundeshaus)",
+  "city": "Bern",
+  "alt": "A domed stone palace on a ridge above trees and a turquoise river.",
+  "file": "File:Bundeshaus 1128.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Bundeshaus_1128.jpg",
+  "author": "Mike Lehmann",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "original": {
+   "width": 3072,
+   "height": 2048
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 853,
+    "sha256": "3d1e4da100565841014ef5976aeac88c11dc660da8264662d5ffd3a2617aed4b"
+   },
+   "small": {
+    "width": 640,
+    "height": 427,
+    "sha256": "37d12347a0bf87ead3ca152eb38161f7d2222f23fa883d65ca3d474561e78964"
+   }
+  }
+ },
+ {
+  "slug": "taiwan",
+  "building": "Legislative Yuan Building",
+  "city": "Taipei",
+  "alt": "A city block of low red and white government buildings around courtyards, seen from above.",
+  "file": "File:Legislative Yuan Building and cityscape.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Legislative_Yuan_Building_and_cityscape.jpg",
+  "author": "Yu tptw",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "original": {
+   "width": 3792,
+   "height": 2495
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 842,
+    "sha256": "f62c6e463e7feee4ff237a34a8419e760d61862446dbad0f911f0ef35b3f8ba9"
+   },
+   "small": {
+    "width": 640,
+    "height": 421,
+    "sha256": "1c64fb373ac58725086d371acc7f31e03cc2367c3326b61e471d49223597aee7"
+   }
+  }
+ },
+ {
+  "slug": "tajikistan",
+  "building": "New Parliament Building",
+  "city": "Dushanbe",
+  "note": "Photographed in 2026.",
+  "alt": "A new white domed building with tall columns behind fountains, under a dark blue sky.",
+  "file": "File:Parliament of Tajikistan 2026 01.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Parliament_of_Tajikistan_2026_01.jpg",
+  "author": "Зинҳор Насрӣ",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "original": {
+   "width": 5712,
+   "height": 4284
+  },
+  "cropped": true,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 853,
+    "sha256": "ff504916e5e67e5b85ab104e98d286a85ff214019a34afaebb475c57f5eaad27"
+   },
+   "small": {
+    "width": 640,
+    "height": 427,
+    "sha256": "6767596007ffcfdad42eab91ae6480352d90c4b48d4be1c9e9090e8fd25f3077"
+   }
+  }
+ },
+ {
+  "slug": "thailand",
+  "building": "Sappaya-Sapasathan",
+  "city": "Bangkok",
+  "alt": "A golden spire rising from a wide tiered building planted with greenery.",
+  "file": "File:Sappaya-Sapasathan (I).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Sappaya-Sapasathan_(I).jpg",
+  "author": "Supanut Arunoprayote",
+  "licence": "CC BY 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+  "original": {
+   "width": 5938,
+   "height": 3959
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 853,
+    "sha256": "91e12c896a2c96bbd1c7e3bb68025c85164be2ee9c9139febf29d2ba80ab441d"
+   },
+   "small": {
+    "width": 640,
+    "height": 427,
+    "sha256": "682327b61b8ecac0dee56984bf3b7b24cd3a539b16ae53d7015bf4082c008db1"
+   }
+  }
+ },
+ {
+  "slug": "the-bahamas",
+  "building": "Parliament Square",
+  "city": "Nassau",
+  "alt": "Three pink buildings with green shutters around a square with a white statue.",
+  "file": "File:BahamianParliamentPanorama.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:BahamianParliamentPanorama.jpg",
+  "author": "UpstateNYer",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "original": {
+   "width": 7181,
+   "height": 2534
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 452,
+    "sha256": "3f8b6183f4f4c46a85058b7241a03f973b1238d6a55a7b677b5bf4635d2b8633"
+   },
+   "small": {
+    "width": 640,
+    "height": 226,
+    "sha256": "8276e6ff4dc68f40a23bfef8dd5f820caf08e7db699798d7ecc8f01da6c72890"
+   }
+  }
+ },
+ {
+  "slug": "timor-leste",
+  "building": "National Parliament of Timor-Leste",
+  "city": "Dili",
+  "alt": "A cream building with arches behind a dark green gate and a row of flags.",
+  "file": "File:National Parliament building, Dili, 2023 (02).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:National_Parliament_building,_Dili,_2023_(02).jpg",
+  "author": "Bahnfrend",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "original": {
+   "width": 5619,
+   "height": 3749
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 854,
+    "sha256": "4a41ac2660389f64981d989a39ac876600816406a0b4332dc6bf4418c9651de2"
+   },
+   "small": {
+    "width": 640,
+    "height": 427,
+    "sha256": "d236963beaff7ab300717ce8cf90a08f80386675d607d1533d45f25e1b11dc88"
+   }
+  }
+ },
+ {
+  "slug": "tonga",
+  "building": "Parliament House, Tofoa",
+  "city": "Nukuʻalofa",
+  "note": "Temporary seat, in use since a cyclone destroyed the old parliament building in 2018.",
+  "alt": "A white building under a tall rounded dark roof, with red doors and curved steps.",
+  "file": "File:ParliamentTonga.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:ParliamentTonga.jpg",
+  "author": "Sioto Fine",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "original": {
+   "width": 5280,
+   "height": 3956
+  },
+  "cropped": true,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 853,
+    "sha256": "d414345583e15a4feeb753d7fce25c26c01dcc62e1b4a1ee094064a228e06191"
+   },
+   "small": {
+    "width": 640,
+    "height": 427,
+    "sha256": "37301249e305176e479a1da416f899caacd8ac2966fe23f6894df711e9a3f024"
+   }
+  }
+ },
+ {
+  "slug": "turkey",
+  "building": "Grand National Assembly of Türkiye",
+  "city": "Ankara",
+  "alt": "A carved relief wall with inscriptions, and behind it a low colonnaded building with two flags.",
+  "file": "File:Building of the Grand National Assembly of Turkey.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Building_of_the_Grand_National_Assembly_of_Turkey.jpg",
+  "author": "Makril",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "original": {
+   "width": 2647,
+   "height": 1236
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 598,
+    "sha256": "0dd76f3b932aabe5c78ecf5e9c1b49956d8f68e3f0f85ebac085ce6827718986"
+   },
+   "small": {
+    "width": 640,
+    "height": 299,
+    "sha256": "813749b84db8f23e40197a9b9b0a2f8ba20fbcdfed7cf8d8d6ef67fe1e16551c"
+   }
+  }
+ },
+ {
+  "slug": "tuvalu",
+  "building": "Government Building",
+  "city": "Funafuti",
+  "note": "Parliament sits here.",
+  "alt": "The gabled entrance porch of a white office building among palms.",
+  "file": "File:Government office building.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Government_office_building.jpg",
+  "author": "lirneasia",
+  "licence": "CC BY 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+  "original": {
+   "width": 4272,
+   "height": 2848
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 853,
+    "sha256": "b26a19d9a2884b0353af291127e18f4eca9b794a435b89e5fcc6a2ff162ae7b0"
+   },
+   "small": {
+    "width": 640,
+    "height": 427,
+    "sha256": "5dd2161d9bfbf73133758f927f1831c4718213f5feef114c00c408eac8e0ce44"
+   }
+  }
+ },
+ {
+  "slug": "uganda",
+  "building": "Parliament of Uganda Building",
+  "city": "Kampala",
+  "alt": "An entrance gate with a sign reading The Parliament of the Republic of Uganda, and a barrier across the road.",
+  "file": "File:Parliament-Of-Uganda.JPG",
+  "page": "https://commons.wikimedia.org/wiki/File:Parliament-Of-Uganda.JPG",
+  "author": "Andrew Regan",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "original": {
+   "width": 5184,
+   "height": 3456
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 853,
+    "sha256": "fd23bd25f8b0eefb63b28506bc90d3470ce958fb47e7e7d3e382b96f7d7f0bbc"
+   },
+   "small": {
+    "width": 640,
+    "height": 427,
+    "sha256": "f3ee8bd4a7c61ea469d801099d31179146e67e39cbdc0031e1e66739bc518e67"
+   }
+  }
+ },
+ {
+  "slug": "united-kingdom",
+  "building": "Palace of Westminster",
+  "city": "London",
+  "alt": "A long Gothic palace with towers and a clock tower beside a river.",
+  "file": "File:Houses of Parliament in 2022 (cropped).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Houses_of_Parliament_in_2022_(cropped).jpg",
+  "author": "Terry Ott",
+  "licence": "CC BY 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+  "original": {
+   "width": 5616,
+   "height": 2843
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 648,
+    "sha256": "7419d1f01024a6b9e5e66589f22c63c030bb9c4e3e05edfc3e1f752cbbaf9e04"
+   },
+   "small": {
+    "width": 640,
+    "height": 324,
+    "sha256": "d438e11b4712a866dc203afb3dbe20fd6c14f71cb3c09341b7753fe5a110cf61"
+   }
+  }
+ },
+ {
+  "slug": "united-states",
+  "building": "United States Capitol",
+  "city": "Washington, D.C.",
+  "alt": "A white domed capitol with two wings, seen from the east across an empty plaza.",
+  "file": "File:US Capitol east side.JPG",
+  "page": "https://commons.wikimedia.org/wiki/File:US_Capitol_east_side.JPG",
+  "author": "Martin Falbisoner",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "original": {
+   "width": 4515,
+   "height": 2397
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 680,
+    "sha256": "cc3e0032052f627140becf70b9906da25ebca3c10db9e9a61fce9839bf4e199a"
+   },
+   "small": {
+    "width": 640,
+    "height": 340,
+    "sha256": "148cc7c04b85a1d0007ab3acdec2c29f5e988eb271dca7a7cdafddc4ecaaa9e1"
+   }
+  }
+ },
+ {
+  "slug": "uruguay",
+  "building": "Palacio Legislativo del Uruguay",
+  "city": "Montevideo",
+  "alt": "A white marble palace with a columned portico and a square lantern on top, across a plaza.",
+  "file": "File:Palaciolegislativouruguay.JPG",
+  "page": "https://commons.wikimedia.org/wiki/File:Palaciolegislativouruguay.JPG",
+  "author": "Coolcaesar",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "original": {
+   "width": 3492,
+   "height": 2436
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 893,
+    "sha256": "fafb8d89da4971c064df43c9430ef275c8265236c9b35788ccd06659ed1713ed"
+   },
+   "small": {
+    "width": 640,
+    "height": 447,
+    "sha256": "e045f98ab613deaf71785204e5eb0ca0d0f5425fbc32e9aeec71757ea3afc311"
+   }
+  }
+ },
+ {
+  "slug": "vanuatu",
+  "building": "Parliament House of Vanuatu",
+  "city": "Port Vila",
+  "alt": "A red-roofed building with a tall pointed white gable, beyond a fountain and drive.",
+  "file": "File:Vanuatu Parliament, Port Vila - Flickr - PhillipC.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Vanuatu_Parliament,_Port_Vila_-_Flickr_-_PhillipC.jpg",
+  "author": "Phillip Capper",
+  "licence": "CC BY 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+  "original": {
+   "width": 3167,
+   "height": 2009
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 812,
+    "sha256": "7e6f26c030665336ca6c112195232c4f200be3ed14e0e0bed91258bd8baa6813"
+   },
+   "small": {
+    "width": 640,
+    "height": 406,
+    "sha256": "467a61099e11d71f95bc0f5fd60e9973d5080152c38a7b73bcf6670d74d90323"
+   }
+  }
+ },
+ {
+  "slug": "venezuela",
+  "building": "Palacio Federal Legislativo",
+  "city": "Caracas",
+  "alt": "An aerial view of a white palace with a golden dome around a courtyard of palms.",
+  "file": "File:LegislativoCentro.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:LegislativoCentro.jpg",
+  "author": "PAULINO MORAN",
+  "licence": "CC BY-SA 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+  "original": {
+   "width": 3872,
+   "height": 2592
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 857,
+    "sha256": "81c55a58da1c46bc9cc9e6044fe17923cdce07576abfe3f43198e419cde78bc0"
+   },
+   "small": {
+    "width": 640,
+    "height": 429,
+    "sha256": "cc89feadea14c4b96f48a3978e482269ab790eb58bc6da31d543baaff9f1a69b"
+   }
+  }
+ },
+ {
+  "slug": "vietnam",
+  "building": "National Assembly Building of Vietnam",
+  "city": "Hanoi",
+  "alt": "A modern building with tall vertical stone fins and a gold emblem, with a motorcycle passing.",
+  "file": "File:04092-Hanoi (32356559785).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:04092-Hanoi_(32356559785).jpg",
+  "author": "xiquinhosilva",
+  "licence": "CC BY 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+  "original": {
+   "width": 3000,
+   "height": 2003
+  },
+  "cropped": false,
+  "served": {
+   "large": {
+    "width": 1280,
+    "height": 855,
+    "sha256": "dfa0fc6a0e2e6869412424dfbb0b7723ce2454fc35ef9b1d6a98305cb9f22e78"
+   },
+   "small": {
+    "width": 640,
+    "height": 428,
+    "sha256": "96a38050dc684cd7aa025f5e36f15a438e220e85ea9ac5318c296d6d4e00d36a"
+   }
+  }
+ }
+]
