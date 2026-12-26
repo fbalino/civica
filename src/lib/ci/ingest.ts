@@ -1,6 +1,6 @@
 import { writeFileSync } from "node:fs";
 import { drizzle } from "drizzle-orm/neon-http";
-import { sql as dsql } from "drizzle-orm";
+import { eq, sql as dsql } from "drizzle-orm";
 import {
   jurisdictions,
   ciSourceIngestions,
@@ -163,8 +163,9 @@ export async function runIngestion(
       isInverted: result.records[0]?.isInverted ?? false,
       globalMinObserved: result.globalMinObserved,
       globalMaxObserved: result.globalMaxObserved,
-      countriesCovered: result.records.length,
-      status: "completed",
+      countriesCovered: 0,
+      status: "in_progress",
+      errorMessage: null,
     })
     .onConflictDoUpdate({
       target: [
@@ -176,10 +177,11 @@ export async function runIngestion(
       set: {
         globalMinObserved: result.globalMinObserved,
         globalMaxObserved: result.globalMaxObserved,
-        countriesCovered: result.records.length,
+        countriesCovered: 0,
         ...lineage,
         ingestedAt: dsql`NOW()`,
-        status: "completed",
+        status: "in_progress",
+        errorMessage: null,
       },
     })
     .returning({ id: ciSourceIngestions.id });
@@ -245,6 +247,16 @@ export async function runIngestion(
 
     ingested++;
   }
+
+  await db
+    .update(ciSourceIngestions)
+    .set({
+      countriesCovered: ingested,
+      ingestedAt: dsql`NOW()`,
+      status: "completed",
+      errorMessage: null,
+    })
+    .where(eq(ciSourceIngestions.id, ingestion.id));
 
   // Stamp source freshness only when this run actually wrote rows.
   // markSourcesSynced (src/lib/db/source-freshness.ts) is the one
