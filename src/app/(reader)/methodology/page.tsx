@@ -9,7 +9,7 @@ import { civicaIndex, pulse } from "@/lib/content/site-state";
 export const metadata: Metadata = {
   title: "Methodology — How Civica Builds Its Data",
   description:
-    "Index of Civica Atlas methodology documents covering reconciliation, composite scoring, event classification, peer grouping, current limitations, and review status.",
+    "How Civica chooses figures, builds its research indexes, classifies events and groups countries, with what each method can and cannot show.",
   alternates: { canonical: "https://civicaatlas.org/methodology" },
 };
 
@@ -32,133 +32,133 @@ const SECTIONS: MethodologySection[] = [
     id: "start-here",
     heading: "Start here",
     intro:
-      "New to Civica’s data methods? Start with the plain-English overview. The technical pages below explain the individual contracts in more detail.",
+      "New to Civica’s data methods? Start with the plain-English overview. The pages below give each method in full.",
     entries: [
       {
         href: "/methodology/approach",
         title: "How we approach data",
         blurb:
-          "Plain-English walkthrough of multi-source reconciliation, what the resolver does, what you see on reader pages, and what 'BETA' means here.",
+          "Why Civica compares several publishers, how it chooses one figure, and what you see on a country page.",
       },
     ],
   },
   {
     id: "reconciliation",
-    heading: "Data reconciliation",
+    heading: "Reconciliation",
     intro:
-      "How Civica integrates and reconciles data from multiple official and established publishers, what the resolver does when sources disagree, and what provenance signals mean on reader pages.",
+      "Publishers often report different figures for the same country and measure. Reconciliation is the set of rules that chooses the one a page shows and records where the others differ.",
     entries: [
       {
         href: "/country/methodology/reconciliation",
-        title: "Reconciliation",
+        title: "Reconciliation method",
         blurb:
-          "How Civica selects among source observations, records disputes, separates forecasts from measurements, and preserves scoped alternatives.",
+          "How Civica chooses among publishers, records disputes, keeps forecasts apart from measurements and preserves figures that cover a different scope.",
         beta: true,
       },
       {
         href: "/methodology/case-studies",
-        title: "Reproducible Atlas case studies",
+        title: "Case studies",
         blurb:
-          "Frozen examples with exact API recipes, input rows, decision trails, source rights, limitations, regenerated tables, and stable citations.",
+          "Frozen examples that can be reproduced, with the API requests, input records, decisions, source rights, limitations, tables and citations.",
       },
     ],
   },
   {
     id: "coverage",
-    heading: "Coverage audits",
+    heading: "Coverage",
     intro:
-      "Generated audits separate fact-level provenance depth from domain-level operational coverage, freshness, completeness, and known gaps.",
+      "Two generated reports show how far the evidence reaches: one for the sources behind each kind of fact, one for how recent and complete each subject is.",
     entries: [
       {
         href: "/methodology/provenance-coverage",
         title: "Fact provenance coverage",
         blurb:
-          "Source linkage, independent-source depth, disputes, and staleness across country fact keys and statement records.",
+          "Which facts are linked to a source, how many independent sources cover them, and where they are disputed or out of date.",
       },
       {
         href: "/methodology/source-coverage",
-        title: "Source coverage by domain",
+        title: "Source coverage by subject",
         blurb:
-          "Freshness, sovereign-state coverage, field completeness, source families, known gaps, and threshold alerts across nine Atlas domains.",
+          "How recent and complete the data are in nine subjects, how many sovereign states they cover, and which gaps are known.",
       },
     ],
   },
   {
     id: "conditions",
-    heading: "Material indicators — Civica Conditions",
+    heading: "Civica Conditions",
     intro:
-      "Human development, peace and security, and economic indicators live on a separate companion layer from governance measures.",
+      "Indicators of material outcomes (human development, peace and security, and the economy) are kept apart from measures of government.",
     entries: [
       {
         href: "/civica-conditions/methodology",
         title: "Civica Conditions codebook",
         blurb:
-          "Definitions, source-native inputs, same-year alignment rules, missingness states, and reproduction commands for Civica Conditions.",
+          "Definitions, inputs in their publishers’ units, the rule that inputs must share a year, how missing values are recorded and how to reproduce the figures.",
       },
     ],
   },
   {
     id: "scoring",
-    heading: "Preserved scoring research — the Civica Index",
+    heading: "Civica Index",
     intro:
-      "The former Civica composite is preserved as versioned research. The source-native Governance Evidence Dashboard is the selected public comparison product; no Civica country ranking is recommended.",
+      "The Civica Index was an attempt to summarize several measures of government in one score. It is preserved as versioned research; comparisons on this site use the Governance Evidence dashboard, and Civica does not recommend ranking countries.",
     entries: [
       {
         href: "/civica-index/methodology",
         title: "Civica Index methodology",
         blurb:
-          `The archived ${civicaIndex.dimensionCount}-dimension specification, frozen tournament evidence, limitations, and adopted public disposition.`,
+          `The archived ${civicaIndex.dimensionCount}-dimension specification, the frozen comparison of alternative designs, its limitations and why it was not adopted.`,
         beta: true,
       },
       {
         href: "/civica-index/methodology/pca-appendix",
-        title: "PCA appendix",
+        title: "Principal component analysis appendix",
         blurb:
-          "The mathematical derivation of the Index weights from principal component analysis on the indicator basket.",
+          "How the Index weights were derived from a principal component analysis of its indicators.",
         beta: true,
       },
       {
         href: "/civica-index/methodology/power-transfer-ledger",
         title: "Power and Transfer Ledger rulebook",
         blurb:
-          "Coding rules, evidence requirements, and validation gates for an experimental prototype covering current executive tenure.",
+          "Coding rules, evidence requirements and validation tests for a prototype that records how long current executives have held office.",
         beta: true,
       },
     ],
   },
   {
     id: "pulse",
-    heading: "Experimental event classification — the Civica Pulse",
+    heading: "Civica Pulse",
     intro:
-      "The Pulse is an experimental event ledger with API-only experimental per-dimension effects and no reader delta panel, bulk export, merged score, or ranking. Its pipeline is scheduled daily, but published values reflect stored results rather than a live or continuous governance measure.",
+      "The Pulse is an experimental log of governance events. Its estimated effects on individual dimensions are available only through the API, and it has no bulk download, combined score or ranking. It is scheduled to run daily, but what you see is the last stored result, not a live measure of governance.",
     entries: [
       {
         href: "/civica-index/methodology/pulse",
         title: "Pulse methodology",
         blurb:
-          "The current runtime contract — operating feeds, classifier roles, review gates, heuristic weighting, decay, public outputs, and known limitations.",
+          "Which feeds it reads, what each AI model does, when a person reviews an event, how effects are weighted and fade over time, what is published and what is not yet known.",
         beta: true,
       },
       {
         href: "/civica-index/methodology/pulse/backtest",
         title: "Pulse backtest",
         blurb:
-          `Archived smoke-test results for ${pulse.backtest.cases.length} hand-curated historical scenarios. The displayed run predates the current production ensemble and is not representative validation.`,
+          `Results for ${pulse.backtest.cases.length} historical cases chosen by hand. The run predates the models now in use and is too small and selective to validate them.`,
         beta: true,
       },
     ],
   },
   {
     id: "peer-grouping",
-    heading: "Classification and peer grouping",
+    heading: "Peer grouping",
     intro:
-      "Civica's approach to comparing countries is domain-specific: material outcomes use World Bank region × income, governance outcomes use V-Dem Regimes of the World, with Bjørnskov-Rode / CGV available as an alternate regime lens. Constitutional form is preserved as descriptive metadata, not as an analytical taxonomy.",
+      "Which countries are fair to compare depends on the question. Material outcomes are compared within World Bank region and income groups, and measures of government within V-Dem’s Regimes of the World, with Bjørnskov-Rode / CGV as an alternative. The constitutional form of government is recorded as description, not used to group countries.",
     entries: [
       {
         href: "/civica-index/methodology/peer-grouping",
-        title: "Peer grouping",
+        title: "Peer grouping method",
         blurb:
-          "How the research defines comparison groups, why government type is excluded from grouping, and what happens when a group has fewer than eight cases.",
+          "How comparison groups are defined, why the form of government is left out, and what happens when a group has fewer than eight cases.",
       },
     ],
   },
@@ -166,13 +166,13 @@ const SECTIONS: MethodologySection[] = [
     id: "policies",
     heading: "Policies",
     intro:
-      "One correction, retraction, versioning, and known-limitations policy governs every research artifact above.",
+      "One policy on corrections, retractions, versions and known limitations applies to all the research above.",
     entries: [
       {
         href: "/policies",
         title: "Policies",
         blurb:
-          "Severity classes and response targets, how retraction differs from correction and supersession, version-increment rules, historical preservation, API/data correction behavior, and notification posture.",
+          "How errors are classed and how quickly they are answered, how a retraction differs from a correction, when a version number changes, what stays on record and who is notified.",
       },
     ],
   },
@@ -187,13 +187,13 @@ const SECTIONS: MethodologySection[] = [
 const SIDEBAR_ITEMS: ReaderSidebarItem[] = [
   { id: "start-here", label: "Start here" },
   { id: "reconciliation", label: "Reconciliation" },
-  { id: "coverage", label: "Coverage audits" },
+  { id: "coverage", label: "Coverage" },
   { id: "conditions", label: "Civica Conditions" },
   { id: "scoring", label: "Civica Index" },
   { id: "pulse", label: "Civica Pulse" },
   { id: "peer-grouping", label: "Peer grouping" },
   { id: "policies", label: "Policies" },
-  { id: "beta-meaning", label: "BETA meaning" },
+  { id: "beta-meaning", label: "What Beta means" },
   { id: "not-yet-published", label: "Not yet published" },
   { id: "cite", label: "Cite this page" },
 ];
@@ -206,8 +206,9 @@ export default function MethodologyHubPage() {
         // PUBLIC_CLAIM: methodology.decision-coverage
         description: (
           <>
-            Load-bearing research and reconciliation decisions are documented as versioned records alongside the
-            implementation they describe. This page indexes the methodology documents currently published on the site.
+            The methods behind Civica’s figures, research indexes and event log, with what each can and cannot show.
+            Decisions that shape a research result or a reconciled figure are recorded in versioned documents kept
+            with the code they describe.
           </>
         ),
       }}

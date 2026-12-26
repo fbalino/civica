@@ -34,7 +34,7 @@ const expectations: Expectation[] = [
     path: "src/app/(reader)/methodology/page.tsx",
     present: [
       "New to Civica’s data methods? Start with the plain-English overview.",
-      "How Civica selects among source observations, records disputes, separates forecasts from measurements, and preserves scoped alternatives.",
+      "How Civica chooses among publishers, records disputes, keeps forecasts apart from measurements and preserves figures that cover a different scope.",
       "what happens when a group has fewer than eight cases.",
     ],
   },

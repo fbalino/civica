@@ -6,7 +6,7 @@
   then run:
       npm run regenerate:readme
   Template SHA-256: f6c2fe7ffe7843b532884c872e9c5cee41cb2830a52ce1989b0d39d2d2d39652
-  Generated body SHA-256: 94434495499491e48c6bd93cea4ed69427b5a2246aa2929e78fa533d66c78818
+  Generated body SHA-256: 49484bd512866e35414f310cd2144b1c65e6bc1043caf6cac92ce3c50069c4ad
   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 -->
 # Civica Atlas

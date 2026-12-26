@@ -261,7 +261,7 @@ export const PUBLIC_CLAIMS = [
     surface: "methodology",
     routeOrArtifact: "/methodology",
     exactClaim:
-      "Load-bearing research and reconciliation decisions are documented as versioned records alongside the implementation they describe.",
+      "Decisions that shape a research result or a reconciled figure are recorded in versioned documents kept with the code they describe.",
     tier: "institutional-posture",
     evidenceSources: [
       "src/app/(reader)/methodology/page.tsx",
@@ -275,7 +275,7 @@ export const PUBLIC_CLAIMS = [
     source: {
       path: "src/app/(reader)/methodology/page.tsx",
       fragment:
-        "Load-bearing research and reconciliation decisions are documented as versioned records alongside the implementation they describe.",
+        "Decisions that shape a research result or a reconciled figure are recorded in versioned documents kept with the code they describe.",
     },
   },
   {
