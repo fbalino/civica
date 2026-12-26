@@ -14,6 +14,7 @@ import {
   RELEASE_MANIFEST_STATUS,
   ACCESS_VS_REUSE_BOUNDARY,
 } from "@/lib/claims/reuse-rights";
+import { PARLIAMENT_PHOTOS } from "@/lib/country/parliament-photos";
 import {
   PRODUCT_RIGHTS,
   RELEASE_ARTIFACT_RIGHTS,
@@ -64,6 +65,7 @@ const SECTIONS: ReaderSidebarItem[] = [
   { id: "source-licenses", label: "By kind of artifact" },
   { id: "rights-manifest", label: "Source registry" },
   { id: "imagery", label: "Editorial images" },
+  { id: "photographs", label: "Photographs" },
   { id: "code", label: "Repository" },
 ];
 
@@ -239,7 +241,9 @@ export default function LicensingPage() {
           broader civic and archival motifs. All are AI-assisted
           editorial images. They are not documentary photographs, source
           evidence, or claims about what a place currently looks like. Each
-          surface links back to this section.
+          surface links back to this section. The{" "}
+          <a href="#photographs">photographs of parliament buildings</a> are
+          not among them.
         </p>
 
         <h3>How the imagery is made</h3>
@@ -297,6 +301,29 @@ export default function LicensingPage() {
           third-party reuse of editorial imagery outside the site; provenance
           and legal review of this imagery is pending. Contact us before reusing
           an image anywhere else.
+        </p>
+      </section>
+
+      <section id="photographs" className="editorial-section">
+        <SectionHeader
+          title="Photographs of parliament buildings"
+          dek="Real photographs by named authors, each under its own licence. They are not the editorial illustrations above."
+        />
+
+        <p>
+          Country pages show the building a parliament sits in, under
+          Legislature, for {PARLIAMENT_PHOTOS.length} places. The photographs
+          come from Wikimedia Commons. Under each one stand its author, its
+          licence and a link to its file there. Each is in the public domain or
+          under CC0, Creative Commons Attribution or Attribution-ShareAlike.
+        </p>
+        <p>
+          Civica serves resized copies, and has cut some to a shorter shape.
+          They are not retouched or recolored. A copy of a ShareAlike photograph
+          is shared under the same licence as the original. To reuse a
+          photograph, take it from its Wikimedia Commons page and follow the
+          licence named there. A photograph shows a building on the day it was
+          taken and is not evidence of who sits in it now.
         </p>
       </section>
 

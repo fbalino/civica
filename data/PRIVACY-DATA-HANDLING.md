@@ -106,6 +106,9 @@ applicable rights.
 - FlagCDN/Flagpedia is identified as a remote image host. Its current provider
   terms and any configured PMTiles host must be reviewed at release time:
   <https://flagcdn.com/>
+- The photographs of parliament buildings are served from Civica's own site, so
+  showing one sends no request to Wikimedia. The author, licence and file links
+  under a photograph go to other sites only when a reader follows them.
 
 These links document public provider statements, not proof of Civica's account
 settings, executed data-processing agreements, or legal compliance.

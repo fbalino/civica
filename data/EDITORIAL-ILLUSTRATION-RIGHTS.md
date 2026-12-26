@@ -11,6 +11,12 @@ the AI-use disclosure, the asset inventory, and BRD-015 complaint handling. It
 does not convert a file, model output, public landmark, or reference image into
 property Civica owns.
 
+The photographs of parliament buildings on country pages are outside this
+contract. They are real photographs by named authors under their own licences,
+recorded in `src/lib/country/parliament-photos.json`, checked by
+`npm run validate:parliament-photos`, and described at
+`/licensing#photographs`.
+
 ## Ownership and provider terms
 
 Fernando Baliño records and controls Civica's human-authored selection,

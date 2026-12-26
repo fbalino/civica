@@ -57,6 +57,8 @@ files are supplied by the project or its build dependencies.
 
 Editorial illustrations, portraits, flags, logos, maps, and other visual
 assets follow their asset-specific records and the public imagery policy.
+The photographs in public/parliament are not Civica's: each belongs to its
+author under the licence recorded in src/lib/country/parliament-photos.json.
 No trademark license is granted for "Civica", "Civica Atlas", associated
 marks, or third-party marks.
 
