@@ -19,6 +19,7 @@ import {
   upsertCountryFactWithHistory,
   type CountryFactHistoryWriter,
 } from "@/lib/factbook/country-fact-history-writer";
+import { checkFactEnvelope } from "@/lib/factbook/numeric-validation";
 import { buildJurisdictionIso3Lookup } from "@/lib/jurisdictions/aliases";
 import { followUpCutoffAtMs } from "@/lib/net/publisher-fetch";
 import {
@@ -102,21 +103,7 @@ export function isWithinFactEnvelope(
   def: FactKeyDefinition,
   numericValue: number,
 ): boolean {
-  const env = def.envelope;
-  if (!env) return true;
-  const min = env.isPercent
-    ? env.min !== undefined
-      ? env.min
-      : -1
-    : env.min;
-  const max = env.isPercent
-    ? env.max !== undefined
-      ? env.max
-      : 101
-    : env.max;
-  if (min !== undefined && numericValue < min) return false;
-  if (max !== undefined && numericValue > max) return false;
-  return true;
+  return checkFactEnvelope(def, numericValue).accepted;
 }
 
 /**

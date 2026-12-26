@@ -1,8 +1,71 @@
-import { getFactKey } from "@/lib/factbook/reconcile/fact-keys";
+import {
+  getFactKey,
+  type FactKeyDefinition,
+  type PlausibilityEnvelope,
+} from "@/lib/factbook/reconcile/fact-keys";
 
 export interface NumericValidationResult {
   accepted: boolean;
   reason: string | null;
+}
+
+/**
+ * Resolve effective `[min, max]` plausibility bounds for an envelope.
+ * Explicit `min`/`max` always win over generic `isPercent` (`[-1, 101]`)
+ * and `isYear` (`[1500, 2100]`) defaults so legitimate negative growth
+ * rates and >100% figures are not clamped away.
+ */
+export function resolvePlausibilityBounds(
+  envelope: PlausibilityEnvelope,
+): { min: number | undefined; max: number | undefined } {
+  const min =
+    envelope.min !== undefined
+      ? envelope.min
+      : envelope.isYear
+        ? 1500
+        : envelope.isPercent
+          ? -1
+          : undefined;
+  const max =
+    envelope.max !== undefined
+      ? envelope.max
+      : envelope.isYear
+        ? 2100
+        : envelope.isPercent
+          ? 101
+          : undefined;
+  return { min, max };
+}
+
+/**
+ * Shared plausibility-envelope checker used across CIA seeding, numeric
+ * reconcile ETL adapters, and the resolver. Text-only facts pass; numeric
+ * fact keys fail closed on missing/non-finite or out-of-envelope values.
+ */
+export function checkFactEnvelope(
+  definition: FactKeyDefinition | undefined,
+  numericValue: number | null | undefined,
+): NumericValidationResult {
+  const envelope = definition?.envelope;
+  if (!envelope) return { accepted: true, reason: null };
+  if (numericValue == null || !Number.isFinite(numericValue)) {
+    return {
+      accepted: false,
+      reason: `numeric_parse_failed:${definition.key}`,
+    };
+  }
+
+  const { min, max } = resolvePlausibilityBounds(envelope);
+  if (
+    (min !== undefined && numericValue < min) ||
+    (max !== undefined && numericValue > max)
+  ) {
+    return {
+      accepted: false,
+      reason: `plausibility_envelope:${definition.key}:${numericValue}:[${min ?? "-inf"},${max ?? "inf"}]`,
+    };
+  }
+  return { accepted: true, reason: null };
 }
 
 /** Validate a parsed candidate against the registered fact-key envelope.
@@ -13,34 +76,7 @@ export function validateFactNumeric(
   factKey: string,
   numericValue: number | null | undefined,
 ): NumericValidationResult {
-  const definition = getFactKey(factKey);
-  const envelope = definition?.envelope;
-  if (!envelope) return { accepted: true, reason: null };
-  if (numericValue == null || !Number.isFinite(numericValue)) {
-    return {
-      accepted: false,
-      reason: `numeric_parse_failed:${factKey}`,
-    };
-  }
-
-  const min = envelope.isYear
-    ? Math.max(envelope.min ?? 1500, 1500)
-    : envelope.isPercent
-      ? Math.max(envelope.min ?? -1, -1)
-      : envelope.min;
-  const max = envelope.isYear
-    ? Math.min(envelope.max ?? 2100, 2100)
-    : envelope.isPercent
-      ? Math.min(envelope.max ?? 101, 101)
-      : envelope.max;
-
-  if ((min != null && numericValue < min) || (max != null && numericValue > max)) {
-    return {
-      accepted: false,
-      reason: `plausibility_envelope:${factKey}:${numericValue}:[${min ?? "-inf"},${max ?? "inf"}]`,
-    };
-  }
-  return { accepted: true, reason: null };
+  return checkFactEnvelope(getFactKey(factKey), numericValue);
 }
 
 /** Parse one leading quantity without allowing a scale word elsewhere in a

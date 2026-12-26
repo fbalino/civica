@@ -23,6 +23,7 @@ import { isAllowedReference } from "@/lib/factbook/reconcile/source-allowlist";
 import { isNsoForJurisdiction } from "@/lib/factbook/reconcile/nso-overrides";
 import { resolveSourceLineage } from "@/lib/factbook/reconcile/source-independence";
 import { isAnnualYoy } from "@/lib/data/growth-methodology";
+import { checkFactEnvelope } from "@/lib/factbook/numeric-validation";
 import { dbRowToFactRow } from "@/lib/factbook/reconcile/fact-row";
 import type {
   AgreementStatus,
@@ -792,13 +793,9 @@ function isMaterialError(
 
 /** Methodology §3.6 envelope. */
 function violatesEnvelope(row: FactRow, def: FactKeyDefinition): boolean {
-  const env = def.envelope;
-  if (!env) return false;
-  const v = row.factValueNumeric;
-  if (v == null) return false;
-  if (env.min != null && v < env.min) return true;
-  if (env.max != null && v > env.max) return true;
-  return false;
+  if (!def.envelope) return false;
+  if (row.factValueNumeric == null) return false;
+  return !checkFactEnvelope(def, row.factValueNumeric).accepted;
 }
 
 /** Reference-quality floor (methodology §3.3 Guard 2 / §3.4 / §3.5). */
