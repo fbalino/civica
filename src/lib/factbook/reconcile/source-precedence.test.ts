@@ -146,3 +146,217 @@ test("every canonical trace terminates in a versioned selection", () => {
   assert.equal(last?.code, "canonical_selection");
   assert.match(last?.detail ?? "", new RegExp(SOURCE_PRECEDENCE_VERSION));
 });
+
+const gdpGrowth: FactKeyDefinition = {
+  key: "gdp_real_growth_rate",
+  group: "B",
+  category: "economy",
+  label: "Real GDP growth rate",
+  unit: "%",
+  envelope: { min: -50, max: 50, isPercent: true },
+  materialErrorPpThreshold: 50,
+};
+
+function permutations<T>(items: readonly T[]): T[][] {
+  if (items.length <= 1) return [[...items]];
+  const result: T[][] = [];
+  for (let i = 0; i < items.length; i++) {
+    const rest = [...items.slice(0, i), ...items.slice(i + 1)];
+    for (const tail of permutations(rest)) {
+      result.push([items[i]!, ...tail]);
+    }
+  }
+  return result;
+}
+
+test("growth comparability follows equal-vintage precedence across every row permutation", () => {
+  const ibge = row({
+    factKey: "gdp_real_growth_rate",
+    sourceId: "ibge_br",
+    factValueNumeric: 2.3,
+    factYear: 2025,
+    asOf: "2025-01-01",
+    growthMethodology: "four_quarter_accumulated_yoy",
+  });
+  const cia = row({
+    factKey: "gdp_real_growth_rate",
+    sourceId: "cia_factbook",
+    factValueNumeric: 2.9,
+    factYear: 2024,
+    asOf: "2024-01-01",
+    growthMethodology: "annual_yoy",
+  });
+  const wd = row({
+    factKey: "gdp_real_growth_rate",
+    sourceId: "wikidata",
+    factValueNumeric: 3.1,
+    factYear: 2024,
+    asOf: "2024-01-01",
+    growthMethodology: "annual_yoy",
+    references: [{ url: "https://data.worldbank.org/" }],
+  });
+  const wb = row({
+    factKey: "gdp_real_growth_rate",
+    sourceId: "world_bank",
+    factValueNumeric: 3.4,
+    factYear: 2024,
+    asOf: "2024-01-01",
+    growthMethodology: "annual_yoy",
+  });
+
+  for (const ordered of permutations([ibge, cia, wd, wb])) {
+    const out = resolveFromRows(ordered, gdpGrowth, "BRA");
+    assert.equal(
+      out.canonical?.sourceId,
+      "world_bank",
+      `expected world_bank for order [${ordered.map((r) => r.sourceId).join(", ")}]`,
+    );
+    assert.equal(out.decisionReason, "fresher_winner");
+  }
+});
+
+test("growth comparability breaks equal-rank ties deterministically by sourceId and NSO rank", () => {
+  const ibge = row({
+    factKey: "gdp_real_growth_rate",
+    sourceId: "ibge_br",
+    factValueNumeric: 2.3,
+    factYear: 2025,
+    asOf: "2025-01-01",
+    growthMethodology: "four_quarter_accumulated_yoy",
+  });
+  const imf = row({
+    factKey: "gdp_real_growth_rate",
+    sourceId: "imf_weo",
+    factValueNumeric: 3.3,
+    factYear: 2024,
+    asOf: "2024-01-01",
+    growthMethodology: "annual_yoy",
+  });
+  const wb = row({
+    factKey: "gdp_real_growth_rate",
+    sourceId: "world_bank",
+    factValueNumeric: 3.4,
+    factYear: 2024,
+    asOf: "2024-01-01",
+    growthMethodology: "annual_yoy",
+  });
+
+  for (const ordered of permutations([ibge, wb, imf])) {
+    const out = resolveFromRows(ordered, gdpGrowth, "BRA");
+    assert.equal(
+      out.canonical?.sourceId,
+      "imf_weo",
+      `expected imf_weo for order [${ordered.map((r) => r.sourceId).join(", ")}]`,
+    );
+  }
+
+  // NSO annual_yoy beats multilateral annual_yoy at equal vintage for its own country.
+  const nonYoy = row({
+    factKey: "gdp_real_growth_rate",
+    sourceId: "imf_weo",
+    factValueNumeric: 1.5,
+    factYear: 2025,
+    asOf: "2025-01-01",
+    growthMethodology: "qoq_seasonally_adjusted",
+  });
+  const ons = row({
+    factKey: "gdp_real_growth_rate",
+    sourceId: "ons_uk",
+    factValueNumeric: 1.1,
+    factYear: 2024,
+    asOf: "2024-01-01",
+    growthMethodology: "annual_yoy",
+  });
+  for (const ordered of permutations([nonYoy, wb, ons])) {
+    const out = resolveFromRows(ordered, gdpGrowth, "GBR");
+    assert.equal(
+      out.canonical?.sourceId,
+      "ons_uk",
+      `expected ons_uk for order [${ordered.map((r) => r.sourceId).join(", ")}]`,
+    );
+  }
+});
+
+test("growth comparability enforces the reference-quality floor across every permutation", () => {
+  const ibge = row({
+    factKey: "gdp_real_growth_rate",
+    sourceId: "ibge_br",
+    factValueNumeric: 2.3,
+    factYear: 2025,
+    asOf: "2025-01-01",
+    growthMethodology: "four_quarter_accumulated_yoy",
+  });
+  const unreferencedWd = row({
+    factKey: "gdp_real_growth_rate",
+    sourceId: "wikidata",
+    factValueNumeric: 2.5,
+    factYear: 2025,
+    asOf: "2025-01-01",
+    growthMethodology: "annual_yoy",
+    references: [{ pid: "P143", url: "https://en.wikipedia.org/wiki/Brazil" }],
+  });
+  const wb = row({
+    factKey: "gdp_real_growth_rate",
+    sourceId: "world_bank",
+    factValueNumeric: 3.4,
+    factYear: 2024,
+    asOf: "2024-01-01",
+    growthMethodology: "annual_yoy",
+  });
+
+  for (const ordered of permutations([ibge, unreferencedWd, wb])) {
+    const out = resolveFromRows(ordered, gdpGrowth, "BRA");
+    assert.equal(out.canonical?.sourceId, "world_bank");
+  }
+  for (const ordered of permutations([ibge, unreferencedWd])) {
+    const out = resolveFromRows(ordered, gdpGrowth, "BRA");
+    assert.equal(out.canonical?.sourceId, "ibge_br");
+  }
+});
+
+test("growth comparability enforces the material-error guard across every permutation", () => {
+  const ibge = row({
+    factKey: "gdp_real_growth_rate",
+    sourceId: "ibge_br",
+    factValueNumeric: -10,
+    factYear: 2025,
+    asOf: "2025-01-01",
+    growthMethodology: "four_quarter_accumulated_yoy",
+  });
+  const corruptWb = row({
+    factKey: "gdp_real_growth_rate",
+    sourceId: "world_bank",
+    factValueNumeric: 45, // 55pp gap (> 50pp threshold) while inside [-50, 50] envelope
+    factYear: 2024,
+    asOf: "2024-06-01",
+    growthMethodology: "annual_yoy",
+  });
+  const cleanImf = row({
+    factKey: "gdp_real_growth_rate",
+    sourceId: "imf_weo",
+    factValueNumeric: -8,
+    factYear: 2024,
+    asOf: "2024-01-01",
+    growthMethodology: "annual_yoy",
+  });
+
+  // With a clean fallback annual-YoY publisher, the corrupt one is rejected with a dispute and the clean one wins.
+  for (const ordered of permutations([ibge, corruptWb, cleanImf])) {
+    const out = resolveFromRows(ordered, gdpGrowth, "BRA");
+    assert.equal(out.canonical?.sourceId, "imf_weo");
+    const matErr = out.proposedDisputes.find((d) => d.kind === "material_error");
+    assert.ok(matErr, "expected material_error dispute for corrupt annual-YoY candidate");
+    assert.equal(matErr.factIdA, ibge.id);
+    assert.equal(matErr.factIdB, corruptWb.id);
+  }
+
+  // With only the corrupt annual-YoY publisher, the non-YoY incumbent holds and records a material_error dispute.
+  for (const ordered of permutations([ibge, corruptWb])) {
+    const out = resolveFromRows(ordered, gdpGrowth, "BRA");
+    assert.equal(out.canonical?.sourceId, "ibge_br");
+    const matErr = out.proposedDisputes.find((d) => d.kind === "material_error");
+    assert.ok(matErr, "expected material_error dispute when only annual-YoY candidate is corrupt");
+    assert.equal(matErr.factIdA, ibge.id);
+    assert.equal(matErr.factIdB, corruptWb.id);
+  }
+});
