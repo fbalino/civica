@@ -196,7 +196,7 @@ export default function PrivacyPage() {
         <section id="messages" className="editorial-section">
           <SectionHeader
             title="Information you choose to send"
-            dek="Three features let you send content on purpose. Here is where it goes."
+            dek="Four features let you send content on purpose. Here is where it goes."
           />
 
           <ul>
@@ -207,6 +207,15 @@ export default function PrivacyPage() {
               Civica project database so Fernando Baliño can read and respond.
               New messages do not retain your raw IP address. They are not used
               for advertising or sold.
+            </li>
+            <li>
+              <strong>Data issue and correction reports.</strong> If you submit
+              the <Link href="/report-data-issue">data issue form</Link> or the{" "}
+              <Link href="/civica-index/corrections">corrections form</Link>,
+              your report is stored in the project database so Fernando Baliño
+              can review it and keep an accountable correction record. Optional
+              contact details are never public, and checking the privacy box
+              omits the report from the public corrections log.
             </li>
             <li>
               <strong>Advisory-board application.</strong> The{" "}
@@ -375,8 +384,9 @@ export default function PrivacyPage() {
             Inventory {PRIVACY_DATA_HANDLING_VERSION}; effective{" "}
             {formatPublicDate(PRIVACY_DATA_HANDLING_EFFECTIVE_ON, "long")}. Infrastructure and external
             service providers currently named by the registry are Vercel,
-            Neon, Anthropic, Google for optional owner sign-in, FlagCDN,
-            OpenFreeMap, a configured PMTiles host, and Mapbox.
+            Neon, PostHog (only when you allow analytics), Anthropic, Google
+            for optional owner sign-in, FlagCDN, OpenFreeMap, a configured
+            PMTiles host, and Mapbox.
           </p>
         </section>
 

@@ -48,7 +48,7 @@ These age slowly and Wikidata's reference graph is thinnest here.
 
 ### Out of scope
 
-The reconciliation layer does not govern judgment claims — regime classification, human-rights status, contested geopolitical labels, "is X a democracy." Each of these has a named primary source with its own published ingestion path: [Civica Index](https://civicaatlas.org/civica-index/methodology) dimension scores (V-Dem, Freedom House, World Bank WGI, UNDP HDI, Transparency CPI, Global Peace Index), [Civica Pulse](https://civicaatlas.org/civica-index/methodology/pulse) events, the Bjornskov-Rode / CGV regime taxonomy, and constitutional text from the Constitute Project. Officeholders (heads of state, heads of government) and party seat counts are also out of scope — they have purpose-built sync paths that predate this layer.
+The reconciliation layer does not govern judgment claims — regime classification, human-rights status, contested geopolitical labels, "is X a democracy." Each of these has a named primary source with its own published ingestion path: [Civica Index](https://civicaatlas.org/civica-index/methodology) dimension scores (V-Dem, Freedom House, World Bank WGI, Transparency CPI), [Civica Conditions](https://civicaatlas.org/civica-conditions/methodology) inputs (UNDP HDI, Global Peace Index, World Bank economic indicators), [Civica Pulse](https://civicaatlas.org/civica-index/methodology/pulse) events, the Bjornskov-Rode / CGV regime taxonomy, and constitutional text from the Constitute Project. Officeholders (heads of state, heads of government) and party seat counts are also out of scope — they have purpose-built sync paths that predate this layer.
 
 ### Country coverage policy
 
@@ -89,7 +89,7 @@ The methodology page named the initial NSO wave during early design. The live an
 - **IBGE-BR** (live) — SIDRA REST; population, IPCA inflation, PNADC unemployment, real GDP growth for Brazil. First Portuguese-only NSO precedent.
 - **Stats SA** (live) — PDF release ingest via Anthropic SDK native PDF support; population, CPI inflation, QLFS unemployment, quarterly GDP for South Africa. First PDF-extraction NSO precedent.
 - **Destatis-DE** (deferred to v1.1) — the Genesis-Online API requires manual account creation with regulatory review, which falls outside Civica's unattended-cron architecture. Eurostat republishes Destatis figures within weeks at harmonised methodology, so Germany has Tier-1 coverage today via Eurostat. Destatis ships when the registration step is automated or manual provisioning becomes feasible.
-- **NBS-Nigeria** (permanently deferred per 2026-05-05 user resolution) — primary data is PDF/Excel; ingestion cost is not justified for v1. Nigeria retains Tier-1 coverage from World Bank, IMF, UN, and UNDP. Reopened only if a structured-API surface lands or the data-shape decision is revisited.
+- **NBS-Nigeria** (deferred 2026-05-05, not included yet) — its terms of use forbid redistribution without a written agreement, and it offers no public API. Nigeria retains Tier-1 coverage from World Bank, IMF, UN, and UNDP.
 
 ### Tier 3 — CIA World Factbook
 
@@ -150,7 +150,7 @@ These ordered rules are versioned as `source-precedence/v1`. Every canonical sel
 
 **Brazil (rule fires).** IBGE reports 2.3% on a four-quarter accumulated basis (2025); the World Bank reports 3.4% annual year-on-year (2024). The IBGE figure is exactly twelve months fresher — not *more than* twelve — so the comparable annual-YoY World Bank value wins canonical with `decisionReason='fresher_winner'`. IBGE stays in the alternates panel, labelled with its four-quarter methodology.
 
-**South Africa (specialised publisher held).** Stats SA reports 0.4% quarter-on-quarter, seasonally adjusted (2025); the World Bank reports 0.5% annual year-on-year (2024). Stats SA is roughly two years fresher — well past the twelve-month edge — so it keeps the canonical pick with `decisionReason='incumbent_held'`. Beside the reconciled figure the country page shows a small circled-i whose tooltip reads "Quarter-on-quarter, seasonally adjusted — not directly comparable to annual figures," and the full basis is recorded in the alternates panel. The reader is never handed a number measured on an undisclosed basis.
+**South Africa (specialised publisher held).** Stats SA reports 0.4% quarter-on-quarter, seasonally adjusted (2025); the World Bank reports 0.5% annual year-on-year (2024). Stats SA is roughly two years fresher — well past the twelve-month edge — so it keeps the canonical pick with `decisionReason='incumbent_held'`. Beside the reconciled figure the country page shows an info tip whose text reads "Quarter-on-quarter, seasonally adjusted — growth from the previous quarter, not directly comparable to annual figures," and the full basis is recorded in the alternates panel. The reader is never handed a number measured on an undisclosed basis.
 
 ### Worked example 4 — United Kingdom inflation, NSO override
 
@@ -228,7 +228,7 @@ A different methodology question arises when two publishers measure *different t
 
 The first established case is trade aggregates. The World Trade Organization publishes `exports_merchandise_usd` — goods crossing borders, no services. The World Bank publishes `exports_goods_services_usd` — goods plus commercial services. For the United States in 2024, the WTO figure is about $2.06 trillion and the World Bank figure is about $3.19 trillion — a $1.1 trillion gap that exactly matches the missing services component. The two numbers are not "approximately the same exports figure with different vintages"; they are exports and exports-plus-services. The methodologically correct answer is that both are displayed, clearly labelled, side by side. The same split applies to imports.
 
-A second case is queued for v1.1: ONS-UK's Public-Sector Net Debt (PSND, the UK statistical concept) versus the IMF's General-Government Gross Debt (Maastricht-style). ONS's PSND excludes public-sector banks and applies UK-specific accounting; the IMF measure applies harmonised international accounting. Forcing them into a single `public_debt_pct_gdp` fact-key would mix incommensurable measures. The v1.1 split will declare them as siblings under separate fact-keys.
+A second case is already split in the UK debt series: ONS-UK's Public-Sector Net Debt excluding public-sector banks (`public_debt_psnd_pct_gdp`, the UK statistical concept) sits alongside the harmonised `public_debt_pct_gdp` measure (IMF General-Government Gross Debt, Maastricht-style). ONS's PSND excludes public-sector banks and applies UK-specific accounting; the IMF measure applies harmonised international accounting. Keeping them as sibling fact keys avoids mixing incommensurable series and shows both on the United Kingdom page.
 
 The shape mirrors what reference institutions like Our World in Data already do: when two upstream publishers measure genuinely different things, surface both with honest labels.
 
@@ -259,7 +259,7 @@ A figure that Civica chose between publishers is a control: point at it, tap it,
 
 The source card gives the reason this value is shown, the records on one scale, and a line for every source row Civica holds for that fact: the one shown, the alternates, forecasts with a shape of their own, and rejected rows with the reason. Each publisher links to its reference, records that repeat one producer say so, and "Every step" lists the resolver's six steps, the editions read, their terms, and any published change. The foot of the card carries the methodology version.
 
-On factbook reader pages, multi-year series (inflation, public debt, GDP variants, unemployment, military expenditure, current-account balance, exports, imports) get a "Civica canonical (reconciled)" row prepended above the CIA's per-year prose. The CIA's historical context is preserved; the reconciled current canonical sits at the top.
+On country Almanac pages, multi-year series (inflation, public debt, GDP variants, unemployment, military expenditure, current-account balance, exports, imports) lead with the reconciled figure, its publisher, and its year, with the CIA World Factbook's figure and year-by-year run shown beneath so historical context stays intact.
 
 ---
 
@@ -300,7 +300,7 @@ A dispute row is opened automatically when a numeric disagreement exceeds the ma
 
 The full dispute log is published as a public read-only surface at [/country/methodology/reconciliation/disputes](https://civicaatlas.org/country/methodology/reconciliation/disputes) — every open dispute, every resolved dispute, the system actions taken on each, and the methodology rationale where one was recorded. Reviewer identity is redacted; submitter PII is stripped. The Marshall Islands population case (Worked Example 8 above) is a live entry in that log.
 
-Readers can also file a dispute manually. The unified corrections form at [/civica-index/corrections](https://civicaatlas.org/civica-index/corrections) accepts factbook fact disputes; per-fact "report this fact" links pre-fill the country and fact key for you, which substantially improves submission quality. Each submission becomes a row in the operator queue.
+Readers can also file a dispute manually. Atlas and factbook record issues use [/report-data-issue](https://civicaatlas.org/report-data-issue), which records the exact country, entity, field, release, and displayed source and returns an intake receipt. Index and Pulse methodology or event disputes use [/civica-index/corrections](https://civicaatlas.org/civica-index/corrections). Each submission becomes a row in the operator queue.
 
 Operators review through an admin shell. They see both values, both citations, both measurement dates, a diff highlight, the resolver's proposed action and rationale, and three buttons: accept the proposal, override and pick a specific source, or hold for further investigation. Every action writes to an audit log with before-and-after JSON snapshots, the reviewer's identity, the action, and any notes.
 

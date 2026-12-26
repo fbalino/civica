@@ -33,6 +33,6 @@ export default function PowerTransferLedgerRulebookPage() {
     <section className="editorial-section"><MarkdownContent file="content/research-power-transfer-ledger.md" /></section>
     <section className="editorial-section" id="cite"><CiteAccordion
           heading subject="Civica Atlas — Power and Transfer Ledger rulebook" pageTitle="Power and Transfer Ledger rulebook" url="https://civicaatlas.org/civica-index/methodology/power-transfer-ledger" dataVintage="Research prototype v1" /></section>
-    <nav className="editorial-footer-nav" aria-label="Methodology navigation"><Link href="/civica-index/methodology">← Index methodology</Link><Link href="/civica-index/methodology">Candidate tournament</Link></nav>
+    <nav className="editorial-footer-nav" aria-label="Methodology navigation"><Link href="/civica-index/methodology">← Index methodology</Link><Link href="/methodology">Methodology hub →</Link></nav>
   </MethodologyLayout>;
 }

@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 };
 
 const SECTIONS = [
-  { id: "scope", label: "Scope and nonclaims" },
+  { id: "scope", label: "Scope" },
   { id: "inputs", label: "Dimensions and inputs" },
   { id: "transformations", label: "Transformations" },
   { id: "coverage", label: "Coverage and uncertainty" },
@@ -31,12 +31,18 @@ export default function ConditionsMethodologyPage() {
       header={{
         title: "Civica Conditions codebook",
         breadcrumbs: [{ label: "Civica Conditions", href: "/civica-conditions" }, { label: "Codebook" }],
-        description: "Definitions, release rules, nonclaims, and replication boundaries for Civica’s source-native material indicators.",
+        description: "What Civica Conditions measures, from which publishers, and the rules for calculating it.",
       }}
       facts={[<>Methodology <code>{CURRENT_CONDITIONS_METHODOLOGY_VERSION}</code></>, "Five measures from three publishers", <Link key="release" href="/civica-conditions">The current release</Link>]}
       items={SECTIONS}
     >
       <section className="editorial-section">
+        <p>
+          Civica Conditions records how people in a country are doing, as distinct from how it is governed: human
+          development, peace and security, and the state of the economy. The three are kept apart, because adding them
+          into one number would hide which of them is changing. They are published as dated releases that do not change
+          once issued, and they produce no combined ranking.
+        </p>
         <MarkdownContent file="content/methodology-conditions.md" />
       </section>
 

@@ -26,7 +26,7 @@ export const metadata: Metadata = {
   title: "Civica Pulse Methodology — Experimental Event Ledger",
   // PUBLIC_CLAIM: metadata.pulse-methodology
   description:
-    "How Civica's experimental, daily-scheduled Pulse ledger ingests, classifies, reviews, and scores governance-relevant events without claiming a live or continuous governance measure.",
+    "How Civica's experimental Pulse ledger ingests, classifies, reviews, and scores governance-relevant events without claiming a live or continuous governance measure.",
   alternates: {
     canonical: "https://civicaatlas.org/civica-index/methodology/pulse",
   },
@@ -44,7 +44,7 @@ const SECTIONS = [
   { id: "research-charter", label: "Research charter" },
   { id: "what-pulse-is-not", label: "What the Pulse is not" },
   { id: "sources", label: "Sources" },
-  { id: "daily-pipeline", label: "Scheduled pipeline" },
+  { id: "daily-pipeline", label: "Pipeline and schedule" },
   { id: "clustering-coverage", label: "Clustering coverage" },
   { id: "source-independence", label: "Source independence" },
   { id: "version-identity", label: "Version identity" },
@@ -128,7 +128,9 @@ const PROVIDER_LABELS: Record<string, string> = {
   anthropic: "Anthropic",
   deepseek: "DeepSeek",
   glm: "Zhipu GLM",
+  moonshot: "Moonshot",
   openai: "OpenAI",
+  xai: "xAI",
 };
 
 const REVIEW_TIER_LABELS: Record<string, string> = {
@@ -252,22 +254,28 @@ export default async function PulseMethodologyPage() {
       }}
       facts={[
         <>{pulse.status === "beta" ? "Beta, method " : "Method "}<code>{CURRENT_PULSE_NUMERIC_PUBLICATION_POLICY.methodVersion}</code></>,
-        "Scheduled daily",
+        "Classification paused since December 13, 2026",
       ]}
       items={SECTIONS}
     >
-      <Notice tone="warning">
-          <strong>This is an experimental system.</strong> Pulse classifications
-          and numeric effects have not completed independent review and should
-          not be treated as established measurements. The current production
-          ensemble has not completed representative evaluation or independent
-          review. The published historical smoke test predates the current
-          classifier and is not a graduation result.
+      <p>
+          Civica Pulse is a log of events that bear on how a country is governed, such as a court being curtailed or an
+          election being postponed, gathered from specialist monitors and news and sorted with the help of AI models.
+          It exists to test whether dated, sourced events add something useful between the releases of established
+          datasets, which often arrive a year apart.
+        </p>
+
+        <Notice tone="warning">
+          <strong>This is an experimental system.</strong> Its classifications and numerical effects
+          have not completed independent review and should not be treated as established measurements. The models now
+          in use have not completed representative evaluation, and the published test on historical cases was run before they were adopted, so it does
+          not show that the method works.
         </Notice>
 
-        <p className="document-lede">
-        API-only per-dimension effects are published only as experimental heuristics. The pipeline is scheduled daily;
-        published values reflect the most recent completed run rather than a live or continuous governance measure.
+        <p>
+        Estimated effects on individual dimensions of governance are
+        published only as experimental heuristics, meaning rules of thumb, and only through the API. Collecting reports and scoring are scheduled daily, but grouping and classifying new reports has been paused since December 13, 2026. What you see comes from the last completed run, not from a
+        live or continuous measure of governance.
       </p>
 
       {/* Markdown body — content/methodology-pulse.md is the prose

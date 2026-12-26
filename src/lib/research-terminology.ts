@@ -96,7 +96,7 @@ export const RESEARCH_TERMS: ResearchTerm[] = [
     id: "reconciliation",
     term: "Reconciliation",
     definition:
-      "A versioned, reviewable rule process that selects or combines competing observations into a canonical fact while preserving alternatives and disputes. It is not independent verification.",
+      "A versioned, reviewable set of rules that chooses among, or combines, the values different publishers report and gives the figure a page shows, while keeping the other values and any disputes. It is not independent verification.",
     methodLinks: [
       { label: "Reconciliation methodology", href: "/country/methodology/reconciliation" },
     ],

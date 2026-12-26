@@ -139,24 +139,30 @@ export default async function MethodologyPage() {
       facts={["Beta — methodology in active development", lastRevision, "Independent review pending"]}
       items={sidebarItems}
     >
+      <p>
+        The Civica Index was an attempt to summarize the quality of a country&rsquo;s governing institutions in one
+        number from 0 to 100, built from established measures of democracy, the rule of law, freedoms and rights, and
+        the control of corruption. Civica built it to test whether such a summary adds anything to the measures it
+        draws on, and did not find that it does. It is kept here, with its specification, so that the results can be
+        checked and reproduced, and is not offered as a way to compare countries.
+      </p>
+
       <Notice tone="warning">
-        <strong>Research status.</strong> The confirmatory tournament has no
-        winner. The composite fails the original-measurement test, and its
-        current league-table presentation fails the misuse audit. Qualified
-        reader and external-review gates remain pending.
+        <strong>Research status.</strong> A comparison of alternative designs, fixed in advance, produced no winner.
+        The composite failed the test for an original measurement, and its presentation as a league table failed the
+        audit for misuse. Testing with qualified readers and external review have still to be done.
       </Notice>
 
       <section id="disposition" className="editorial-section">
         <h2>
-          Source-native comparison is the public product
+          What to use instead
         </h2>
         <p>{INDEX_DISPOSITION.publicProduct.claim}</p>
         <p>
-          The composite remains available for methods research and exact
-          reproduction. It cannot be presented as original measurement or a
-          recommended league table. Reconsideration requires the frozen reader
-          utility test, a presentation that passes the misuse gate, and renewed
-          reliability, coverage, rights, and reproduction checks.
+          The composite remains available for research on methods and for exact reproduction. It cannot be presented as
+          an original measurement or as a recommended league table. Reconsidering that would require the planned test
+          of whether readers find it useful, a presentation that passes the audit for misuse, and new checks of
+          reliability, coverage, source rights and reproduction.
         </p>
         <p>
           <Link href={INDEX_DISPOSITION.publicProduct.route}>
@@ -314,7 +320,7 @@ export default async function MethodologyPage() {
           <StatPair label="Status" value={civicaIndex.status === "beta" ? "Beta" : "Stable"} />
           <StatPair label="Last revision" value={lastRevision} />
           <StatPair label="Independent review" value="Pending" />
-          <StatPair label="Quarterly update" value="Mar / Jun / Sep / Dec" />
+          <StatPair label="Update status" value="Archived (manual)" />
         </StatPairs>
         <p>
           The methodology is versioned: every change to weights,

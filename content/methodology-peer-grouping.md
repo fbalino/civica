@@ -33,7 +33,7 @@ Two examples show why the domain matters:
 
 No major reference institution defaults peer grouping to a single universal primitive. Our World in Data publishes development indicators against World Bank regional and income groupings; the World Bank itself groups by region (seven buckets), income (four tiers), and lending category; the International Monetary Fund and United Nations follow similar conventions.[^1] [^2] [^3] When governance is the subject, comparative politics standardly uses regime classifications like V-Dem's Regimes of the World or the Polity Project's scale.[^6] [^8]
 
-Civica adopts the same domain-specific architecture. Material and governance indicators get different peer-grouping primitives because they answer different questions. Constitutional form — whether a country has a king, whether it's federal, whether it's a republic — is preserved as descriptive metadata, not as an analytical taxonomy.
+Civica adopts the same approach, a different grouping for each subject. Material and governance indicators are grouped differently because they answer different questions. Constitutional form — whether a country has a king, whether it's federal, whether it's a republic — is preserved as descriptive metadata, not as an analytical taxonomy.
 
 ## Material outcomes — World Bank region × income {#material-outcomes}
 
@@ -47,7 +47,7 @@ For Civica Index dimensions (democratic quality, rule of law, freedoms and right
 
 Why V-Dem RoW over Bjørnskov-Rode / CGV for the default? RoW splits autocracy along the analytically meaningful electoral / closed axis and is methodologically coherent with the Civica Index's existing V-Dem dependency.[^8] [^9]
 
-**Transparency note on V-Dem dependency.** The Civica Index already uses V-Dem indicators in two of its {{state.civicaIndex.dimensionCount}} dimensions (Democratic Quality, Rule of Law). Using V-Dem RoW as the governance peer set is presentational only — it determines which countries appear together in a ranking, not how their scores are computed. The CI's scoring formula is unchanged. There is no circularity, but the overlap is worth disclosing.
+**Transparency note on V-Dem dependency.** The archived Civica Index uses a V-Dem indicator in one of its {{state.civicaIndex.dimensionCount}} dimensions (Democratic Quality; Rule of Law uses World Bank WGI). Using V-Dem RoW as the governance peer set is presentational only — it determines which countries appear together in a comparison, not how scores are computed. There is no circularity, but the overlap is worth disclosing.
 
 ## Optional alternate regime lens — Bjørnskov-Rode / CGV {#alternate-regime-lens}
 
@@ -66,9 +66,9 @@ BR/CGV is useful for two reasons. First, it is the taxonomy used in a substantia
   - `ceremonial` — Reigning monarch with no executive role (United Kingdom, Sweden, Spain, Japan, Cambodia).
   - `elective` — Monarch chosen via political or religious process (Vatican conclave; Malaysia's rotating sultanate).
   - `absolute` — Reigning monarch without constitutional limits (Saudi Arabia).
-  - `theocratic` — Religious head conflated with head of state where this is the load-bearing classification.
+  - `theocratic` — Religious head conflated with head of state where this is the classification that matters.
 
-Neither field is used as a peer-grouping primitive. They are available as filters ("show me all ceremonial monarchies") and as searchable text on country pages. The vocabulary above is provisional — if the canonical fact-layer derivation lands a different vocabulary, this methodology adopts theirs and notes the diff in the changelog.
+Neither field is used to form peer groups. They are available as filters ("show me all ceremonial monarchies") and as searchable text on country pages. The vocabulary above is provisional — if the canonical fact-layer derivation lands a different vocabulary, this methodology adopts theirs and notes the diff in the changelog.
 
 ## Minimum-n rule and fallback chain {#minimum-n}
 
@@ -104,23 +104,23 @@ Some jurisdictions lack World Bank or V-Dem coverage entirely. Civica documents 
 | Taiwan | Not listed | Covered | Use V-Dem RoW for governance; for material indicators, fall back to East Asia & Pacific + High income with a documented note. |
 | Kosovo | Listed | Not in RoW pre-2008 | Both lenses available; flag RoW data as starting from inclusion year. |
 | Palestine | Listed (West Bank and Gaza) | Not in RoW | World Bank for material; for governance, fall back to global with a 'no V-Dem coverage' indicator. |
-| Western Sahara | Not listed | Not in RoW | Both lenses unavailable; show only government_form_description and a 'limited peer comparison available' pill. |
+| Western Sahara | Not listed | Not in RoW | Both lenses unavailable; withhold peer comparison and show descriptive government metadata only. |
 | Vatican City | Not listed | Not in RoW | Same as Western Sahara — descriptive metadata only. |
 
-When neither lens applies, country pages display only the `government_form_description` and a "limited peer comparison available" pill. This explicit unavailability state is preferred to silent miscoding.
+When neither lens applies, Civica withholds peer comparison and shows only descriptive metadata (`government_form_description`) alongside explicit unavailability states rather than silently miscoding a peer group.
 
 ## Reference vintage {#reference-vintage}
 
-Every external classification is pinned to a specific upstream vintage. The current pinned vintages, refreshed quarterly with the rest of the Civica reference data:
+Every external classification is pinned to a specific upstream vintage:
 
-- **World Bank region + income** — World Bank Country and Lending Groups, refreshed annually each July. Civica pulls the latest at the next quarterly cut.[^5]
-- **V-Dem Regimes of the World** — V-Dem dataset, refreshed annually each spring. The pinned-vintage label appears on every Civica surface that displays a V-Dem-derived cohort.[^9]
+- **World Bank region + income** — World Bank Country and Lending Groups, updated annually each July. Civica's classifications sync is scheduled annually on July 15 UTC.[^5]
+- **V-Dem Regimes of the World** — V-Dem dataset, refreshed annually each spring and synced with Civica's classifications schedule. The pinned-vintage label appears on every Civica surface that displays a V-Dem-derived cohort.[^9]
 - **Bjørnskov-Rode / CGV** — observation/reference year {{state.peerGrouping.brCgvReferenceYear}}, original {{state.peerGrouping.brCgvSourceDatasetVersion}}, distributed as {{state.peerGrouping.brCgvDistributionRelease}}. The API reports Civica's retrieval timestamp and publication version separately. These are four separate clocks; none substitutes for the regime observation year.[^12]
 - **government_form_description** — CIA World Factbook, frozen January 2026. The Factbook is no longer actively maintained beyond that date; Civica may add a Wikidata cross-check in a future version, but for v1.0 the field is effectively static.[^13]
 
 ## Limitations {#limitations}
 
-- **V-Dem cadence.** V-Dem updates annually. Intra-year regime transitions (a coup; a successful democratic transition) are not reflected in the peer-set classification until the next V-Dem release. Civica Pulse is scheduled to process events daily and present them separately, but it does not update the peer-set tier itself, which can lag a transition by months.
+- **V-Dem cadence.** V-Dem updates annually. Intra-year regime transitions (a coup; a successful democratic transition) are not reflected in the peer-set classification until the next V-Dem release. Civica Pulse is built to record such events and present them separately, but it does not update the peer-set tier itself, which can lag a transition by months.
 - **Non-sovereign jurisdictions.** Coverage gaps (Taiwan, Kosovo, Palestine, Western Sahara, Vatican City) are documented above. Civica falls back to global comparison or marks the lens unavailable rather than silently mapping to a near-peer.
 - **government_form_description currency.** CIA Factbook is frozen January 2026. Constitutional changes after that date are not reflected in the description until an alternative source pipeline is wired up. The field is descriptive metadata, not analytical taxonomy, so this staleness is bounded in impact.
 - **Single-lens defaults.** Each domain has one default peer lens. Power users may want to compose lenses ("electoral democracies in Sub-Saharan Africa") for finer-grained comparisons. Compound peer sets are not in v1.0; they are an explicit deferred enhancement.

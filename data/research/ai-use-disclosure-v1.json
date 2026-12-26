@@ -1,6 +1,6 @@
 {
   "schemaVersion": "civica-ai-use-disclosure/v1",
-  "effectiveOn": "2026-07-11",
+  "effectiveOn": "2026-12-26",
   "responsibleHuman": "Fernando Baliño",
   "standing": "Models and agents assist production and research preparation. They are not authors, independent peer reviewers, or a substitute for qualified human validation.",
   "uses": [
@@ -32,13 +32,14 @@
       "id": "pulse_production",
       "label": "Pulse production classification",
       "systems": [
-        "DeepSeek V4 Flash",
-        "Zhipu GLM 4.7",
-        "Anthropic Claude Haiku 4.5",
-        "Anthropic Claude Sonnet 4.6"
+        "OpenAI GPT-5.6 Terra",
+        "Anthropic Claude Sonnet 5",
+        "Moonshot Kimi K3",
+        "xAI Grok 4.5",
+        "Anthropic Claude Haiku 4.5 (optional review summaries)"
       ],
-      "role": "Three cross-vendor voters propose event categories; Haiku supplies a separate adversarial verification signal; Sonnet attributes primary and affected jurisdictions. Haiku may also draft a non-decisive review summary.",
-      "controls": "Schema validation, quorum rules, separate decision axes, evidence references, unresolved failure states, versioned runtime metadata, and public experimental labels constrain output.",
+      "role": "Four cross-vendor subscription-CLI voters propose event categories; Claude Sonnet 5 supplies a separate adversarial verification signal and attributes primary and affected jurisdictions; Claude Haiku 4.5 may draft a non-decisive review summary. Earlier retained rows from paid-API ensembles (including DeepSeek V4 Flash, Zhipu GLM 4.7, and Claude Haiku 4.5) remain explicitly versioned.",
+      "controls": "Schema validation, quorum rules, separate decision axes, evidence references, unresolved failure states, versioned runtime metadata, mandatory human review for subscription-CLI classifications, and public experimental labels constrain output.",
       "limitation": "Model agreement does not establish truth. Pulse has not completed method-matched prospective evaluation or independent human validation and remains experimental."
     },
     {
@@ -88,7 +89,7 @@
       "systems": [
         "Codex-driven AI image-generation tooling; exact model/version recorded only where an asset manifest exists"
       ],
-      "role": "Create country, territory, and editorial engravings used as non-documentary illustration.",
+      "role": "Create editorial plates used as non-documentary illustration on landing and essay pages (country pages instead use data-drawn bands and Wikimedia Commons parliament photographs).",
       "controls": "Reader captions link to the imagery policy; technical checks cover defined asset properties; new or replaced assets retain generation records; errors have a correction route.",
       "limitation": "The launch corpus lacks complete prompt, reference-image, and model-version records, and complete independent visual review has not occurred."
     }
@@ -100,5 +101,5 @@
     "Human approval alone converts model output into independently validated evidence."
   ],
   "updateRule": "Update this record when a material production model, provider, role, publication boundary, or retained-record policy changes. Runtime-specific disclosures remain versioned with their pipelines.",
-  "semanticSha256": "5fbde19237bd6b200cdaef9faca2dcdd92a26f7f9474b7521ec4b3080594bae1"
+  "semanticSha256": "99491cdd0c6b6fe56558416c34aac2d031cb2e65ab125b16ffdb2777c5eb2fba"
 }

@@ -285,18 +285,16 @@ export const tier1Publishers = [
 ] as const;
 
 /** NSO Wave 1 — first wave of national-statistics-office syncs.
- *  Per user resolution 2026-05-05, NBS-Nigeria is permanently
- *  deferred (not just deferred for this wave). Destatis-DE is
- *  deferred to v1.1 per the reconciliation methodology page
- *  (Genesis-Online API requires manual account creation outside
- *  Civica's unattended-cron architecture; Eurostat republishes
- *  Destatis figures in the meantime).
+ *  Destatis-DE and NBS-Nigeria were both deferred on 2026-05-05 and are not
+ *  included yet: Destatis-DE because the Genesis-Online API needs a manually
+ *  created account (Eurostat republishes its figures meanwhile), NBS-Nigeria
+ *  because its terms forbid redistribution without a written agreement and
+ *  it offers no public API.
  *
  *  In live status terms:
  *    - 6 NSOs are `in-progress` (live) — US Census, ONS-UK,
  *      INSEE-FR, Statistics Canada, IBGE-BR, Stats SA.
- *    - 1 NSO is `deferred` to v1.1 — Destatis-DE.
- *    - 1 NSO is `deferred-permanently` — NBS-Nigeria. */
+ *    - 2 NSOs are `deferred` — Destatis-DE and NBS-Nigeria. */
 export const nsoWave1 = [
   { id: "us_census",    name: "US Census Bureau",  status: "in-progress" as const },
   { id: "ons_uk",       name: "ONS-UK",            status: "in-progress" as const },
@@ -306,8 +304,8 @@ export const nsoWave1 = [
   { id: "statcan_ca",   name: "Statistics Canada", status: "in-progress" as const },
   { id: "ibge_br",      name: "IBGE-BR",           status: "in-progress" as const },
   { id: "stats_sa",     name: "Stats SA",          status: "in-progress" as const },
-  { id: "nbs_nigeria",  name: "NBS-Nigeria",       status: "deferred-permanently" as const,
-    deferReason: "Deferred 2026-05-05 — primary data is PDF/Excel; ingestion cost not justified for v1." },
+  { id: "nbs_nigeria",  name: "NBS-Nigeria",       status: "deferred" as const,
+    deferReason: "Deferred 2026-05-05 — the NBS terms of use forbid redistribution without a written agreement, and it offers no public API." },
 ] as const;
 
 /** Aggregate NSO target across all waves. The "30-40 NSO domains"
@@ -330,7 +328,7 @@ export const multiCanonicalFactKeys = [
     note: "Eurostat canonical for EU members, OECD canonical for OECD members, IMF canonical globally. Per R.11 Eurostat resolution.",
   },
   {
-    factKey: "current_health_expenditure_pct_gdp",
+    factKey: "health_expenditure_pct_gdp",
     canonicalSources: ["who_gho", "oecd_stat"],
     note: "Both apply SHA-2011 methodology jointly developed by WHO/OECD/Eurostat. Per R.7.5 fact-key registry expansion.",
   },

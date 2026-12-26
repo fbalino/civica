@@ -45,7 +45,7 @@
  *   ctx.nsoInProgressCount            integer
  *   ctx.nsoInProgressCountWord        "six"
  *   ctx.nsoInProgressNamesProse       "US Census, ONS-UK, ..."
- *   ctx.nsoDeferredNamesProse         "Destatis-DE deferred to v1.1; NBS-Nigeria permanently deferred"
+ *   ctx.nsoDeferredNamesProse         "Destatis-DE not included yet; NBS-Nigeria not included yet"
  *   ctx.nsoDeferredStatusTableProse   table-cell variant with full deferral reasons
  *   ctx.fiveSourceFactKeyNamesProse   "population, life expectancy, ..."
  *   ctx.totalFactsRoundedThousands    "26,000" etc.
@@ -335,53 +335,16 @@ function buildContext(
   const nsoInProgress = state.nsoWave1.filter((n) => n.status === "in-progress");
   const nsoInProgressNames = nsoInProgress.map((n) => n.name);
 
-  // NSO Wave 1 deferred (both deferred and deferred-permanently).
-  // We use a wider element type so TS doesn't narrow the filtered
-  // tuple to `never` after branch coverage.
-  type NsoEntry = (typeof state.nsoWave1)[number];
-  const nsoDeferred: NsoEntry[] = (state.nsoWave1 as readonly NsoEntry[])
-    .filter((n) => n.status !== "in-progress");
-  // Short prose for the prose paragraph: just status mentions, joined
-  // with semicolons because each clause is compound enough that commas
-  // would read as a list of names rather than a list of status reports.
-  const nsoDeferredShort = nsoDeferred
-    .map((n) => {
-      if (n.status === "deferred") return `${n.name} deferred to v1.1`;
-      if (n.status === "deferred-permanently")
-        return `${n.name} permanently deferred`;
-      return n.name;
-    })
-    .join("; ");
-  // Long prose for the status table cell — includes deferral reasons.
-  // Also joined with semicolons for the same reason: each clause has
-  // its own parenthetical and reads better separated.
+  // NSO Wave 1 entries that are not included yet. Joined with semicolons
+  // because each clause reads as a status report, not one name in a list.
+  const nsoDeferred = state.nsoWave1.filter((n) => n.status !== "in-progress");
+  const nsoDeferredShort = nsoDeferred.map((n) => `${n.name} not included yet`).join("; ");
+  // The status table also gives the reason, without its date prefix.
   const nsoDeferredStatusTable = nsoDeferred
     .map((n) => {
-      const deferReason =
-        "deferReason" in n && typeof n.deferReason === "string"
-          ? n.deferReason
-          : null;
-      if (n.status === "deferred") {
-        if (deferReason) {
-          // Strip the leading "Deferred to v1.1 — " from the reason if
-          // present; the prefix already says "deferred to v1.1".
-          const reason = deferReason.replace(/^Deferred to v1\.1 — /, "");
-          return `${n.name} deferred to v1.1 (${reason})`;
-        }
-        return `${n.name} deferred to v1.1`;
-      }
-      if (n.status === "deferred-permanently") {
-        if (deferReason) {
-          // Strip the date prefix from "Deferred YYYY-MM-DD — " too.
-          const reason = deferReason.replace(
-            /^Deferred \d{4}-\d{2}-\d{2} — /,
-            "",
-          );
-          return `${n.name} permanently deferred (${reason})`;
-        }
-        return `${n.name} permanently deferred`;
-      }
-      return n.name;
+      const reason =
+        "deferReason" in n ? n.deferReason.replace(/^Deferred (?:to v1\.1|\d{4}-\d{2}-\d{2}) — /, "") : null;
+      return reason ? `${n.name} not included yet (${reason})` : `${n.name} not included yet`;
     })
     .join("; ");
 

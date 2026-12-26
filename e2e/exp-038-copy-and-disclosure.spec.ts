@@ -117,7 +117,7 @@ for (const viewport of [
     ).toBeVisible();
     await expect(
       page.getByText(
-        "How Civica selects among source observations, records disputes, separates forecasts from measurements, and preserves scoped alternatives.",
+        "How Civica chooses among publishers, records disputes, keeps forecasts apart from measurements and preserves figures that cover a different scope.",
         { exact: false },
       ),
     ).toBeVisible();

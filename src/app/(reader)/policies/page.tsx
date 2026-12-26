@@ -24,6 +24,7 @@ export const metadata: Metadata = {
 const SECTIONS = [
   { id: "corrections", label: "Corrections" },
   { id: "retractions", label: "Retractions" },
+  { id: "authority", label: "Authority and emergency action" },
   { id: "versioning", label: "Versioning" },
   { id: "known-limitations", label: "Known limitations" },
   { id: "data-api-corrections", label: "Data & API corrections" },
@@ -40,10 +41,10 @@ export default function PoliciesPage() {
       header={{
         title: "Research publication policies",
         breadcrumbs: [{ label: "Policies" }],
-        description: "Corrections, retractions, versioning, and known limitations — one policy for every Civica research artifact.",
+        description: "Corrections, retractions, versioning, and known limitations: one policy for all of Civica’s research outputs.",
       }}
       facts={[
-        "Institutional posture",
+        "Best-effort response times",
         <>Policy {PUBLICATION_POLICY_META.version}</>,
         <>Effective {formatPublicDate(PUBLICATION_POLICY_META.effectiveDate, "long")}</>,
         <>Reconciliation {reconciliation.version}</>,

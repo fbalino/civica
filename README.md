@@ -6,7 +6,7 @@
   then run:
       npm run regenerate:readme
   Template SHA-256: 2587675ad52cf29c02af86ac69a52b200cd56a78dd04ff9c6c8a0bdda182aa8e
-  Generated body SHA-256: bf98f448680dc5da25da88bd37936119f9b1aa393985d6add9a332cab4be7d61
+  Generated body SHA-256: ed5b100b8a95b052d099edaa33b976de55cf75985598ff5e9717912902131bf0
   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 -->
 # Civica Atlas
@@ -53,7 +53,7 @@ Most public country-data sites republish a single upstream source (usually CIA F
 
 Civica's pipeline is built on opposite premises:
 
-- **Multi-source reconciliation.** Currently multiple active source orchestrators (CIA Factbook archive; the eleven Tier-1 publishers — World Bank WDI, IMF WEO, UN Data, WHO GHO, UNESCO UIS, UNDP HDI, OECD.Stat, FAO FAOSTAT, ILO ILOSTAT, Eurostat, WTO Stats; V-Dem; Wikidata; and six national statistics offices already syncing — US Census Bureau, ONS-UK, INSEE-FR, Statistics Canada, IBGE-BR, Stats SA) writing into a canonical `country_facts` table. Many reconciled facts across many declared fact-keys. v1 target is 11 Tier-1 publishers (live, IEA scrapped due to license incompatibility) plus 30–40 national statistics offices (first wave: 6 in progress; Destatis-DE deferred to v1.1; NBS-Nigeria permanently deferred).
+- **Multi-source reconciliation.** Currently multiple active source orchestrators (CIA Factbook archive; the eleven Tier-1 publishers — World Bank WDI, IMF WEO, UN Data, WHO GHO, UNESCO UIS, UNDP HDI, OECD.Stat, FAO FAOSTAT, ILO ILOSTAT, Eurostat, WTO Stats; V-Dem; Wikidata; and six national statistics offices already syncing — US Census Bureau, ONS-UK, INSEE-FR, Statistics Canada, IBGE-BR, Stats SA) writing into a canonical `country_facts` table. Many reconciled facts across many declared fact-keys. v1 target is 11 Tier-1 publishers (live, IEA scrapped due to license incompatibility) plus 30–40 national statistics offices (first wave: 6 in progress; Destatis-DE not included yet; NBS-Nigeria not included yet).
 
 - <!-- PUBLIC_CLAIM: readme.per-value-provenance --> **Per-fact provenance where implemented.** Resolver-backed values open a source card showing the selected source, available alternatives, observation dates, and license metadata. Civica does not yet claim universal per-value coverage.
 
@@ -76,7 +76,7 @@ This is a pre-launch project. Honest snapshot:
 | Multi-sourced fact-keys (two or more sources, at least one country) | Multiple                                                                                                                                                           |
 | Fact-keys with five or more sources                                 | Several (publisher list unavailable while the database is offline) |
 | Adopted methodology resolution docs                                 | 30+                                                                                         |
-| NSO (national statistics office) syncs                              | First wave: 6 in progress (US Census Bureau, ONS-UK, INSEE-FR, Statistics Canada, IBGE-BR, Stats SA); Destatis-DE deferred to v1.1 (Genesis-Online API requires manual account creation with regulatory review, outside Civica's unattended-cron architecture. Eurostat republishes Destatis figures in the meantime.); NBS-Nigeria permanently deferred (primary data is PDF/Excel; ingestion cost not justified for v1.) |
+| NSO (national statistics office) syncs                              | First wave: 6 in progress (US Census Bureau, ONS-UK, INSEE-FR, Statistics Canada, IBGE-BR, Stats SA); Destatis-DE not included yet (Genesis-Online API requires manual account creation with regulatory review, outside Civica's unattended-cron architecture. Eurostat republishes Destatis figures in the meantime.); NBS-Nigeria not included yet (the NBS terms of use forbid redistribution without a written agreement, and it offers no public API.) |
 | External methodology review                                         | Not yet — planned post-v1                                                                                         |
 | Public launch                                                       | Pre-launch; URLs are live but no inbound traffic yet                                                                      |
 

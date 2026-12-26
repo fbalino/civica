@@ -1,8 +1,9 @@
 <!--
-  Phase 5 (content templating, runtime) — 2026-05-06: this file is now
-  the source of truth for /methodology/approach. The TSX shell at
-  src/app/(reader)/methodology/approach/page.tsx wraps it via
-  <MarkdownContent>. Edit prose HERE; the TSX no longer holds it.
+  Prose source of truth for /methodology/approach. The TSX shell at
+  src/app/(reader)/methodology/approach/page.tsx renders it in slices and
+  sets the worked example's table and six steps before {#disagree-rules};
+  the example's records live in
+  src/lib/factbook/reconcile/approach-example.ts.
 
   Substitution markers:
     {{stats.X | "fallback"}}    live counters from getSiteStats() with
@@ -13,104 +14,67 @@
                                 conjunction-aware prose) materialised
                                 by the TSX shell
 
-  Heading anchors are explicit via the `{#anchor-id}` token —
-  see src/lib/content/markdown/remark-civica-anchors.ts. The ids
-  match the TSX shell's SIDEBAR_ITEMS so the left-rail nav keeps
-  working without coupling slugs to heading prose.
+  Heading anchors are explicit via the `{#anchor-id}` token. The ids match
+  the TSX shell's SIDEBAR_ITEMS.
 
   Validate with: npm run validate:content-templates
 -->
 
-## The problem with single-source reference works {#problem}
+## Why we compare several sources {#problem}
 
-Public country-data sites generally republish a single upstream source — usually the CIA World Factbook, sometimes Wikipedia infoboxes, occasionally the World Bank. This works until the source has a problem.
+A reference built on one source inherits that source's limits. The CIA closed the World Factbook on February 4, 2026, and its last edition, from January 2026, is still useful although it no longer receives updates. A current source also measures only what it chooses to measure, and its readers cannot see where another publisher reports something different. We therefore read several official and established publishers, show where they disagree, and write down the rules we use to choose among them.
 
-The CIA World Factbook was sunset on February 4, 2026. Its last vintage is frozen at January 2026 — a useful reference, but it stops getting updates. Wikipedia infoboxes are crowdsourced and frequently stale; one country's population on Wikipedia might be from 2014 even though a 2024 measurement is available elsewhere. The World Bank publishes excellent data but only for the indicators in its World Development Indicators basket, and only on its quarterly release cycle.
+## Where the figures come from {#multi-source}
 
-Worse, single-source sites tend to hide the limitation. When the source goes stale, the staleness propagates silently. When two reasonable people would draw on different sources, the choice gets made invisibly. When sources disagree, the disagreement gets buried.
+Country facts currently come from {{stats.activeSources | "multiple"}} active sources:
 
-Civica's approach is to integrate multiple official and established publishers, expose the disagreements, and document the rules.
+- **A fixed archive:** the CIA World Factbook, final January 2026 edition, in the public domain.
+- **International publishers ({{ctx.tier1ShippedCount}}):** {{ctx.tier1ShippedShortNamesProse}}.
+- **A governance specialist:** V-Dem (Varieties of Democracy), a research project that measures democracy.
+- **Wikidata,** which supplies country identities and current office holders.
+- **National statistics offices,** added in stages. So far there are {{ctx.nsoActiveCount}}: {{ctx.nsoActiveNamesProse}}.
 
-## Multi-source reconciliation {#multi-source}
+Each source is read on its own schedule: quarterly for most international publishers, twice a year for the IMF's World Economic Outlook, yearly for the International Labour Organization, each July for country classifications, monthly or quarterly for national statistics offices, and daily for legislative bills, CIA cabinet listings and most of the feeds behind the Pulse event log. Grouping and classifying those reports is run separately and has been paused since December 13, 2026. The [list of sources](/about#sources) is longer, because it also names sources of other material, such as parliaments, news services and constitution texts. A schedule does not guarantee that a run succeeded, so pages show the most recent completed result. We keep each fact's provenance, meaning its source, date and license and whether it was measured or forecast, wherever the source supplies them. The [fact provenance report](/methodology/provenance-coverage) counts how many sources cover each fact, and [source coverage](/methodology/source-coverage) shows how recent each subject is.
 
-Civica integrates {{stats.activeSources | "multiple"}} source orchestrators — one per upstream publisher — into a single canonical data layer. Currently:
+## How one figure is chosen {#disagree}
 
-- **Frozen archive:** CIA World Factbook (final January 2026 vintage, public domain).
-- **Tier-1 publishers ({{ctx.tier1ShippedCount}}):** {{ctx.tier1ShippedShortNamesProse}}.
-- **Governance-specialist sources:** V-Dem (Varieties of Democracy).
-- **Knowledge spine:** Wikidata.
-- **National statistics offices:** rolling out in waves — {{ctx.nsoActiveNamesProse}} in the first in-progress wave of {{ctx.nsoActiveCount}}.
+Choosing among publishers is called reconciliation. It follows six fixed steps and uses no language model, so anyone holding the same records should reach the same answer. Argentina's population is a useful case, because its five records differ in more than one way. They are shown as kept with the {{state.reconciliation.firstVintage}} release, our first frozen set of figures, so the country page may show newer ones today.
 
-Each source has a dedicated sync orchestrator that pulls fresh data on a documented cadence (quarterly for most Tier-1 publishers, annually for some classification sources, and a daily schedule for the Pulse event pipeline). A configured schedule does not imply that every run succeeded; reader surfaces use the most recent completed computation. Fact-oriented syncs write source rows into a single canonical table called `country_facts`, retaining the available source, observation date, license, fact-key, and measurement-or-forecast metadata on those rows.
+## What the six steps leave to a person {#disagree-rules}
 
-For a live count of facts, fact-keys, and multi-sourced coverage, see the [about page](/about#sources). The dataset is growing as new sources land and existing sources publish new vintages.
+Some disagreements should not be settled by rule. A figure that would replace the one the rules currently prefer is first compared with it. If the two differ by more than a set margin, we keep the one we had and open a dispute for review, because a jump that large is often a unit error or a change of definition, such as central-government debt in place of general-government debt. Facts that rarely change, such as official names or land area, keep the Factbook's wording until a reviewer approves a change. Where publishers cover different scopes, for example Eurostat the European Union, the OECD its members and the IMF the whole world, we keep every figure and label its scope. The [reconciliation method](/country/methodology/reconciliation) gives each rule and margin.
 
-## What happens when sources disagree {#disagree}
+## What you see on a country page {#reader-pages}
 
-When the World Bank says one number and the IMF says another, Civica does not silently pick one. The reconciliation resolver applies a documented rule set.
+Where Civica has compared publishers, the figure itself opens a source card when you point at it, tap it or press Enter. The card says which record was chosen and why, lists every other publisher's value and year, shows how far apart the figures for the same year are, marks a dispute when sources materially disagree, and keeps each edition and its terms under "Every step". Records that only repeat one producer are joined so that they never look like independent support, and forecasts are drawn with a different mark. A filled square marks a source that is still updated and an open square a fixed edition. Two dots after a figure mean that publishers differ for the same year. In long series, such as inflation or public debt, the chosen figure leads the row and the Factbook's year-by-year run stays beneath it. Not every fact has a card yet, and small summaries such as homepage cards and map pop-ups do not offer one for each value.
 
-**Freshness as the default tiebreaker.** When two sources publish a value for the same country and indicator, the source with the more recent measurement date wins canonical, unless overridden by an editorial assertion. This handles the most common case — both publishers measured the same thing, one did it more recently, the recent measurement is canonical.
-
-**Editorial assertions for domain canonicality.** Some publishers are canonical for some domains. The World Bank is canonical for most material indicators. V-Dem is canonical for democratic-quality measures. UNESCO is canonical for literacy and education. UNDP is canonical for the Human Development Index. These assertions are recorded as `civicaRole` metadata on each row. The resolver consults them when two sources have similar freshness.
-
-**Forecasts vs measurements.** The IMF World Economic Outlook publishes both historical measurements and projections out to 2030. The ILO publishes nowcasts that extend beyond the current year. Civica tags rows distinctly: `value_type = 'measured'` for actuals and `value_type = 'projected'` for forecasts. The resolver requires canonical = measured whenever any measured row exists. Forecasts only win canonical when no measurement exists.
-
-**Multi-canonical with scope predicate.** When several publishers are designated canonical for different documented scopes — for example, Eurostat for European Union public debt and the IMF globally — the system preserves the scoped observations (Eurostat + IMF + OECD) instead of forcing one into an undifferentiated alternate role. Readers see the available observations; the methodology page explains the scope rules.
-
-**Disputes when sources materially disagree.** When two sources disagree by more than a configurable threshold, the resolver creates a dispute record routed to a human review queue. This protects against typos, unit-confusion bugs (a "$440B vs $4,400B" mistake), and methodology mismatches (CIA's central-government debt vs IMF's general-government debt) without silently picking one.
-
-## What you see on reader pages {#reader-pages}
-
-On supported resolver-backed rows in the country factbook, the figure itself opens a source card. Compact summaries such as homepage cards and Atlas hover cards do not yet carry that control for each value. Where a figure has a card, point at it, tap it, or press Enter and you can see:
-
-- **The canonical pick.** Which source the resolver chose, the value, its date, and one sentence on why.
-- **Every alternate source.** Every other publisher that has a value for this country and indicator, with its value and date. Edition and terms are under "Every step".
-- **The gap.** How far apart the figures printed for the same year are. Two dots after a figure mean there is one.
-- **Who made the figure.** Records that repeat one producer are joined, so they never look like separate support. Forecasts have their own shape.
-- **Source marks.** A filled square is a source that is still updated; an open one is a fixed edition such as the CIA Factbook archive.
-- **A dispute marker** when sources materially disagree on the value.
-
-Multi-year values (inflation, public debt, GDP variants, unemployment, military expenditure, current-account balance, exports, imports) get a "Civica canonical (reconciled)" row prepended above the CIA's per-year prose. The CIA's historical context is preserved; the reconciled current canonical sits at the top.
+### What the small summaries show {#compact-coverage}
 
 <!-- PUBLIC_CLAIM: methodology.provenance-coverage -->
-**Measured compact-surface coverage.** Across the {{ctx.provenanceCoverageTotal}} distinct compact rendering contracts registered for the homepage, Atlas, rankings, and embeds, {{ctx.provenanceCoverageComplete}} ({{ctx.provenanceCoveragePercent}}%) currently expose source, date or vintage, and rights context on the compact surface itself. Machine-readable source and rights metadata count for the space-constrained fixed embeds. Complete today: {{ctx.provenanceCoverageCompleteLabels}}. Named exceptions: {{ctx.provenanceCoverageExceptions}}.
+We track {{ctx.provenanceCoverageTotal}} kinds of small summary on the homepage, atlas, rankings and embeds, and ask whether each one shows the source, the date or edition, and the reuse terms in the summary itself. {{ctx.provenanceCoverageComplete}} of them ({{ctx.provenanceCoveragePercent}}%) do. Fixed-size embeds have no room for text, so machine-readable source and rights tags count for them. Complete today: {{ctx.provenanceCoverageCompleteLabels}}. Exceptions: {{ctx.provenanceCoverageExceptions}}.
 
-This is **renderer-class coverage**, not a percentage of Civica's database rows or published facts. It prevents compact UI patterns from disappearing inside a site-wide average.
+This is renderer-class coverage, a count of kinds of display, and says nothing about what share of facts have a source. That is measured separately in the [fact provenance report](/methodology/provenance-coverage), where a republisher counts as the same source as its producer, a forecast never confirms a measurement, and a compilation or a record of unknown origin confirms nothing. The same report is available at `/api/provenance-coverage`, and the rules for every fact at `/api/reconciliation-audit`.
 
-**Dataset-wide provenance coverage is measured separately.** The generated [fact provenance coverage report](/methodology/provenance-coverage) counts active country/fact-key groups, source-linked facts, single-source facts, facts with two or more claim-level producing families, unresolved disputes, stale live rows, and coverage by country and fact key. Republishers share the family of the upstream producer; projections do not corroborate measurements; compilations and unknown lineage fail closed. The provenance report is published at `/api/provenance-coverage`, and the complete fact-key policy and lineage audit is published at `/api/reconciliation-audit`.
+## Why some methods are marked Beta {#beta}
 
-## What "BETA" means here {#beta}
+Beta marks a method of our own that no outside expert has reviewed. It covers the reconciliation rules, the Power and Transfer Ledger prototype, the archived {{state.civicaIndex.dimensionCount}}-dimension Civica Index and Civica Pulse, whose {{state.pulse.backtest.cases.length}} historical test cases were run on an earlier classifier. Classifications that we cite from others, such as those of V-Dem, the World Bank and Bjørnskov-Rode / CGV (a typology of political regimes), keep their publisher's standing. The methodology page explains [what Beta means](/methodology#beta-meaning).
 
-The data layer and reconciliation logic are real and load-bearing. The reader pages render real data, computed by the real resolver, against real sources.
+## What is still missing {#rolling-out}
 
-Some surfaces still carry a BETA marker. This means one of two things.
+- **Facts with one publisher.** {{stats.singleSourcedFactKeys | "Many"}} of {{stats.distinctFactKeys | "many"}} kinds of fact we define currently have only one publisher. Their source is still shown, but there is nothing to compare it against until another publisher or national office covers them.
+- **Unpublished working documents.** More than {{state.adoptedResolutionCount}} documents behind particular decisions are not yet public. We may release a selection later.
+- **Outside review.** The methods have not been reviewed independently.
 
-The archived **Civica Index** composite methodology uses {{state.civicaIndex.dimensionCount}} governance inputs and weights informed by a limited 2023 cross-section. It remains preserved research and is not Civica&rsquo;s selected public comparison product. The **Civica Pulse** includes {{state.pulse.backtest.cases.length}} hand-curated historical smoke-test scenarios, but the displayed run predates the current production ensemble and is not representative validation. **Reconciliation rules** are documented and live but the public-facing methodology page is being expanded as v1 closes out.
+## Read further {#dig-deeper}
 
-External methodologies that Civica cites — V-Dem Regimes of the World, World Bank country classifications, Bjørnskov-Rode regime taxonomy, the Cheibub-Gandhi-Vreeland classification — do not carry a BETA marker. They inherit the source institution's standing.
+- [Reconciliation method](/country/methodology/reconciliation)
+- [Civica Index methodology](/civica-index/methodology)
+- [Civica Conditions codebook](/civica-conditions/methodology)
+- [Civica Pulse methodology](/civica-index/methodology/pulse)
+- [Peer grouping](/civica-index/methodology/peer-grouping)
+- [Data sources and terms](/about#sources)
+- [API documentation](/api-docs)
 
-The honest framing: where Civica is asserting a novel methodology, BETA stays on until external review. Where Civica is republishing externally-attested classifications, the source's standing applies.
+## Report a mistake {#contact}
 
-## What's still rolling out {#rolling-out}
-
-Civica is in pre-launch. The reconciliation v1 milestone (full Tier-1 publisher integration plus the first national-statistics-office wave) is in active execution. The methodology page rewrite is the v1 capstone.
-
-Things you may notice as the rollout progresses:
-
-- **Some fact-keys are single-sourced.** {{stats.singleSourcedFactKeys | "Many"}} of {{stats.distinctFactKeys | "many"}} declared fact-keys currently have only one publisher. Reconciliation requires two sources to compare; supported resolver-backed rows can show provenance but have no alternates when only one publisher is present. As the NSO wave lands, single-sourced fact-keys gain second sources.
-- **Some methodology pages are still being written.** Specifically, the reconciliation methodology page is being expanded as the rules formalize. Read the [methodology hub](/methodology) for the current state.
-- **Some methodology resolutions are not yet public.** Civica has {{state.adoptedResolutionCount}}+ adopted internal resolution documents covering specific decisions. Public publication of a curated subset is on the roadmap.
-
-## Where to dig deeper {#dig-deeper}
-
-- Full reconciliation specification: [/country/methodology/reconciliation](/country/methodology/reconciliation)
-- Civica Index composite scoring: [/civica-index/methodology](/civica-index/methodology)
-- Civica Pulse event classification: [/civica-index/methodology/pulse](/civica-index/methodology/pulse)
-- Peer grouping and country comparison: [/civica-index/methodology/peer-grouping](/civica-index/methodology/peer-grouping)
-- Index of all methodology pages: [/methodology](/methodology)
-- Data sources, licenses, last-sync timestamps: [/about](/about#sources)
-- API documentation: [/api-docs](/api-docs)
-
-## Get in touch {#contact}
-
-If you spot a data error, a methodological gap, or a documentation inconsistency, please [contact us](/contact). External feedback is load-bearing because the project has not yet completed independent review.
+Use the [data issue form](/report-data-issue) for a wrong figure or record, and the [contact page](/contact) for questions about method or an offer to review it.

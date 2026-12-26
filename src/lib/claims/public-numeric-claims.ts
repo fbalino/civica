@@ -715,7 +715,7 @@ export const PUBLIC_NUMERIC_CLAIMS: readonly PublicNumericClaimRegistration[] =
       "data-approach.active-sources",
       "content/data-approach.md",
       "reader:data-approach",
-      '{{stats.activeSources | "multiple"}} source orchestrators',
+      '{{stats.activeSources | "multiple"}} active sources',
       "getSiteStats().activeSources with a generic fallback",
     ),
     runtimeClaim(
@@ -834,7 +834,7 @@ export const PUBLIC_NUMERIC_CLAIMS: readonly PublicNumericClaimRegistration[] =
       "peer-grouping.vdem-dependency",
       "content/methodology-peer-grouping.md",
       "reader:methodology-peer-grouping",
-      "two of its {{state.civicaIndex.dimensionCount}} dimensions",
+      "one of its {{state.civicaIndex.dimensionCount}} dimensions",
       "site-state.civicaIndex.dimensionCount and declared V-Dem input mapping",
     ),
     runtimeClaim(
@@ -946,7 +946,7 @@ export const PUBLIC_NUMERIC_CLAIMS: readonly PublicNumericClaimRegistration[] =
       "reconciliation.live-layer-totals",
       "src/app/(reader)/country/methodology/reconciliation/page.tsx",
       "/country/methodology/reconciliation",
-      "${formatPublicNumber(stats.totalFacts)} rows across ${stats.distinctFactKeys} fact-keys and ${stats.activeSources} active sources",
+      "${formatPublicNumber(stats.totalFacts)} rows across ${stats.distinctFactKeys} measures and ${stats.activeSources} active sources",
       "getSiteStats live database counters with count-free outage fallback",
     ),
     runtimeClaim(

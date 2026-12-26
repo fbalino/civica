@@ -261,7 +261,7 @@ export const PUBLIC_CLAIMS = [
     surface: "methodology",
     routeOrArtifact: "/methodology",
     exactClaim:
-      "Load-bearing research and reconciliation decisions are documented as versioned records alongside the implementation they describe.",
+      "Decisions that shape a research result or a reconciled figure are recorded in versioned documents kept with the code they describe.",
     tier: "institutional-posture",
     evidenceSources: [
       "src/app/(reader)/methodology/page.tsx",
@@ -275,7 +275,7 @@ export const PUBLIC_CLAIMS = [
     source: {
       path: "src/app/(reader)/methodology/page.tsx",
       fragment:
-        "Load-bearing research and reconciliation decisions are documented as versioned records alongside the implementation they describe.",
+        "Decisions that shape a research result or a reconciled figure are recorded in versioned documents kept with the code they describe.",
     },
   },
   {
@@ -425,7 +425,7 @@ export const PUBLIC_CLAIMS = [
     surface: "about",
     routeOrArtifact: "/about",
     exactClaim:
-      "The project publishes its methods and records source disagreement where the data supports it. Some values remain unreconciled, and the project has not completed independent review.",
+      "Civica publishes its methods and, where it holds figures from more than one publisher, shows where they differ. Some values remain unreconciled, and the project has not completed independent review.",
     tier: "reconciled-fact",
     evidenceSources: [
       "content/about.md",
@@ -439,7 +439,7 @@ export const PUBLIC_CLAIMS = [
     source: {
       path: "content/about.md",
       fragment:
-        "records source disagreement where the data supports it. Some values remain unreconciled, and the project has not completed independent review.",
+        "where it holds figures from more than one publisher, shows where they differ. Some values remain unreconciled, and the project has not completed independent review.",
     },
   },
   {
@@ -953,7 +953,7 @@ export const PUBLIC_CLAIMS = [
     surface: "metadata",
     routeOrArtifact: "/civica-index/methodology/pulse — page metadata",
     exactClaim:
-      "How Civica's experimental, daily-scheduled Pulse ledger ingests, classifies, reviews, and scores governance-relevant events without claiming a live or continuous governance measure.",
+      "How Civica's experimental Pulse ledger ingests, classifies, reviews, and scores governance-relevant events without claiming a live or continuous governance measure.",
     tier: "experimental-heuristic",
     evidenceSources: [
       "src/app/(reader)/civica-index/methodology/pulse/page.tsx",
@@ -966,7 +966,7 @@ export const PUBLIC_CLAIMS = [
     source: {
       path: "src/app/(reader)/civica-index/methodology/pulse/page.tsx",
       fragment:
-        "How Civica's experimental, daily-scheduled Pulse ledger ingests, classifies, reviews, and scores governance-relevant events without claiming a live or continuous governance measure.",
+        "How Civica's experimental Pulse ledger ingests, classifies, reviews, and scores governance-relevant events without claiming a live or continuous governance measure.",
     },
   },
   {
