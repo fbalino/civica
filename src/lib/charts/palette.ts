@@ -95,7 +95,72 @@ export const CHART_DIVERGING = [
 /** Which kind of value ramp a measure takes: one direction, or two sides around a middle. */
 export type ChartRamp = "sequential" | "diverging";
 
-/** Smoothly interpolates in OKLCH between adjacent design-token stops. */
+/**
+ * Compact paint instruction for a mark on a ramp: either a CSS segment key
+ * (`data-s`) plus optional mix weight (`--p`), or a direct token color. Lets
+ * charts send ~16 bytes per dot/tick instead of a 60-byte `color-mix()` string
+ * while rendering the exact same OKLab color with scripts off.
+ */
+export type RampPaint =
+  | { readonly segment: "1" | "2" | "3" | "4" | "b1" | "b2" | "a1" | "a2"; readonly weight?: number }
+  | { readonly color: string };
+
+const SEQ_SEGMENTS = ["1", "2", "3", "4"] as const;
+
+function sequentialPaint(position: number): RampPaint {
+  const t = Number.isFinite(position) ? Math.max(0, Math.min(1, position)) : 0.5;
+  const last = CHART_SEQUENTIAL.length - 1;
+  const scaled = t * last;
+  const index = Math.min(last - 1, Math.floor(scaled));
+  const frac = scaled - index;
+  if (frac <= 0.005) return { color: CHART_SEQUENTIAL[index] };
+  if (frac >= 0.995) return { color: CHART_SEQUENTIAL[index + 1] };
+  return { segment: SEQ_SEGMENTS[index], weight: Math.round((1 - frac) * 100) };
+}
+
+function divergingPaint(
+  value: number,
+  domain: readonly [number, number],
+  center = 0,
+  reach?: number,
+): RampPaint {
+  if (!Number.isFinite(value)) return { color: CHART_DIVERGING[2] };
+  const delta = value - center;
+  if (delta === 0) return { color: CHART_DIVERGING[2] };
+  const scale = reach ?? divergingReach(undefined, domain, center);
+  const t = Math.sqrt(Math.min(1, Math.abs(delta) / Math.max(scale, 1e-9)));
+  if (t <= 0.005) return { color: CHART_DIVERGING[2] };
+  const neg = delta < 0;
+  if (t < DIVERGING_MID) {
+    const frac = t / DIVERGING_MID;
+    if (frac >= 0.995) return { color: neg ? CHART_DIVERGING[1] : CHART_DIVERGING[3] };
+    return { segment: neg ? "b1" : "a1", weight: Math.round((1 - frac) * 100) };
+  }
+  const frac = Math.min(1, (t - DIVERGING_MID) / (1 - DIVERGING_MID));
+  if (frac <= 0.005) return { color: neg ? CHART_DIVERGING[1] : CHART_DIVERGING[3] };
+  if (frac >= 0.995) return { color: neg ? CHART_DIVERGING[0] : CHART_DIVERGING[4] };
+  return { segment: neg ? "b2" : "a2", weight: Math.round((1 - frac) * 100) };
+}
+
+/** Compact ramp paint for dots, ticks, and bars; charts.css turns `segment` + `weight` into `color-mix(in oklab, ...)`. */
+export function rampPaint(
+  value: number,
+  options: { ramp: ChartRamp; domain: readonly [number, number]; powers?: boolean; center?: number; reach?: number },
+): RampPaint {
+  const { ramp, domain, powers = false, center = 0, reach } = options;
+  if (ramp === "diverging") return divergingPaint(value, domain, center, reach);
+  const [low, high] = domain[0] <= domain[1] ? domain : [domain[1], domain[0]];
+  if (powers) {
+    if (value <= 0 || low <= 0 || high <= low) return { color: CHART_SEQUENTIAL[0] };
+    const position = (Math.log10(value) - Math.log10(low)) / (Math.log10(high) - Math.log10(low));
+    return sequentialPaint(position);
+  }
+  const span = high - low;
+  const position = span > 0 ? (value - low) / span : 0.5;
+  return sequentialPaint(position);
+}
+
+/** Smoothly interpolates in OKLab between adjacent design-token stops. */
 function interpolateStops(stops: readonly string[], position: number): string {
   const t = Number.isFinite(position) ? Math.max(0, Math.min(1, position)) : 0.5;
   const last = stops.length - 1;

@@ -598,6 +598,17 @@
     fill-opacity: var(--chart-wash);
   }
 
+  /* Compact ramp encoding: marks carry `data-s` + `--p` instead of repeating
+     `color-mix(...)` strings on every dot and tick. Works with scripts off. */
+  [data-s="1"] { --chart-mark: color-mix(in oklab, var(--seq-1) var(--p, 100%), var(--seq-2)); }
+  [data-s="2"] { --chart-mark: color-mix(in oklab, var(--seq-2) var(--p, 100%), var(--seq-3)); }
+  [data-s="3"] { --chart-mark: color-mix(in oklab, var(--seq-3) var(--p, 100%), var(--seq-4)); }
+  [data-s="4"] { --chart-mark: color-mix(in oklab, var(--seq-4) var(--p, 100%), var(--seq-5)); }
+  [data-s="b1"] { --chart-mark: color-mix(in oklab, var(--reference) var(--p, 100%), var(--below-1)); }
+  [data-s="b2"] { --chart-mark: color-mix(in oklab, var(--below-1) var(--p, 100%), var(--below-2)); }
+  [data-s="a1"] { --chart-mark: color-mix(in oklab, var(--reference) var(--p, 100%), var(--above-1)); }
+  [data-s="a2"] { --chart-mark: color-mix(in oklab, var(--above-1) var(--p, 100%), var(--above-2)); }
+
   .chart-dot {
     fill: var(--chart-mark);
     stroke: var(--surface-page);

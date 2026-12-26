@@ -13,7 +13,7 @@ import {
   joinWords,
   LAYOUT_WIDTH,
   linearScale,
-  rampColor,
+  rampPaint,
   round2,
   stackLabels,
   type ValueFormat,
@@ -171,18 +171,27 @@ function StripPlot({ strip, selected, population }: { strip: Strip; selected: st
   const rampDomain: readonly [number, number] = [start, end];
   const rampReach = diverging ? divergingReach(sorted.map(({ value }) => value), rampDomain, 0) : undefined;
   // Hundreds of these stand on one page, so a tick carries only what is its own: distribution.css has its height and width.
-  const tick = ({ key, value }: CountryValue, i: number) => (
-    <rect
-      key={i}
-      x={`${x(value)}%`}
-      data-mark={key}
-      data-enter="fade"
-      style={{
-        "--at": key === selected ? 1 : round2(Math.abs(x(value) - middleAt) / 100),
-        ...(key === selected ? null : { "--chart-mark": rampColor(Math.min(value, drawTo), { ramp: diverging ? "diverging" : "sequential", domain: rampDomain, center: 0, reach: rampReach }) }),
-      } as CSSProperties}
-    />
-  );
+  const tick = ({ key, value }: CountryValue, i: number) => {
+    const paint = key === selected ? null : rampPaint(Math.min(value, drawTo), { ramp: diverging ? "diverging" : "sequential", domain: rampDomain, center: 0, reach: rampReach });
+    const style: Record<string, string | number> = {
+      "--at": key === selected ? 1 : round2(Math.abs(x(value) - middleAt) / 100),
+    };
+    if (paint && "segment" in paint) {
+      if (paint.weight !== undefined) style["--p"] = `${paint.weight}%`;
+    } else if (paint) {
+      style["--chart-mark"] = paint.color;
+    }
+    return (
+      <rect
+        key={i}
+        x={`${x(value)}%`}
+        data-mark={key}
+        data-enter="fade"
+        data-s={paint && "segment" in paint ? paint.segment : undefined}
+        style={style as CSSProperties}
+      />
+    );
+  };
   return (
     <Plot
       title={heading(`${count}, median ${print(median)}`)}

@@ -18,11 +18,12 @@ import {
   joinWords,
   linearScale,
   logScale,
-  rampColor,
+  rampPaint,
   round2,
   stackLabels,
   tickLayouts,
   type ChartRamp,
+  type RampPaint,
   type StackedLabel,
   type Swarm,
   type ValueFormat,
@@ -151,10 +152,10 @@ export function Beeswarm({
   const rampDomain = scale.domain;
   const rampReach = activeRamp === "diverging" ? divergingReach(sorted.map(({ value }) => value), rampDomain, rampCenter) : undefined;
 
-  const dotColor = (item: CountryValue): string => {
-    if (item.key === selected) return CHART_SELECTED;
-    if (activeColorBy === "group") return continentColor(item.group);
-    return rampColor(Math.min(item.value, drawTo), { ramp: activeRamp, domain: rampDomain, powers, center: rampCenter, reach: rampReach });
+  const dotPaint = (item: CountryValue): RampPaint => {
+    if (item.key === selected) return { color: CHART_SELECTED };
+    if (activeColorBy === "group") return { color: continentColor(item.group) };
+    return rampPaint(Math.min(item.value, drawTo), { ramp: activeRamp, domain: rampDomain, powers, center: rampCenter, reach: rampReach });
   };
 
   // Present groups in canonical continent order, followed by any other named groups.
@@ -313,7 +314,7 @@ export function Beeswarm({
               yNarrow={narrow.dot(item.key)}
               r={item.key === selected ? radius + HERE : radius}
               rNarrow={shrinks && item.key === selected ? small.r + HERE : undefined}
-              color={dotColor(item)}
+              paint={dotPaint(item)}
               mark={item.key}
               selected={item.key === selected}
               at={item.key === selected ? 1 : Math.abs(x(item.value) - middle) / 100}
