@@ -18,6 +18,8 @@ export function ElectionSourceDot({ source }: { source: ElectionSource | null })
 /** Said of this record alone: another publisher may give the seats of the chamber. */
 const NO_RESULT = "No result by party in the election record";
 
+const membersWere = ({ unelected }: Pick<ChamberContest, "unelected">) => (unelected ? "Members not elected" : "Members appointed");
+
 /** Seats the source gives by party. Their sum is the width of the bar. */
 function Seats({ id, results }: { id: string; results: readonly ElectionResult[] }) {
   return (
@@ -80,7 +82,7 @@ export function VoteRows({
   const sourceAt = (index: number | null) => (index === null ? null : sources[index]);
   return (
     <ul className="vote-rows">
-      {rows.map(({ id, country: at, type, date, source, turnout, turnoutElsewhere, appointed, indirect, contests = [] }) => {
+      {rows.map(({ id, country: at, type, date, source, turnout, turnoutElsewhere, appointed, unelected, indirect, contests = [] }) => {
         const country = countries[at];
         const several = contests.length > 1;
         return (
@@ -97,7 +99,7 @@ export function VoteRows({
               <span className="vote-rows__kind">{type !== "legislative" ? "President" : several ? "Legislature, two chambers" : contests[0] ? <ChamberName {...contests[0]} /> : "Legislature"}{indirect ? " (indirect)" : null}</span>
             </span>
             <span className="vote-rows__turnout">
-              {appointed ? <DataValueState status="not_applicable" label="Members appointed" reason="Nobody voted on this date." /> : <Turnout turnout={turnout} turnoutElsewhere={turnoutElsewhere} indirect={indirect} source={sourceAt(turnout?.source ?? null)} />}
+              {appointed ? <DataValueState status="not_applicable" label={membersWere({ unelected })} reason="Nobody voted on this date." /> : <Turnout turnout={turnout} turnoutElsewhere={turnoutElsewhere} indirect={indirect} source={sourceAt(turnout?.source ?? null)} />}
             </span>
             <div className="vote-rows__seats">
               {contests.map((contest) => (
@@ -107,7 +109,7 @@ export function VoteRows({
                       <ChamberName {...contest} />
                     </span>
                   ) : null}
-                  {contest.results?.length ? <Seats id={contest.id} results={contest.results} /> : !contest.appointed ? <DataValueState status="missing" label={NO_RESULT} /> : appointed ? null : "Members appointed"}{" "}
+                  {contest.results?.length ? <Seats id={contest.id} results={contest.results} /> : !contest.appointed ? <DataValueState status="missing" label={NO_RESULT} /> : appointed ? null : membersWere(contest)}{" "}
                   {contest.seated ? <a href={`/country/${country.slug}#legislature`}>Its seats today</a> : null}
                 </div>
               ))}

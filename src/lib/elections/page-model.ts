@@ -1,7 +1,7 @@
 import type { ElectionOutlook } from "@/lib/db/queries-election-outlook";
 import type { QualifiedElection } from "@/lib/db/queries-elections";
 import { sourcedPartyColor } from "@/lib/data/party-colors";
-import { APPOINTED, isPopular, isUnconfirmed, monthOnly, remarkOn, unsettledInWords, votesInWords, votingDays, whenInWords, type CountryElections, type ElectionLine } from "@/lib/country/elections";
+import { isPopular, isRenewal, isUnconfirmed, monthOnly, remarkOn, unsettledInWords, votesInWords, votingDays, UNELECTED, whenInWords, type CountryElections, type ElectionLine } from "@/lib/country/elections";
 import { hasElectionDatePassed } from "./date-status";
 import { systemOfVote, type StoredSystem } from "./system-names";
 import { borrowedTurnouts, chamberCode } from "./turnout";
@@ -94,6 +94,8 @@ export interface ChamberContest {
   seated?: true;
   /** Its members were appointed on that date, and nobody voted. */
   appointed?: true;
+  /** Of an appointed body: some members hold their seat in another way, and none is elected. */
+  unelected?: true;
 }
 
 /** What a vote has no record of is left out, so that hundreds of rows do not each send a list of nulls. */
@@ -107,6 +109,7 @@ export interface PastElection extends ElectionItem {
   turnoutElsewhere?: true;
   /** A date on which every body named was appointed. It stands in the list and is no vote. */
   appointed?: true;
+  unelected?: true;
   /** A parliament or a college chose, and not the voters: every body named was filled that way. */
   indirect?: true;
 }
@@ -233,8 +236,10 @@ export function buildElectionsPageModel(
 
   /** The latest vote for each chamber, whose seats are the ones of today. */
   const newest = new Map(historical.toSorted((a, b) => (a.election.electionDate ?? "").localeCompare(b.election.electionDate ?? "")).map((row) => [row.election.bodyId, row.election.id]));
-  const appointed = new Set(outlooks.flatMap(({ held }) => held.flatMap(({ id, how }) => (how === APPOINTED ? [id] : []))));
-  const indirect = new Set(outlooks.flatMap(({ held }) => held.flatMap((line) => (line.how !== APPOINTED && !isPopular(line) ? [line.id] : []))));
+  const idsOf = (is: (line: ElectionLine) => boolean) => new Set(outlooks.flatMap(({ held }) => held.filter(is).map(({ id }) => id)));
+  const appointed = idsOf(isRenewal);
+  const unelected = idsOf(({ how }) => how === UNELECTED);
+  const indirect = idsOf((line) => !isRenewal(line) && !isPopular(line));
   /** The rows of one day, the one that stands for them first. */
   const together = (row: ElectionInput) => [row, ...(relatedByEvent.get(row.election.id) ?? [])];
   const contest = (row: ElectionInput): ChamberContest => {
@@ -242,6 +247,7 @@ export function buildElectionsPageModel(
     return {
       id: row.election.id,
       appointed: appointed.has(row.election.id) || undefined,
+      unelected: unelected.has(row.election.id) || undefined,
       seated: (row.election.bodyId && row.results.every(({ seatsWon }) => seatsWon === null) && seated.has(row.election.bodyId) && newest.get(row.election.bodyId) === row.election.id) || undefined,
       chamber: chamberOf(row),
       system:
@@ -264,6 +270,7 @@ export function buildElectionsPageModel(
       .map((row) => ({
         ...item(row),
         appointed: together(row).every(({ election }) => appointed.has(election.id)) || undefined,
+        unelected: together(row).some(({ election }) => unelected.has(election.id)) || undefined,
         indirect: together(row).every(({ election }) => indirect.has(election.id)) || undefined,
         turnout:
           row.election.turnoutPercent == null || borrowed.has(row.election.id)

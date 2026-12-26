@@ -126,7 +126,7 @@ export function TermsEnding({ model }: { model: ElectionsPageModel }) {
       source={
         <>
           Expected years: <a href="https://github.com/factbook/factbook.json">CIA World Factbook</a>, public domain. Last election and length of term:{" "}
-          <a href="https://data.ipu.org/">IPU Parline</a>, CC BY-NC-SA 4.0. An estimated year is a Civica calculation.
+          <a href="https://data.ipu.org/">IPU Parline</a>, CC BY-NC-SA 4.0{counted.some(({ branch }) => branch === "executive") ? <>, and for presidents <a href="https://www.wikidata.org/">Wikidata</a>, CC0, and the CIA World Factbook</> : null}. An estimated year is a Civica calculation.
         </>
       }
     >

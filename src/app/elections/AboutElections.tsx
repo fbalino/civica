@@ -20,8 +20,9 @@ export function AboutElections({ coverage }: { coverage: ElectionCoverage }) {
           </p>
           <p>
             {coverage.quarantinedRows} rows are held back because their source, place, date, or status could not be settled, or because they
-            repeat another row. The {coverage.projectionGroups} estimated years come from the length of a term and are never counted as
-            elections. Kosovo and Taiwan are the {coverage.limitedRecognitionJurisdictions} places here that are not counted as sovereign states.
+            repeat another row. The {coverage.projectionGroups} estimated years for parliaments, and the ones for presidents, come from the length of a term and
+            are never counted as elections. A vote dated on a day the CIA World Factbook contradicts, with no result or turnout to support
+            it, is left out. Kosovo and Taiwan are the {coverage.limitedRecognitionJurisdictions} places here that are not counted as sovereign states.
           </p>
         </div>
       </Disclosure>

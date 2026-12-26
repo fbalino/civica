@@ -7,6 +7,7 @@
  */
 import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
+import { isContradictedElection } from "@/lib/db/queries-elections";
 import { elections, jurisdictions } from "@/lib/db/schema";
 import {
   STABLE_ENTITY_CITATION_SCHEMA_VERSION,
@@ -63,6 +64,7 @@ export async function resolveElectionCitation(
   const rows = await db
     .select({
       id: elections.id,
+      jurisdictionId: elections.jurisdictionId,
       jurisdictionSlug: jurisdictions.slug,
       jurisdictionName: jurisdictions.name,
       electionName: elections.electionName,
@@ -75,7 +77,8 @@ export async function resolveElectionCitation(
     .where(eq(elections.id, id))
     .limit(1);
   const row = rows[0];
-  if (!row) return null;
+  // A vote every page leaves out is not cited either: a citation would state its day.
+  if (!row || (await isContradictedElection(row.id, row.jurisdictionId))) return null;
   const [source, revision] = await Promise.all([
     fetchSourceCitation(deriveHeuristicSourceId(row)),
     fetchRevisionRelease("elections", id),

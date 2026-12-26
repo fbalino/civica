@@ -16,7 +16,7 @@ import { partyIdOf } from "@/lib/country/chambers";
 import type { CandidateShare, PresidentialVote } from "@/lib/country/factbook-government";
 import type { Cite } from "./notes";
 import { daysAsHere, datedWords } from "@/lib/country/dates";
-import { APPOINTED, isPopular, remarkOn, unsettledInWords, voteAfter, votesInWords, type CountryElections, type ElectionLine } from "@/lib/country/elections";
+import { isPopular, isRenewal, remarkOn, unsettledInWords, voteAfter, votesInWords, type CountryElections, type ElectionLine } from "@/lib/country/elections";
 import { NOT_POPULAR } from "@/lib/elections/turnout";
 import { capital } from "@/lib/text/case";
 import { electionNotes } from "./opening";
@@ -41,14 +41,14 @@ function finding({ year, first, runoff, elected }: PresidentialVote): { title: s
 function sameDay(lines: readonly ElectionLine[]) {
   const days = new Map<string, ElectionLine[]>();
   for (const line of lines) {
-    const key = [line.about, line.date, line.state, line.turnout, line.source === "cia_factbook", line.how === APPOINTED].join(" ");
+    const key = [line.about, line.date, line.state, line.turnout, line.source === "cia_factbook", line.state === "held" ? line.also?.date : "", isRenewal(line) ? line.how : ""].join(" ");
     days.set(key, [...(days.get(key) ?? []), line]);
   }
   return [...days.values()];
 }
 
-/** "Senate, members appointed": the date a body was renewed, which nobody voted on. */
-const renewed = (lines: readonly ElectionLine[]) => `${joinWords(lines.map(({ name }) => name.replace(/ election$/, "")))}, members appointed`;
+/** "Senate, members appointed", or "not elected" where some hold their seat in another way: the date a body was renewed, which nobody voted on. */
+const renewed = (lines: readonly ElectionLine[]) => `${joinWords(lines.map(({ name }) => name.replace(/ election$/, "")))}, members ${lines[0].how}`;
 
 /** Why a vote that was held has no turnout here. */
 const noTurnout = (lines: readonly ElectionLine[]) => (lines.every((line) => !isPopular(line)) ? <DataValueState status="not_applicable" reason={NOT_POPULAR} /> : <DataValueState status="missing" label="Not on record" reason="International IDEA’s records, as Civica holds them, give no turnout for this vote." />);
@@ -137,7 +137,7 @@ export function electionsSection({ name, appointed, chambers, votes, unread, dat
       {lines.length > 0 ? (
         <FigureSection
           title="Dates on record"
-          notes={<p>An estimate gives a year, never a day. No date here is an official timetable, and none has a time of day.{lines.some(({ how }) => how !== null && how !== APPOINTED) ? " Indirect means that a parliament or a college votes, and not the voters." : null}{open ? ` ${open}` : null}</p>}
+          notes={<p>An estimate gives a year, never a day. No date here is an official timetable, and none has a time of day.{lines.some((line) => line.how !== null && !isRenewal(line)) ? " Indirect means that a parliament or a college votes, and not the voters." : null}{open ? ` ${open}` : null}</p>}
           source={<SourceLine notes={cite(...new Set([...electionNotes(lines), ...(open ? (["cia"] as const) : [])]), ...(lines.some(({ turnout }) => turnout !== null) ? (["idea"] as const) : []))} />}
         >
           <DataTable
@@ -148,7 +148,7 @@ export function electionsSection({ name, appointed, chambers, votes, unread, dat
             rowKey={([first]) => first.id}
             columns={[
               { id: "date", label: "Date", cell: ([first]) => capital(datedWords(first)) },
-              { id: "name", label: "Election", cell: (day) => (day[0].how === APPOINTED ? renewed(day) : <>{votesInWords(day)}{remarkOn(day[0]) ? <span className="country-record__when">, {remarkOn(day[0])}</span> : null}</>) },
+              { id: "name", label: "Election", cell: (day) => (isRenewal(day[0]) ? renewed(day) : <>{votesInWords(day)}{remarkOn(day[0]) ? <span className="country-record__when">, {remarkOn(day[0])}</span> : null}</>) },
               { id: "turnout", label: "Turnout", numeric: true, cell: (day) => (day[0].turnout !== null ? percent(day[0].turnout) : day[0].state === "held" ? noTurnout(day) : day[0].state === "passed" ? "No result yet" : day[0].state === "lapsed" ? <DataValueState status="missing" label="Not on record" reason="Nobody on record says whether this vote was held." /> : "To come") },
             ]}
           />

@@ -14,7 +14,7 @@ import { buildAlmanac } from "@/lib/almanac/build";
 import { electionOutlook, nextElections, unsettledInWords, voteAfter } from "./elections";
 import { firstClause } from "./dates";
 import { factbookQuotes, factbookVotes, partialDate } from "./factbook-elections";
-import { chambersOf, isName, lineOf, partyListAnchor, postOf, presidentialVotes, unreadVote } from "./factbook-government";
+import { chambersOf, isName, isUnelected, lineOf, partyListAnchor, postOf, presidentialVotes, unreadVote } from "./factbook-government";
 import { cabinetOf, highestOf, lastChange, samePerson, type LeaderRow } from "./leaders";
 import { officialNames } from "./names";
 import { governmentFinding, readGovernment } from "./powers";
@@ -356,7 +356,8 @@ test("a chamber the source calls dissolved or not functional has no share of wom
 
 test("Nepal: the day of a vote for parliament is not the day of a president elected by a college until 2028", () => {
   const nepal = places.find(({ slug }) => slug === "nepal")!.elections;
-  assert.deepEqual([...nepal.passed, ...nepal.ahead, ...nepal.lapsed].filter(({ office }) => office === "executive"), []);
+  // Its own next vote is counted from the last one.
+  assert.deepEqual([...nepal.passed, ...nepal.ahead, ...nepal.lapsed].filter(({ office }) => office === "executive").map(({ date, state, how }) => [date, state, how]), [["2028", "estimate", "indirect"]]);
   assert.ok(nepal.passed.some(({ office, date }) => office === "lower" && date === "2026-03-05"));
   // Everywhere else the source's date for a president stands, also where parliament votes on the same day.
   const without = places.flatMap(({ slug, government, isOwnState }) => {
@@ -367,13 +368,13 @@ test("Nepal: the day of a vote for parliament is not the day of a president elec
   assert.equal(places.find(({ slug }) => slug === "nicaragua")!.elections.passed.find(({ office }) => office === "executive")?.date, "2026-11-01");
 });
 
-test("every line on the next vote is dated or quoted, unless it says nothing or its members are appointed", () => {
+test("every line on the next vote is dated or quoted, unless it says nothing or its members are not elected", () => {
   const HEADINGS = { "Executive branch": null, "Legislative branch": "only", "Legislative branch - lower chamber": "lower", "Legislative branch - upper chamber": "upper" } as const;
   none("expected dates", ({ government, isOwnState }) => {
     const chambers = chambersOf(government);
     for (const [heading, slot] of Object.entries(HEADINGS)) {
       const line = lineOf(government, heading, "expected date of next election");
-      if (!line || /^(?:N\/?A|TBD|unknown|none)$/i.test(line) || (slot && chambers.find((each) => each.slot === slot)?.filled === "by appointment")) continue;
+      if (!line || /^(?:N\/?A|TBD|unknown|none)$/i.test(line) || (slot && chambers.some((each) => each.slot === slot && (each.filled === "by appointment" || isUnelected(each))))) continue;
       const alone = { ...government, ...Object.fromEntries(Object.keys(HEADINGS).filter((each) => each !== heading).map((each) => [each, { ...(government?.[each] as object), "expected date of next election": undefined }])) };
       if (factbookVotes(alone, "expected date of next election", isOwnState).length + factbookQuotes(alone, isOwnState).length === 0) return `${heading}: ${line}`;
     }

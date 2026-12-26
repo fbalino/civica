@@ -5,8 +5,9 @@ import { splitByElectionDate } from "@/lib/elections/date-status";
 import { borrowedTurnouts } from "@/lib/elections/turnout";
 import type { QualifiedElection } from "@/lib/db/queries-elections";
 import { datedWords } from "./dates";
-import { chambersOf, postOf, type FactbookChamber } from "./factbook-government";
-import { factbookQuotes, factbookVotes, THROUGH_ELECTORS, howPresidentIsChosen, monthsIn, partialDate, type FactbookVote, type Office, type QuotedVote } from "./factbook-elections";
+import { chambersOf, isUnelected, postOf, presidentsSince, type FactbookChamber } from "./factbook-government";
+import { factbookQuotes, factbookVotes, THROUGH_ELECTORS, howPresidentIsChosen, monthsIn, partialDate, presidentsOtherDay, termToCount, wasCountedInShares, type FactbookVote, type Office, type QuotedVote } from "./factbook-elections";
+import { isVoteInBody } from "@/lib/elections/votes-in-bodies";
 
 type Row = Pick<QualifiedElection, "election" | "audit"> & Partial<Pick<QualifiedElection, "eventSourceUrl">>;
 
@@ -93,8 +94,16 @@ export interface ElectionContext {
   factbookQuoted?: readonly QuotedVote[];
   /** The days on which those the Factbook names for the two highest posts took office. */
   inPostSince?: readonly string[];
-  /** How the Factbook says a president is chosen, where it dates no such vote. */
-  presidentBy?: string | null;
+  /** The days on which the presidents among them did. */
+  presidentsSince?: readonly string[];
+  /** How the Factbook says a president was chosen on a day, where it dates no such vote. */
+  presidentBy?: (date: string) => string | null;
+  /** Whether it counts a president's vote of that year in shares, so that voters cast it. */
+  inShares?: (date: string) => boolean;
+  /** Another day the Factbook gives a president's vote of the same year. */
+  otherDay?: (date: string) => string | null;
+  /** The years a president serves, where no source dates the vote after. */
+  presidentServes?: number | null;
   /** The day that edition was archived. */
   edition?: string;
 }
@@ -159,21 +168,38 @@ const inTime = (a: ElectionLine, b: ElectionLine) => a.date.slice(0, 4).localeCo
  * same office. The Factbook's expectation falls once that office has voted
  * again. A body whose members are all appointed has no election.
  */
-export function electionLines(rows: readonly Row[], { place, today, chambers = [], factbookChambers = [], factbookHeld = [], factbookExpected = [], factbookQuoted = [], presidentBy = null, inPostSince = [], edition = today }: ElectionContext): CountryElections {
+export function electionLines(rows: readonly Row[], { place, today, chambers = [], factbookChambers = [], factbookHeld = [], factbookExpected = [], factbookQuoted = [], presidentBy = () => null, inShares = () => false, otherDay = () => null, presidentServes = null, inPostSince = [], presidentsSince: tookOffice = [], edition = today }: ElectionContext): CountryElections {
   const dated = rows.filter(({ election }) => election.electionDate);
   const borrowed = borrowedTurnouts(rows);
+  const isDayOf = (day: string, office: Office) => dated.some((row) => String(row.election.electionDate).startsWith(day) && officeOf(row, chambers) === office);
+  /** The Factbook's one entry, where the day of its last vote is the other chamber's: it then says how that one is filled. Turkmenistan's names the Assembly and describes the council. */
+  const misplaced = factbookChambers.find(({ slot, lastVote }) => {
+    const day = slot === "only" && lastVote !== null ? partialDate(lastVote)?.date : undefined;
+    return day?.length === 10 && isDayOf(day, "upper") && !isDayOf(day, "lower");
+  });
+  const howFilled = (chamber: FactbookChamber | null): string | null =>
+    chamber === null ? null : chamber.filled === "by appointment" ? APPOINTED : isUnelected(chamber) ? UNELECTED : chamber.direct === 0 && (chamber.filled === "indirectly" || /indirectly/.test(chamber.mix ?? "")) ? "indirect" : null;
+  /** By today's rule, unless the vote itself shows that voters cast it, or another rule was in force. */
+  const howPresident = (date: string, turnout: number | null): string | null => {
+    const executive = factbookHeld.concat(factbookExpected).find((vote) => vote.office === "executive");
+    const today = executive ? executive.how : presidentBy(date);
+    return today === "indirect" && (turnout !== null || inShares(date)) ? null : today;
+  };
   const line = (row: Row, state: ElectionLine["state"]): ElectionLine => {
     const office = officeOf(row, chambers);
     const at = office === "upper" ? 1 : 0;
     const date = String(row.election.electionDate).slice(0, 10);
-    const chamber = office === "lower" || office === "upper" ? chamberIn(factbookChambers, office, chambers[at]?.name ?? "", date) : null;
-    const executive = factbookHeld.concat(factbookExpected).find((vote) => vote.office === "executive");
+    const turnout = row.election.turnoutPercent == null || borrowed.has(row.election.id) ? null : Number(row.election.turnoutPercent);
+    const entry = office === "lower" || office === "upper" ? chamberIn(factbookChambers, office, chambers[at]?.name ?? "", date) : null;
+    const chamber = misplaced ? (office === "upper" ? misplaced : null) : entry;
+    const how = isVoteInBody(row.audit.jurisdiction?.slug, office, date) ? "indirect" : office === "executive" ? howPresident(date, turnout) : howFilled(chamber);
+    const other = state === "held" && office === "executive" && how !== "indirect" ? otherDay(date) : null;
     return {
       id: row.election.id,
       name: electionName(row.election, place),
       date: state === "estimate" ? date.slice(0, 4) : date,
       about: null,
-      turnout: row.election.turnoutPercent == null || borrowed.has(row.election.id) ? null : Number(row.election.turnoutPercent),
+      turnout,
       source: row.audit.evidence?.sourceId ?? null,
       state,
       office,
@@ -181,26 +207,27 @@ export function electionLines(rows: readonly Row[], { place, today, chambers = [
       tentative: row.audit.sourceEventStatus === "tentative",
       url: row.eventSourceUrl ?? null,
       factbook: null,
-      how: chamber?.filled === "by appointment" ? APPOINTED : office === "executive" ? (executive ? executive.how : presidentBy) : chamber && chamber.direct === 0 && (chamber.filled === "indirectly" || /indirectly/.test(chamber.mix ?? "")) ? "indirect" : null,
-      also: null,
+      how,
+      also: other ? { date: other, about: null } : null,
     };
   };
   const recorded = dated.filter(({ audit }) => audit.temporalClass === "historical").map((row) => line(row, "held"));
   const later = dated.filter(({ audit }) => audit.temporalClass === "source_dated_upcoming" || audit.temporalClass === "projection_due");
   const split = splitByElectionDate(later, ({ election, audit }) => ({ electionDate: election.electionDate, temporalClass: audit.temporalClass }), today);
-  const voted = ({ how }: ElectionLine) => how !== APPOINTED;
+  const voted = (each: ElectionLine) => !isRenewal(each);
 
   const ofFactbook = ({ office, name, date, about, how }: Pick<FactbookVote, "office" | "name" | "date" | "about" | "how">, state: ElectionLine["state"]): ElectionLine => ({ id: `factbook-${state}-${office}-${date}`, office, name, date, about, how, turnout: null, source: FACTBOOK, state, also: null, factbook: { date, about }, retrievedAt: edition, tentative: false, url: null });
   // Where no other source dates a vote this recent for an office, the Factbook's last one stands.
   const known = (vote: FactbookVote) =>
     vote.office === "executive"
-      ? recorded.some((past) => (mayFill(past, "executive", vote.how) && past.date.slice(0, 4) >= vote.date.slice(0, 4)) || (!vote.counted && past.date === vote.date))
+      ? // A president whom the parliament elects is not elected on the day of the vote for the parliament.
+        recorded.some((past) => (mayFill(past, "executive", vote.how) && past.date.slice(0, 4) >= vote.date.slice(0, 4)) || ((!vote.counted || (vote.how === "indirect" && past.office !== "executive")) && past.date === vote.date))
       : recorded.some((past) => mayFill(past, vote.office) && (!vote.whole || past.date.slice(0, 4) >= vote.date.slice(0, 4)));
   const extra = factbookHeld.filter((vote) => vote.date <= today && !known(vote)).map((vote) => ofFactbook(vote, "held"));
   const held = [...recorded, ...extra].sort((a, b) => byDate(b, a));
 
   const votedSince = (each: ElectionLine) => recorded.some((past) => sameOffice(past, each) && (past.date >= edition || past.date.slice(0, 4) === each.date.slice(0, 4)));
-  const expected = factbookExpected.map((vote) => ofFactbook(vote, "expected")).filter((each) => !votedSince(each));
+  const expected = factbookExpected.map((vote) => ofFactbook(misplaced && vote.office === "lower" ? { ...vote, how: null } : vote, "expected")).filter((each) => !votedSince(each));
   const passed = split.passed.map((row) => line(row, "passed")).filter((each) => voted(each) && !votedSince(each));
   const due = expected.filter((each) => isBehind(each, today) && each.date >= edition.slice(0, each.date.length) && !passed.some((row) => sameOffice(row, each) && row.date.slice(0, 4) === each.date.slice(0, 4)));
   const open = expected.filter((each) => !isBehind(each, today));
@@ -235,18 +262,32 @@ export function electionLines(rows: readonly Row[], { place, today, chambers = [
   const lapsed = expected
     .filter((each) => isBehind(each, today)).filter(({ date, office }) => date < edition.slice(0, date.length) && isOpen(office!) && !votedIn(office!, date.slice(0, 4)) && (office === "executive" ? !inPostSince.some((since) => since >= date) : !datedAsExecutive(date.slice(0, 4))))
     .map((each): ElectionLine => ({ ...each, id: each.id.replace("expected", "lapsed"), state: "lapsed" }));
+  /**
+   * The vote for a president whom the source gives a term and no next date:
+   * the last one and the length of that term, as for a chamber. Only where the
+   * source knows who came of that vote: its term says nothing of a later
+   * president, or of one who took the post in another way.
+   */
+  function presidentAfter(): ElectionLine[] {
+    const last = held.find((past) => past.name === "Presidential election" && past.office === "executive");
+    if (!presidentServes || !last || last.date.length < 10 || !isOpen("executive") || [...lapsed, ...factbookQuoted].some(({ office }) => office === "executive")) return [];
+    const year = Number(last.date.slice(0, 4)) + presidentServes;
+    const isKnown = tookOffice.some((since) => since >= last.date && dayIn(since) - dayIn(last.date) <= 366 * 86_400_000);
+    return isKnown && last.date < edition && year >= Number(today.slice(0, 4)) ? [{ ...last, id: `term-${last.id}`, state: "estimate", date: String(year), how: howPresident(today, null), turnout: null, also: null, factbook: null, url: null }] : [];
+  }
   // Words about a vote are answered by one held since, or in the very month they name.
   const answered = ({ office, text }: QuotedVote) => {
     const [months, years] = [monthsIn(text), text.match(/\b(?:19|20)\d\d\b/g) ?? []];
     return held.some((past) => months.includes(past.date.slice(0, 7)) || (mayFill(past, office) && past.date >= edition)) || (years.length > 0 && votedIn(office, years.toSorted().at(-1)!));
   };
+  const president = presidentAfter();
   return {
     held,
     lapsed,
     quoted: factbookQuoted.filter((quote) => isOpen(quote.office) && !answered(quote)),
     passed: [...passed, ...due.map((each) => ({ ...each, state: "passed" as const }))].sort(byDate),
     // One vote per office: the ones after it follow from the length of its term.
-    ahead: [...stated, ...estimates].sort(inTime).filter(({ office }, i, all) => office === null || all.findIndex((each) => each.office === office) === i),
+    ahead: [...stated, ...estimates, ...president].sort(inTime).filter(({ office }, i, all) => office === null || all.findIndex((each) => each.office === office) === i),
     termOver: over.filter((each) => !isUpperBeside(each, over) && !isUpperBeside(each, estimates)),
   };
 }
@@ -291,16 +332,20 @@ export function electionOutlook({ place, rows, bodies, government, isOwnState, t
     factbookHeld: factbookVotes(government, "most recent election date", isOwnState),
     factbookExpected: factbookVotes(government, "expected date of next election", isOwnState),
     factbookQuoted: factbookQuotes(government, isOwnState),
+    presidentsSince: presidentsSince(government),
     inPostSince: (["chief of state", "head of government"] as const).flatMap((post) => postOf(government, post)?.since ?? []),
-    presidentBy: isOwnState ? howPresidentIsChosen(government) : null,
+    ...(isOwnState ? { presidentBy: (date: string) => howPresidentIsChosen(government, date), inShares: (date: string) => wasCountedInShares(government, date), otherDay: (date: string) => presidentsOtherDay(government, date), presidentServes: termToCount(government) } : null),
   });
 }
 
 /** The newest vote on record for a president or governor after the year whose result a page shows. */
 export const voteAfter = (held: readonly ElectionLine[], year: number): ElectionLine | null => held.find((line) => mayFill(line, "executive") && Number(line.date.slice(0, 4)) > year) ?? null;
 
-/** Said of a body nobody votes for. */
+/** Said of a body nobody votes for: all its members are appointed, or none is elected. */
 export const APPOINTED = "appointed";
+export const UNELECTED = "not elected";
+/** Whether a line is the day a body was renewed on without a vote. */
+export const isRenewal = ({ how }: Pick<ElectionLine, "how">): boolean => how === APPOINTED || how === UNELECTED;
 
 /** Whether voters cast this vote. Those of the United States vote for electors, and have a turnout. */
 export const isPopular = ({ how }: Pick<ElectionLine, "how">): boolean => how === null || how === THROUGH_ELECTORS;

@@ -98,8 +98,8 @@ test("a date on which every member was appointed is marked by the rule of the co
 test("a president a parliament or a college chose is marked in every country, and one the voters chose is not", () => {
   const presidents = (slug: string) => buildElectionsPageModel(countryRows(slug), { outlooks: [outlookOf(slug, "2026-12-25")], today: "2026-12-25" }).past.filter(({ type }) => type === "presidential");
   for (const slug of SLUGS) {
-    // Samoa's chief of state is chosen by its parliament too, and is no president.
-    if (howPresidentIsChosen(PLACES[slug].government) === "indirect") assert.ok(presidents(slug).every(({ indirect }) => indirect), slug);
+    // Samoa's chief of state is chosen by its parliament too, and is no president. A vote with a turnout was the voters', whatever the rule is today.
+    if (howPresidentIsChosen(PLACES[slug].government) === "indirect") assert.ok(presidents(slug).every(({ indirect, turnout }) => indirect || turnout), slug);
   }
   assert.ok(["south-africa", "malta", "nepal", "greece", "switzerland", "latvia", "vietnam"].every((slug) => presidents(slug).length > 0 && presidents(slug).every(({ indirect }) => indirect)));
   assert.ok(["united-states", "uruguay"].every((slug) => presidents(slug).every(({ indirect }) => indirect === undefined)));

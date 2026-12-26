@@ -9,7 +9,7 @@ import { SourceLine } from "@/components/sources/SourceNotes";
 import { joinWords } from "@/lib/charts/words";
 import { whoControls } from "@/lib/country/chamber-answer";
 import { datedWords, writtenDate } from "@/lib/country/dates";
-import { APPOINTED, nextElections, thenInWords, unsettledInWords, votesInWords, type CountryElections, type ElectionLine } from "@/lib/country/elections";
+import { isRenewal, nextElections, thenInWords, unsettledInWords, votesInWords, type CountryElections, type ElectionLine } from "@/lib/country/elections";
 import { alsoInWords, alsoOf, bodyInWords, chairInWords, contestedInWords, insteadInWords, namesIt, outdatedInWords, refutedInWords } from "@/lib/country/top-posts";
 import { lastChange, sameDays, type Holder, type LeaderSource, type PostToday } from "@/lib/country/leaders";
 import type { SourceNote } from "@/lib/provenance/source-notes";
@@ -151,7 +151,7 @@ function nextElection({ elections: { ahead, passed, held, lapsed, quoted }, allA
   const next = nextElections(ahead);
   const gone = passed.length > 0 ? <>{" "}{overdue(passed)}</> : null;
   if (next.length === 0) {
-    const latest = held.filter(({ how }) => how !== APPOINTED).slice(0, 1);
+    const latest = held.filter((line) => !isRenewal(line)).slice(0, 1);
     const unsettled = unsettledInWords({ lapsed, quoted });
     const known = passed.length + latest.length + lapsed.length > 0;
     const said = [

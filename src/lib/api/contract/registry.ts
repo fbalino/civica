@@ -369,7 +369,7 @@ export const API_ROUTES: RouteContract[] = [
     filePath: "src/app/api/v1/elections/route.ts",
     versioned: true,
     summary:
-      "Qualified election research rows with date-only semantics and source provenance. JSON and CSV emit only verified CC0 Wikidata rows; IPU, IDEA, and derived projections are reported as withheld counts.",
+      "Qualified election research rows with date-only semantics and source provenance. JSON and CSV emit only verified CC0 Wikidata rows; IPU, IDEA, and derived projections are reported as withheld counts. A vote dated on a day the CIA World Factbook contradicts, with no result or turnout to support it, is left out, as on every page.",
     params: [
       {
         name: "format",

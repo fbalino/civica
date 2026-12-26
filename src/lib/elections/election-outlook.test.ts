@@ -13,8 +13,8 @@ const next = (slug: string, today = TODAY) => {
 };
 
 test("where the pages once disagreed, one rule says when a country votes next", () => {
-  // Its other chamber's term counts to 2026. The lower one was elected in June of that year.
-  assert.deepEqual(next("ethiopia")?.[0], "Est. 2031");
+  // Its lower chamber was elected in June 2026, and its president by the parliament in 2024 for six years.
+  assert.deepEqual(next("ethiopia"), ["Est. 2030", "Presidential election (indirect)", "estimate"]);
   // A date somebody expects comes first, even for an upper chamber that voters do not elect themselves.
   assert.deepEqual(next("netherlands"), ["May 2027", "Senate election (indirect)", "expected"]);
   // Two chambers with terms of their own: the earlier one is meant, whichever it is.
@@ -38,6 +38,15 @@ test("an upper chamber's estimate never stands for the country, and a term that 
   assert.deepEqual(morocco("2026-09-08")[0], ["2026"]);
   assert.deepEqual(morocco("2026-09-09")[1], ["2026"]);
   assert.deepEqual(morocco("2027-01-01")[1], ["2026"]);
+});
+
+test("a president with a term and no next date is counted as a chamber is, and only where the source knows who came of the vote", () => {
+  const counted = SLUGS.flatMap((slug) => outlookOf(slug, TODAY).ahead.filter(({ office, state }) => office === "executive" && state === "estimate").map(({ date, how }) => `${slug} ${date} ${how ?? "by the voters"}`));
+  assert.deepEqual(counted, ["ethiopia 2030 indirect", "guinea 2032 by the voters", "iran 2028 by the voters", "ireland 2032 by the voters", "nepal 2028 indirect", "togo 2031 indirect"]);
+  // The day set aside in Nepal was the parliament's. The vote for the president comes before the next one for the House.
+  assert.deepEqual(next("nepal"), ["Est. 2028", "Presidential election (indirect)", "estimate"]);
+  // "TBD" is the source's own word on it, and Mali's president took the post in another way.
+  assert.ok(["chad", "mali", "venezuela"].every((slug) => !outlookOf(slug, TODAY).ahead.some(({ office }) => office === "executive")));
 });
 
 test("home, the calendar, and the country page name the same next vote for every place", () => {

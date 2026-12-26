@@ -13,7 +13,7 @@ const CALCULATIONS = {
   majority: "Civica took one more than half of a chamber’s seats as a majority and compared it with the seats of the largest party. Shares are seats divided by the size of the chamber, or by the seats of the vote where a result is drawn.",
   margin: "Civica subtracted one printed share of the vote from the other.",
   decade: "Civica compared the last value with the one ten years earlier, both rounded as printed. A change no wider than the publisher’s interval, or under 2% of the scale, is not counted as one.",
-  term: "Civica added the length of a chamber’s term to its last election. Nobody has set this date.",
+  term: "Civica added the length of the term to the last election for the same chamber or for a president. Nobody has set this date.",
   extremes: "Civica picked the lowest and the highest value of the series.",
 } as const;
 

@@ -58,6 +58,23 @@ export async function getFactbookGovernmentTexts(ids?: readonly string[]): Promi
   );
 }
 
+const CHAMBER_HEADINGS = ["Legislative branch", "Legislative branch - lower chamber", "Legislative branch - upper chamber"] as const;
+
+/** The lines that `contradictedVotes` reads, by jurisdiction id: who holds the two top offices, and the last vote for them and for each chamber. */
+export async function getFactbookLastVotes(ids?: readonly string[]): Promise<Map<string, unknown>> {
+  if (ids?.length === 0) return new Map();
+  const lines = [["Executive branch", ["chief of state", "head of government", LAST_VOTE]], ...CHAMBER_HEADINGS.map((heading) => [heading, ["legislature name", "chamber name", "number of seats", LAST_VOTE]] as const)] as const;
+  const government = sql<Record<string, Record<string, string | null>>>`jsonb_build_object(${sql.join(
+    lines.flatMap(([heading, names]) => [sql`${heading}::text`, sql`jsonb_build_object(${sql.join(names.flatMap((name) => [sql`${name}::text`, field(heading, name)]), sql`, `)})`]),
+    sql`, `,
+  )})`;
+  const rows = await db
+    .select({ jurisdictionId: countryFactbookSections.jurisdictionId, government })
+    .from(countryFactbookSections)
+    .where(and(eq(countryFactbookSections.sectionName, "government"), ids && inArray(countryFactbookSections.jurisdictionId, [...ids])));
+  return new Map(rows.map((row) => [row.jurisdictionId, row.government]));
+}
+
 /** The lines that `factbookChamberLines` reads, by jurisdiction id, in the shape of the section they come from. */
 const chamberLines = sql<Record<string, Record<string, unknown>>>`jsonb_build_object(${sql.join(
   [...Map.groupBy(CHAMBER_FIELDS, ([heading]) => heading)].flatMap(([heading, fields]) => [

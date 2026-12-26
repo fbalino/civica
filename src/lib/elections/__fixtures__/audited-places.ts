@@ -5,6 +5,7 @@ import { electionOutlook } from "@/lib/country/elections";
 import { chambersOf } from "@/lib/country/factbook-government";
 import type { ElectionOutlook } from "@/lib/db/queries-election-outlook";
 import type { QualifiedElection } from "@/lib/db/queries-elections";
+import { contradictedVotes } from "../contradicted";
 import { ELECTION_CORPUS_AUDIT, getElectionAuditRow } from "../corpus-audit-runtime";
 
 /** The day the Factbook's edition was archived. */
@@ -48,8 +49,15 @@ export const countryRows = (slug: string) =>
       return fieldEligibility.turnout ? base : { ...base, election: { ...base.election, turnoutPercent: null } };
     }) as unknown as QualifiedElection[];
 
+/** The rows `getQualifiedElections` leaves after the votes the Factbook contradicts. */
+export function keptRows(slug: string): QualifiedElection[] {
+  const rows = countryRows(slug);
+  const out = contradictedVotes(rows, PLACES[slug]?.government, EDITION);
+  return rows.filter(({ election }) => !out.has(election.id));
+}
+
 /** What `getElectionOutlooks` gives for the place, from saved data. `withFactbook` off leaves only the audited rows. */
-export function outlookOf(slug: string, today: string, { rows = countryRows(slug), withFactbook = true }: { rows?: readonly QualifiedElection[]; withFactbook?: boolean } = {}): ElectionOutlook {
+export function outlookOf(slug: string, today: string, { rows = keptRows(slug), withFactbook = true }: { rows?: readonly QualifiedElection[]; withFactbook?: boolean } = {}): ElectionOutlook {
   const chambers = new Map(
     countryRows(slug).flatMap(({ election, audit }) => {
       const code = /-(LC|UC)\d+/.exec(audit.jurisdictionIdentity?.sourceRecordId ?? "")?.[1];

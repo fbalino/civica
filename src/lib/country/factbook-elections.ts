@@ -1,4 +1,4 @@
-import { chambersOf, englishName, isoDateOf, lineOf, MONTHS } from "./factbook-government";
+import { chambersOf, englishName, isoDateOf, isUnelected, lineOf, MONTHS, resultsByYear } from "./factbook-government";
 
 /**
  * The votes the Factbook dates: the last one of each office and chamber, and
@@ -70,6 +70,18 @@ export function partialDate(text: string): { date: string; about: string | null 
   return only ? { date: only, about: null } : null;
 }
 
+/** Every day a line on a last vote names: both rounds, and "16, 23, and 30 May and 4 June 2022". */
+export function factbookDays(line: string | null): string[] {
+  let year = "";
+  const days: string[] = [];
+  // From the end, because a year stands after the last of several months.
+  for (const [, listed, name, own] of [...(line ?? "").matchAll(new RegExp(`((?:\\d{1,2}(?:,? and |, |[-–]))*\\d{1,2}) ${NAMED}(?: ((?:19|20)\\d\\d))?`, "g"))].toReversed()) {
+    year = own ?? year;
+    if (year) days.push(...listed.split(/\D+/).map((day) => `${year}-${month(name)}-${day.padStart(2, "0")}`));
+  }
+  return days;
+}
+
 /** "president: February 2027 chancellor: 6 May 2029" as its parts. A line without a label has one part. */
 function labelled(text: string): { label: string | null; rest: string }[] {
   const parts = text.split(/(?:^|\s)([a-z][a-z- ]{4,24}?):\s/i);
@@ -79,17 +91,24 @@ function labelled(text: string): { label: string | null; rest: string }[] {
   return found;
 }
 
-const OFFICE = /\b(president of (?:New Caledonia|(?:the )?Territorial Council)|Territorial Council president|chief of state|co-chiefs of state|head of government|prime minister|chief minister|chief executive|chancellor|premier|governor|island mayor|king|president|presidential|presidency)\b/i;
+const OFFICE = /\b(secretary of state|president of (?:New Caledonia|(?:the )?Territorial Council)|Territorial Council president|chief of state|co-chiefs of state|head of government|prime minister|chief minister|chief executive|chancellor|premier|governor|island mayor|king|president|presidential|presidency)\b/i;
 
-/** Which office the executive's vote fills, and whether voters fill it themselves. */
-function executiveVote(government: unknown, label: string | null, isOwnState: boolean): { name: string; how: string | null } {
+/** "President is appointed by the national assembly for one six-year term". A vice president appointed by the president is no such thing. */
+const BY_PARLIAMENT = /^(?:the )?president (?:is |was )?(?:appointed|chosen) by (?:the )?(?:national assembly|parliament|assembly|congress|senate|legislature)\b/i;
+/** "prior to the military takeover in 2021, president was indirectly elected": the rule of the votes before that year. */
+const UNTIL = /^prior to\b[^,]*?\b((?:19|20)\d\d)\b/i;
+
+/** Which office the executive's vote fills, and whether voters fill it themselves: by today's rule, or by the one the source gives for the votes before a year. */
+function executiveVote(government: unknown, label: string | null, isOwnState: boolean, date?: string): { name: string; how: string | null; clause?: string } {
   const process = lineOf(government, "Executive branch", "election/appointment process") ?? "";
-  const clauses = process.replace(/\s*\([^)]*\)/g, "").split(/;\s*/).filter((clause) => /\b(?:elected|elects|chosen by)\b/i.test(clause) && !/^(?:previously|formerly|prior to)\b/i.test(clause));
+  const all = process.replace(/\s*\([^)]*\)/g, "").split(/;\s*/).filter((clause) => /\b(?:elected|elects|chosen by)\b/i.test(clause) || BY_PARLIAMENT.test(clause));
+  const then = date === undefined ? [] : all.filter((clause) => date.slice(0, 4) < (clause.match(UNTIL)?.[1] ?? ""));
+  const clauses = then.length > 0 ? then : all.filter((clause) => !/^(?:previously|formerly|prior to)\b/i.test(clause));
   const officeIn = (clause: string) => {
     // "Following elections, the monarch proposes as president…, who is elected by Congress": not a head of state.
     if (/^following\b/i.test(clause)) return "head of government";
     const office = clause.match(OFFICE)?.[1] ?? null;
-    return office && / of | President|council/i.test(office) ? office : (office?.toLowerCase() ?? null);
+    return office && / of (?!state\b)| President|council/i.test(office) ? office : (office?.toLowerCase() ?? null);
   };
   // The vote for the president of France or of the United States is not a territory's own.
   const own = clauses.filter((clause) => isOwnState || !/French president|^president and vice president\b|National People/i.test(clause));
@@ -98,14 +117,55 @@ function executiveVote(government: unknown, label: string | null, isOwnState: bo
   const clause = own.find((each) => label !== null && (officeIn(each) === label || elects(each))) ?? (label === null || !isOwnState ? own[0] : undefined);
   const office = label === "gubernatorial" ? "governor" : (label ?? (clause ? officeIn(clause) : null));
   const byAnotherBody = /\bindirectly elected\b|\belects\b|\b(?:elected|chosen) (?:for [^,]*? )?by (?:(?:its|the|an?) )?(?:\p{Lu}|\d+-member|electoral college|members|and from)/u;
-  const direct = clause === undefined || !byAnotherBody.test(clause);
+  const direct = clause === undefined || !(byAnotherBody.test(clause) || BY_PARLIAMENT.test(clause));
   const how = direct ? null : /electors chosen from each state/i.test(clause) ? THROUGH_ELECTORS : "indirect";
-  if (office === "president" || office === "presidential" || office === "presidency") return { name: PRESIDENTIAL, how };
+  if (office === "president" || office === "presidential" || office === "presidency") return { name: PRESIDENTIAL, how, clause };
   return { name: office ? `Vote for ${/^co-|^king/.test(office) ? `the ${office}` : office}` : "Vote for the executive", how };
 }
 
-/** How a state's president is chosen: "indirect" by a parliament or a college, null by the voters or where the source does not say. */
-export const howPresidentIsChosen = (government: unknown): string | null => executiveVote(government, "president", true).how;
+/** A body whose vote the source counts in a result: "Assembly vote - 71", "Federal Parliament percent of vote". */
+const IN_A_BODY = /\b(?:Assembly|Parliament|Congress|Council|Senate|Staten|college)\b/i;
+
+/**
+ * How a state's president is chosen: "indirect" by a parliament or a college,
+ * null by the voters or where the source does not say. With a date, by the
+ * rule the source gives for the votes of that time.
+ */
+export const howPresidentIsChosen = (government: unknown, date?: string): string | null => executiveVote(government, "president", true, date).how;
+
+/** Whether the source counts the president's vote of a year in shares of the vote. Then voters cast it, whatever the rule is today. */
+export const wasCountedInShares = (government: unknown, date: string): boolean =>
+  resultsByYear(government).some(({ year, body }) => String(year) === date.slice(0, 4) && /\bpercent of (?:the )?(?:popular )?vote\b/.test(body) && !IN_A_BODY.test(body));
+
+/**
+ * Another day the source gives the president's vote of the same year. Not
+ * where that vote had a second round, which the source may date instead of the
+ * first, nor where a parliament voted, in one ballot or in several.
+ */
+export function presidentsOtherDay(government: unknown, date: string): string | null {
+  const line = lineOf(government, "Executive branch", "most recent election date");
+  const last = line === null ? undefined : partialDate(line)?.date;
+  if (last?.length !== 10 || last.slice(0, 4) !== date.slice(0, 4) || factbookDays(line).includes(date) || howPresidentIsChosen(government) === "indirect") return null;
+  return resultsByYear(government).some(({ year, body }) => String(year) === date.slice(0, 4) && /\bsecond round\b|\brun-?off\b/i.test(body)) ? null : last;
+}
+
+const NUMBERS = ["one", "two", "three", "four", "five", "six", "seven", "eight"];
+/** The years a president serves, where the source says so: "for a single 7-year term", "for one six-year term". */
+export function presidentsTerm(government: unknown): number | null {
+  const [, figure] = executiveVote(government, "president", true).clause?.match(/\bfor (?:an?|one) (?:single )?(\d+|[a-z]+)-year\b/i) ?? [];
+  if (!figure) return null;
+  const years = /^\d+$/.test(figure) ? Number(figure) : NUMBERS.indexOf(figure.toLowerCase()) + 1;
+  return years > 0 ? years : null;
+}
+
+/**
+ * The same, where the source leaves the next vote for a president open. Its
+ * own word on that vote stands before any count: "TBD" says that nobody knows.
+ */
+export function termToCount(government: unknown): number | null {
+  const expected = lineOf(government, "Executive branch", EXPECTED);
+  return expected === null || partialDate(expected) ? presidentsTerm(government) : null;
+}
 
 const CHAMBERS = [
   ["Legislative branch - lower chamber", "lower", "lower"],
@@ -138,16 +198,18 @@ function readVotes(government: unknown, field: "most recent election date" | typ
     for (const { label, rest } of parts) {
       // Hong Kong's page also dates the vote for the president of China.
       if (label === "president" && !isOwnState && parts.length > 1) continue;
-      const year = partialDate(rest)?.date.slice(0, 4);
-      add(rest, { office: "executive", ...executiveVote(government, label, isOwnState), counted: year !== undefined && results.includes(`${year}:`), whole: false });
+      const date = partialDate(rest)?.date;
+      const year = date?.slice(0, 4);
+      const { name, how } = executiveVote(government, label, isOwnState, date);
+      add(rest, { office: "executive", name, how, counted: year !== undefined && results.includes(`${year}:`), whole: false });
     }
   }
   const known = chambersOf(government);
   for (const [heading, slot, office] of CHAMBERS) {
     const chamber = known.find((each) => each.slot === slot);
     const text = lineOf(government, heading, field);
-    // Members who are all appointed are not voted for. The source still gives most of them a date: the day the next ones are due.
-    if (!text || chamber?.filled === "by appointment") continue;
+    // Members who are all appointed, or of whom none is elected, are not voted for. The source still gives most of them a date: the day the next ones are due.
+    if (!text || chamber?.filled === "by appointment" || (chamber && isUnelected(chamber))) continue;
     // A parliament that was dissolved keeps its next date, and may have lost its seats or its name with the rest of the entry.
     const listed = chamber?.name ?? lineOf(government, heading, "chamber name") ?? lineOf(government, heading, "legislature name");
     add(text, { office, name: `${listed ? englishName(listed) : "Legislative"} election`, how: chamber && chamber.direct === 0 && (chamber.filled === "indirectly" || /indirectly/.test(chamber.mix ?? "")) ? "indirect" : null, counted: false, whole: slot === "only" });
@@ -167,7 +229,7 @@ const EARLIEST_YEARS = 1;
 function isParliamentsDay(vote: FactbookVote, votes: readonly FactbookVote[], government: unknown): boolean {
   if (vote.office !== "executive" || vote.name !== PRESIDENTIAL || vote.how !== "indirect" || vote.date.length !== 10) return false;
   if (!votes.some(({ office, date }) => office !== "executive" && date === vote.date)) return false;
-  const years = Number(lineOf(government, "Executive branch", "election/appointment process")?.match(/\bfor an? (?:single )?(\d+)-year term/)?.[1]);
+  const years = presidentsTerm(government) ?? 0;
   const last = partialDate(lineOf(government, "Executive branch", "most recent election date") ?? "")?.date;
   return years > 0 && last !== undefined && last < vote.date && `${Number(last.slice(0, 4)) + years - EARLIEST_YEARS}${last.slice(4)}` > vote.date;
 }

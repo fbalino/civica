@@ -10,6 +10,9 @@ import {
   loadLiveElectionRecords,
   type LiveElectionRecord,
 } from "@/lib/elections/corpus-audit-live";
+import { CIA_FACTBOOK_RETRIEVED_AT } from "@/lib/data/sources";
+import { contradictedVotes } from "@/lib/elections/contradicted";
+import { getFactbookLastVotes } from "./queries-factbook-government";
 import { buildJurisdictionStatusPresentation } from "@/lib/jurisdictions/status-presentation";
 
 const EVENT_PREDICATES = [
@@ -45,9 +48,12 @@ export function qualifyElectionRecords(records: readonly LiveElectionRecord[]) {
       {
         election: {
           ...election,
-          turnoutPercent: isEligibleElectionField(election.id, "turnout")
-            ? election.turnoutPercent
-            : null,
+          // A stored 0 is a vote no voter was called to: a parliament's.
+          turnoutPercent:
+            isEligibleElectionField(election.id, "turnout") &&
+            Number(election.turnoutPercent) > 0
+              ? election.turnoutPercent
+              : null,
         },
         jurisdiction: {
           ...record.jurisdiction,
@@ -68,14 +74,31 @@ export type QualifiedElection = ReturnType<
   typeof qualifyElectionRecords
 >[number];
 
+interface ElectionScope {
+  jurisdictionIds?: readonly string[];
+}
+
+/** The qualified rows, and which of them the Factbook contradicts while nothing else on record supports them. */
+async function readQualified(scope: ElectionScope) {
+  const [records, factbook] = await Promise.all([loadLiveElectionRecords(scope), getFactbookLastVotes(scope.jurisdictionIds)]);
+  const rows = qualifyElectionRecords(records);
+  const contradicted = new Set([...Map.groupBy(rows, ({ election }) => election.jurisdictionId)].flatMap(([id, own]) => [...contradictedVotes(own, factbook.get(id), CIA_FACTBOOK_RETRIEVED_AT)]));
+  return { rows, contradicted };
+}
+
+/** Whether every page and file leaves a stored vote out for that reason. */
+export const isContradictedElection = async (id: string, jurisdictionId: string): Promise<boolean> => (await readQualified({ jurisdictionIds: [jurisdictionId] })).contradicted.has(id);
+
 /**
  * The only election read path for readers: qualified elections in date order,
- * for the whole corpus or for a few jurisdictions.
+ * for the whole corpus or for a few jurisdictions, without the votes the
+ * Factbook contradicts and nothing else on record supports.
  */
 export async function getQualifiedElections(
-  scope: { jurisdictionIds?: readonly string[] } = {},
+  scope: ElectionScope = {},
 ): Promise<QualifiedElection[]> {
-  return qualifyElectionRecords(await loadLiveElectionRecords(scope));
+  const { rows, contradicted } = await readQualified(scope);
+  return rows.filter(({ election }) => !contradicted.has(election.id));
 }
 
 /** One country's qualified elections, read once per page render. */

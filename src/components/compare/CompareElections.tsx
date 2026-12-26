@@ -7,7 +7,7 @@ import { SourceDot } from "@/components/SourceDot";
 import type { ComparedPlace } from "@/lib/compare/compared";
 import { CONTESTS, latestContests, type ContestKind, type StoredChamber } from "@/lib/compare/contests";
 import type { QualifiedElection } from "@/lib/db/queries-elections";
-import { APPOINTED, monthOnly, remarkOn, unsettledInWords, votesInWords, votingDays, whenInWords, type CountryElections, type ElectionLine } from "@/lib/country/elections";
+import { APPOINTED, isRenewal, monthOnly, remarkOn, unsettledInWords, votesInWords, votingDays, whenInWords, type CountryElections, type ElectionLine } from "@/lib/country/elections";
 import { DATE_PASSED_LABEL } from "@/lib/elections/date-status";
 import { borrowedTurnouts } from "@/lib/elections/turnout";
 import { formatPublicDate } from "@/lib/i18n/presentation";
@@ -99,8 +99,9 @@ const absenceOf = (kind: ContestKind, { hasUpper, open, howOf }: { hasUpper: boo
 };
 /** How the body of a stored vote was filled where voters did not do it themselves: "indirect", or its members were appointed. */
 type HowOf = (vote: QualifiedElection) => string | null;
+const renewedOn = (vote: QualifiedElection, how: string | null) => `Its members ${how === APPOINTED ? "were appointed" : "took their seats"} on ${dateOf(vote)}`;
 const withoutResult = (vote: QualifiedElection, how: string | null, missing: string) =>
-  how === APPOINTED ? `Its members were appointed on ${dateOf(vote)}. Nobody voted.` : `Voted on ${dateOf(vote)}${how ? ` (${how})` : ""}. The election record holds ${missing}.`;
+  isRenewal({ how }) ? `${renewedOn(vote, how)}. Nobody voted.` : `Voted on ${dateOf(vote)}${how ? ` (${how})` : ""}. The election record holds ${missing}.`;
 
 /** When each country votes next, and how its last votes ended, contest beside contest. */
 export function CompareElections({ countries }: CompareElectionsProps) {
@@ -162,7 +163,7 @@ export function CompareElections({ countries }: CompareElectionsProps) {
                     return held ? (
                       <>
                         <Contest row={held} place={country.place} />
-                        {later ? <span className="compare-aside">{country.howOf(later) === APPOINTED ? `Its members were appointed on ${dateOf(later)}, and nobody voted.` : `A later vote, on ${dateOf(later)}, has ${NO_RESULT[kind]} in the election record.`}</span> : null}
+                        {later ? <span className="compare-aside">{isRenewal({ how: country.howOf(later) }) ? `${renewedOn(later, country.howOf(later))}, and nobody voted.` : `A later vote, on ${dateOf(later)}, has ${NO_RESULT[kind]} in the election record.`}</span> : null}
                       </>
                     ) : (
                       <span className="compare-absent">

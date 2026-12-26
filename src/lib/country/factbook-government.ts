@@ -146,6 +146,13 @@ export function postOf(government: unknown, field: "chief of state" | "head of g
   return { title: read.title, person: personInWords(read.name), since: whenIn(since), until: until ? isoDateOf(until) : null, ...(together.length > 0 ? { together } : null), ...(presidency ? { presidency } : null) };
 }
 
+/** The days on which the presidents the source names took office, in either of the two highest posts. */
+export const presidentsSince = (government: unknown): string[] =>
+  (["chief of state", "head of government"] as const).flatMap((field) => {
+    const post = postOf(government, field);
+    return post?.since?.length === 10 && /\bPresident\b/.test(post.title) ? [post.since] : [];
+  });
+
 /**
  * "Chairperson of the Presidency Ana SAMPLE (chairperson since 16 July 2025;
  * presidency member since 20 November 2018 - North seat); Leo EXAMPLE
@@ -250,6 +257,9 @@ function unseatedIn(government: unknown, heading: string, name: string): Factboo
   }
   return null;
 }
+
+/** Whether the source names appointed seats and no elected one, without saying how the rest are filled: "33 (11 appointed)", beside the principal chiefs of Lesotho. */
+export const isUnelected = ({ filled, direct, mix }: Pick<FactbookChamber, "filled" | "direct" | "mix">): boolean => filled === null && direct === 0 && mix !== null && /\bappointed\b/.test(mix) && !/\belected\b/.test(mix);
 
 export function chambersOf(government: unknown): FactbookChamber[] {
   return CHAMBERS.flatMap(([heading, slot]): FactbookChamber[] => {
