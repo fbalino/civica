@@ -52,8 +52,8 @@
  * and never gates anything automatically. The owner reads the report and
  * decides against the §7 bar.
  */
-import { config } from "dotenv";
-config({ path: ".env.local", override: true });
+import { loadLocalEnv } from "./lib/script-utils";
+loadLocalEnv();
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";

@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { config } from "dotenv";
+import { loadLocalEnv } from "./lib/script-utils";
 import { neon } from "@neondatabase/serverless";
 import { drizzle } from "drizzle-orm/neon-http";
 
@@ -7,7 +7,7 @@ import * as schema from "../src/lib/db/schema";
 import { CURRENT_CLASSIFICATION_CONFIG_HASH } from "../src/lib/pulse/v2/classify";
 import { loadClassificationQueueMetrics } from "../src/lib/pulse/v2/classification-state-store";
 
-config({ path: ".env.local", override: true });
+loadLocalEnv();
 
 function fail(message: string): never {
   throw new Error(`PUL-032 classification-state validation failed: ${message}`);

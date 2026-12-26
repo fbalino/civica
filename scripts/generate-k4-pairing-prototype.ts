@@ -1,10 +1,10 @@
-import { config } from "dotenv";
+import { loadLocalEnv } from "./lib/script-utils";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { neon } from "@neondatabase/serverless";
 import { K4_PRACTICE_PANEL_RELEASE_ID, researchPanelHash } from "../src/lib/ci/research-panel";
 import { K4_PAIRING_CONTRACT, K4_PAIRING_METHOD_VERSION, K4_PAIRING_YEAR, k4PairingErrors, k4PairingHash, runK4PairingPrototype, type K4ExcerptInput, type K4PracticeInput } from "../src/lib/ci/tournament-candidate-k4";
 
-config({ path: ".env.local" });
+loadLocalEnv();
 if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is required");
 const sql = neon(process.env.DATABASE_URL);
 

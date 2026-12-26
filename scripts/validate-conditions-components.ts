@@ -168,9 +168,6 @@ if (!publicRelease.includes("unaligned calculation carries a score")) {
 if (!publicRelease.includes("economic stability must not publish a composite score")) {
   errors.push("public Conditions contract permits an economic-stability composite");
 }
-if (!publicRelease.includes("unaligned calculation carries a score")) {
-  errors.push("public Conditions contract permits a score from inputs of different years");
-}
 for (const [surface, source, tokens] of [
   [
     "public explorer",

@@ -1,5 +1,7 @@
 import { readFileSync } from "node:fs";
 
+import { fail as scriptFail } from "./lib/script-utils";
+
 import {
   PULSE_DRIFT_METRICS,
   PULSE_DRIFT_MONITOR_VERSION,
@@ -10,9 +12,8 @@ import {
 const LIVE = process.argv.includes("--live");
 const unknown = process.argv.slice(2).filter((arg) => arg !== "--live");
 
-function fail(message: string): never {
-  throw new Error(`PUL-024 Pulse drift validation failed: ${message}`);
-}
+const fail = (message: string): never =>
+  scriptFail("PUL-024 Pulse drift validation failed", message);
 
 async function main(): Promise<void> {
   if (unknown.length) fail(`unknown argument(s): ${unknown.join(", ")}`);
@@ -52,8 +53,8 @@ async function main(): Promise<void> {
   }
 
   if (LIVE) {
-    const { config } = await import("dotenv");
-    config({ path: ".env.local", quiet: true });
+    const { loadLocalEnv } = await import("./lib/script-utils");
+    loadLocalEnv();
     if (!process.env.DATABASE_URL) fail("DATABASE_URL is required for --live");
     const { getDb } = await import("../src/lib/db");
     const { previewPulseDriftObservation } = await import(

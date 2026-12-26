@@ -1,9 +1,9 @@
 import { readFileSync } from "node:fs";
-import { config } from "dotenv";
+import { loadLocalEnv } from "./lib/script-utils";
 import { neon } from "@neondatabase/serverless";
 import { MINIMUM_CI_STAGE_COVERAGE, REQUIRED_CI_ADAPTERS } from "../src/lib/ci/atomic-ingestion";
 
-config({ path: ".env.local", quiet: true });
+loadLocalEnv();
 
 async function main() {
   const errors: string[] = [];

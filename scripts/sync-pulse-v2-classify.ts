@@ -9,8 +9,8 @@
  *   npm run pulse:v2:classify -- --limit 50
  *   npm run pulse:v2:classify -- --dry-run --limit 5
  */
-import { config } from "dotenv";
-config({ path: ".env.local", override: true });
+import { loadLocalEnv } from "./lib/script-utils";
+loadLocalEnv();
 
 import { neon } from "@neondatabase/serverless";
 import { drizzle } from "drizzle-orm/neon-http";

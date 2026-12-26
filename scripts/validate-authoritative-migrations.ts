@@ -1,5 +1,5 @@
 import { readFileSync, readdirSync } from "node:fs";
-import { config } from "dotenv";
+import { loadLocalEnv } from "./lib/script-utils";
 import { neon } from "@neondatabase/serverless";
 import { AUTHORITATIVE_MIGRATIONS } from "../src/lib/db/authoritative-migration-manifest";
 import {
@@ -11,7 +11,7 @@ import {
   validateAuthoritativeSchemaFingerprintArtifact,
 } from "../src/lib/db/authoritative-migrations";
 
-config({ path: ".env.local" });
+loadLocalEnv();
 async function main() {
 const errors = validateAuthoritativeManifest(AUTHORITATIVE_MIGRATIONS);
 const fingerprintArtifact = JSON.parse(

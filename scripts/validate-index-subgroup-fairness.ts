@@ -1,15 +1,13 @@
 import assert from "node:assert/strict";
-import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 
+import { sha256File } from "./lib/script-utils";
 import { buildIndexSubgroupFairness } from "./generate-index-subgroup-fairness";
 
 const RELEASE_ID = "index-subgroup-fairness-v2";
 const RELEASE_DIRECTORY = `data/releases/${RELEASE_ID}`;
 
-function sha256(path: string): string {
-  return createHash("sha256").update(readFileSync(path)).digest("hex");
-}
+const sha256 = sha256File;
 
 function main() {
   const classificationPath =

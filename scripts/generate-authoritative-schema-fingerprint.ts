@@ -1,6 +1,6 @@
 import { writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
-import { config } from "dotenv";
+import { loadLocalEnv } from "./lib/script-utils";
 import { neon } from "@neondatabase/serverless";
 import { AUTHORITATIVE_MIGRATIONS } from "../src/lib/db/authoritative-migration-manifest";
 import {
@@ -8,7 +8,7 @@ import {
   PUBLIC_SCHEMA_FINGERPRINT_SQL,
 } from "../src/lib/db/authoritative-migrations";
 
-config({ path: ".env.local" });
+loadLocalEnv();
 async function main() {
 const postgresUrlArg = process.argv.find((arg) => arg.startsWith("--postgres-url="))?.slice("--postgres-url=".length);
 let schema: unknown;

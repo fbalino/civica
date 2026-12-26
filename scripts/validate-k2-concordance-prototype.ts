@@ -1,10 +1,10 @@
-import { config } from "dotenv";
+import { loadLocalEnv } from "./lib/script-utils";
 import { readFileSync } from "node:fs";
 import { researchPanelHash } from "../src/lib/ci/research-panel";
 import { K2_CONCORDANCE_CONTRACT } from "../src/lib/ci/tournament-candidate-k2";
 import { buildK2ConcordanceManifest } from "./generate-k2-concordance-prototype";
 
-config({ path: ".env.local" });
+loadLocalEnv();
 async function main() {
   const live = process.argv.includes("--live");
   const checked = JSON.parse(readFileSync("data/releases/k2-concordance-prototype-v1/manifest.v1.json", "utf8")); const errors: string[] = [];

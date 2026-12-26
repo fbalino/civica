@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { and, eq, inArray, sql } from "drizzle-orm";
-import { config } from "dotenv";
+import { loadLocalEnv } from "./lib/script-utils";
 import { db } from "../src/lib/db";
 import {
   pulseCodingAssignments,
@@ -36,7 +36,7 @@ import {
 } from "./seed-pulse-evaluation-coding-studies";
 import { buildPulseEvaluationPacketsFromDatabase } from "./generate-pulse-evaluation-packets";
 
-config({ path: ".env.local" });
+loadLocalEnv();
 
 const LIVE = process.argv.includes("--live-workspace");
 const COMPARE_CURRENT_DATABASE = process.argv.includes(

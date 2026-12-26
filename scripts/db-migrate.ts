@@ -1,10 +1,10 @@
 import { readFileSync } from "node:fs";
-import { config } from "dotenv";
+import { loadLocalEnv } from "./lib/script-utils";
 import { neon } from "@neondatabase/serverless";
 import { AUTHORITATIVE_MIGRATIONS } from "../src/lib/db/authoritative-migration-manifest";
 import { PUBLIC_SCHEMA_FINGERPRINT_SQL, migrationPlan, publicSchemaFingerprint, splitPostgresStatements, validateAuthoritativeManifest } from "../src/lib/db/authoritative-migrations";
 
-config({ path: ".env.local" });
+loadLocalEnv();
 
 async function main() {
   if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is required for db:migrate");

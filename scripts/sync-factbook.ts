@@ -9,7 +9,7 @@
  * whole run succeeds, records the source as refreshed. An injected
  * DATABASE_URL wins over .env.local. Exits 1 if the source reported any error.
  */
-import { config } from "dotenv";
+import { loadLocalEnv } from "./lib/script-utils";
 
 import {
   parseFactbookSyncArgs,
@@ -18,7 +18,7 @@ import {
 } from "../src/lib/factbook/reconcile/manual-sync";
 
 async function run({ source, options }: FactbookSyncRequest): Promise<number> {
-  config({ path: ".env.local" });
+  loadLocalEnv();
   const { db } = await import("../src/lib/db");
   console.log(`${source.label}${options.dryRun ? " (dry run)" : ""}`);
   const sync = await source.load();

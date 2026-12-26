@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import { eq } from "drizzle-orm";
-import { config } from "dotenv";
+import { loadLocalEnv } from "./lib/script-utils";
 import { db } from "../src/lib/db";
 import {
   pulseCodingAuditLog,
@@ -24,7 +24,7 @@ import {
 } from "../src/lib/pulse/v2/coding-workspace";
 import { PULSE_EVENT_ONTOLOGY_VERSION } from "../src/lib/pulse/v2/event-ontology";
 
-config({ path: ".env.local" });
+loadLocalEnv();
 
 const APPLY = process.argv.includes("--apply");
 const STUDY_SLUG = "pulse-independent-coding-synthetic-pilot-v1";

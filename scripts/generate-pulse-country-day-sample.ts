@@ -2,10 +2,10 @@ import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { neon } from "@neondatabase/serverless";
-import { config } from "dotenv";
+import { loadLocalEnv } from "./lib/script-utils";
 import { allocatePrimaryStrata, PULSE_EVALUATION_SAMPLING_PROTOCOL, stableSample } from "../src/lib/pulse/v2/evaluation-sampling";
 
-config({ path: ".env.local", override: true });
+loadLocalEnv();
 if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is required");
 const sql = neon(process.env.DATABASE_URL);
 

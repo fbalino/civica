@@ -2,13 +2,13 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 
-import { config } from "dotenv";
+import { loadLocalEnv } from "./lib/script-utils";
 import { sql } from "drizzle-orm";
 
 import { getDb } from "../src/lib/db";
 import { RSF_2026_CANDIDATE_RELEASE } from "../src/lib/pulse/v2/press-freedom";
 
-config({ path: ".env.local", override: true });
+loadLocalEnv();
 
 const migration = readFileSync(
   "drizzle/authoritative/0029_whole_dazzler.sql",

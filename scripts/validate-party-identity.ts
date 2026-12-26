@@ -1,9 +1,9 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { config } from "dotenv";
+import { loadLocalEnv } from "./lib/script-utils";
 import { neon } from "@neondatabase/serverless";
 
-config({ path: ".env.local", quiet: true });
+loadLocalEnv();
 
 const root = process.cwd();
 const read = (path: string) => readFileSync(resolve(root, path), "utf8");

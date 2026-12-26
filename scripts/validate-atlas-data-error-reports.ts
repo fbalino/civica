@@ -1,6 +1,8 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 
+import { requireFragments as checkFragments } from "./lib/script-utils";
+
 import {
   DATA_ERROR_REPORT_CONTRACT,
   DATA_ERROR_REPORT_NOTICE_VERSION,
@@ -11,12 +13,8 @@ import { AUTHORITATIVE_MIGRATIONS } from "@/lib/db/authoritative-migration-manif
 const MIGRATION_ID = "0047_atlas_data_error_reports";
 const errors: string[] = [];
 
-function requireFragments(path: string, fragments: string[]) {
-  const source = readFileSync(path, "utf8");
-  for (const fragment of fragments) {
-    if (!source.includes(fragment)) errors.push(`${path} lacks ${fragment}`);
-  }
-}
+const requireFragments = (file: string, fragments: string[]) =>
+  checkFragments(file, fragments, { onMissing: (message) => errors.push(message) });
 
 if (DATA_ERROR_REPORT_CONTRACT !== "civica-atlas-data-error-report/v1") {
   errors.push("data-error report contract drifted");

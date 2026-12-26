@@ -1,10 +1,10 @@
-import { config } from "dotenv";
+import { loadLocalEnv } from "./lib/script-utils";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { neon } from "@neondatabase/serverless";
 import { researchPanelHash } from "../src/lib/ci/research-panel";
 import { K5_RELATION_CONTRACT, K5_RELATION_METHOD_VERSION, K5_RELATION_TAXONOMY, k5RelationErrors, k5RelationHash, runK5RelationCandidateExtraction, type K5ExcerptInput } from "../src/lib/ci/tournament-candidate-k5";
 
-config({ path: ".env.local" }); if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is required"); const sql = neon(process.env.DATABASE_URL);
+loadLocalEnv(); if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is required"); const sql = neon(process.env.DATABASE_URL);
 
 export async function buildK5RelationCandidates() {
   const excerpts = await sql`SELECT e.jurisdiction_id::text AS "jurisdictionId",j.iso3,e.constitution_id::text AS "constitutionId",c.year AS "constitutionYear",c.constitute_project_id AS "constituteProjectId",e.topic_key AS "topicKey",e.topic_label AS "topicLabel",e.section_id AS "sectionId",e.article_label AS "articleLabel",e.excerpt_html AS "excerptHtml" FROM constitution_topic_excerpts e JOIN constitutions c ON c.id=e.constitution_id JOIN jurisdictions j ON j.id=e.jurisdiction_id WHERE j.type='sovereign_state' AND e.topic_key=ANY(${K5_RELATION_TAXONOMY.map((row) => row.topicKey)}) ORDER BY j.iso3,e.topic_key,e.section_id` as unknown as K5ExcerptInput[];

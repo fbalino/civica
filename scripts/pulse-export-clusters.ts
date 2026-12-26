@@ -15,8 +15,8 @@
  *   tsx scripts/pulse-export-clusters.ts --no-ingest     # export existing clusters only
  *   tsx scripts/pulse-export-clusters.ts --out=/tmp/x.json
  */
-import { config } from "dotenv";
-config({ path: ".env.local", override: true });
+import { loadLocalEnv } from "./lib/script-utils";
+loadLocalEnv();
 
 import { writeFile } from "node:fs/promises";
 import { createDb, ingestPulseV2 } from "../src/lib/pulse/v2/ingest";
