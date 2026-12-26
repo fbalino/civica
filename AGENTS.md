@@ -43,6 +43,14 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - When a country votes next: `getElectionOutlooks` (`src/lib/db/queries-election-outlook.ts`,
   rule in `src/lib/country/elections.ts`). Home, the country page and its data
   tab, `/elections`, and `/compare` read it and nothing else.
+- Which past votes stand: `getQualifiedElections` leaves out the ones the
+  Factbook contradicts and nothing else supports (`contradictedVotes`,
+  `src/lib/elections/contradicted.ts`). Who cast a vote is told by the rule of
+  its own day; `votes-in-bodies.ts` has the few no source settles.
+- Officeholders in a page part or a file: `readOfficeholders`
+  (`src/lib/country/officeholders.ts`). A route gets them only through
+  `src/lib/db/queries-officeholders.ts`, so no file states a name, a party, a
+  title, or a first day its page rejects.
 - Who holds the two top posts, and whom the Factbook names instead:
   `topPosts` (`src/lib/country/top-posts.ts`). `lapsedPosts` names those whose
   term is over: they are in no list of people in office. A page or list that
