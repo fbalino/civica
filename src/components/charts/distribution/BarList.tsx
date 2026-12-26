@@ -35,7 +35,7 @@ export interface BarListProps extends FigureText {
 }
 
 /** A sorted list with bars. Every bar starts at zero. */
-export function BarList({ measure, rowName, rows, format, outOf, rule, limit = rows.length, selected, notes, ...text }: BarListProps) {
+export function BarList({ measure, rowName, rows, format, outOf, rule, limit = rows.length, selected, notes, about, ...text }: BarListProps) {
   const amounts = rows.flatMap(({ value }) => (value === null ? [] : [value]));
   if (outOf !== undefined && amounts.some((amount) => amount < 0 || amount > outOf)) {
     throw new RangeError("A part cannot be below zero or above the count it is part of");
@@ -61,9 +61,12 @@ export function BarList({ measure, rowName, rows, format, outOf, rule, limit = r
       {...text}
       notes={figureNotes(
         notes,
-        outOf !== undefined && "The open part of a bar is what is missing.",
         drawn.length < rows.length && `Drawn here: ${drawn.length} of ${rows.length}. The table has them all.`,
         absent.length > 0 && absent.map(({ label, absence = "no value on record" }) => `${label}: ${absence}.`).join(" "),
+      )}
+      about={figureNotes(
+        about,
+        outOf !== undefined && "The open part of a bar is what is missing.",
       )}
       table={{
         columns: [

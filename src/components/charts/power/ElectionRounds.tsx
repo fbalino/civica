@@ -18,7 +18,7 @@ const BAND_NOTE = "The bands join the same candidate in both rounds. They do not
  * A two-round election. Both rounds share one scale and one line at half the
  * vote; every candidate's share is printed at every width.
  */
-export function ElectionRounds({ first, runoff, elected, notes, ...text }: ElectionRoundsProps) {
+export function ElectionRounds({ first, runoff, elected, notes, about, ...text }: ElectionRoundsProps) {
   const layout = roundsLayout(first, runoff);
   if ("problem" in layout) return <ChartFigure {...text} notes={notes} absence={{ status: "missing", reason: layout.problem }} />;
 
@@ -69,14 +69,16 @@ export function ElectionRounds({ first, runoff, elected, notes, ...text }: Elect
     <ChartFigure
       {...text}
       notes={
-        <>
-          <p>{BAND_NOTE}</p>
-          {layout.unlisted.map(({ round, share }) => (
-            <p key={round}>{round}: the source names no candidate for {percent(share)} of the vote. That part is left empty.</p>
-          ))}
-          {notes}
-        </>
+        layout.unlisted.length > 0 || notes ? (
+          <>
+            {layout.unlisted.map(({ round, share }) => (
+              <p key={round}>{round}: the source names no candidate for {percent(share)} of the vote. That part is left empty.</p>
+            ))}
+            {notes}
+          </>
+        ) : undefined
       }
+      about={about ?? <p>{BAND_NOTE}</p>}
       dimOthers
       marks={people.map(({ id, name }) => ({
         id,

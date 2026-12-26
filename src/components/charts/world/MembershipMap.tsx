@@ -2,7 +2,7 @@ import { CHART_AMOUNT } from "@/lib/charts/palette";
 import { ChartFigure, type FigureText } from "../ChartFigure";
 import type { WorldView } from "./layout";
 import { MapExplorer } from "./MapExplorer";
-import { BOUNDARIES, MapNotes } from "./MapNotes";
+import { MapCaveats, MapDrawingNote } from "./MapNotes";
 import { byName, countryCell, type MapCountry } from "./WorldMap";
 
 export interface RosterMember {
@@ -39,7 +39,7 @@ const WORDING = {
 } as const;
 
 /** Who belongs to an organization, as far as the roster on record can say. */
-export function MembershipMap({ description, source, notes, countries, scopeLabel, roster, noun = "members", defaultView, ...text }: MembershipMapProps) {
+export function MembershipMap({ description, source, notes, about, countries, scopeLabel, roster, noun = "members", defaultView, ...text }: MembershipMapProps) {
   const words = WORDING[noun][roster.coverage];
   const partial = roster.coverage === "partial";
   const members = new Map(roster.members.map((member) => [member.iso3, member]));
@@ -64,8 +64,14 @@ export function MembershipMap({ description, source, notes, countries, scopeLabe
           {description}
         </>
       }
-      source={<>{source} {BOUNDARIES}</>}
-      notes={<><MapNotes countries={countries} strays={strays} />{notes}</>}
+      source={source}
+      notes={countries.some(({ uncounted }) => uncounted) || strays > 0 || notes ? <><MapCaveats countries={countries} strays={strays} />{notes}</> : undefined}
+      about={
+        <>
+          {about}
+          <MapDrawingNote />
+        </>
+      }
       table={{
         columns: [{ label: "Country" }, { label: "Membership" }],
         rows: sorted.map((country) => {
