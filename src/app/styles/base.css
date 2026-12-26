@@ -27,8 +27,10 @@ html {
   overflow-x: clip;
 }
 
-html[data-theme="dark"] {
-  color-scheme: dark;
+@media screen {
+  html[data-theme="dark"] {
+    color-scheme: dark;
+  }
 }
 
 /* Pages with a strip docked at the top edge: one line, always this high. */
@@ -196,6 +198,13 @@ pre {
 
 .skip-link:focus {
   transform: none;
+}
+
+/* Fixed and above the page, it would print over the foot of every sheet. */
+@media print {
+  .skip-link {
+    display: none;
+  }
 }
 
 * {

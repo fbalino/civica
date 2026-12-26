@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import { compareWithBaseline, countFindings, raisedSince } from "./ratchet";
 import { checkDeclaration, RULES, runTokenGate, type RuleId, type TokenFinding } from "./token-gate";
-import { TOKEN_STYLESHEET } from "./token-model";
+import { readTokenModel, TOKEN_STYLESHEET } from "./token-model";
 
 const TOKENS = `
 :root { --text-12: 12px; --s-2: 8px; }
@@ -82,6 +82,14 @@ for (const [sample, rule] of BAD_CSS) {
     assert.ok(rulesFor({ "src/app/bad.css": sample }).includes(rule));
   });
 }
+
+test("the dark theme stands in @media screen, so that print keeps the light values", () => {
+  const model = readTokenModel(":root { --ink-1: a; } @media screen { [data-theme=\"dark\"] { --ink-1: b; } }");
+  assert.deepEqual([model.resolve("--ink-1", "light"), model.resolve("--ink-1", "dark")], ["a", "b"]);
+  assert.deepEqual(gate({ [TOKEN_STYLESHEET]: TOKENS.replace(/^\[data-theme.*$/m, "@media screen { $& }") }), []);
+  // A token block anywhere else is a component rule like any other.
+  assert.deepEqual(rulesFor({ "src/app/a.css": "@media print { [data-theme=\"dark\"] { --mine: #fff; } } .a { color: var(--mine); }" }), ["raw-color"]);
+});
 
 test("geometry, keywords, and documented breakpoints are not findings", () => {
   const css = `

@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test";
 
 import { chooseCountry } from "./harness/country-search";
 import { partPath } from "./harness/design-system";
-import { expect, test, waitForReactHydration } from "./harness/fixtures";
+import { expect, setTheme, test, waitForReactHydration } from "./harness/fixtures";
 
 /**
  * What the shared controls do in a browser: focus, keys, closing, and where
@@ -316,4 +316,30 @@ test("without scripts every view of Tabs is on show, and columns still come back
   await narrow.getByRole("checkbox").check();
   await expect(narrow.getByRole("columnheader", { name: "Capital" })).toBeVisible();
   await context.close();
+});
+
+test.describe("Print", () => {
+  /** What paper gets: the page's ground, a country's name on it, and the body's text. */
+  const printed = async (page: Page, theme: "light" | "dark") => {
+    await setTheme(page, theme);
+    await page.emulateMedia({ media: "print", colorScheme: theme });
+    return page.evaluate(() => {
+      const color = (selector: string, property: "color" | "backgroundColor") => getComputedStyle(document.querySelector(selector)!)[property];
+      return {
+        ground: color("body", "backgroundColor"),
+        text: color("body", "color"),
+        name: color(".country-band__name > :first-child", "color"),
+      };
+    });
+  };
+
+  test("a page printed from the dark theme takes the light values, the country's name too", async ({ page }) => {
+    await open(page, "CountryBand");
+    await waitForReactHydration(page.getByRole("button", { name: /Switch to (dark|light) mode/ }));
+    const light = await printed(page, "light");
+    await page.emulateMedia({ media: "screen" });
+    const dark = await printed(page, "dark");
+    expect(dark).toEqual(light);
+    expect(light.name).not.toBe(light.ground);
+  });
 });

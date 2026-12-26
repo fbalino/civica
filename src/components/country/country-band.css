@@ -207,13 +207,14 @@
     }
   }
 
-  /* Paper has no dark ground: the name in ink, and no picture to explain. */
+  /* Paper has no dark ground: the name in the page's ink, which in print is the
+     light theme's (tokens.css), and no picture to explain. */
   @media print {
     .country-band {
       height: auto;
       overflow: visible;
       background: none;
-      color: var(--band-print-ink);
+      color: var(--ink-1);
     }
 
     /* Sized by the band on screen; on paper, by the name. */
@@ -223,7 +224,7 @@
 
     .country-band :is(a, span, li),
     .country-band__name > :first-child {
-      color: var(--band-print-ink);
+      color: var(--ink-1);
     }
 
     .country-band__name > :first-child::before,

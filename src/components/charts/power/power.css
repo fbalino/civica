@@ -108,9 +108,11 @@
   }
 
   /* On a dark page a nearly black party is lifted whole. A ring stands only for a seat without a party. */
-  [data-theme="dark"] .seat-bloc[data-edge] {
-    stroke: var(--chart-edge);
-    stroke-width: 0.84;
+  @media screen {
+    [data-theme="dark"] .seat-bloc[data-edge] {
+      stroke: var(--chart-edge);
+      stroke-width: 0.84;
+    }
   }
 
   .seat-bloc__edge {

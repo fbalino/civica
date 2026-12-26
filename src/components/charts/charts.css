@@ -59,9 +59,11 @@
     --chart-dimmed: 0.25;
   }
 
-  [data-theme="dark"] {
-    --chart-edge-low: 0.55;
-    --chart-edge-high: 1;
+  @media screen {
+    [data-theme="dark"] {
+      --chart-edge-low: 0.55;
+      --chart-edge-high: 1;
+    }
   }
 
   /* `needsEdge` in palette.ts says which marks. Everything a kit mark draws with reads this. */
@@ -73,8 +75,10 @@
    * A mark darker than the lowest edge takes a lighter tone of its own hue on a
    * dark page, all of it: black inside an outline reads as an empty ring.
    */
-  [data-theme="dark"] [data-edge] {
-    --chart-edge: oklch(from var(--chart-mark) calc(l + clamp(0, (var(--chart-edge-low) - l) * 1000, 1) * (var(--chart-lifted) - l)) c h);
+  @media screen {
+    [data-theme="dark"] [data-edge] {
+      --chart-edge: oklch(from var(--chart-mark) calc(l + clamp(0, (var(--chart-edge-low) - l) * 1000, 1) * (var(--chart-lifted) - l)) c h);
+    }
   }
 
   /* ── Figure ────────────────────────────────────────────────────────── */
@@ -271,8 +275,10 @@
     box-shadow: inset 0 0 0 var(--hair) var(--chart-edge);
   }
 
-  [data-theme="dark"] .chart-key[data-edge]:not([data-shape="ring"], [data-shape="frame"]) {
-    background: var(--chart-edge);
+  @media screen {
+    [data-theme="dark"] .chart-key[data-edge]:not([data-shape="ring"], [data-shape="frame"]) {
+      background: var(--chart-edge);
+    }
   }
 
   .chart-key.chart-key[data-shape="line"][data-edge] {
@@ -543,8 +549,10 @@
     paint-order: normal;
   }
 
-  [data-theme="dark"] :is(.chart-dot:not(.chart-dot--hollow), .chart-bar--fill)[data-edge] {
-    fill: var(--chart-edge);
+  @media screen {
+    [data-theme="dark"] :is(.chart-dot:not(.chart-dot--hollow), .chart-bar--fill)[data-edge] {
+      fill: var(--chart-edge);
+    }
   }
 
   .chart-line[data-edge] {
@@ -649,12 +657,14 @@
   }
 
   /* The fill under it was lifted. */
-  [data-theme="dark"] .chart-label[data-on-fill][data-edge] {
-    --chart-mark: var(--chart-fill);
-    color: oklab(
-      from var(--chart-edge)
-      clamp(var(--chart-ink-low), (var(--chart-ink-turn) - l) * 1000, var(--chart-ink-high)) 0 0
-    );
+  @media screen {
+    [data-theme="dark"] .chart-label[data-on-fill][data-edge] {
+      --chart-mark: var(--chart-fill);
+      color: oklab(
+        from var(--chart-edge)
+        clamp(var(--chart-ink-low), (var(--chart-ink-turn) - l) * 1000, var(--chart-ink-high)) 0 0
+      );
+    }
   }
 
   @supports not (color: oklab(from black l a b)) {

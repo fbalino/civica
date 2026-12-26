@@ -2,7 +2,7 @@
  * Reads `src/app/styles/tokens.css` into a queryable model: which tokens
  * exist, and what each resolves to in each theme.
  */
-import postcss, { type Declaration, type Root, type Rule } from "postcss";
+import postcss, { type AtRule, type ChildNode, type Declaration, type Document, type Root, type Rule } from "postcss";
 
 export const TOKEN_STYLESHEET = "src/app/styles/tokens.css";
 export type Theme = "light" | "dark";
@@ -23,10 +23,14 @@ export interface TokenModel {
 const ROOT_SELECTOR = /^(?::root|html:root)$/;
 const DARK_SELECTOR = /^\[data-theme="?dark"?\]$/;
 
-/** `:root` or the dark theme, at the top level: the only places a token is defined. */
+/** The dark theme stands in `@media screen`, so that print keeps the light values. */
+const isScreenOnly = (node: ChildNode | Document | undefined): node is AtRule => node?.type === "atrule" && (node as AtRule).name === "media" && (node as AtRule).params === "screen";
+
+/** `:root` at the top level, or the dark theme there or for the screen: the only places a token is defined. */
 export function isTokenBlock(node: { type: string } | undefined): boolean {
   if (node?.type !== "rule") return false;
   const { selector, parent } = node as Rule;
+  if (DARK_SELECTOR.test(selector) && isScreenOnly(parent as AtRule)) return (parent as AtRule).parent?.type === "root";
   return parent?.type === "root" && (ROOT_SELECTOR.test(selector) || DARK_SELECTOR.test(selector));
 }
 
@@ -38,8 +42,9 @@ export function readTokenModel(css: string | Root): TokenModel {
   const lines = new Map<string, number>();
   const notes = new Map<string, string>();
 
-  for (const node of root.nodes) {
-    // Media-scoped overrides adjust a scale; they never define a token.
+  const nodes = root.nodes.flatMap((node) => (isScreenOnly(node) ? (node.nodes ?? []).filter((inner) => inner.type === "rule" && DARK_SELECTOR.test(inner.selector)) : [node]));
+  for (const node of nodes) {
+    // Other media-scoped overrides adjust a scale; they never define a token.
     if (node.type !== "rule") continue;
     const target = ROOT_SELECTOR.test(node.selector) ? light : DARK_SELECTOR.test(node.selector) ? dark : null;
     if (!target) continue;
