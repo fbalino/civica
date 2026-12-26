@@ -75,14 +75,14 @@ export default async function ElectoralSystemsPage() {
         breadcrumbs={[{ label: "Elections", href: "/elections" }, { label: "Electoral systems" }]}
         description={
           <>
-            An electoral system is the rule that turns votes into seats. Six families of rules cover the legislatures IPU Parline
-            describes. The rule shapes a result; parties, districts, and voters do the rest.
+            An electoral system is the rule that turns votes into seats. The legislatures IPU Parline describes use six families of
+            rules.
           </>
         }
       />
       <SectionNav
         items={[
-          { id: "compared", label: "Same ballots" },
+          { id: "compared", label: "Compare rules" },
           ...(dataAvailable ? [{ id: "world", label: "World map" }] : []),
           ...SYSTEMS.map(({ key, tab }) => ({ id: key, label: tab })),
         ]}
@@ -104,14 +104,14 @@ export default async function ElectoralSystemsPage() {
           <SystemSection key={system.key} system={system} countries={dataAvailable ? buckets[system.key] : null} retrievedAt={sourceRetrievedAt} />
         ))}
         <section className="politics-section">
-          <h2 className="politics-small-title">Where this comes from</h2>
+          <h2 className="politics-small-title">Sources</h2>
           <div className="prose-measure">
             <p>
               Civica groups the available records from{" "}
               <a href="https://api.data.ipu.org/v1/documentation/">IPU Parline</a> (CC BY-NC-SA 4.0), which names a family and a kind of
-              system for each chamber. The lower or only chamber speaks for its country. The alternative vote and the single transferable
-              vote stand together here because their ballots look alike; IPU files them apart. Every other group is IPU&rsquo;s own. Where
-              the kind it gives belongs to another family, only the family is used here. The
+              system for each chamber. Each country is classed by its lower or only chamber. The alternative vote and the single
+              transferable vote are grouped together here because their ballots look alike; IPU lists them separately. Every other group is
+              IPU&rsquo;s own. Where the kind of system it gives belongs to another family, only the family is used here. The
               review of IPU&rsquo;s reuse terms is pending, so these rows are not in the public downloads.
             </p>
             <p>
@@ -161,7 +161,7 @@ function SystemsMap({ buckets, retrievedAt }: { buckets: Record<SystemKey, Syste
           source: (
             <>
               Source: <a href="https://data.ipu.org/">IPU Parline</a>, CC BY-NC-SA 4.0. <SourceDot source="ipu_parline" retrievedAt={retrievedAt} /> Civica
-              grouped its records into these six.
+              grouped IPU&rsquo;s system types into these six.
             </>
           ),
         },

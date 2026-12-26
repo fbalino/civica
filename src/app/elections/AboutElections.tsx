@@ -9,28 +9,28 @@ import { formatPublicDate } from "@/lib/i18n/presentation";
 export function AboutElections({ coverage }: { coverage: ElectionCoverage }) {
   return (
     <section id="record" className="politics-section">
-      <SectionHeader title="About this record" />
-      <Disclosure summary="What is here, and what is left out">
+      <SectionHeader title="About the data" />
+      <Disclosure summary="What is included">
         <div className="prose-measure">
           {/* PUBLIC_CLAIM: elections.qualified-corpus */}
           <p>
-            Civica checked the {coverage.baselineRows}-row baseline row by row on {formatPublicDate(coverage.asOf, "long")}. It holds{" "}
-            {coverage.qualifiedEvents} elections: {coverage.legislativeJurisdictions} countries and areas have a legislative record and{" "}
-            {coverage.presidentialJurisdictions} a presidential one. For most legislatures only the latest election is here.
+            Civica checked {coverage.baselineRows} rows of source data one by one on {formatPublicDate(coverage.asOf, "long")}. They give{" "}
+            {coverage.qualifiedEvents} elections: legislative ones for {coverage.legislativeJurisdictions} countries and areas, and presidential ones for{" "}
+            {coverage.presidentialJurisdictions}. For most legislatures only the latest election is here.
           </p>
           <p>
             {coverage.quarantinedRows} rows are held back because their source, place, date, or status could not be settled, or because they
-            repeat another row. The {coverage.projectionGroups} estimated years for parliaments, and the ones for presidents, come from the length of a term and
-            are never counted as elections. A vote dated on a day the CIA World Factbook contradicts, with no result or turnout to support
-            it, is left out. Kosovo and Taiwan are the {coverage.limitedRecognitionJurisdictions} places here that are not counted as sovereign states.
+            repeat another row. Estimated years, {coverage.projectionGroups} for parliaments plus those for presidents, are not counted as
+            elections. An election dated on a day the CIA World Factbook contradicts, with no result or turnout to support it, is left out.
+            Kosovo and Taiwan are the {coverage.limitedRecognitionJurisdictions} places here that are not counted as sovereign states.
           </p>
         </div>
       </Disclosure>
       <Disclosure summary="How dates are given">
         <div className="prose-measure">
           <p>
-            A date is the calendar day in the source, with no hour or time zone. When a day passes before Civica has a result, the vote is
-            listed as &ldquo;{DATE_PASSED_LABEL}&rdquo;, because nobody here has checked whether it took place.
+            A date is the calendar day in the source, with no hour or time zone. When a day passes before Civica has a result, the election is
+            listed as &ldquo;{DATE_PASSED_LABEL}&rdquo;, because Civica has not checked whether it took place.
           </p>
         </div>
       </Disclosure>
@@ -43,7 +43,7 @@ export function AboutElections({ coverage }: { coverage: ElectionCoverage }) {
           </p>
         </div>
       </Disclosure>
-      <Disclosure summary="Sources, licences, and downloads">
+      <Disclosure summary="Sources, licenses, and downloads">
         <div className="prose-measure">
           <p>
             Legislative dates and seats: <a href="https://data.ipu.org/">IPU Parline</a>, CC BY-NC-SA 4.0. Presidential dates:{" "}
