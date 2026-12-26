@@ -58,6 +58,10 @@
      "purpose": "Art, framed and captioned."
     },
     {
+     "name": "PhotoPlate",
+     "purpose": "A real photograph, framed and credited."
+    },
+    {
      "name": "MarkdownContent",
      "purpose": "Prose from content/, with the site's own figures filled in."
     }
@@ -2612,6 +2616,15 @@
     {
      "name": "children",
      "type": "ReactNode",
+     "required": true
+    }
+   ]
+  },
+  "PhotoPlate": {
+   "props": [
+    {
+     "name": "photo",
+     "type": "ParliamentPhoto",
      "required": true
     }
    ]

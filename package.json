@@ -292,6 +292,7 @@
     "validate:doc-references": "tsx scripts/validate-doc-references.ts",
     "validate:doc-sources": "tsx scripts/validate-doc-sources.ts",
     "validate:editorial-illustrations": "npm run validate:illustration-rights-policy && tsx scripts/validate-editorial-illustration-disclosure.ts && npm run validate:hero-assets",
+    "validate:parliament-photos": "tsx scripts/validate-parliament-photos.ts",
     "validate:election-corpus-audit": "tsx scripts/validate-election-corpus-audit.ts",
     "validate:election-jurisdiction-identity": "tsx scripts/validate-election-jurisdiction-identity.ts",
     "validate:engraving-color-contract": "tsx scripts/validate-engraving-color-contract.ts",

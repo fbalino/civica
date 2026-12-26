@@ -7,7 +7,9 @@ import { PageSection } from "@/components/editorial/PageSection";
 import { ReadOn } from "@/components/content/ReadOn";
 import { SectionHeader } from "@/components/editorial/SectionHeader";
 import { PageHeader } from "@/components/PageHeader";
+import { PhotoPlate } from "@/components/PhotoPlate";
 import { Plate } from "@/components/Plate";
+import { parliamentPhoto } from "@/lib/country/parliament-photos";
 import { darkEngravingCaption, engravingCaption } from "@/lib/data/engraving-captions";
 
 import type { RegistryGroup } from "./types";
@@ -214,13 +216,24 @@ export const pages: RegistryGroup = {
       name: "Plate",
       file: "src/components/Plate.tsx",
       purpose: "Art, framed and captioned.",
-      rule: "The only way art appears. Never behind words, and only where it shows something the page is about. The caption always says that the picture is AI-assisted and links to the imagery policy.",
+      rule: "The only way art appears; a real photograph is a PhotoPlate. Never behind words, and only where it shows something the page is about. The caption always says that the picture is AI-assisted and links to the imagery policy.",
       examples: [
         {
           state: "With a caption",
           show: <Plate src="/engravings/countries/ury.webp" darkSrc="/engravings/countries/ury-dark.webp" caption={engravingCaption("ury")} darkCaption={darkEngravingCaption("ury")} />,
         },
         { state: "Without one, the disclosure stays", show: <Plate src="/hero-art/pages/home-governance-evidence.webp" darkSrc="/hero-art/pages/home-governance-evidence-dark.webp" /> },
+      ],
+    },
+    {
+      name: "PhotoPlate",
+      file: "src/components/PhotoPlate.tsx",
+      purpose: "A real photograph, framed and credited.",
+      rule: "Real photographs only, of the thing the section is about, never as decoration and never recolored or retouched. The line under it always names the author and links the licence and the file on Wikimedia Commons. It takes a checked record, so no picture appears without one.",
+      seenAt: "In the Legislature section of a country page.",
+      examples: [
+        { state: "The building alone", wide: true, show: <PhotoPlate photo={parliamentPhoto("uruguay")!} /> },
+        { state: "Where the picture needs a few words", wide: true, show: <PhotoPlate photo={parliamentPhoto("netherlands")!} /> },
       ],
     },
     {

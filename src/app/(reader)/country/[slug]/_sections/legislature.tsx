@@ -7,6 +7,7 @@ import { SeatChart } from "./figures";
 import { readChamber, type Chamber } from "@/components/charts/power/chamber";
 import { CountrySection } from "@/components/country/CountrySection";
 import { DefinitionRows } from "@/components/editorial/DefinitionRows";
+import { PhotoPlate } from "@/components/PhotoPlate";
 import { SourceMark } from "@/components/sources/SourceMark";
 import { SourceLine } from "@/components/sources/SourceNotes";
 import { joinWords } from "@/lib/charts";
@@ -14,6 +15,7 @@ import { leads, whoControls, type ChamberAnswer } from "@/lib/country/chamber-an
 import { chambersWithParties, forEitherChamber, type SizeGap } from "@/lib/country/chambers";
 import type { ElectionLine } from "@/lib/country/elections";
 import type { FactbookChamber } from "@/lib/country/factbook-government";
+import { parliamentPhoto } from "@/lib/country/parliament-photos";
 import { womenBeside, womenInWords } from "@/lib/country/members";
 import type { LegislatureKeyFacts } from "@/lib/db/queries-legislature";
 import { writtenDate } from "@/lib/country/dates";
@@ -94,6 +96,8 @@ export function legislatureSection({ name, slug, hasBills, chambers, governing, 
   const differ = sizes.length > 0 ? <p>The sources do not count the same seats. {sizes.map((gap) => gapInWords(gap, sizesBy(gap.recorded?.id))).join(" ")}</p> : null;
   if (chambers.length === 0 && factbook.length === 0) return <CountrySection id="legislature" title="Legislature" absent={<>No source on record names a legislature for {name}.</>} />;
   const more = hasBills ? <IntentLink href={`/country/${slug}/civica-data#bills`}>Its latest bills</IntentLink> : undefined;
+  const photo = parliamentPhoto(slug);
+  const picture = photo ? <PhotoPlate photo={photo} /> : null;
   const drawn = chambersWithParties(chambers);
   if (drawn.length === 0) {
     // An arc of empty seats says no more than its number.
@@ -105,6 +109,7 @@ export function legislatureSection({ name, slug, hasBills, chambers, governing, 
       <CountrySection id="legislature" title="Legislature" more={chambers.length > 0 ? more : undefined} dek={<>{chambers.length === 0 ? <p>{partyList ? "The Factbook gives these figures." : `Civica holds no seats by party for ${name}. These are the Factbook’s figures.`}</p> : reasons.map((reason) => <p key={reason}>{reason}</p>)}{listed}{differ}</>}>
         <DefinitionRows rows={rows} />
         <SourceLine notes={cite(...(factbook.length > 0 ? (["cia"] as const) : []), ...seatSources)} />
+        {picture}
       </CountrySection>
     );
   }
@@ -131,6 +136,7 @@ export function legislatureSection({ name, slug, hasBills, chambers, governing, 
             </>
         }
       />
+      {picture}
     </CountrySection>
   );
 }

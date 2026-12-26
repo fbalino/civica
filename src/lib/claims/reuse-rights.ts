@@ -84,6 +84,7 @@ export const RIGHTS_ARTIFACT_CLASS_IDS = [
   "hosted-embeds",
   "code",
   "editorial-imagery",
+  "parliament-photographs",
   "frozen-releases",
 ] as const;
 
@@ -167,6 +168,17 @@ export const RIGHTS_ARTIFACT_CLASSES: readonly RightsArtifactClassRow[] = [
       "Civica's imagery policy at /licensing#imagery (unchanged by this registry).",
     readerAction:
       "Contact the editors before reusing an engraving anywhere else.",
+  },
+  {
+    id: "parliament-photographs",
+    label: "Photographs of parliament buildings",
+    scope: "Real photographs on country pages, taken from Wikimedia Commons.",
+    currentPermissionPosture:
+      "Each belongs to its author and is in the public domain or under CC0, CC BY or CC BY-SA, as named below the picture. Civica serves resized and, for some, cropped copies.",
+    governingBasis:
+      "The licence of each file on Wikimedia Commons, recorded beside the picture and checked in the repository.",
+    readerAction:
+      "Follow the licence under the picture, credit its author, and take the original from its Commons page.",
   },
   {
     id: "frozen-releases",

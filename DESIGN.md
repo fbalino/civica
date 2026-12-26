@@ -117,12 +117,17 @@ The picture behind the name is data, never art:
 
 The name is white and reads 3:1 or better over any color: the picture is dimmed by `--band-dim` behind its whole box and to its left, never by an outline or shadow on the letters. The dimming thins out over `--band-fade` above the name and to its right, so light falls from bright at the upper right to dim at the lower left and no edge cuts through a dot. Dots are never dimmed one by one: a party in two shades would read as two parties. A party color darker than `--band-dark-mark` is lifted as on any dark page. The seats appear once, along the arc, within a second, by CSS alone; with reduced motion nothing moves. In print the name is in ink and the picture is left out.
 
+### Photographs
+
+`<PhotoPlate>` shows a real photograph, from a checked record (`src/lib/country/parliament-photos.json`). Real photographs only, of the thing the section is about: never as decoration, never behind words, never recolored or retouched. Under it one line: what and where, a few plain words where the picture is not simply where parliament meets today, the author, the licence as a link, and the file on Wikimedia Commons. It is shown whole, in its own shape, no wider than `--photograph`, with its size reserved. A place without a photograph shows nothing in its stead.
+
 ### Alternative text
 
 Every image is either meaningful (a descriptive `alt`) or decorative (`alt=""`; an inline icon adds `aria-hidden="true"` and `focusable="false"`). `npm run validate:alt-text-policy` enforces this.
 
 - **Flags and portraits** are decorative while the name stands beside them. `<CountryFlag decorative={false}>` is only for a flag alone.
 - **Charts and maps** have a name, and a table that says everything drawn. A drawing whose shapes are links for a pointer is hidden, with an `.sr-only` image beside it that describes it.
+- **Photographs** say in their `alt` what is seen.
 - **Plates and blog figures** are decorative, described once by the caption on show. A plate always says "Editorial illustration, AI-assisted, non-documentary" and links to `/licensing#imagery`.
 - **Organization marks** are meaningful only when nothing names them.
 
