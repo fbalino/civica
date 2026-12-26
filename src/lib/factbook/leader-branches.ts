@@ -1,3 +1,4 @@
+import { postPlace } from "@/lib/country/post-order";
 import { humanizeSectionLabel } from "@/lib/data/humanize-label";
 
 export interface OfficeStint {
@@ -25,8 +26,8 @@ export interface PersonGroup {
 }
 
 export const OFFICE_RANK: Record<string, number> = {
-  head_of_state: 0,
-  head_of_government: 1,
+  head_of_state: postPlace("head_of_state"),
+  head_of_government: postPlace("head_of_government"),
   deputy_head: 2,
   cabinet: 3,
   legislative_leader: 4,

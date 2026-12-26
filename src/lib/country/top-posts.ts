@@ -2,17 +2,17 @@ import { CIA_FACTBOOK_RETRIEVED_AT } from "@/lib/data/sources";
 import { joinWords } from "@/lib/charts/words";
 import { writtenDate } from "./dates";
 import { votedBetween } from "./factbook-elections";
+import { TOP_POSTS, type TopPost } from "./post-order";
 import { postOf } from "./factbook-government";
 import type { HeadsList } from "@/lib/factbook/listed-heads";
 import { besideList, highestOf, isBody, postToday, settlePosts, startAsKnown, withoutRefuted, type Holder, type LeaderSource, type LeaderRow, type PostToday } from "./leaders";
 
-export type TopPost = "head_of_state" | "head_of_government";
+export { TOP_POSTS, type TopPost };
 export const POST_WORDS: Readonly<Record<TopPost, string>> = { head_of_state: "head of state", head_of_government: "head of government" };
 const FIELDS = { head_of_state: "chief of state", head_of_government: "head of government" } as const;
 
 export type TopPosts = Readonly<Record<TopPost, PostToday | null>>;
-const POSTS = ["head_of_state", "head_of_government"] as const;
-export const isTopPost = (type: string): type is TopPost => (POSTS as readonly string[]).includes(type);
+export const isTopPost = (type: string): type is TopPost => (TOP_POSTS as readonly string[]).includes(type);
 
 /**
  * The two highest posts of a country by the rule of its own page: where
@@ -21,7 +21,7 @@ export const isTopPost = (type: string): type is TopPost => (POSTS as readonly s
  */
 export function topPosts(rows: readonly LeaderRow[], government: unknown, today: string, list: HeadsList | null): TopPosts {
   const read = (post: TopPost) => withoutRefuted(postToday(rows, post, postOf(government, FIELDS[post]), CIA_FACTBOOK_RETRIEVED_AT, today, (from, to) => votedBetween(government, post, from, to)), list);
-  const { head, state } = settlePosts(read("head_of_government"), read("head_of_state"), POSTS.map((post) => postOf(government, FIELDS[post])?.since ?? null));
+  const { head, state } = settlePosts(read("head_of_government"), read("head_of_state"), TOP_POSTS.map((post) => postOf(government, FIELDS[post])?.since ?? null));
   const beside = (post: PostToday | null, type: TopPost) => besideList(post, postOf(government, FIELDS[type]), list, CIA_FACTBOOK_RETRIEVED_AT);
   // An older record of a president says nothing of today, and no list brings it back.
   return { head_of_state: beside(state, "head_of_state"), head_of_government: state?.outdated ? head : beside(head, "head_of_government") };
@@ -117,15 +117,15 @@ export const refutedInWords = ({ record: { post }, listed, listedOn }: NonNullab
 
 /** "The CIA World Factbook names Muhammad bin Salman, Crown Prince and Prime Minister, since September 27, 2022, as head of government." The same for its list of world leaders. */
 export function ciaNames(posts: TopPosts): { type: TopPost; words: string }[] {
-  return POSTS.flatMap((type) => {
+  return TOP_POSTS.flatMap((type) => {
     const post = posts[type];
     if (post?.instead) return [{ type, words: `${post.holder.person} hold the post of ${POST_WORDS[type]} together. ${insteadInWords(post.instead)}` }];
     const holder = post?.body || post?.refuted ? post.holder : namedByCia(post);
     if (!post || !holder) return [];
     const { person, post: title, since } = holder;
     // One person in both posts is said once, in the same words for either.
-    const both = post.body !== undefined && POSTS.every((each) => posts[each]?.body === post.body && posts[each]?.holder.person === person);
-    const words = `${namesIt(post.source === "roster" ? "roster" : "cia", post)} ${[person, title && title.toLowerCase() !== POST_WORDS[type] ? title : null, since && `since ${writtenDate(since)}`].filter(Boolean).join(", ")}, as ${both ? joinWords(POSTS.map((each) => POST_WORDS[each])) : POST_WORDS[type]}.`;
+    const both = post.body !== undefined && TOP_POSTS.every((each) => posts[each]?.body === post.body && posts[each]?.holder.person === person);
+    const words = `${namesIt(post.source === "roster" ? "roster" : "cia", post)} ${[person, title && title.toLowerCase() !== POST_WORDS[type] ? title : null, since && `since ${writtenDate(since)}`].filter(Boolean).join(", ")}, as ${both ? joinWords(TOP_POSTS.map((each) => POST_WORDS[each])) : POST_WORDS[type]}.`;
     return [{ type, words: [words, post.body && bodyInWords(post.body), post.refuted && refutedInWords(post.refuted)].filter(Boolean).join(" ") }];
   });
 }
@@ -140,7 +140,7 @@ export interface LapsedPost {
 
 /** The terms the Factbook gives an end that has gone by, whoever is on record since. */
 export function postsOver(government: unknown, today: string): LapsedPost[] {
-  return POSTS.flatMap((type) => {
+  return TOP_POSTS.flatMap((type) => {
     const printed = postOf(government, FIELDS[type]);
     return printed?.until && printed.until < today ? [{ type, title: printed.title, person: printed.person, until: printed.until }] : [];
   });
@@ -154,7 +154,7 @@ export const lapsedInWords = ({ title, person, until }: LapsedPost): string => `
 
 /** "Ana Sample is President, and Leo Example is Prime Minister". Where the sources name two people for a post, it says that and no name. */
 export function postsFinding(posts: TopPosts): string | null {
-  const held = POSTS.flatMap((type) => (posts[type] ? [{ type, ...posts[type] }] : []));
+  const held = TOP_POSTS.flatMap((type) => (posts[type] ? [{ type, ...posts[type] }] : []));
   const differ = held.filter(({ other, instead }) => other !== null || instead);
   const many = ({ each, holder }: Pick<PostToday, "each" | "holder">) => each !== undefined || /^Members of /.test(holder.post);
   const [state, head] = held;

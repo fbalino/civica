@@ -1,13 +1,11 @@
 import { isBody, officeTitle, sharedTitle, startAsKnown } from "@/lib/country/leaders";
 import type { PostStart } from "@/lib/country/top-posts";
+import { TOP_POSTS } from "@/lib/country/post-order";
 import { CIA_FACTBOOK_RETRIEVED_AT } from "@/lib/data/sources";
 
 const CIA_FACTBOOK_URL = "https://www.cia.gov/the-world-factbook/";
 
-export const PRINCIPAL_LEADER_OFFICE_TYPES = [
-  "head_of_state",
-  "head_of_government",
-] as const;
+export const PRINCIPAL_LEADER_OFFICE_TYPES = TOP_POSTS;
 
 export type PrincipalLeaderOfficeType =
   (typeof PRINCIPAL_LEADER_OFFICE_TYPES)[number];

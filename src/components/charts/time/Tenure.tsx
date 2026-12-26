@@ -36,6 +36,8 @@ export interface TenureProps extends FigureText {
   people: readonly OfficeHolder[];
   /** The day the record was read, "2026-12-08". Lines end here, not at today's date. */
   asOf: string;
+  /** "given" keeps the rows as passed: the two highest posts of one country, head of state first. */
+  order?: "longest" | "given";
 }
 
 const NOBODY = { status: "missing", reason: "The record has no start date for anyone in this list." } as const;
@@ -46,8 +48,8 @@ const describe = ({ name, office, place }: OfficeHolder) => [name, office, place
 /** More people than this without a date are folded under their number. */
 const MOST_LISTED = 8;
 
-function tenureFigure({ people, asOf, notes, ...frame }: TenureProps) {
-  const { dated, undated, upcoming } = sortHolders(people, asOf);
+function tenureFigure({ people, asOf, order, notes, ...frame }: TenureProps) {
+  const { dated, undated, upcoming } = sortHolders(people, asOf, order);
   const several = people.some(({ place }) => place);
   const offices = people.some(({ office }) => office);
   const marks: ChartMark[] = dated.map((person) => ({
@@ -73,7 +75,7 @@ function tenureFigure({ people, asOf, notes, ...frame }: TenureProps) {
       ],
     })),
   };
-  const firstYear = dated.length > 0 ? new Date(chartDateInterval(dated[0].start).start).getUTCFullYear() : 0;
+  const firstYear = dated.length > 0 ? Math.min(...dated.map(({ start }) => new Date(chartDateInterval(start).start).getUTCFullYear())) : 0;
   const offChart = undated.length + upcoming.length > 0 ? <OffAxis undated={undated} upcoming={upcoming} /> : undefined;
   return { dated, firstYear, figure: { ...frame, marks, table, offChart, notes: <><p>Time in office is Civica’s count from the recorded start date to {formatChartDate(asOf)}.</p>{notes}</> } };
 }

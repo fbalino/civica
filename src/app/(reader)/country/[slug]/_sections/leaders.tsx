@@ -75,6 +75,7 @@ export function leadersFigure({ slug, principals, posts, readOn }: {
           more: lines(person.party ?? person.result, person.also, born(person)),
         }))}
         asOf={readOn}
+        order="given"
         source={source}
       />
     );

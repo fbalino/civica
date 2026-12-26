@@ -12,7 +12,7 @@ import { SourceDot } from "@/components/SourceDot";
 import type { ComparedPlace } from "@/lib/compare/compared";
 import type { ComparedCountry } from "@/lib/compare/load-comparison";
 import { writtenDate } from "@/lib/country/dates";
-import { alsoInWords, bodyInWords, chairInWords, contestedInWords, insteadInWords, outdatedInWords, POST_WORDS, refutedInWords, topPosts } from "@/lib/country/top-posts";
+import { alsoInWords, bodyInWords, chairInWords, contestedInWords, insteadInWords, outdatedInWords, POST_WORDS, refutedInWords, TOP_POSTS, topPosts, type TopPost } from "@/lib/country/top-posts";
 import type { LeaderSource, PostToday } from "@/lib/country/leaders";
 import { formatGdp } from "@/lib/data/format-gdp";
 import { CIA_FACTBOOK_RETRIEVED_AT } from "@/lib/data/sources";
@@ -24,7 +24,7 @@ import type { HeadsList } from "@/lib/factbook/listed-heads";
 import { shownBasis, shownProjection, shownWhen } from "@/lib/factbook/reconcile/source-comparison";
 import type { ResolverOutput } from "@/lib/factbook/reconcile/types";
 import { formatArea, formatPopulation, formatPublicNumber } from "@/lib/i18n/presentation";
-import { lowerFirst } from "@/lib/text/case";
+import { capital as capitalized, lowerFirst } from "@/lib/text/case";
 import { inSentence } from "@/lib/text/place-in-sentence";
 import { governmentInWords } from "@/lib/text/clean";
 import { compareColumns, type CompareRow } from "./CompareColumnHeader";
@@ -273,7 +273,7 @@ export interface GovernedCountry {
 
 /** The form of government in the CIA's words, and who holds the two highest offices. */
 export function CompareGovernment({ countries, wikidataReadAt }: { countries: readonly GovernedCountry[]; wikidataReadAt: string | null }) {
-  const holders = (officeType: "head_of_state" | "head_of_government") =>
+  const holders = (officeType: TopPost) =>
     countries.map(({ government }) => {
       if (!government) return unavailable;
       const post = holdersOf(government)[officeType];
@@ -306,8 +306,7 @@ export function CompareGovernment({ countries, wikidataReadAt }: { countries: re
             return form ? <>{form} <SourceDot source="cia_factbook" retrievedAt={CIA_FACTBOOK_RETRIEVED_AT} /></> : absent;
           }),
         },
-        { id: "state", label: "Head of state", cells: holders("head_of_state") },
-        { id: "government", label: "Head of government", cells: holders("head_of_government") },
+        ...TOP_POSTS.map((type) => ({ id: type, label: capitalized(POST_WORDS[type]), cells: holders(type) })),
       ]}
       rowKey={(row) => row.id}
       columns={compareColumns(countries.map(({ place }) => place), "Office")}

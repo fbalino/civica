@@ -5,6 +5,7 @@ import { titleCaseTitle } from "@/lib/text/title-case";
 import { officeTitle, roleInWords, rosterName, sameName, samePerson } from "./leaders";
 import { joinWords } from "@/lib/charts/words";
 import { resultInWords } from "./party-on-record";
+import { TOP_POSTS } from "./post-order";
 import { alsoOf, isTopPost, lapsedPosts, POST_WORDS, type TopPost, type TopPosts } from "./top-posts";
 
 type OfficeRow = Awaited<ReturnType<typeof getLeaderTimeline>>[number];
@@ -33,8 +34,6 @@ export interface OtherPosts {
   people: { name: string; role: string }[];
 }
 
-const TOP: readonly TopPost[] = ["head_of_state", "head_of_government"];
-
 /**
  * The people in the two highest posts with their portraits, and everybody on
  * record outside the cabinet. The posts are read by the rule every page
@@ -55,7 +54,7 @@ export function principalsOf({ given, posts, government, today }: {
   today: string;
 }): { principals: Principal[]; others: OtherPosts[] } {
   // Whom only the CIA names: Wikidata has nobody in the post, a council as a whole, or somebody else.
-  const printed = TOP.flatMap((type) => {
+  const printed = TOP_POSTS.flatMap((type) => {
     const post = posts[type];
     const holder = post && (post.source !== "wikidata" ? post.holder : post.other?.holder);
     if (!holder) return [];

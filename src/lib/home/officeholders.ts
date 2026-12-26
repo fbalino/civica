@@ -3,7 +3,7 @@ import { comparePublicLabels } from "@/lib/i18n/presentation";
 import type { LeaderDirectoryRow } from "@/lib/leaders/directory";
 import { officeTitle } from "@/lib/country/leaders";
 import type { HeadsList } from "@/lib/factbook/listed-heads";
-import { lapsedPosts, namedByCia, startInPost, topPosts, underGivenNames, type TopPost, type TopPosts } from "@/lib/country/top-posts";
+import { lapsedPosts, namedByCia, startInPost, TOP_POSTS, topPosts, underGivenNames, type TopPost, type TopPosts } from "@/lib/country/top-posts";
 
 type Row = Pick<LeaderDirectoryRow, "personId" | "personName" | "officeName" | "officeType" | "startDate" | "jurisdictionId" | "jurisdictionName" | "jurisdictionSlug" | "jurisdictionStatus">;
 
@@ -114,7 +114,7 @@ export interface NewInOffice {
 /** The latest to take one of the two top offices, newest first. One person in both is one entry. */
 export function newInOffice(rows: readonly OfficeRecord[], { today, count }: { today: string; count: number }): NewInOffice[] {
   const seen = new Map<string, NewInOffice>();
-  for (const row of [...headsOf(rows, "head_of_state"), ...headsOf(rows, "head_of_government")]) {
+  for (const row of TOP_POSTS.flatMap((type) => headsOf(rows, type))) {
     const { start } = row;
     if (start === null || String(start) > today || row.contradicted) continue;
     const key = `${row.jurisdictionId}-${row.personId}`;
@@ -158,7 +158,7 @@ function titleOf(office: string, country: string): string {
 /** Who holds the two top offices of one country: two entries, or one for somebody who holds both. */
 export function topOffices(rows: readonly OfficeRecord[], jurisdictionId: string): TopOffice[] {
   const own = rows.filter((row) => row.jurisdictionId === jurisdictionId && !row.contradicted);
-  const people = [...Map.groupBy([...headsOf(own, "head_of_state"), ...headsOf(own, "head_of_government")], ({ personId }) => personId).values()];
+  const people = [...Map.groupBy(TOP_POSTS.flatMap((type) => headsOf(own, type)), ({ personId }) => personId).values()];
   return people.map((held) => ({
     role: held.length > 1 ? BOTH_OFFICES : OFFICE_WORDS[held[0].officeType],
     name: held[0].personName,
