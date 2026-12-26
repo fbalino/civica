@@ -69,8 +69,8 @@ for (const marker of [
 for (const marker of [
   "source.license",
   "</a>, {retrieved}",
-  "coded ${party.position?.codedYear}",
-  "Composition source not recorded",
+  "rated ${party.position?.codedYear}",
+  "The source of these seats is unknown",
 ]) {
   if (!ui.includes(marker)) errors.push(`party browser is missing ${marker}`);
 }

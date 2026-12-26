@@ -394,7 +394,7 @@ test("the party chart names the country's parties with their year and lists the 
   // −1 of −4 to 4, and 0.2 of 0 to 1 counted from the top.
   assert.match(html, /<circle class="chart-dot" cx="37\.5%" cy="80%"[^>]*data-mark="a"/);
   assert.match(html, /<circle class="chart-dot" cx="75%" cy="10%"[^>]*data-mark="b"/);
-  assert.match(html, /Party old: last coded in 1977/);
+  assert.match(html, /Party old: last rated in 1977/);
   assert.match(html, /4 of 6 parties are left out/);
   assert.equal(tableRows(html).length, 6);
   assert.match(html, /role="combobox"[^>]*aria-label="Find a country in the chart"/);
