@@ -1,5 +1,12 @@
+import "@/components/charts/world/ignore-assets";
 import assert from "node:assert/strict";
 import test from "node:test";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+
+import { COUNTRY_EVIDENCE_SUPPORTED_FACT_KEYS, CountryEvidenceCoverage } from "@/components/provenance/CountryEvidenceCoverage";
+import audit from "@/lib/factbook/reconcile/reconciliation-audit.generated.json";
+import report from "./fact-coverage.generated.json";
 
 import type { FactRow, ResolverOutput } from "@/lib/factbook/reconcile/types";
 import { buildCountryEvidenceCoverage } from "./country-evidence-coverage";
@@ -75,11 +82,11 @@ test("coverage and missingness remain evidence properties with exact denominator
   const result = buildCountryEvidenceCoverage({
     coverageSnapshotAt: "2026-07-11T00:00:00.000Z",
     coverage,
-    registeredFactKeys: 129,
+    factKeysHeldAnywhere: 88,
     resolverFacts: {},
   });
   assert.equal(result.coverage.heldFactKeyGroups, 80);
-  assert.equal(result.coverage.noActiveFactGroup, 49);
+  assert.equal(result.coverage.noActiveFactGroup, 8);
   assert.equal(result.coverage.sourceLinkedFactGroups, 79);
   assert.equal(result.coverage.staleLiveRows, 3);
 });
@@ -88,7 +95,7 @@ test("agreement excludes a lone measurement plus a projection", () => {
   const result = buildCountryEvidenceCoverage({
     coverageSnapshotAt: "2026-07-11T00:00:00.000Z",
     coverage,
-    registeredFactKeys: 129,
+    factKeysHeldAnywhere: 88,
     resolverFacts: {
       agreement: output(
         "agreement",
@@ -116,7 +123,7 @@ test("Group B fresher_winner with agreementStatus=within_tolerance counts under 
   const result = buildCountryEvidenceCoverage({
     coverageSnapshotAt: "2026-07-11T00:00:00.000Z",
     coverage,
-    registeredFactKeys: 129,
+    factKeysHeldAnywhere: 88,
     resolverFacts: {
       groupB_agree: {
         ...output("groupB_agree", [row("a", "world_bank"), row("b", "imf_weo")], "fresher_winner"),
@@ -137,7 +144,7 @@ test("resolver outage stays explicit while checked coverage remains usable", () 
   const result = buildCountryEvidenceCoverage({
     coverageSnapshotAt: "2026-07-11T00:00:00.000Z",
     coverage,
-    registeredFactKeys: 129,
+    factKeysHeldAnywhere: 88,
     resolverFacts: null,
   });
   assert.equal(result.resolver.available, false);
@@ -151,9 +158,28 @@ test("registered-key drift fails instead of truncating missingness to zero", () 
       buildCountryEvidenceCoverage({
         coverageSnapshotAt: "2026-07-11T00:00:00.000Z",
         coverage,
-        registeredFactKeys: 79,
+        factKeysHeldAnywhere: 79,
         resolverFacts: {},
       }),
-    /exceed the registered fact-key set/,
+    /exceed the kinds of fact held for any place/,
   );
+});
+
+test("the page counts out of one total: the kinds of fact held for any place", () => {
+  const text = renderToStaticMarkup(createElement(CountryEvidenceCoverage, { slug: "argentina", iso3: "ARG", countryName: "Argentina", resolverFacts: {}, source: null })).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+  const total = COUNTRY_EVIDENCE_SUPPORTED_FACT_KEYS.length;
+  assert.match(text, new RegExp(`0 of ${total} kinds of fact are on record for Argentina`));
+  const [held, missing] = ["held", "not held"].map((word) => Number(text.match(new RegExp(`Kinds of fact ${word} (\\d+) ${total} kinds held for any place`))?.[1]));
+  assert.equal(held + missing, total);
+  // The kinds held nowhere are named once, and no row counts them.
+  const nowhere = audit.factPolicies.filter(({ policy }) => policy === "unsupported");
+  assert.ok(nowhere.every(({ activeRows }) => activeRows === 0));
+  assert.match(text, new RegExp(`Civica looks for ${nowhere.length} more kinds of fact, holds them for no place yet`));
+  assert.doesNotMatch(text, new RegExp(`\\b${audit.factPolicies.length} kinds`));
+});
+
+test("no place has more kinds of fact than are held for any place, and none of a kind the audit files as held nowhere", () => {
+  const supported = new Set(COUNTRY_EVIDENCE_SUPPORTED_FACT_KEYS);
+  assert.ok(report.byCountry.every(({ facts }) => facts <= supported.size));
+  assert.deepEqual(report.byFactKey.filter(({ id }) => !supported.has(id)), []);
 });

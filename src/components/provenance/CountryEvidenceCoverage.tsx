@@ -22,10 +22,13 @@ import { Notice } from "@/components/editorial/Notice";
 const coverageReport = rawCoverage as FactCoverageReport;
 const reconciliationAudit = rawAudit as ReconciliationAuditReport;
 
+/** The kinds of fact held for at least one place. "Unsupported" ones have no figure anywhere. */
 export const COUNTRY_EVIDENCE_SUPPORTED_FACT_KEYS =
   reconciliationAudit.factPolicies
     .filter((row) => row.policy !== "unsupported")
     .map((row) => row.factKey);
+/** Registered, and held for no place yet. */
+const HELD_NOWHERE = reconciliationAudit.factPolicies.length - COUNTRY_EVIDENCE_SUPPORTED_FACT_KEYS.length;
 
 const number = new Intl.NumberFormat("en-US");
 
@@ -43,7 +46,7 @@ function Count({ value }: { value: number | null }) {
 
 function EvidenceTable({ model }: { model: CountryEvidenceCoverageModel }) {
   const facts = model.coverage.heldFactKeyGroups;
-  const registered = model.coverage.registeredFactKeys;
+  const possible = `${number.format(model.coverage.factKeysHeldAnywhere)} kinds held for any place`;
   const rows: Array<{
     property: string;
     count: number | null;
@@ -53,14 +56,14 @@ function EvidenceTable({ model }: { model: CountryEvidenceCoverageModel }) {
     {
       property: "Kinds of fact held",
       count: facts,
-      denominator: `${number.format(registered)} kinds Civica looks for`,
+      denominator: possible,
       meaning:
         "Kinds of fact with at least one figure in use for this place.",
     },
     {
       property: "Kinds of fact not held",
       count: model.coverage.noActiveFactGroup,
-      denominator: `${number.format(registered)} kinds Civica looks for`,
+      denominator: possible,
       meaning:
         "Civica holds no figure in use. Some do not apply to every place, and some do not exist.",
     },
@@ -86,22 +89,22 @@ function EvidenceTable({ model }: { model: CountryEvidenceCoverageModel }) {
         "At least two were measured by producers that do not draw on each other. A source that repeats another does not count.",
     },
     {
-      property: "Sources that agree",
+      property: "Sources close together, over all years",
       count: model.resolver.withinToleranceAgreement,
       denominator: model.resolver.available
         ? `${number.format(model.resolver.multiSourceFactGroups ?? 0)} kinds that can be compared today`
         : "Not available now",
       meaning:
-        "Several sources stay within the distance Civica allows for that kind of fact.",
+        "Several sources stay within the distance Civica allows for that kind of fact, whatever year each figure is for.",
     },
     {
-      property: "Sources that differ",
+      property: "Sources far apart, over all years",
       count: model.resolver.resolverSelectedDifference,
       denominator: model.resolver.available
         ? `${number.format(model.resolver.multiSourceFactGroups ?? 0)} kinds that can be compared today`
         : "Not available now",
       meaning:
-        "Several sources are further apart, and Civica’s fixed order of sources decides which is shown.",
+        "Several sources are further apart, which can be because their figures are for different years. Civica’s fixed order of sources decides which is shown. “Where sources differ” on the Factbook page counts only gaps within one year.",
     },
     {
       property: "Open disputes",
@@ -172,7 +175,7 @@ export function CountryEvidenceCoverage({
   const model = buildCountryEvidenceCoverage({
     coverageSnapshotAt: coverageReport.generatedAt,
     coverage,
-    registeredFactKeys: reconciliationAudit.factPolicies.length,
+    factKeysHeldAnywhere: COUNTRY_EVIDENCE_SUPPORTED_FACT_KEYS.length,
     resolverFacts,
   });
   const snapshotDate = formatPublicDate(model.coverageSnapshotAt, "long");
@@ -207,7 +210,7 @@ export function CountryEvidenceCoverage({
       <Disclosure summary="The last full check of these records" meta={snapshotDate}>
         <p>
           Held, linked, disputed, and stale facts are counted in a check of the whole atlas, so they can be older than the figure above. Agreement
-          between sources is counted when this page is built. Civica makes no combined score of them. The{" "}
+          between sources is counted when this page is built. {HELD_NOWHERE > 0 ? `Civica looks for ${number.format(HELD_NOWHERE)} more kinds of fact, holds them for no place yet, and does not count them here. ` : null}Civica makes no combined score of them. The{" "}
           <Link href="/methodology/provenance-coverage">provenance coverage report</Link> has every country.
         </p>
         <EvidenceTable model={model} />

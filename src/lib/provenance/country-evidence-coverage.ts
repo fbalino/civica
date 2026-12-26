@@ -8,7 +8,8 @@ export type CountryEvidenceCoverage = {
   schemaVersion: typeof COUNTRY_EVIDENCE_COVERAGE_VERSION;
   coverageSnapshotAt: string;
   coverage: {
-    registeredFactKeys: number;
+    /** Kinds of fact Civica holds for at least one place: the most a place could have, and what the page counts out of. */
+    factKeysHeldAnywhere: number;
     heldFactKeyGroups: number;
     noActiveFactGroup: number;
     sourceLinkedFactGroups: number;
@@ -44,14 +45,14 @@ function isWithinToleranceAgreement(output: ResolverOutput): boolean {
 export function buildCountryEvidenceCoverage(input: {
   coverageSnapshotAt: string;
   coverage: CoverageBreakdown;
-  registeredFactKeys: number;
+  factKeysHeldAnywhere: number;
   resolverFacts: Record<string, ResolverOutput> | null;
 }): CountryEvidenceCoverage {
   if (!Number.isFinite(Date.parse(input.coverageSnapshotAt))) {
     throw new Error("invalid coverage snapshot time");
   }
-  if (input.coverage.facts > input.registeredFactKeys) {
-    throw new Error("country fact groups exceed the registered fact-key set");
+  if (input.coverage.facts > input.factKeysHeldAnywhere) {
+    throw new Error("country fact groups exceed the kinds of fact held for any place");
   }
   const outputs = input.resolverFacts
     ? Object.values(input.resolverFacts).filter((output) => output.canonical)
@@ -73,9 +74,9 @@ export function buildCountryEvidenceCoverage(input: {
     schemaVersion: COUNTRY_EVIDENCE_COVERAGE_VERSION,
     coverageSnapshotAt: input.coverageSnapshotAt,
     coverage: {
-      registeredFactKeys: input.registeredFactKeys,
+      factKeysHeldAnywhere: input.factKeysHeldAnywhere,
       heldFactKeyGroups: input.coverage.facts,
-      noActiveFactGroup: input.registeredFactKeys - input.coverage.facts,
+      noActiveFactGroup: input.factKeysHeldAnywhere - input.coverage.facts,
       sourceLinkedFactGroups: input.coverage.sourceLinkedFacts,
       oneSourceFactGroups: input.coverage.oneSourceFacts,
       twoPlusIndependentFamilyFactGroups:
