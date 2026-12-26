@@ -29,7 +29,7 @@ const SECTIONS = [
   { id: "governance-outcomes", label: "Governance outcomes" },
   { id: "alternate-regime-lens", label: "BR / CGV lens" },
   { id: "constitutional-form", label: "Constitutional form" },
-  { id: "minimum-n", label: "Minimum-n rule" },
+  { id: "minimum-n", label: "Minimum group size" },
   { id: "coverage-limitations", label: "Coverage limitations" },
   { id: "reference-vintage", label: "Reference vintage" },
   { id: "limitations", label: "Limitations" },
@@ -50,7 +50,7 @@ export default function PeerGroupingMethodologyPage() {
       header={{
         title: "Peer grouping in Civica",
         breadcrumbs: [{ label: "Civica Index", href: "/civica-index" }, { label: "Methodology", href: "/civica-index/methodology" }, { label: "Peer grouping" }],
-        description: "Why countries are compared the way they are.",
+        description: "Which countries are compared with one another, and why.",
       }}
       facts={[
         <>Methodology {peerGrouping.version}</>,
@@ -59,16 +59,19 @@ export default function PeerGroupingMethodologyPage() {
       ]}
       items={SECTIONS}
     >
-      <Notice tone="warning">
+      <p className="document-lede">
+          A figure means little until we know what it is being compared with. Civica therefore fixes its comparison
+          groups in advance: for living standards and health, countries in the same World Bank region and income group;
+          for government, countries with the same kind of political regime. The method is in its first version and has
+          not yet been reviewed by specialists in comparative politics.
+        </p>
+
+        <Notice tone="warning">
           <strong>{reviewStatusLabel}.</strong>{" "}
-          This methodology page is published in {peerGrouping.version} form
-          before external comparative-politics review. Material revisions, if
-          any, will ship as the next methodology version with a documented
-          changelog at the bottom of this page. The underlying classifications
-          (World Bank region, World Bank income group, V-Dem Regimes of the
-          World, Bjørnskov-Rode / CGV) are externally-attested standards
-          published by their respective institutions; Civica is citing them,
-          not asserting a novel composite.
+          This is version {peerGrouping.version}, published before review by outside specialists. Substantial changes
+          would be issued as a new version, with a change log at the bottom of this page. The classifications
+          themselves (World Bank region and income group, V-Dem Regimes of the World, Bjørnskov-Rode / CGV) are
+          published by their own institutions; Civica cites them and builds no new composite from them.
         </Notice>
 
         {/* Markdown body — content/methodology-peer-grouping.md is the

@@ -23,9 +23,9 @@
 
 The Civica Pulse is a model-assisted ledger designed to test whether documented events can add timely context between slower-moving source releases. It records governance-relevant event candidates, classifications, sources, publication origin, and review state. It also publishes **experimental per-dimension deltas**. Civica does not publish a merged Pulse score or Pulse ranking.
 
-The current generated runtime contract is **{{ctx.methodologyVersion}}**. New rows point to content-addressed stage runs that record the method, production ontology, prompt where applicable, provider and model set, source basket, algorithm, pipeline version, and upstream runs. Older rows point to fixed `legacy_unversioned` stage records; Civica does not retroactively assign the current method to them.
+The current version of the method is **{{ctx.methodologyVersion}}**. Each new record points to a description of the processing that produced it, identified by a fingerprint of its content (content-addressed): the method, the event categories, the prompt where there was one, the providers and models, the sources, the algorithm, the software version and the earlier steps it relied on. Older records are marked `legacy_unversioned`, because Civica does not assign the current method to them after the fact.
 
-Numeric deltas are available only through the versioned country-dimensions API. Active reader pages show the event ledger and do not render the dormant delta panel. A missing event is not converted into evidence of stability: the API returns an explicit non-observation rather than a scalar zero when no published event supports a dimension.
+Numerical effects, meaning the estimated change on a dimension (a delta), are available only through the versioned country-dimensions API. Country pages show the log of events and not these numbers. The absence of an event is not evidence that nothing changed: where no published event bears on a dimension, the API reports that there is no observation rather than returning zero.
 
 <!-- PUBLIC_CLAIM: methodology.pulse-ledger-charter -->
 

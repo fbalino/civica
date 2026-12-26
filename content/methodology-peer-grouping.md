@@ -33,7 +33,7 @@ Two examples show why the domain matters:
 
 No major reference institution defaults peer grouping to a single universal primitive. Our World in Data publishes development indicators against World Bank regional and income groupings; the World Bank itself groups by region (seven buckets), income (four tiers), and lending category; the International Monetary Fund and United Nations follow similar conventions.[^1] [^2] [^3] When governance is the subject, comparative politics standardly uses regime classifications like V-Dem's Regimes of the World or the Polity Project's scale.[^6] [^8]
 
-Civica adopts the same domain-specific architecture. Material and governance indicators get different peer-grouping primitives because they answer different questions. Constitutional form — whether a country has a king, whether it's federal, whether it's a republic — is preserved as descriptive metadata, not as an analytical taxonomy.
+Civica adopts the same approach, a different grouping for each subject. Material and governance indicators are grouped differently because they answer different questions. Constitutional form — whether a country has a king, whether it's federal, whether it's a republic — is preserved as descriptive metadata, not as an analytical taxonomy.
 
 ## Material outcomes — World Bank region × income {#material-outcomes}
 
@@ -66,9 +66,9 @@ BR/CGV is useful for two reasons. First, it is the taxonomy used in a substantia
   - `ceremonial` — Reigning monarch with no executive role (United Kingdom, Sweden, Spain, Japan, Cambodia).
   - `elective` — Monarch chosen via political or religious process (Vatican conclave; Malaysia's rotating sultanate).
   - `absolute` — Reigning monarch without constitutional limits (Saudi Arabia).
-  - `theocratic` — Religious head conflated with head of state where this is the load-bearing classification.
+  - `theocratic` — Religious head conflated with head of state where this is the classification that matters.
 
-Neither field is used as a peer-grouping primitive. They are available as filters ("show me all ceremonial monarchies") and as searchable text on country pages. The vocabulary above is provisional — if the canonical fact-layer derivation lands a different vocabulary, this methodology adopts theirs and notes the diff in the changelog.
+Neither field is used to form peer groups. They are available as filters ("show me all ceremonial monarchies") and as searchable text on country pages. The vocabulary above is provisional — if the canonical fact-layer derivation lands a different vocabulary, this methodology adopts theirs and notes the diff in the changelog.
 
 ## Minimum-n rule and fallback chain {#minimum-n}
 
