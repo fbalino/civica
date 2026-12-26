@@ -314,14 +314,24 @@
     }
   }
 
-  /* One country open at a time is enough on a phone. */
+  /* On a phone a country is its name and class until it is tapped. */
   @media screen and (scripting: enabled) and (max-width: 767px) {
+    .briefs > li:not([data-open]) > .briefs__country {
+      padding-bottom: var(--s-3);
+    }
+
+    /* The whole head takes the tap. The name stays a link above it. */
     .briefs__country > .briefs__open {
       position: absolute;
-      inset: 0 0 0 auto;
+      inset: 0;
       display: inline-flex;
-      aspect-ratio: 1;
-      padding: 0;
+      justify-content: flex-end;
+      padding-inline: var(--s-3);
+    }
+
+    .briefs__country > h3 > a {
+      position: relative;
+      z-index: var(--z-base);
     }
 
     /* The answers under it show that it is open. */

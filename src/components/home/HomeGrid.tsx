@@ -7,6 +7,7 @@ import { RegimeMeanings } from "@/components/country/RegimeMeanings";
 import { SeatStrip } from "@/components/charts/inline";
 import { readChamber } from "@/components/charts/power/chamber";
 import { incomeLayer, regimeLayer, StateTiles } from "@/components/charts/world";
+import { Unfold } from "@/components/almanac/Unfold";
 import { CountrySearchCombobox } from "@/components/CountrySearchCombobox";
 import { DataTable } from "@/components/editorial/DataTable";
 import { Disclosure } from "@/components/editorial/Disclosure";
@@ -141,17 +142,20 @@ function AtlasHoldings({ catalogCount }: { catalogCount: number | null }) {
         </p>
       }
     >
-      <LinkRows
-        rows={[
-          { href: "/country", title: "Countries", text: "Institutions, leaders, people, and economy, with their sources." },
-          { href: "/atlas", title: "World map", text: "Regimes and income groups, drawn where they are." },
-          { href: "/compare", title: "Compare", text: "Two countries, side by side." },
-          /* PUBLIC_CLAIM: home.secondary-research */
-          { href: "/governance-evidence", title: "Governance evidence", text: "The dashboard presents governance observations on their original scales. It does not average them into a Civica country ranking." },
-          { href: "/methodology/approach", title: "Methodology", text: "How Civica chooses between sources, and what it cannot yet say." },
-          { href: "/blog", title: "The Record", text: "Essays on government and the data behind it." },
-        ]}
-      />
+      {/* The menu and the foot of the page lead to all of these, so a phone keeps them folded. */}
+      <Unfold when="phone" closedLabel="Six places to go from here" openLabel="Fold the six places">
+        <LinkRows
+          rows={[
+            { href: "/country", title: "Countries", text: "Institutions, leaders, people, and economy, with their sources." },
+            { href: "/atlas", title: "World map", text: "Regimes and income groups, drawn where they are." },
+            { href: "/compare", title: "Compare", text: "Two countries, side by side." },
+            /* PUBLIC_CLAIM: home.secondary-research */
+            { href: "/governance-evidence", title: "Governance evidence", text: "The dashboard presents governance observations on their original scales. It does not average them into a Civica country ranking." },
+            { href: "/methodology/approach", title: "Methodology", text: "How Civica chooses between sources, and what it cannot yet say." },
+            { href: "/blog", title: "The Record", text: "Essays on government and the data behind it." },
+          ]}
+        />
+      </Unfold>
     </PageSection>
   );
 }

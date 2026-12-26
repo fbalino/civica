@@ -48,15 +48,20 @@ test.describe("on a phone", () => {
     await expect(page).toHaveURL(/\/country\/uruguay$/, { timeout: 30_000 });
   });
 
-  test("one country is open, the sources wait, and a mark opens them", async ({ page }) => {
+  test("the countries and the six places start folded, the sources wait, and a mark opens them", async ({ page }) => {
     await page.goto("/", { waitUntil: "domcontentloaded" });
     const briefs = page.locator(".briefs > li");
     const second = briefs.nth(1).getByRole("button");
     await waitForReactHydration(second);
-    await expect(briefs.nth(0).locator("dl")).toBeVisible();
-    await expect(briefs.nth(1).locator("dl")).toBeHidden();
+    await expect(briefs.locator("dl:visible")).toHaveCount(0);
     await second.tap();
     await expect(briefs.nth(1).locator("dl")).toBeVisible();
+    await expect(briefs.locator("dl:visible")).toHaveCount(1);
+
+    const countries = page.locator("#holds").getByRole("link", { name: "Countries" });
+    await expect(countries).toBeHidden();
+    await page.getByRole("button", { name: "Six places to go from here" }).tap();
+    await expect(countries).toBeVisible();
 
     const note = page.locator("#source-vdem");
     await expect(note).toBeHidden();
@@ -73,4 +78,15 @@ test("the directory narrows by kind and region, and keeps both in the address", 
   await page.getByRole("radiogroup", { name: "Kind of place" }).getByRole("radio", { name: "Sovereign states" }).check({ force: true });
   await expect(page.getByRole("link", { name: /^France/ })).toBeVisible();
   await expect(page).toHaveURL(/kind=states/);
+});
+
+test.describe("on a phone without scripts", () => {
+  test.use({ viewport: { width: 390, height: 844 }, javaScriptEnabled: false });
+
+  test("every country and all six places stand open", async ({ page }) => {
+    await page.goto("/", { waitUntil: "domcontentloaded" });
+    await expect(page.locator(".briefs dl:visible")).toHaveCount(await page.locator(".briefs > li").count());
+    await expect(page.locator("#holds").getByRole("link", { name: "Countries" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Six places to go from here" })).toBeHidden();
+  });
 });

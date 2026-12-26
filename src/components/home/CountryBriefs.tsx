@@ -29,12 +29,13 @@ export interface Brief {
 }
 
 /**
- * A few countries side by side, each in one line of answers. On a phone the
- * first is open and the others open on request; without scripts all are.
+ * A few countries side by side, each in one line of answers. On a phone each
+ * starts as its name and class and opens on a tap; without scripts all are
+ * open.
  */
 export function CountryBriefs({ briefs }: { briefs: readonly Brief[] }) {
   const base = useId();
-  const [open, setOpen] = useState<ReadonlySet<string>>(new Set(briefs.slice(0, 1).map(({ slug }) => slug)));
+  const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
   const toggle = (slug: string) => setOpen((now) => new Set(now.has(slug) ? [...now].filter((each) => each !== slug) : [...now, slug]));
   return (
     <ul className="briefs">

@@ -396,56 +396,6 @@
     font-weight: var(--weight-text);
   }
 
-  /* ── What opens on request ───────────────────────────────────────── */
-  .long-text__body {
-    max-width: 88ch;
-    white-space: pre-line;
-  }
-
-  :is(.long-text__more, .unfold__button) {
-    display: none;
-    border: 0;
-    background: none;
-    color: inherit;
-    font: inherit;
-    letter-spacing: inherit;
-    text-align: start;
-    cursor: pointer;
-  }
-
-  .long-text__more {
-    padding: var(--s-1) 0;
-    color: var(--ink-2);
-    font-size: var(--text-13);
-    text-decoration: underline;
-    text-decoration-color: var(--rule-mid);
-    text-underline-offset: 0.2em;
-  }
-
-  .long-text__more:hover {
-    color: var(--ink-1);
-    text-decoration-color: currentColor;
-  }
-
-  .unfold__about {
-    display: none;
-    max-width: 100ch;
-    padding-top: var(--s-2);
-    color: var(--ink-3);
-    font-size: var(--text-14);
-    line-height: var(--lead-small);
-  }
-
-  .unfold__button::after {
-    content: "+";
-    font-weight: var(--weight-text);
-    line-height: 1;
-  }
-
-  .unfold[data-open] .unfold__button::after {
-    content: "−";
-  }
-
   .almanac-theme .unfold__button {
     gap: var(--s-4);
     width: 100%;
@@ -477,36 +427,6 @@
     justify-content: space-between;
     padding-block: var(--s-2);
     border-block: var(--hair) solid var(--rule-hair);
-  }
-
-  @media screen and (scripting: enabled) {
-    .long-text:not([data-open]) > .long-text__body {
-      display: -webkit-box;
-      -webkit-box-orient: vertical;
-      -webkit-line-clamp: 2;
-      overflow: hidden;
-    }
-
-    .long-text__more {
-      display: block;
-    }
-
-    .long-text[data-fits] > .long-text__more {
-      display: none;
-    }
-
-    .unfold[data-when="always"] .unfold__button {
-      display: flex;
-      align-items: baseline;
-    }
-
-    .unfold[data-when="always"]:not([data-open]) > .unfold__about {
-      display: block;
-    }
-
-    .unfold[data-when="always"]:not([data-open]) > .unfold__body {
-      display: none;
-    }
   }
 
   /* ── Narrower ────────────────────────────────────────────────────── */
@@ -639,24 +559,6 @@
     }
   }
 
-  /* Phones and tablets open each subject on its main figures; the rest is one tap away. */
-  @media screen and (scripting: enabled) and (max-width: 960px) {
-    .unfold[data-when="narrow"] > .unfold__button {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      width: 100%;
-      min-height: 3rem;
-      margin-top: var(--s-6);
-      padding-inline: var(--s-3);
-      border: var(--hair) solid var(--rule-mid);
-      font-weight: var(--weight-label);
-    }
-
-    .unfold[data-when="narrow"]:not([data-open]) > .unfold__body {
-      display: none;
-    }
-  }
 
   /* ── The subjects in a phone's sheet ─────────────────────────────── */
   .almanac-subjects,

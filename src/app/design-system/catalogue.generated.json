@@ -4170,7 +4170,7 @@
    "props": [
     {
      "name": "when",
-     "type": "\"always\" | \"narrow\"",
+     "type": "\"always\" | \"narrow\" | \"phone\"",
      "default": "\"always\""
     },
     {

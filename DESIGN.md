@@ -98,6 +98,7 @@ Every page sits on one grid: `--page` wide with `--margin` at each side, so its 
 - Nothing goes above a page title but breadcrumbs, and nothing goes behind it.
 - The header scrolls away, and one strip at most is docked. A page that docks another bar, or a strip of another height, sets `--docked-bar-height` in `src/app/styles/base.css`; `scroll-padding-top` then clears it for anchors and for Tab.
 - Contents that stand beside a long text or its sections come back on a phone as a `<PlaceBar>`: the name of the place, and a sheet of the others.
+- The home page on a phone: each of the four countries is its name and class until tapped, and the six places to go wait under one button (`<Unfold when="phone">`). Both are folded by CSS from the first paint and open without scripts.
 - Breakpoints are 480, 640, 768, 960, 1200, and 1280px, or the 1px complement. Use a container query when the switch depends on the component.
 - Large type steps down on a phone by itself. Controls a finger uses are at least 44px.
 
