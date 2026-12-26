@@ -1,4 +1,4 @@
-import { config } from "dotenv";
+import { loadLocalEnv } from "./lib/script-utils";
 import { readFileSync } from "node:fs";
 import { neon } from "@neondatabase/serverless";
 import {
@@ -11,7 +11,7 @@ import {
 } from "../src/lib/pulse/v2/review-sla";
 import { loadPulseReviewSlaReport } from "../src/lib/pulse/v2/review-sla-store";
 
-config({ path: ".env.local", override: true });
+loadLocalEnv();
 
 function fail(message: string): never {
   throw new Error(`PUL-033 review-SLA validation failed: ${message}`);

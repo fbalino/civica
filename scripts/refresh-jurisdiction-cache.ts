@@ -12,8 +12,8 @@
  *
  * Methodology + plan: see header of cache.ts.
  */
-import { config } from "dotenv";
-config({ path: ".env.local", override: true });
+import { loadLocalEnv } from "./lib/script-utils";
+loadLocalEnv();
 
 import { db } from "../src/lib/db";
 import { refreshJurisdictionCache } from "../src/lib/factbook/reconcile/cache";

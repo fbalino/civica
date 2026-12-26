@@ -1,4 +1,4 @@
-import { config } from "dotenv";
+import { loadLocalEnv } from "./lib/script-utils";
 
 import { getDb } from "../src/lib/db";
 import { capturePulseDriftBaseline } from "../src/lib/pulse/v2/drift-monitor-store";
@@ -10,7 +10,7 @@ async function main(): Promise<void> {
   if (unknown.length) {
     throw new Error(`Unknown argument(s): ${unknown.join(", ")}`);
   }
-  config({ path: ".env.local", quiet: true });
+  loadLocalEnv();
   if (!process.env.DATABASE_URL) {
     throw new Error("DATABASE_URL is required to read the Pulse drift baseline candidate");
   }

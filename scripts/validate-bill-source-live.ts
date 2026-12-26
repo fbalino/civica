@@ -1,6 +1,6 @@
-import { config } from "dotenv";
+import { loadLocalEnv } from "./lib/script-utils";
 
-config({ path: ".env.local", override: true, quiet: true });
+loadLocalEnv();
 
 import { db } from "../src/lib/db";
 import { upsertBills } from "../src/lib/bills/upsert";

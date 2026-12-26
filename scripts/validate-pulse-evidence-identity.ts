@@ -1,12 +1,12 @@
 import { readFileSync } from "node:fs";
-import { config } from "dotenv";
+import { loadLocalEnv } from "./lib/script-utils";
 import { neon } from "@neondatabase/serverless";
 
 import { SOURCE_INPUT_SPECS } from "../src/lib/data/source-input-manifest";
 import { sourceRights } from "../src/lib/rights/manifest";
 import { CURRENT_PULSE_RUNTIME_METHOD } from "../src/lib/pulse/v2/runtime-contract";
 
-config({ path: ".env.local" });
+loadLocalEnv();
 
 const requiredFragments: Record<string, string[]> = {
   "src/lib/db/schema.ts": [

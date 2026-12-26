@@ -1,7 +1,7 @@
-import { config } from "dotenv";
+import { loadLocalEnv } from "./lib/script-utils";
 import { neon } from "@neondatabase/serverless";
 
-config({ path: ".env.local" });
+loadLocalEnv();
 if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is required");
 
 const sql = neon(process.env.DATABASE_URL);

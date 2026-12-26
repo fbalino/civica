@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 
 import { neon } from "@neondatabase/serverless";
-import { config as dotenvConfig } from "dotenv";
+import { loadLocalEnv } from "./lib/script-utils";
 
 import {
   PULSE_DECISION_KINDS,
@@ -104,7 +104,7 @@ async function main() {
   ]);
 
   if (live) {
-    dotenvConfig({ path: path.join(ROOT, ".env.local"), override: true });
+    loadLocalEnv(path.join(ROOT, ".env.local"));
     assert.ok(process.env.DATABASE_URL, "DATABASE_URL is required for --live");
     const sql = neon(process.env.DATABASE_URL!);
     const [coverage] = await sql`

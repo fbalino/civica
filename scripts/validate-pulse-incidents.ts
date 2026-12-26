@@ -1,9 +1,9 @@
-import { config } from "dotenv";
+import { loadLocalEnv } from "./lib/script-utils";
 import { readFileSync } from "node:fs";
 import { neon } from "@neondatabase/serverless";
 import { PULSE_DELTA_ALGORITHM_VERSION } from "../src/lib/pulse/v2/versioning";
 
-config({ path: ".env.local", override: true });
+loadLocalEnv();
 
 function fail(message: string): never {
   throw new Error(`PUL-031 incident validation failed: ${message}`);

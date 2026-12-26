@@ -1,8 +1,8 @@
 import { spawn } from "node:child_process";
 
-import { config } from "dotenv";
+import { loadLocalEnv } from "./lib/script-utils";
 // Like the other production scripts; an injected environment still wins.
-config({ path: ".env.local", quiet: true });
+loadLocalEnv();
 
 import {
   finishPipelineRun,

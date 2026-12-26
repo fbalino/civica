@@ -1,5 +1,5 @@
-import { config } from "dotenv";
-config({ path: ".env.local" });
+import { loadLocalEnv } from "./lib/script-utils";
+loadLocalEnv();
 
 import { createDb, buildIso3Map } from "../src/lib/ci/ingest";
 import { writeIndicatorHistory, type IndicatorHistoryInput } from "../src/lib/research/manual-writers";

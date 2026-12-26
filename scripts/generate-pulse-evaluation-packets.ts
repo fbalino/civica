@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { neon } from "@neondatabase/serverless";
-import { config } from "dotenv";
+import { loadLocalEnv } from "./lib/script-utils";
 import {
   buildPulseEvaluationPacketFrozenInputs,
   buildPulseEvaluationPacketManifest,
@@ -17,7 +17,7 @@ import {
 } from "../src/lib/pulse/v2/evaluation-packets";
 import { PULSE_EVALUATION_SAMPLING_PROTOCOL } from "../src/lib/pulse/v2/evaluation-sampling";
 
-config({ path: ".env.local", override: true });
+loadLocalEnv();
 
 const OUTPUT = resolve("data/research/pulse-evaluation-packet-manifest-v1.json");
 const POPULATION = resolve("data/research/pulse-evaluation-frame-population-v1.json");

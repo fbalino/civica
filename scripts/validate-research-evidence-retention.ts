@@ -1,4 +1,4 @@
-import { config } from "dotenv";
+import { loadLocalEnv } from "./lib/script-utils";
 import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { neon } from "@neondatabase/serverless";
@@ -10,7 +10,7 @@ import {
   RESEARCH_EVIDENCE_RETENTION_VERSION,
 } from "../src/lib/research/evidence-retention";
 
-config({ path: ".env.local" });
+loadLocalEnv();
 const root = process.cwd();
 const migration =
   readFileSync(

@@ -7,8 +7,8 @@
 import { resolve } from "node:path";
 import { writeFile } from "node:fs/promises";
 
-import { config } from "dotenv";
-config({ path: ".env.local" });
+import { loadLocalEnv } from "./lib/script-utils";
+loadLocalEnv();
 
 import { sql } from "drizzle-orm";
 

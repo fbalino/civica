@@ -160,8 +160,8 @@ function validateStatic(): void {
 }
 
 async function validateLive(): Promise<void> {
-  const { config } = await import("dotenv");
-  config({ path: ".env.local", override: true });
+  const { loadLocalEnv } = await import("./lib/script-utils");
+  loadLocalEnv();
   if (!process.env.DATABASE_URL) fail("DATABASE_URL is required for --live");
 
   const { db } = await import("../src/lib/db");

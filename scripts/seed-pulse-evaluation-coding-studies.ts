@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { config } from "dotenv";
+import { loadLocalEnv } from "./lib/script-utils";
 import { and, eq, inArray } from "drizzle-orm";
 import { db } from "../src/lib/db";
 import {
@@ -27,7 +27,7 @@ import {
   type PulseCodingStudyContract,
 } from "../src/lib/pulse/v2/coding-workspace";
 
-config({ path: ".env.local" });
+loadLocalEnv();
 
 const APPLY = process.argv.includes("--apply");
 const MANIFEST_PATH = "data/research/pulse-evaluation-packet-manifest-v1.json";

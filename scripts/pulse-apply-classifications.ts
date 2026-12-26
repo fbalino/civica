@@ -18,8 +18,8 @@
  *   tsx scripts/pulse-apply-classifications.ts \
  *     --clusters=/tmp/pulse-clusters.json --decisions=/tmp/pulse-decisions.json
  */
-import { config } from "dotenv";
-config({ path: ".env.local", override: true });
+import { loadLocalEnv } from "./lib/script-utils";
+loadLocalEnv();
 
 import { readFile } from "node:fs/promises";
 import { sql, eq } from "drizzle-orm";

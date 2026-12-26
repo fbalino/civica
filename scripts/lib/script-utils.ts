@@ -106,9 +106,14 @@ export function requireFragments(
 /**
  * Replace line and block comments with spaces while preserving string and
  * template literals, newlines, and tabs so line numbers and SQL strings stay
- * intact.
+ * intact. Pass `{ maskStrings: true }` to also blank the interiors of quoted
+ * and template literals.
  */
-export function maskComments(source: string): string {
+export function maskComments(
+  source: string,
+  options: { maskStrings?: boolean } = {},
+): string {
+  const maskStrings = options.maskStrings === true;
   let output = "";
   let index = 0;
   let mode: "code" | "line" | "block" | "single" | "double" | "template" =
@@ -162,18 +167,26 @@ export function maskComments(source: string): string {
       continue;
     }
 
-    output += char;
     if (char === "\\") {
-      output += source[index + 1] ?? "";
+      if (maskStrings) {
+        output += "  ";
+      } else {
+        output += char + (source[index + 1] ?? "");
+      }
       index += 2;
       continue;
     }
-    if (
+    const closing =
       (mode === "single" && char === "'") ||
       (mode === "double" && char === '"') ||
-      (mode === "template" && char === "`")
-    ) {
+      (mode === "template" && char === "`");
+    if (closing) {
+      output += char;
       mode = "code";
+    } else if (maskStrings) {
+      output += char === "\n" ? "\n" : char === "\t" ? "\t" : " ";
+    } else {
+      output += char;
     }
     index++;
   }

@@ -52,8 +52,8 @@ async function main(): Promise<void> {
   }
 
   if (LIVE) {
-    const { config } = await import("dotenv");
-    config({ path: ".env.local", quiet: true });
+    const { loadLocalEnv } = await import("./lib/script-utils");
+    loadLocalEnv();
     if (!process.env.DATABASE_URL) fail("DATABASE_URL is required for --live");
     const { getDb } = await import("../src/lib/db");
     const { previewPulseDriftObservation } = await import(

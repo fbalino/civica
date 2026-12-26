@@ -1,4 +1,4 @@
-import { config } from "dotenv";
+import { loadLocalEnv } from "./lib/script-utils";
 import { readFileSync } from "node:fs";
 import { neon } from "@neondatabase/serverless";
 import {
@@ -7,7 +7,7 @@ import {
 } from "../src/lib/pulse/v2/stored-ensemble";
 import type { ClassifierRun } from "../src/lib/pulse/v2/types";
 
-config({ path: ".env.local", override: true });
+loadLocalEnv();
 
 function fail(message: string): never {
   throw new Error(`PUL-036 agreement validation failed: ${message}`);

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { config } from "dotenv";
+import { loadLocalEnv } from "./lib/script-utils";
 import { neon } from "@neondatabase/serverless";
 import {
   assessCiCompleteness,
@@ -33,7 +33,7 @@ assert.match(legacyCalculator, /LEGACY_CI_METHODOLOGY_VERSION = "v1\.0"/);
 assert.match(legacyCalculator, /use calculate:ci:v2 for current Index releases/);
 
 async function validateLive(): Promise<void> {
-  config({ path: ".env.local" });
+  loadLocalEnv();
   if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is required for --live");
   const sql = neon(process.env.DATABASE_URL);
   const rows = await sql`

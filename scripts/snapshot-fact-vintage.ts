@@ -20,8 +20,8 @@
  *   # Dry run (no DB writes):
  *   npx tsx scripts/snapshot-fact-vintage.ts --dry-run
  */
-import { config } from "dotenv";
-config({ path: ".env.local", override: true });
+import { loadLocalEnv } from "./lib/script-utils";
+loadLocalEnv();
 
 import { deriveVintageLabel } from "../src/lib/factbook/reconcile/snapshot-vintage";
 import { snapshotCompleteCandidateRelease } from "../src/lib/factbook/reconcile/snapshot-candidate-release";

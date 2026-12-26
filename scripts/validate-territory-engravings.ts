@@ -2,10 +2,10 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import { execFileSync, spawnSync } from "node:child_process";
 
-import { config } from "dotenv";
+import { loadLocalEnv } from "./lib/script-utils";
 import { asc, isNull } from "drizzle-orm";
 
-config({ path: ".env.local", override: true, quiet: true });
+loadLocalEnv();
 
 import { db } from "../src/lib/db";
 import { jurisdictions } from "../src/lib/db/schema";

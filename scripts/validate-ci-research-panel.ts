@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { config } from "dotenv";
+import { loadLocalEnv } from "./lib/script-utils";
 import { neon } from "@neondatabase/serverless";
 import manifest from "../data/releases/ci-research-panel-2000-2024-v1/manifest.v1.json";
 import coverageArtifact from "../data/releases/ci-research-panel-2000-2024-v1/coverage.v1.json";
@@ -42,7 +42,7 @@ assert.match(releaseNote, /does not carry values forward/);
 assert.match(releaseNote, /current_harmonized_backcast_not_as_published/);
 
 async function validateLive() {
-  config({ path: ".env.local" });
+  loadLocalEnv();
   if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is required for --live");
   const sql = neon(process.env.DATABASE_URL);
   const [release] = await sql`SELECT * FROM ci_research_panel_releases WHERE id=${CI_RESEARCH_PANEL_RELEASE_ID}`;

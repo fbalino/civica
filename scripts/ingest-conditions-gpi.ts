@@ -1,7 +1,7 @@
 /** Civica Conditions — Peace & Security component ledger. */
 
-import { config } from "dotenv";
-config({ path: ".env.local" });
+import { loadLocalEnv } from "./lib/script-utils";
+loadLocalEnv();
 
 import { db } from "../src/lib/db";
 import { CURRENT_CONDITIONS_METHODOLOGY_VERSION } from "../src/lib/conditions/contract";

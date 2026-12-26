@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
-import { config as dotenvConfig } from "dotenv";
+import { loadLocalEnv } from "./lib/script-utils";
 import { neon } from "@neondatabase/serverless";
 
 import {
@@ -88,7 +88,7 @@ for (const required of [
 }
 
 if (live) {
-  dotenvConfig({ path: path.join(ROOT, ".env.local") });
+  loadLocalEnv(path.join(ROOT, ".env.local"));
   const databaseUrl = process.env.DATABASE_URL;
   assert.ok(databaseUrl, "DATABASE_URL is required for --live");
   const sql = neon(databaseUrl);

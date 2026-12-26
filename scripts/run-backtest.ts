@@ -4,8 +4,8 @@
  *   npm run backtest:run                # one bounded seeded case
  *   npm run backtest:run -- --case <id> # single case
  */
-import { config } from "dotenv";
-config({ path: ".env.local", override: true });
+import { loadLocalEnv } from "./lib/script-utils";
+loadLocalEnv();
 
 import { neon } from "@neondatabase/serverless";
 import { drizzle } from "drizzle-orm/neon-http";

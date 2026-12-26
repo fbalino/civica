@@ -1,8 +1,8 @@
-import { config } from "dotenv";
+import { loadLocalEnv } from "./lib/script-utils";
 import { readFileSync } from "node:fs";
 import { neon } from "@neondatabase/serverless";
 
-config({ path: ".env.local" });
+loadLocalEnv();
 const files = ["src/lib/ci/ingest.ts", "src/lib/ci/atomic-ingestion.ts", "scripts/ingest-ci-all.ts", "src/lib/conditions/ingest.ts", "src/lib/research/manual-writers.ts"];
 const source = Object.fromEntries(files.map((file) => [file, readFileSync(file, "utf8")]));
 const errors: string[] = [];

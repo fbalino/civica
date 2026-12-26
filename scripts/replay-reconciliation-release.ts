@@ -1,11 +1,11 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { gunzipSync, gzipSync } from "node:zlib";
-import { config } from "dotenv";
+import { loadLocalEnv } from "./lib/script-utils";
 import { neon } from "@neondatabase/serverless";
 
 import { replayCandidateRelease, resolverVersionHash, type CandidateReleaseManifest, type FrozenCandidateObservation } from "../src/lib/factbook/reconcile/candidate-vintage";
 
-config({ path: ".env.local", quiet: true });
+loadLocalEnv();
 
 interface OfflinePackage {
   schemaVersion: "reconciliation-offline-replay/v1";

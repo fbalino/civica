@@ -8,8 +8,8 @@
  * It performs no network request and does not stamp source freshness.
  */
 
-import { config } from "dotenv";
-config({ path: ".env.local" });
+import { loadLocalEnv } from "./lib/script-utils";
+loadLocalEnv();
 
 import { sql } from "drizzle-orm";
 

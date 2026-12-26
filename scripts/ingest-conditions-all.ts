@@ -3,8 +3,8 @@
 import { readFile, writeFile } from "node:fs/promises";
 
 import { neon } from "@neondatabase/serverless";
-import { config } from "dotenv";
-config({ path: ".env.local" });
+import { loadLocalEnv } from "./lib/script-utils";
+loadLocalEnv();
 
 import { db } from "../src/lib/db";
 import { runCombinedConditionsIngestion } from "../src/lib/conditions/production-workflow";

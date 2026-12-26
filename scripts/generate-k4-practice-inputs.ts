@@ -1,4 +1,4 @@
-import { config } from "dotenv";
+import { loadLocalEnv } from "./lib/script-utils";
 import { createHash } from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { neon } from "@neondatabase/serverless";
@@ -6,7 +6,7 @@ import { K4_PRACTICE_INPUT_CONTRACT, K4_PRACTICE_INDICATORS, K4_PRACTICE_TEMPORA
 import { K4_PRACTICE_PANEL_RELEASE_ID, researchPanelHash } from "../src/lib/ci/research-panel";
 import { csvObjects, fetchBuffer, toNumber, zipEntryText } from "../src/lib/ci/source-utils";
 
-config({ path: ".env.local" });
+loadLocalEnv();
 if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is required");
 const sql = neon(process.env.DATABASE_URL);
 const write = process.argv.includes("--write");

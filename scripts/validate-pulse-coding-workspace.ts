@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
-import { config } from "dotenv";
+import { loadLocalEnv } from "./lib/script-utils";
 import { eq, sql } from "drizzle-orm";
 import { db } from "../src/lib/db";
 import {
@@ -19,7 +19,7 @@ import {
 } from "../src/lib/pulse/v2/coding-workspace";
 import { exportPulseCodingStudy } from "../src/lib/pulse/v2/coding-store";
 
-config({ path: ".env.local" });
+loadLocalEnv();
 
 const errors: string[] = [];
 const requiredFiles = [

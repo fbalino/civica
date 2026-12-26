@@ -1,9 +1,9 @@
-import { config } from "dotenv";
+import { loadLocalEnv } from "./lib/script-utils";
 import { writeFileSync } from "node:fs";
 import { neon } from "@neondatabase/serverless";
 import { createHash } from "node:crypto";
 
-config({ path: ".env.local" });
+loadLocalEnv();
 
 async function main() {
   if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is required");

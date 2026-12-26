@@ -3,13 +3,13 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 import { neon } from "@neondatabase/serverless";
-import { config } from "dotenv";
+import { loadLocalEnv } from "./lib/script-utils";
 
 import { stableStringify } from "../src/lib/data/frozen-vintage";
 import { assessWikidataJurisdictionIdentity } from "../src/lib/elections/jurisdiction-scope";
 import { fetchPublisher } from "../src/lib/net/publisher-fetch";
 
-config({ path: ".env.local", quiet: true });
+loadLocalEnv();
 
 const OUTPUT = resolve(
   process.cwd(),
