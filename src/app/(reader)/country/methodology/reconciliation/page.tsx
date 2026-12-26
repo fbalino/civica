@@ -60,9 +60,7 @@ const ARGENTINA_INFLATION_GAP_PP =
 
 const tier1Shipped = tier1Publishers.filter((p) => p.shipped);
 const nsoActive = nsoWave1.filter((n) => n.status === "in-progress");
-const nsoDeferred = nsoWave1.filter(
-  (n) => n.status === "deferred" || n.status === "deferred-permanently",
-);
+const nsoDeferred = nsoWave1.filter((n) => n.status === "deferred");
 const nsoActiveNames = nsoActive.map((n) => n.name);
 const nsoActiveNamesProse = nsoActiveNames.join(", ");
 
@@ -78,23 +76,6 @@ const tier1HeadlineRemaining = Math.max(
   tier1ShippedShortNames.length - tier1HeadlineFour.length,
 );
 const tier1HeadlineProse = `${tier1HeadlineFour.join(", ")}, and ${tier1HeadlineRemaining} others`;
-
-// NBS-Nigeria status — per user resolution 2026-05-05, NBS-Nigeria is
-// `deferred-permanently` (not `deferred` to v1.1). Compose the
-// parenthetical from the live state so a future status change here
-// updates both the prose and downstream filter buckets.
-const nbsNigeria = nsoWave1.find((n) => n.id === "nbs_nigeria");
-const nbsNigeriaParenthetical =
-  nbsNigeria?.status === "deferred-permanently"
-    ? "permanently deferred"
-    : "deferred to v1.1";
-
-// Destatis-DE status — short label drawn from `deferReason`. The state
-// entry's `deferReason` opens with "Deferred to v1.1 — ..."; we surface
-// just the short label here.
-const destatisDe = nsoWave1.find((n) => n.id === "destatis_de");
-const destatisDeParenthetical =
-  destatisDe?.status === "deferred" ? "deferred to v1.1" : "deferred";
 
 export const metadata: Metadata = {
   title: `Factbook Reconciliation Methodology (${reconciliation.version})`,
@@ -464,8 +445,8 @@ export default async function ReconciliationMethodologyPage() {
         <p>
           The methodology page enumerated {nsoWave1.length} NSOs by name
           during early design. {nsoActive.length} are live in v1 and{" "}
-          {nsoDeferred.length} are deferred with specific blockers (see
-          per-NSO entries below). New NSOs are added on demand — when a
+          {nsoDeferred.length} are not included yet, for the reasons given
+          below. New NSOs are added on demand — when a
           fact-key for a specific country has no Tier-1 coverage, an NSO
           publishes the relevant official national series, or readers ask for
           it. The
@@ -506,22 +487,17 @@ export default async function ReconciliationMethodologyPage() {
             Africa. First PDF-extraction NSO precedent.
           </li>
           <li>
-            <strong>Destatis-DE</strong> ({destatisDeParenthetical}) — the
-            Genesis-Online API requires manual account creation with
-            regulatory review, which falls outside Civica&rsquo;s
-            unattended-cron architecture. Eurostat republishes
-            Destatis figures within weeks at harmonised methodology,
-            so Germany has Tier-1 coverage today via Eurostat.
-            Destatis ships when the registration step is automated
-            or manual provisioning becomes feasible.
+            <strong>Destatis-DE</strong> (not included yet) — its
+            Genesis-Online API needs an account that is created by hand and
+            reviewed, which Civica&rsquo;s unattended syncs cannot do.
+            Eurostat republishes Destatis figures within weeks, on a
+            harmonized method, so Germany is covered through Eurostat.
           </li>
           <li>
-            <strong>NBS-Nigeria</strong> ({nbsNigeriaParenthetical}) — the
-            National Bureau of Statistics license forbids
-            redistribution without a written partnership agreement,
-            and the public API surface is unstable. Nigeria has World
-            Bank, IMF, UN, and UNDP coverage; the NBS NSO channel
-            ships when the license posture is renegotiated.
+            <strong>NBS-Nigeria</strong> (not included yet) — the National
+            Bureau of Statistics&rsquo; terms of use forbid redistribution
+            without a written agreement, and it offers no public API. Nigeria
+            is covered by the World Bank, IMF, UN and UNDP.
           </li>
         </ul>
         </Disclosure>

@@ -18,7 +18,6 @@ const NON_TIER1_FOOTER_SOURCES = [
   "Freedom House",
   "Transparency CPI",
   "Global Peace Index",
-  "Fragile States Index",
   "GDELT",
 ] as const;
 
