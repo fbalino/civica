@@ -124,6 +124,36 @@ Factbook contradicts and nothing else supports. No schema and no score changed.
 - `governance-evidence.ts` words one more uncertainty status: the publisher's
   file has no interval for this country.
 
+## Changes of 2026-12-26, after the owner's review
+
+- **Retired Index endpoints** (`src/app/api/v1/index/**`, six files, and their
+  entries in `src/lib/api/contract/registry.ts`): each has answered 410 since
+  August 1, 2026. The code behind that answer could no longer run, and one shared
+  handler now gives it. The answer also allows other origins to read it and is
+  never stored in a cache. `queries-index.ts` lost `getCIByGovernmentTypeDots`,
+  which only one of them called. The frozen Index releases, their files, and the
+  research archive are the same.
+- **Pulse schedule** (`src/lib/pulse/v2/runtime-contract.ts`,
+  `src/lib/data/production-adapter-registry.ts`,
+  `src/lib/data/source-input-manifest.ts`): grouping reports and classifying them
+  left the hosting provider's daily schedule, where neither could succeed. They
+  are run by hand. Models, prompts, rules, and scores are the same.
+- **Color** (`RankingsMatrix.tsx`): dots and bars take a color from their value,
+  or from the continent when the reader asks. The ramps carry no judgment. No
+  Index score appears there.
+- **Words** (`compare/page.tsx`, the Governance Evidence pages and table,
+  `map-layers.ts`, `RankingsMatrix.tsx`, the Index methodology page, the PCA
+  appendix, `content/data-approach.md`, `content/methodology-pulse.md`): titles and
+  explanations were rewritten, and statements that were no longer true were
+  corrected. `quarantine-contract.ts` accepts the home page's new sentence that each
+  measure stays on its publisher's own scale. No rule or limitation was dropped.
+- **Notes behind a button** (the Among all states tab, the Governance Evidence
+  pages, rankings): explanations of a figure open from an information button. The
+  publisher, the year, and what changes the reading of a figure stay visible, and
+  everything is shown in print and without scripts.
+- **Reads** (the Among all states tab): the number of officeholders is counted in
+  the database. The number is the same.
+
 ## Outside the inventory, but felt by protected files
 
 - **Freedom House's two ratings, added** (`src/lib/governance-evidence/measures.ts`

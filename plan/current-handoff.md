@@ -9,8 +9,11 @@
 - `main` and the public site still show the earlier design.
 - On country pages, photographs of real parliament buildings replaced the painted
   pictures.
-- A round of changes the owner asked for is under way on branches that start from
-  `feat/swiss-redesign`.
+- The owner's review of December 26 is built in: a home page that explains the
+  site, source cards that open in place, notes behind an information button, a
+  header that returns on scroll up, color by value in dot charts, corrected and
+  rewritten texts, new agent instructions, a document search, and fixes from a
+  code audit of the imports, jobs, API, and page reads.
 
 ## Waiting for the owner
 
@@ -28,7 +31,8 @@ A decision is also open on:
 - May green pull requests that only change behavior be merged? A merge deploys.
 - The implementation amendment to APR-D179 (`plan/DECISIONS.md`), marked as
   awaiting sign-off.
-- What to do with the Index and outcomes research components that no page reaches.
+- What to do with the Index and outcomes research components that no page reaches
+  (`kept until the owner decides` in `scripts/dead-code-baseline.json`).
 - The South Sudan cabinet shrinkage guard. It was open on December 13 and was not
   rechecked on December 26.
 
