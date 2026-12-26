@@ -1,21 +1,26 @@
 import type { CSSProperties } from "react";
 
-import { ChartFigure, Legend, Plot, PlotDot, PlotLabel, type FigureText } from "@/components/charts";
+import { ChartFigure, Legend, Plot, PlotDot, PlotLabel, type FigureText, type LegendItem } from "@/components/charts";
+import { SegmentedControl } from "@/components/editorial/SegmentedControl";
 import { Grid, RuleLine } from "../Axis";
 import {
   beeswarm,
-  CHART_AMOUNT,
-  CHART_CONTEXT,
+  CHART_DIVERGING,
   CHART_SELECTED,
+  CHART_SEQUENTIAL,
   CHART_TEXT,
+  CONTINENT_ORDER,
+  continentColor,
   formatChartValue,
   LAYOUT_WIDTH,
   joinWords,
   linearScale,
   logScale,
+  rampColor,
   round2,
   stackLabels,
   tickLayouts,
+  type ChartRamp,
   type StackedLabel,
   type Swarm,
   type ValueFormat,
@@ -23,6 +28,8 @@ import {
 } from "@/lib/charts";
 import { figureNotes } from "./figure";
 import { extremeText, summarize, type CountryValue } from "./summary";
+
+export type BeeswarmColorBy = "value" | "group";
 
 export interface BeeswarmProps extends FigureText {
   /** The measure, with its unit. Heads the axis. */
@@ -46,13 +53,23 @@ export interface BeeswarmProps extends FigureText {
   table?: { href: string; label: string };
   /** Dot radius in pixels. */
   radius?: number;
+  /** Value color ramp: sequential (one direction) or diverging (around `center`). */
+  ramp?: ChartRamp;
+  /** Middle value for a diverging ramp, usually 0. Setting this defaults `ramp` to `"diverging"`. */
+  center?: number;
+  /** Whether dots take the value ramp (default) or each country's `group` (e.g. continent). */
+  colorBy?: BeeswarmColorBy;
+  /** When supplied alongside grouped values, shows a small Value / group toggle beside the legend. */
+  onColorByChange?: (next: BeeswarmColorBy) => void;
+  /** Label for the group option in the toggle, such as "Continent". */
+  groupLabel?: string;
 }
 
 const LINE = CHART_TEXT.line;
 /** How much larger the country the figure is about is, in pixels. */
-const HERE = 3;
+const HERE = 2.5;
 /** On a phone the dots shrink, by quarters of a pixel and never under the smallest, until the drawing with its axis is about 320 pixels tall. */
-const PHONE = { swarm: 225, largest: 3, smallest: 1.75, step: 0.25 } as const;
+const PHONE = { swarm: 225, largest: 3.25, smallest: 1.75, step: 0.25 } as const;
 /** Between the names and the topmost dot, and between the lowest dot and the median's name. */
 const CLEAR = 10;
 
@@ -66,10 +83,32 @@ interface Layout {
 }
 
 /**
- * Every country as one dot, exactly at its value. The selected country is a
- * larger dot on a colored line; it and both extremes are named above the swarm, each with a line down to its dot.
+ * Every country as one dot, exactly at its value. Dots are colored along the
+ * measure's ramp by default (or by continent when toggled). The selected
+ * country is a larger dot on a colored line; it and both extremes are named
+ * above the swarm, each with a line down to its dot.
  */
-export function Beeswarm({ measure, values, format, domain, ticks, powers = false, drawTo = Infinity, band, selected, population, table, radius = 4, notes, ...text }: BeeswarmProps) {
+export function Beeswarm({
+  measure,
+  values,
+  format,
+  domain,
+  ticks,
+  powers = false,
+  drawTo = Infinity,
+  band,
+  selected,
+  population,
+  table,
+  radius = 4.5,
+  ramp,
+  center,
+  colorBy = "value",
+  onColorByChange,
+  groupLabel = "Continent",
+  notes,
+  ...text
+}: BeeswarmProps) {
   const summary = summarize(values);
   if (!summary) {
     return <ChartFigure {...text} absence={{ status: "missing", reason: `None of the ${population.count} ${population.name} has a value.` }} />;
@@ -101,7 +140,42 @@ export function Beeswarm({ measure, values, format, domain, ticks, powers = fals
   const shrinks = small.r !== radius;
   const middle = x(median);
   const chosen = sorted.find(({ key }) => key === selected);
-  const others = chosen ? CHART_CONTEXT : CHART_AMOUNT;
+  const hasGroups = sorted.some(({ group }) => Boolean(group));
+  const activeColorBy: BeeswarmColorBy = colorBy === "group" && hasGroups ? "group" : "value";
+  const activeRamp: ChartRamp =
+    ramp ?? (center !== undefined || (format?.signed && lowest[0].value < 0 && highest[0].value > 0) ? "diverging" : "sequential");
+  const rampCenter = center ?? 0;
+  const rampDomain = scale.domain;
+
+  const dotColor = (item: CountryValue): string => {
+    if (item.key === selected) return CHART_SELECTED;
+    if (activeColorBy === "group") return continentColor(item.group);
+    return rampColor(Math.min(item.value, drawTo), { ramp: activeRamp, domain: rampDomain, powers, center: rampCenter });
+  };
+
+  // Present groups in canonical continent order, followed by any other named groups.
+  const presentGroups = hasGroups
+    ? [
+        ...CONTINENT_ORDER.filter((name) => sorted.some(({ group }) => group === name)),
+        ...[...new Set(sorted.flatMap(({ group }) => (group && !CONTINENT_ORDER.includes(group as (typeof CONTINENT_ORDER)[number]) ? [group] : [])))].sort(),
+      ]
+    : [];
+
+  const centerLabel = rampCenter === 0 ? `0${format?.unit ?? ""}` : print(rampCenter);
+
+  const legendItems: LegendItem[] = [
+    ...(chosen ? [{ label: chosen.name, color: CHART_SELECTED, shape: "dot" as const }] : []),
+    ...(band ? [{ label: band.label, color: "var(--chart-period)", shape: "box" as const }] : []),
+    ...(activeColorBy === "group"
+      ? presentGroups.map((name) => ({ label: name, color: continentColor(name), shape: "dot" as const }))
+      : [
+          activeRamp === "diverging"
+            ? { label: `Below ${centerLabel} to above ${centerLabel}`, ramp: CHART_DIVERGING }
+            : { label: `${print(rampDomain[0])} to ${print(rampDomain[1])}`, ramp: CHART_SEQUENTIAL },
+        ]),
+    ...(beyond.length > 0 ? [{ label: `Above ${print(drawTo)}`, color: activeRamp === "diverging" ? CHART_DIVERGING[4] : CHART_SEQUENTIAL[4], shape: "ring" as const }] : []),
+  ];
+
   // The selected country is named once, and equal values have one end.
   const ends = (highest[0].value === lowest[0].value ? [lowest] : [lowest, highest]).filter((at) => at[0].key !== selected);
   const named: ValueLabel[] = [
@@ -112,13 +186,13 @@ export function Beeswarm({ measure, values, format, domain, ticks, powers = fals
   const below = LINE + CLEAR;
   const layout = ({ height: swarmHeight, y: places }: Swarm, width: number): Layout => {
     const { lines, labels } = stackLabels(named, width);
-    const band = lines * LINE + CLEAR;
-    const height = band + swarmHeight + below;
+    const bandHeight = lines * LINE + CLEAR;
+    const height = bandHeight + swarmHeight + below;
     const units = (pixels: number) => round2((pixels / height) * 100);
     return {
       height,
       under: units(lines * LINE),
-      dot: (key) => units(band + ((places.get(key) as number) / 100) * swarmHeight),
+      dot: (key) => units(bandHeight + ((places.get(key) as number) / 100) * swarmHeight),
       names: labels.map((label) => {
         const top = (lines - 1 - label.line) * LINE;
         return { ...label, y: units(top + LINE / 2), pointer: units(top + LINE) };
@@ -130,17 +204,28 @@ export function Beeswarm({ measure, values, format, domain, ticks, powers = fals
   const layouts = [["wide roomy", wide], ["narrow", narrow]] as const;
   const grid = tickLayouts(scale.ticks);
   const missing = population.count - values.length;
+  const medianAlign = middle > 60 ? "end" : "start";
+  const medianDx = medianAlign === "end" ? -6 : 6;
   return (
     <ChartFigure
       {...text}
+      dimOthers
       legend={
         <Legend
-          items={[
-            ...(chosen ? [{ label: chosen.name, color: CHART_SELECTED, shape: "dot" as const }] : []),
-            ...(band ? [{ label: band.label, color: "var(--chart-period)", shape: "box" as const }] : []),
-            { label: chosen ? `Other ${population.name}` : `One of ${population.count} ${population.name}`, color: others, shape: "dot" },
-            ...(beyond.length > 0 ? [{ label: `Above ${print(drawTo)}`, color: others, shape: "ring" as const }] : []),
-          ]}
+          items={legendItems}
+          controls={
+            hasGroups && onColorByChange ? (
+              <SegmentedControl
+                ariaLabel="Color dots by"
+                value={activeColorBy}
+                options={[
+                  { value: "value", label: "By value" },
+                  { value: "group", label: `By ${groupLabel.toLowerCase()}` },
+                ]}
+                onChange={onColorByChange}
+              />
+            ) : undefined
+          }
         />
       }
       notes={figureNotes(
@@ -156,7 +241,14 @@ export function Beeswarm({ measure, values, format, domain, ticks, powers = fals
           rows: summary.sorted.map(({ key, name, value }) => ({ id: key, cells: [name, print(value)] })),
         }
       }
-      marks={sorted.map(({ key, name, value }) => ({ id: key, title: name, rows: [{ label: measure, value: print(value) }] }))}
+      marks={sorted.map(({ key, name, value, group }) => ({
+        id: key,
+        title: name,
+        rows: [
+          { label: measure, value: print(value) },
+          ...(group ? [{ label: groupLabel, value: group }] : []),
+        ],
+      }))}
       startAt={selected}
     >
       <Plot
@@ -169,7 +261,7 @@ export function Beeswarm({ measure, values, format, domain, ticks, powers = fals
             {names.map(({ key, at, y, dx, align, label, strong }) => (
               <PlotLabel key={key} x={at} y={y} dx={dx} align={align}>{strong ? <strong>{label}</strong> : label}</PlotLabel>
             ))}
-            <PlotLabel x={middle} y={100} dx={middle > 60 ? -6 : 6} dy={-LINE / 2} align={middle > 60 ? "end" : "start"} ground="page" soft>Median {print(median)}</PlotLabel>
+            <PlotLabel x={middle} y={100} dx={medianDx} dy={-LINE / 2} align={medianAlign} ground="page" soft>Median {print(median)}</PlotLabel>
           </span>
         ))}
       >
@@ -184,9 +276,25 @@ export function Beeswarm({ measure, values, format, domain, ticks, powers = fals
           </g>
         ))}
         {/* The phone size is said once for all dots. They keep one order whatever the measure, so that each can travel to its next place. */}
-        <g data-shrinks={shrinks ? "" : undefined} style={shrinks ? ({ "--chart-r-narrow": `${small.r}px` } as CSSProperties) : undefined}>
-          {[...sorted.filter((item) => item !== chosen).sort((a, b) => (a.key < b.key ? -1 : 1)), ...(chosen ? [chosen] : [])].map(({ key, value }) => (
-            <PlotDot key={key} x={x(value)} y={wide.dot(key)} yNarrow={narrow.dot(key)} r={key === selected ? radius + HERE : radius} rNarrow={shrinks && key === selected ? small.r + HERE : undefined} color={key === selected ? CHART_SELECTED : others} mark={key} at={key === selected ? 1 : Math.abs(x(value) - middle) / 100} hollow={isBeyond(value)} />
+        <g
+          data-shrinks={shrinks ? "" : undefined}
+          data-has-selected={chosen ? "" : undefined}
+          style={shrinks ? ({ "--chart-r-narrow": `${small.r}px` } as CSSProperties) : undefined}
+        >
+          {[...sorted.filter((item) => item !== chosen).sort((a, b) => (a.key < b.key ? -1 : 1)), ...(chosen ? [chosen] : [])].map((item) => (
+            <PlotDot
+              key={item.key}
+              x={x(item.value)}
+              y={wide.dot(item.key)}
+              yNarrow={narrow.dot(item.key)}
+              r={item.key === selected ? radius + HERE : radius}
+              rNarrow={shrinks && item.key === selected ? small.r + HERE : undefined}
+              color={dotColor(item)}
+              mark={item.key}
+              selected={item.key === selected}
+              at={item.key === selected ? 1 : Math.abs(x(item.value) - middle) / 100}
+              hollow={isBeyond(item.value)}
+            />
           ))}
         </g>
       </Plot>

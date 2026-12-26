@@ -57,6 +57,9 @@
     --chart-rule-halo: 4px;
     --chart-wash: 0.16;
     --chart-dimmed: 0.25;
+    --chart-quiet: 0.42;
+    --chart-ramp-step: 12px;
+    --chart-ramp-height: 10px;
   }
 
   @media screen {
@@ -224,10 +227,28 @@
   .chart-legend {
     display: flex;
     flex-wrap: wrap;
-    align-items: baseline;
-    gap: var(--s-1) var(--s-4);
+    align-items: center;
+    gap: var(--s-2) var(--s-4);
     margin-top: var(--s-3);
     line-height: var(--lead-small);
+  }
+
+  .chart-legend__controls {
+    margin-inline-start: auto;
+  }
+
+  .chart-ramp {
+    display: inline-flex;
+    flex: none;
+    align-self: center;
+    gap: var(--hair);
+  }
+
+  .chart-ramp__step {
+    width: var(--chart-ramp-step);
+    height: var(--chart-ramp-height);
+    background: var(--chart-mark);
+    forced-color-adjust: none;
   }
 
   .chart-legend__title,
@@ -847,10 +868,20 @@
   .chart-dot[data-active],
   .chart-bar--fill[data-active] {
     stroke: var(--ink-1);
+    stroke-width: var(--chart-line);
+    paint-order: stroke;
+  }
+
+  [data-has-selected] .chart-dot:not([data-selected]):not([data-active]) {
+    opacity: var(--chart-quiet);
   }
 
   .chart-stage[data-reading][data-dim-others] [data-mark]:not([data-active]) {
     opacity: var(--chart-dimmed);
+  }
+
+  .chart-stage[data-reading][data-dim-others] [data-mark][data-active] {
+    opacity: 1;
   }
 
   .chart-readout {
@@ -920,8 +951,11 @@
     .chart-stage .chart-dot[data-mark] {
       transition:
         opacity var(--duration-quick) var(--ease-out),
+        fill var(--duration-base) var(--ease-out),
+        stroke var(--duration-quick) var(--ease-out),
         cx var(--duration-slow) var(--ease-in-out),
-        cy var(--duration-slow) var(--ease-in-out);
+        cy var(--duration-slow) var(--ease-in-out),
+        r var(--duration-quick) var(--ease-out);
     }
 
     .chart-label[data-on-fill] {

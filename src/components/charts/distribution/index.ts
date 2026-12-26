@@ -8,7 +8,7 @@ import "./distribution.css";
 
 export { AreaCompare } from "./AreaCompare";
 export { BarCell, BarList } from "./BarList";
-export { Beeswarm } from "./Beeswarm";
+export { Beeswarm, type BeeswarmColorBy } from "./Beeswarm";
 export { DividedBar } from "./DividedBar";
 export { IntervalCurve } from "./IntervalCurve";
 export { MeasureRows, type Measure } from "./MeasureRows";

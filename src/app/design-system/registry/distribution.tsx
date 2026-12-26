@@ -173,13 +173,20 @@ function AreaSwarm() {
 function CutSwarm() {
   return (
     <Beeswarm
-      title="Example: most values lie between 1% and 12%"
-      description="Invented yearly changes in prices."
+      title="Example: median inflation is 3.1%"
+      description="Invented yearly changes in prices around zero, using the diverging ramp."
       source={INVENTED}
       measure="Change in a year, %"
       format={{ digits: 1, unit: "%" }}
+      ramp="diverging"
+      center={0}
       drawTo={20}
-      values={[...WORLD.slice(0, 32).map(({ key, name, value }) => ({ key, name, value: Number((1 + value * 12).toFixed(1)) })), { key: "far", name: "Country 120", value: 219.9 }]}
+      values={[
+        { key: "neg1", name: "Country 1", value: -4.2 },
+        { key: "neg2", name: "Country 2", value: -1.1 },
+        ...WORLD.slice(0, 30).map(({ key, name, value }) => ({ key, name, value: Number((value * 14 - 0.5).toFixed(1)) })),
+        { key: "far", name: "Country 120", value: 219.9 },
+      ]}
       population={{ count: 36, name: "example states" }}
     />
   );

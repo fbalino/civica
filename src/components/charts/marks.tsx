@@ -69,10 +69,12 @@ export interface PlotDotProps extends MarkProps {
   rNarrow?: number;
   /** An outline, for an earlier value or an estimate. */
   hollow?: boolean;
+  /** The one country or point the figure is about. Stays bright when others quiet down. */
+  selected?: boolean;
 }
 
 /** A value. Carries a ring of page color so that crossing marks stay apart. */
-export function PlotDot({ x, y = 50, yNarrow, r = 5, rNarrow, color = CHART_NEUTRAL, mark, at, hollow = false }: PlotDotProps) {
+export function PlotDot({ x, y = 50, yNarrow, r = 5, rNarrow, color = CHART_NEUTRAL, mark, at, hollow = false, selected = false }: PlotDotProps) {
   const style = {
     "--chart-mark": color,
     ...order(at),
@@ -84,6 +86,7 @@ export function PlotDot({ x, y = 50, yNarrow, r = 5, rNarrow, color = CHART_NEUT
     ...edge(color),
     ...(yNarrow === undefined ? null : { "data-shifts": "" }),
     ...(rNarrow === undefined ? null : { "data-shrinks": "" }),
+    ...(selected ? { "data-selected": "" } : null),
   };
   return (
     <circle

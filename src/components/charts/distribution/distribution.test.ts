@@ -568,3 +568,52 @@ test("a divided bar prints every part and refuses parts that leave some out", ()
   assert.match(html, /<th scope="row">Several<\/th><td data-numeric="">4<\/td><td data-numeric="">22\.2%/);
   assert.throws(() => render(h(DividedBar, { ...text, measure: "Facts", rowName: "Behind it", parts: parts.slice(0, 2), whole: 18 })), /add up to 17, not 18/);
 });
+
+test("a swarm colors dots along the sequential or diverging ramp by default, and by continent when switched", () => {
+  const grouped = [
+    { key: "uy", name: "Uruguay", value: -5, group: "South America" },
+    { key: "de", name: "Germany", value: 0, group: "Europe" },
+    { key: "jp", name: "Japan", value: 12, group: "Asia" },
+  ];
+  const seqHtml = render(h(Beeswarm, { ...text, measure: "Score", values: grouped, population: { count: 3, name: "states" } }));
+  assert.match(seqHtml, /--chart-mark:var\(--seq-1\)/);
+  assert.match(seqHtml, /--chart-mark:var\(--seq-5\)/);
+  assert.match(seqHtml, /class="chart-ramp"/);
+
+  const divHtml = render(h(Beeswarm, { ...text, measure: "Change, %", format: { digits: 1, unit: "%" }, ramp: "diverging", center: 0, values: grouped, population: { count: 3, name: "states" } }));
+  assert.match(divHtml, /--chart-mark:var\(--below-/);
+  assert.match(divHtml, /--chart-mark:var\(--reference\)/);
+  assert.match(divHtml, /--chart-mark:var\(--above-/);
+  assert.match(divHtml, /Below 0% to above 0%/);
+
+  const groupHtml = render(h(Beeswarm, { ...text, measure: "Score", values: grouped, colorBy: "group", onColorByChange: () => {}, population: { count: 3, name: "states" } }));
+  assert.match(groupHtml, /--chart-mark:var\(--series-3\)/);
+  assert.match(groupHtml, /--chart-mark:var\(--series-4\)/);
+  assert.match(groupHtml, /--chart-mark:var\(--series-8\)/);
+  assert.match(groupHtml, /By continent/);
+});
+
+test("strip distributions color other countries along the ramp while keeping the selected country distinct", () => {
+  const html = render(
+    h(StripDistribution, {
+      ...text,
+      selected: { key: "uy", name: "Uruguay" },
+      population: { count: 3, name: "states" },
+      strips: [
+        {
+          id: "score",
+          label: "Example index",
+          domain: [0, 100],
+          values: [
+            { key: "lo", name: "Low", value: 10 },
+            { key: "uy", name: "Uruguay", value: 55 },
+            { key: "hi", name: "High", value: 95 },
+          ],
+        },
+      ],
+    }),
+  );
+  assert.match(html, /--chart-mark:var\(--seq-1\)/);
+  assert.match(html, /--chart-mark:var\(--seq-5\)/);
+  assert.match(html, /data-selected=""/);
+});
