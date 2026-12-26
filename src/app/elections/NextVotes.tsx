@@ -3,6 +3,7 @@ import { NameGroups, type NameGroup } from "@/components/editorial/NameGroups";
 import { InfoTip } from "@/components/editorial/Tooltip";
 import { SourceDot } from "@/components/SourceDot";
 import { ElectionCalendar, type Contest } from "@/components/charts/world";
+import { passedVotesSummary } from "@/lib/elections/date-status";
 import type { ElectionsPageModel, UpcomingElection } from "@/lib/elections/page-model";
 import { Disclosure } from "@/components/editorial/Disclosure";
 import { insideSentence } from "@/lib/text/votes";
@@ -68,7 +69,7 @@ export function VoteCalendar({ model, today }: { model: ElectionsPageModel; toda
           <a href="https://www.wikidata.org/">Wikidata</a>, CC0. {used.map((source) => <SourceDot key={source.source} {...source} />)}
         </>
       }
-      notes={datePassed.length > 0 ? <PassedDates countries={countries} datePassed={datePassed} /> : undefined}
+      notes={datePassed.length > 0 ? <PassedDates countries={countries} datePassed={datePassed} today={today} /> : undefined}
       contests={contests}
       outside="table"
       from={thisMonth}
@@ -78,9 +79,9 @@ export function VoteCalendar({ model, today }: { model: ElectionsPageModel; toda
   );
 }
 
-function PassedDates({ countries, datePassed }: Pick<ElectionsPageModel, "countries" | "datePassed">) {
+function PassedDates({ countries, datePassed, today }: Pick<ElectionsPageModel, "countries" | "datePassed"> & { today: string }) {
   return (
-    <Disclosure look="line" summary={`${plural(datePassed.length, "date")} went by without a result on record`}>
+    <Disclosure look="line" summary={passedVotesSummary(datePassed, today)}>
       <ul className="passed-dates">
         {datePassed.map(({ id, country, votes, when }) => (
           <li key={id}>

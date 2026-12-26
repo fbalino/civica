@@ -45,6 +45,12 @@ test("an election whose date has gone by is never called the next one", () => {
   assert.match(text, /Kenya Legislative election August 10, 2027 On record, may change/);
 });
 
+test("a vote known only by its year is not called a passed date before the year ends", () => {
+  const text = words(render(createElement(VoteCalendar, { today: TODAY, model: model({ upcoming: [dated("Kenya", "2027-08-10", "August 10, 2027")], datePassed: [dated("Zambia", "2026", "2026")] }) })));
+  assert.match(text, /1 vote due without a result on record 2026, Zambia , legislative election/);
+  assert.doesNotMatch(text, /went by/);
+});
+
 test("an estimated year is never given a day, and never stands on the calendar", () => {
   const elections = model({ upcoming: [projected("Kenya", "2028"), projected("Zambia", "2028"), dated("Sri Lanka", "2029", "2029")] });
   const text = words(render(createElement(TermsEnding, { model: elections })));

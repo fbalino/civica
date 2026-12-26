@@ -3,8 +3,12 @@ import test from "node:test";
 
 import {
   calendarDate,
+  DATE_PASSED_LABEL,
+  DUE_NO_RESULT_LABEL,
   hasElectionDatePassed,
-  passedElectionNote,
+  passedVoteRemark,
+  passedVotesHeading,
+  passedVotesSummary,
   splitByElectionDate,
   type FutureElectionDate,
 } from "./date-status";
@@ -59,10 +63,43 @@ test("calendar dates are read in UTC", () => {
   assert.equal(calendarDate(new Date("2026-12-24T23:30:00-03:00")), "2026-12-25");
 });
 
-test("a passed date warns about the seats shown only when seats are shown", () => {
+test("a vote known only by its year is never called passed before the year ends", () => {
   assert.equal(
-    passedElectionNote(true),
-    "Date passed, result not yet recorded; seats shown may predate it",
+    passedVoteRemark({ date: "2026", about: null }, "2026-12-26"),
+    "due in that year, no result on record yet",
   );
-  assert.equal(passedElectionNote(false), "Date passed, result not yet recorded");
+  assert.equal(
+    passedVoteRemark({ date: "2026", about: null }, "2027-01-01"),
+    "date passed, no result on record yet",
+  );
+  assert.equal(
+    passedVoteRemark({ date: "2026", about: "spring" }, "2026-12-26"),
+    "date passed, no result on record yet",
+  );
+  assert.equal(
+    passedVotesHeading([{ date: "2026-08-13", about: null }], "2026-12-26"),
+    DATE_PASSED_LABEL,
+  );
+  assert.equal(
+    passedVotesHeading(
+      [{ date: "2026-08-13", about: null }, { date: "2026", about: null }],
+      "2026-12-26",
+    ),
+    DUE_NO_RESULT_LABEL,
+  );
+  assert.equal(
+    passedVotesSummary([{ date: "2026-08-13", when: "August 13, 2026" }], "2026-12-26"),
+    "1 date went by without a result on record",
+  );
+  assert.equal(
+    passedVotesSummary(
+      [{ date: "2026-08-13", when: "August 13, 2026" }, { date: "2026", when: "2026" }],
+      "2026-12-26",
+    ),
+    "2 votes due without a result on record",
+  );
+  assert.equal(
+    passedVotesSummary([{ date: "2026", when: "2026" }], "2027-01-01"),
+    "1 date went by without a result on record",
+  );
 });
