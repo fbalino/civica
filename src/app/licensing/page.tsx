@@ -96,7 +96,7 @@ export default function LicensingPage() {
       <section id="reuse" className="editorial-section">
         <SectionHeader
           title="How to reuse Civica data"
-          dek="Treat provenance as part of the data, not decoration."
+          dek="Keep each figure’s source with it when you reuse it."
         />
 
         {/* PUBLIC_CLAIM: licensing.access-vs-reuse */}
@@ -125,19 +125,19 @@ export default function LicensingPage() {
 
       <section id="source-licenses" className="editorial-section">
         <SectionHeader
-          title="Artifact-class license summary"
+          title="Reuse by kind of material"
           dek="Civica keeps license and freshness metadata attached to source rows and reader-facing data points where that coverage exists today."
         />
 
         <DataTable
-          caption="What may be reused, by kind of artifact"
+          caption="What may be reused, by kind of material"
           captionHidden
           narrow="stack"
           rows={RIGHTS_ARTIFACT_CLASSES}
           rowKey={(row) => row.id}
           columns={[
-            { id: "artifact-class", label: "Artifact class", cell: (row) => row.label },
-            { id: "current-permission-posture", label: "Current permission posture", cell: (row) => row.currentPermissionPosture },
+            { id: "artifact-class", label: "Material", cell: (row) => row.label },
+            { id: "current-permission-posture", label: "What is permitted now", cell: (row) => row.currentPermissionPosture },
             { id: "governing-basis", label: "Governing basis", cell: (row) => row.governingBasis },
             { id: "what-to-do", label: "What to do", cell: (row) => row.readerAction },
           ]}

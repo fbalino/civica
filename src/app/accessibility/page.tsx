@@ -39,13 +39,13 @@ export default function AccessibilityPage() {
         <section className="editorial-section" aria-labelledby="a11y">
           <h2 id="a11y">Our commitment and its current limits</h2>
           <p>
-            We target <strong>WCAG 2.2 Level AA</strong> across the reader
-            surfaces. Text, structure, color contrast, focus visibility, and
+            We target <strong>WCAG 2.2 Level AA</strong> across the reading
+            pages. Text, structure, color contrast, focus visibility, and
             keyboard operation are checked as part of ongoing work, and both
             light and dark themes are maintained to the same standard.
           </p>
           <p>
-            This is an honest work in progress, not a certified conformance
+            This is work in progress, not a certified conformance
             claim. Known areas still being improved:
           </p>
           <ul>
@@ -71,7 +71,7 @@ export default function AccessibilityPage() {
         </section>
 
         <section className="editorial-section" aria-labelledby="browser-support">
-          <h2 id="browser-support">Reader journeys and graceful fallback</h2>
+          <h2 id="browser-support">When something fails to load</h2>
           <p>
             Our automated reader checks run against the current Playwright-managed
             desktop Chromium, Firefox, and WebKit profiles. This is a bounded

@@ -41,10 +41,10 @@ export default function PoliciesPage() {
       header={{
         title: "Research publication policies",
         breadcrumbs: [{ label: "Policies" }],
-        description: "Corrections, retractions, versioning, and known limitations — one policy for every Civica research artifact.",
+        description: "Corrections, retractions, versioning, and known limitations: one policy for all of Civica’s research outputs.",
       }}
       facts={[
-        "Institutional posture",
+        "Best-effort response times",
         <>Policy {PUBLICATION_POLICY_META.version}</>,
         <>Effective {formatPublicDate(PUBLICATION_POLICY_META.effectiveDate, "long")}</>,
         <>Reconciliation {reconciliation.version}</>,
