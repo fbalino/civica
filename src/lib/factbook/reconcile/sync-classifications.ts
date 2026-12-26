@@ -943,11 +943,10 @@ export async function syncMonarchyAndGovernmentForm(
     }
   }
 
-  await (options.markSynced ?? markSourcesSynced)("cia_factbook", {
-    rowsWritten: errors.length === 0 ? monarchyWritten + formWritten : 0,
-    dryRun: options.dryRun,
-    executor: db,
-  });
+  // Local regex derivation from jurisdictions.government_type_detail makes zero
+  // upstream calls and must never advance `last_sync_at` on the frozen
+  // Jan 2026 `cia_factbook` archive. `options.markSynced` stays in the
+  // options type for caller compatibility.
 
   return {
     startedAt,
