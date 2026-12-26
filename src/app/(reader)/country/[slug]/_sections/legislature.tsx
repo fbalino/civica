@@ -16,7 +16,8 @@ import type { ElectionLine } from "@/lib/country/elections";
 import type { FactbookChamber } from "@/lib/country/factbook-government";
 import { womenBeside, womenInWords } from "@/lib/country/members";
 import type { LegislatureKeyFacts } from "@/lib/db/queries-legislature";
-import { systemInWords } from "@/lib/elections/system-names";
+import { writtenDate } from "@/lib/country/dates";
+import { otherSystemAtVote, systemInWords } from "@/lib/elections/system-names";
 import type { Cite } from "./notes";
 
 const FILLED = { directly: "all directly elected", indirectly: "all indirectly elected", "by appointment": "all appointed" } as const;
@@ -67,11 +68,14 @@ export function legislatureSection({ name, slug, hasBills, chambers, governing, 
   const terms = [...new Set(factbook.flatMap(({ name: chamber, term }) => (term ? [factbook.length > 1 ? `${term} in the ${chamber.replace(/^the /i, "")}` : term] : [])))];
   const sameTerm = new Set(factbook.map(({ term }) => term)).size === 1 && factbook[0]?.term;
   const women = womenInWords(factbook, held);
+  const lastVote = held.find(({ id }) => id === facts?.lastElectionId);
+  const systemThen = otherSystemAtVote(facts?.electoralSystem ?? null, lastVote?.system);
   const about = (
     <>
       {facts && (facts.electoralSystem || facts.turnoutPercent != null || facts.lastElectionResultsStatus) ? (
         <p>
           {facts.electoralSystem ? `${facts.electionChamber ? `The ${facts.electionChamber.replace(/^the /i, "")} is elected by` : "Elected by"} ${systemInWords(facts.electoralSystem)}. ` : null}
+          {systemThen && lastVote ? <>For the vote of {writtenDate(lastVote.date)} the CIA World Factbook gives another rule: {systemThen}.<SourceMark notes={cite("cia")} />{" "}</> : null}
           {facts.turnoutPercent != null ? <>{facts.turnoutPercent.toFixed(1)}% of voters turned out in {facts.lastElectionYear}.<SourceMark notes={cite("idea")} /></> : null}
           {facts.lastElectionResultsStatus === "compiled" ? <> <Link href="/elections">The result by party</Link> is under Elections.</> : facts.lastElectionResultsStatus === "not_compiled" ? " The result of that vote by party is not compiled under Elections." : null}
         </p>

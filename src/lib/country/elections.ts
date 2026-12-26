@@ -31,6 +31,8 @@ export interface ElectionLine {
   office: Office | null;
   /** How the body is filled when voters do not elect it themselves: "indirect". */
   how: string | null;
+  /** The electoral system the Factbook gives for this very vote. */
+  system?: string;
   /** Another source's date for the same vote. */
   also: { date: string; about: string | null } | null;
   /** The Factbook's date for the same vote, whether or not it differs. */
@@ -208,6 +210,7 @@ export function electionLines(rows: readonly Row[], { place, today, chambers = [
       url: row.eventSourceUrl ?? null,
       factbook: null,
       how,
+      ...(chamber?.system && chamber.lastVote && partialDate(chamber.lastVote)?.date === date ? { system: chamber.system } : null),
       also: other ? { date: other, about: null } : null,
     };
   };

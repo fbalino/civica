@@ -25,6 +25,7 @@ export interface LegislatureKeyFacts {
   /** The chamber those two facts describe, when the country has several. */
   electionChamber: string | null;
   /** Four-digit year of the most recent past legislative election. */
+  lastElectionId: string | null;
   lastElectionYear: string | null;
   /** Display name of that election, e.g. "2025 German federal election". */
   lastElectionName: string | null;
@@ -119,6 +120,7 @@ export async function getLegislatureContext(
         bodies.length > 1
           ? (chamber?.name ?? null)
           : null,
+      lastElectionId: past?.election.id ?? null,
       lastElectionYear: yearOf(past?.election.electionDate),
       lastElectionName: past?.election.electionName ?? null,
       passedElections: outlook.passed.filter(ofLegislature),

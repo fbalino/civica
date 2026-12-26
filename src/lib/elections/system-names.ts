@@ -70,6 +70,27 @@ export function systemLabel(system: StoredSystem): string | null {
 export const systemOfVote = (label: string | null, chamber: StoredSystem | undefined): string | null =>
   label !== null && chamber && chamber.subsystem !== null && IPU_SUBTYPE_LABEL[chamber.subsystem] === label ? systemLabel(chamber) : label;
 
+/** The CIA World Factbook's names for the same families. */
+const FACTBOOK_FAMILY: Readonly<Record<string, string>> = {
+  "plurality/majority": "plurality_majority",
+  "proportional representation": "proportional_representation",
+  "mixed system": "mixed_system",
+  "other systems": "other_systems",
+};
+
+const familyOfLabel = (label: string): string | null =>
+  Object.entries(FAMILY_OF).find(([kind]) => IPU_SUBTYPE_LABEL[kind] === label)?.[1] ?? Object.entries(IPU_FAMILY_LABEL).find(([family, name]) => name === label || (family === "mixed_system" && label === MIXED))?.[0] ?? null;
+
+/**
+ * The system the Factbook gives for a vote, where it is of another family than
+ * the label on record. IPU Parline describes the rule in force now, which can
+ * be newer than the vote: Kazakhstan changed its own in 2026.
+ */
+export function otherSystemAtVote(label: string | null, factbook: string | null | undefined): string | null {
+  const [own, other] = [label && familyOfLabel(label), factbook && FACTBOOK_FAMILY[factbook.toLowerCase()]];
+  return own && other && own !== other ? factbook!.toLowerCase() : null;
+}
+
 /** The labels as they read after "elected by". */
 const IN_WORDS: Readonly<Record<string, string>> = {
   "List PR": "party-list proportional representation",

@@ -1,3 +1,4 @@
+import { chambersOf } from "@/lib/country/factbook-government";
 import { slugify } from "@/lib/text/slugify";
 import { ALMANAC_PLAN, HOME_SUBJECT, type LeadPlan, type SubjectPlan } from "./plan";
 import { withFactKeys } from "./reconcile";
@@ -52,9 +53,19 @@ const MATE_TEXT = 62;
 const samePrint = (a: Entry, b: Entry) =>
   a.leaves.length === b.leaves.length && a.leaves.every(({ field, text }, i) => field === b.leaves[i].field && text === b.leaves[i].text);
 
+const CHAMBER_HEADING = { lower: "legislative branch - lower chamber", upper: "legislative branch - upper chamber", only: "legislative branch" } as const;
+const SHARE_OF_WOMEN = "percentage of women in chamber";
+
+/** The share of women in a chamber without members, with that said in the same cell: "0%, the chamber had been dissolved". */
+function withEmptyChambers(entries: Entry[], government: unknown): Entry[] {
+  const unseated = new Map(chambersOf(government).flatMap((chamber) => (chamber.unseated ? [[CHAMBER_HEADING[chamber.slot] as string, chamber.unseated] as const] : [])));
+  if (unseated.size === 0) return entries;
+  return entries.map((entry) => (unseated.has(entry.name) ? { ...entry, leaves: entry.leaves.map((leaf) => (leaf.field === SHARE_OF_WOMEN ? { ...leaf, text: `${leaf.text}, the chamber ${unseated.get(entry.name)}` } : leaf)) } : entry));
+}
+
 /** The entries of every subject, with each repeated heading left in one place. */
 function placeEntries(sections: Readonly<Record<string, unknown>>) {
-  const read = ALMANAC_PLAN.map((plan) => ({ plan, entries: withFactKeys(readSection(plan.id, sections[plan.section])), elsewhere: [] as Subject["elsewhere"] }));
+  const read = ALMANAC_PLAN.map((plan) => ({ plan, entries: withFactKeys(withEmptyChambers(readSection(plan.id, sections[plan.section]), sections.government)), elsewhere: [] as Subject["elsewhere"] }));
   for (const [i, subject] of read.entries()) {
     for (const entry of [...subject.entries]) {
       const twin = read.slice(i + 1).flatMap((other) => other.entries.filter((each) => each.name === entry.name && samePrint(entry, each)).map((each) => ({ other, each })))[0];

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { amount, dated, splitFigure, together } from "./amount";
+import { amount, asSet, dated, splitFigure, together } from "./amount";
 import { buildAlmanac, leavesInOrder } from "./build";
 import { readSection } from "./read";
 import { leavesOf, rowOf, type Row } from "./rows";
@@ -185,4 +185,21 @@ test("a number and its unit stay on one line, and the amount is still read from 
   assert.equal(together("$2.64 billion"), "$2.64\u00a0billion");
   assert.equal(together("5 members in 3 chambers"), "5 members in 3 chambers");
   assert.deepEqual(amount("$2.64 billion"), { value: 2.64e9, unit: "$" });
+});
+
+test("an NA left behind a figure is dropped, and one that stands alone says in words that there is none", () => {
+  const read = (value: string) => entryOf("Sample", text(value)).leaves[0].text;
+  // As the Factbook writes them for Estonia, the Isle of Man, Nauru and Western Sahara.
+  assert.deepEqual(["rural: 100% of population (2022 est.) NA", "total: 0% of population (2022 est.) NA", "5.7% of GDP (2023 est.) NA", "0 kWh NA (2016 est.)"].map(read), ["rural: 100% of population (2022 est.)", "total: 0% of population (2022 est.)", "5.7% of GDP (2023 est.)", "0 kWh (2016 est.)"]);
+  // Of a sentence, of a party, and of a field that has nothing else it is a word of the source.
+  assert.deepEqual(["5 judges; judge tenure NA", "NA (4); UPP (3)", "NA (2020 est.)"].map(read), ["5 judges; judge tenure NA", "NA (4); UPP (3)", "NA (2020 est.)"]);
+  assert.deepEqual([asSet("NA"), asSet("NA (4)")], ["Not available", "NA (4)"]);
+  const water = rowFor("Drinking water source", { "improved: rural": text("rural: 100% of population (2022 est.) NA"), "unimproved: rural": text("rural: 0% of population (2022 est.) NA") });
+  assert.deepEqual(water.kind === "access" && water.groups.map(({ name, value, without }) => [name, value, without?.text]), [["Countryside", 100, "0% of population (2022 est.)"]]);
+});
+
+test("the share of women in a chamber without members says so in its own cell", () => {
+  const chamber = (note?: string) => ({ "chamber name": text("House"), "number of seats": text("90 (all directly elected)"), "most recent election date": text("11/20/2022"), "percentage of women in chamber": text("0%"), ...(note ? { note: text(note) } : null) });
+  const cells = (government: Record<string, unknown>) => buildAlmanac({ government }).subjects.flatMap(leavesInOrder).filter(({ field }) => field === "percentage of women in chamber").map((leaf) => leaf.text);
+  assert.deepEqual(cells({ "Legislative branch - lower chamber": chamber("Parliament was dissolved on 12 September 2025"), "Legislative branch - upper chamber": { ...chamber(), "chamber name": text("Senate") } }), ["0%, the chamber had been dissolved", "0%"]);
 });

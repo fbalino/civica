@@ -64,8 +64,8 @@ export const together = (text: string) =>
     .replace(/\bsq (km|m|mi)\b/g, "sq\u00a0$1")
     .replace(/(\d) (?=(?:sq\u00a0)?(?:km|m|cm|mm|nm|ha|kW|kWh|bbl|cu|mt|metric|million|billion|trillion|percent)\b)/g, "$1\u00a0");
 
-/** A value as the page sets it. */
-export const asSet = (text: string) => together(minus(text));
+/** A value as the page sets it. The Factbook's "NA" alone in a field says that it has none. */
+export const asSet = (text: string) => (text === "NA" ? "Not available" : together(minus(text)));
 
 const LEADING = /^([-−]?\$?[\d.,]+(?: (?:billion|million|trillion))?%?(?: (?:km|m|kW|years)\b)?)\s+(.+)$/;
 

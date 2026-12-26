@@ -167,3 +167,12 @@ test("two chambers elected on one day keep their own system, the lower one first
   assert.match(vote.contests![0].chamber!, /-LC\d+/);
   for (const { id, system } of vote.contests!) assert.equal(system?.label, `System of ${id}`);
 });
+
+test("Kazakhstan: a vote is not listed under a rule the Factbook contradicts for that very vote", () => {
+  const read = (label: string) => {
+    const rows = countryRows("kazakhstan").map((row) => ({ ...row, election: { ...row.election, electoralSystem: label } })) as QualifiedElection[];
+    return buildElectionsPageModel(rows, { outlooks: [outlookOf("kazakhstan", "2026-12-25", { rows })], today: "2026-12-25" }).past.find(({ date }) => date === "2023-03-19")?.contests?.[0].system?.label;
+  };
+  // The Factbook gives a mixed system for the vote of that day.
+  assert.deepEqual([read("List PR"), read("Parallel (MMM)")], [undefined, "Parallel (MMM)"]);
+});

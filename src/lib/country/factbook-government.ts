@@ -199,6 +199,8 @@ export interface FactbookChamber {
   /** The source's words when they are filled in several ways: "15 directly elected; 7 appointed". */
   mix: string | null;
   term: string | null;
+  /** How voters elect it, in the source's words: "mixed system". */
+  system: string | null;
   women: string | null;
   /** Its members are not all chosen at once: "partial renewal". A term then says nothing about when the next vote is. */
   inParts: boolean;
@@ -280,6 +282,7 @@ export function chambersOf(government: unknown): FactbookChamber[] {
         seats: count,
         filled: named === "directly elected" ? "directly" : named === "indirectly elected" ? "indirectly" : named === "appointed" ? "by appointment" : null,
         term: lineOf(government, heading, "term in office"),
+        system: lineOf(government, heading, "electoral system"),
         women: lineOf(government, heading, "percentage of women in chamber"),
         inParts: /^partial\b/i.test(lineOf(government, heading, "scope of elections") ?? ""),
         lastVote: lineOf(government, heading, "most recent election date"),

@@ -3,7 +3,7 @@ import type { QualifiedElection } from "@/lib/db/queries-elections";
 import { sourcedPartyColor } from "@/lib/data/party-colors";
 import { isPopular, isRenewal, isUnconfirmed, monthOnly, remarkOn, unsettledInWords, votesInWords, votingDays, UNELECTED, whenInWords, type CountryElections, type ElectionLine } from "@/lib/country/elections";
 import { hasElectionDatePassed } from "./date-status";
-import { systemOfVote, type StoredSystem } from "./system-names";
+import { otherSystemAtVote, systemOfVote, type StoredSystem } from "./system-names";
 import { borrowedTurnouts, chamberCode } from "./turnout";
 import {
   ELECTION_CORPUS_AUDIT,
@@ -237,13 +237,16 @@ export function buildElectionsPageModel(
   /** The latest vote for each chamber, whose seats are the ones of today. */
   const newest = new Map(historical.toSorted((a, b) => (a.election.electionDate ?? "").localeCompare(b.election.electionDate ?? "")).map((row) => [row.election.bodyId, row.election.id]));
   const idsOf = (is: (line: ElectionLine) => boolean) => new Set(outlooks.flatMap(({ held }) => held.filter(is).map(({ id }) => id)));
+  const systemThen = new Map(outlooks.flatMap(({ held }) => held.flatMap(({ id, system }) => (system ? [[id, system] as const] : []))));
   const appointed = idsOf(isRenewal);
   const unelected = idsOf(({ how }) => how === UNELECTED);
   const indirect = idsOf((line) => !isRenewal(line) && !isPopular(line));
   /** The rows of one day, the one that stands for them first. */
   const together = (row: ElectionInput) => [row, ...(relatedByEvent.get(row.election.id) ?? [])];
   const contest = (row: ElectionInput): ChamberContest => {
-    const system = systemOfVote(row.election.electoralSystem, systems.get(row.election.bodyId ?? ""));
+    const label = systemOfVote(row.election.electoralSystem, systems.get(row.election.bodyId ?? ""));
+    // A rule newer than the vote is not the one that filled these seats.
+    const system = otherSystemAtVote(label, systemThen.get(row.election.id)) ? null : label;
     return {
       id: row.election.id,
       appointed: appointed.has(row.election.id) || undefined,

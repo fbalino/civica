@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { bucketForChamber } from "./electoral-systems";
-import { IPU_FAMILY_LABEL, IPU_SUBTYPE_LABEL, systemInWords, systemLabel, systemOfVote, type StoredSystem } from "./system-names";
+import { IPU_FAMILY_LABEL, IPU_SUBTYPE_LABEL, otherSystemAtVote, systemInWords, systemLabel, systemOfVote, type StoredSystem } from "./system-names";
 
 /** Invented chambers, in IPU Parline's terms. */
 const MIXED_FROM_LISTS: StoredSystem = { family: "mixed_system", subsystem: "list_proportional_representation_list_pr" };
@@ -36,4 +36,12 @@ test("no chamber is called by a kind its family rules out, whatever pair the sou
       assert.doesNotMatch(systemInWords(label), /undefined|null|\(|\//);
     }
   }
+});
+
+test("a rule newer than the vote is told apart from the one the Factbook gives for that vote", () => {
+  assert.equal(otherSystemAtVote("List PR", "mixed system"), "mixed system");
+  assert.equal(otherSystemAtVote("Parallel (MMM)", "mixed system"), null);
+  assert.equal(otherSystemAtVote("Mixed system", "mixed system"), null);
+  assert.equal(otherSystemAtVote("First Past the Post", "Plurality/majority"), null);
+  assert.deepEqual([otherSystemAtVote(null, "mixed system"), otherSystemAtVote("List PR", null), otherSystemAtVote("List PR", "20 members directly elected")], [null, null, null]);
 });

@@ -36,6 +36,9 @@ export interface Entry {
 const BREAKS = /\s*<(?:br\s*\/?|\/p)>\s*/gi;
 const TAGS = /<\/?[a-z][^>]*>/gi;
 
+/** "100% of population (2022 est.) NA" and "0 kWh NA (2016 est.)": a figure, and a leftover that says there is none. */
+const NA_AFTER_FIGURE = /^((?:\p{L}+: )?[-−]?\$?\d[^;:\n]*?)\s+NA(\s*\((?:19|20)\d\d[^)]*\))?$/u;
+
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 /** The Factbook writes most dates as "27 October 2024" and a few as "10/27/2024": all as most, so that one rule reads them. */
 const dayFirst = (printed: string, month: string, day: string, year: string) =>
@@ -64,7 +67,8 @@ export function plainText(raw: string): string {
     .replace(/\b(\d{1,2})\/(\d{1,2})\/((?:19|20)\d\d)\b/g, dayFirst)
     .replace(/ -- /g, " – ")
     .replace(/\s+-$/, "")
-    .trim();
+    .trim()
+    .replace(NA_AFTER_FIGURE, "$1$2");
 }
 
 function textOf(value: unknown): string | null {
