@@ -21,12 +21,25 @@ export function resolveTheme(theme: Theme, systemDark: boolean): ResolvedTheme {
   return theme === "system" ? (systemDark ? "dark" : "light") : theme;
 }
 
+let sessionTheme: Theme | null = null;
+
 /** Storage can be blocked by browser settings; treat that as "no choice". */
 export function readStoredTheme(): Theme {
+  if (sessionTheme !== null) return sessionTheme;
   try {
     return normalizeTheme(window.localStorage.getItem(THEME_STORAGE_KEY));
   } catch {
     return "system";
+  }
+}
+
+/** Saves the reader's choice; when storage is blocked, keeps it for this visit. */
+export function writeStoredTheme(theme: Theme): void {
+  try {
+    window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+    sessionTheme = null;
+  } catch {
+    sessionTheme = theme;
   }
 }
 
