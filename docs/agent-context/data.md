@@ -12,13 +12,18 @@ of these writes:
 - every `sync:*`, `seed*`, `ingest*`, `pulse:*`, `backfill*`, `repair*`, `apply*`
   and `migrate*` script, and `db:migrate`;
 - any call to `/api/cron/*`;
-- any `:live` script, and the `generate:*` scripts that read the database.
+- any `:live` check. Most only read, but some try a write to prove that the
+  database refuses it.
+
+Some `generate:*` scripts read the database. Check before you run one.
 
 Ways to look without writing:
 
 - `npm run db:migrate -- --plan` lists pending migrations and writes nothing.
-- `npm run db:plan -- --id=<migration-id> --live` counts affected rows, read only.
-- Many sync scripts accept a dry-run flag. Read the script first:
+- `npm run db:plan -- --id=<migration-id> --live` counts affected rows and only
+  reads. `--live` here is a flag, not one of the `:live` scripts.
+- Many sync scripts accept a dry-run flag. A dry run still connects to the
+  database, so check in the script that the flag skips every write:
   `npm run sync:factbook -- <source> --dry-run` writes nothing, and the same
   command without the flag writes.
 

@@ -15,9 +15,9 @@ a build or pull request fails. `docs/commands.md` lists the commands.
 
 ## Adding a gate
 
-Add it to `BUILD_GATES`. A gate that reads the live database also goes into
-`PREVIEW_GATES`. A gate only reads the repository, because gates run in any order
-and at the same time.
+Add it to `BUILD_GATES`. A gate that behaves differently when `DATABASE_URL` is
+set also goes into `PREVIEW_GATES`. A gate never writes files or depends on
+another gate, because gates run at the same time and in any order.
 
 Checks that no gate runs go through `npm run audit:validators`, which GitHub runs
 on Mondays and which blocks nothing. `npm run validate:dead-code` rejects new
@@ -45,7 +45,8 @@ each command. If you change one of those scripts, change it there too.
 
 ## Index change control
 
-Some Civica Index files are protected. Editing one fails
+Some Civica Index files are protected; `INDEX_PROTECTED_FILES` in
+`src/lib/ci/index-change-control.ts` lists them. Editing one fails
 `validate:index-change-control` until a record is appended to
 `data/releases/index-change-control-v1/registry.v1.json`
 (`npm run generate:index-change-control`). If somebody else records changes for

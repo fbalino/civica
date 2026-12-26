@@ -43,7 +43,7 @@ Read `AGENTS.md` first. This page says where things live.
 | Command-line scripts | `scripts/` |
 | Browser tests | `e2e/` |
 | Reader prose | `content/` |
-| Frozen releases (do not edit) | `data/releases/` |
+| Frozen releases. Never edit one by hand; the change-control record is appended by script. | `data/releases/` |
 | Statistical analysis outputs | `analysis/` |
 | Images | `public/` |
 

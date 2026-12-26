@@ -45,7 +45,7 @@
  *      current architecture summary names `/country/:slug` (not the
  *      retired `/factbook/:slug`) as the Atlas redirect target.
  *   8. Design names — every token, class, and component DESIGN.md,
- *      AGENTS.md and the docs/agent-context pages name exists in
+ *      AGENTS.md and docs/agent-context/pages.md name exists in
  *      tokens.css, a stylesheet, or a component export.
  *   9. Size and freshness — AGENTS.md and the handoff stay under their
  *      limits, and the handoff is at most a week older than the newest
@@ -358,7 +358,8 @@ async function runProjectMemoryCheck(report: Report): Promise<void> {
 // 8. Design-system names
 // ─────────────────────────────────────────────────────────────────────
 
-const DESIGN_NAME_SURFACES = ["DESIGN.md", "AGENTS.md", ...AGENT_CONTEXT_PAGES];
+// Not every context page: elsewhere "--x" is a command flag, not a token.
+const DESIGN_NAME_SURFACES = ["DESIGN.md", "AGENTS.md", "docs/agent-context/pages.md"];
 
 async function readDefinedDesignNames(): Promise<DesignNames> {
   const defined: DesignNames = { tokens: new Set(), classes: new Set(), components: new Set() };

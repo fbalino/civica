@@ -66,7 +66,8 @@ writing a second reading. `docs/agent-context/statements.md` lists them.
 
 ## How much to test
 
-- Run the tests for what you changed, once. Run the full suite once at the end.
+- Run the tests for what you changed, once. Run the full suite (`npm test`) once
+  at the end.
 - Do not benchmark, compare old and new, or re-run passing tests unless asked.
 - Do what was asked. If you see other work worth doing, list it at the end and
   leave it.

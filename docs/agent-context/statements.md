@@ -13,8 +13,8 @@ pages can never disagree.
 | When does a country vote next? | `getElectionOutlooks`, `src/lib/db/queries-election-outlook.ts` | The rule is in `src/lib/country/elections.ts`. Home, the country page and its data tab, `/elections` and `/compare` read this and nothing else. |
 | Which past votes stand? | `getQualifiedElections` | It leaves out votes the Factbook contradicts and nothing else supports (`contradictedVotes`, `src/lib/elections/contradicted.ts`). Who cast a vote follows the rule of its own day; `src/lib/elections/votes-in-bodies.ts` holds the few no source settles. |
 | Who holds office, in a page part or a file? | `readOfficeholders`, `src/lib/country/officeholders.ts` | A route gets them only through `src/lib/db/queries-officeholders.ts`, so no file states a name, party, title or first day its page rejects. |
-| Who holds the two top posts? | `topPosts`, `src/lib/country/top-posts.ts` | It also names whom the Factbook lists instead. `lapsedPosts` names those whose term is over: they appear in no list of people in office. A list of stored rows takes each first day from `startInPost`. |
-| Which names are refuted? | `withoutRefuted`, `src/lib/country/leaders.ts` | A name the CIA list refutes is printed nowhere. A list of stored rows goes through `underGivenNames`. |
+| Who holds the two top posts? | `topPosts`, `src/lib/country/top-posts.ts` | It also names whom the Factbook lists instead. `lapsedPosts` names those whose term is over: they appear in no list of people in office. A list of stored rows takes each first day from `startInPost` (same file). `readOfficeholders` is built on `topPosts`. |
+| Which names are refuted? | `withoutRefuted`, `src/lib/country/leaders.ts` | A name the CIA list refutes is printed nowhere. A list of stored rows goes through `underGivenNames` (`src/lib/country/top-posts.ts`). |
 | The party of someone in a top post | `withBelievedParties`, `src/lib/country/party-on-record.ts` | It gives none where the Factbook's election result or a later membership says otherwise. |
 | How a chamber is elected | `systemOfVote` and `systemLabel`, `src/lib/elections/system-names.ts` | Where IPU's kind does not fit its family, only the family is named. |
 | Who controls a legislature? | `whoControls`, `src/lib/country/chamber-answer.ts` | Seats no publisher signs are withheld with one sentence. The result of a partial or overtaken vote is told in the past with its date. Nobody is "short of a majority" while unreported seats could make one. |
@@ -25,8 +25,9 @@ pages can never disagree.
 ## Publisher figures
 
 - A number beside a publisher's name or a `SourceDot` is that publisher's figure,
-  on its scale. A number Civica worked out carries `ValueOriginNote` with "Civica
-  calculation" (`src/lib/provenance/publisher-attribution-registry.ts`,
+  on its scale. A converted or rescaled number is Civica's. A number Civica
+  worked out carries `ValueOriginNote` with "Civica calculation"
+  (`src/lib/provenance/publisher-attribution-registry.ts`,
   `validate:publisher-attribution`).
 - No grades, no verdicts, no red-to-green.
 
