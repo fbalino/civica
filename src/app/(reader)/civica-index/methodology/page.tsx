@@ -139,7 +139,7 @@ export default async function MethodologyPage() {
       facts={["Beta — methodology in active development", lastRevision, "Independent review pending"]}
       items={sidebarItems}
     >
-      <p className="document-lede">
+      <p>
         The Civica Index was an attempt to summarize the quality of a country&rsquo;s governing institutions in one
         number from 0 to 100, built from established measures of democracy, the rule of law, freedoms and rights, and
         the control of corruption. Civica built it to test whether such a summary adds anything to the measures it

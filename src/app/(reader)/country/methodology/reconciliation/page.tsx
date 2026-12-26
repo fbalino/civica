@@ -197,7 +197,7 @@ export default async function ReconciliationMethodologyPage() {
     >
       <section className="editorial-section" id="how-civica-chooses">
         <h2>How Civica chooses a figure</h2>
-        <p className="document-lede">
+        <p>
           Publishers often report different figures for the same country and measure, because they measure at different dates, use different definitions or copy one another. Reconciliation is Civica&rsquo;s set of fixed rules for choosing the one a page shows, so that a reader can see why it was chosen and what the others say. The rules are in beta: no one outside the project has reviewed them, and they change only by new, numbered versions. Every figure goes through the same six steps below, and the figures that were not chosen are kept and shown beside it.
         </p>
         <div className="reconciliation-steps">

@@ -37,7 +37,7 @@ export default function ConditionsMethodologyPage() {
       items={SECTIONS}
     >
       <section className="editorial-section">
-        <p className="document-lede">
+        <p>
           Civica Conditions records how people in a country are doing, as distinct from how it is governed: human
           development, peace and security, and the state of the economy. The three are kept apart, because adding them
           into one number would hide which of them is changing. They are published as dated releases that do not change

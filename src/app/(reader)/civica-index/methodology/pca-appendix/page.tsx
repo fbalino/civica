@@ -172,7 +172,7 @@ export default function PcaAppendixPage() {
       {/* ────────────────────────────────────────────────────── */}
         {/* Section 1 — Headline finding (TSX: prose + adopted-weights
             table reading from civicaIndex.dimensions) */}
-        <p className="document-lede">
+        <p>
           Principal component analysis asks how much of the variation in several indicators can be captured by a single
           underlying combination of them. Civica ran it on one set of countries in one year to choose the weights of the
           Index. The result supports that arithmetic and nothing wider: it does not show that one factor of good

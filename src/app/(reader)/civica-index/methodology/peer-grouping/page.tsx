@@ -59,7 +59,7 @@ export default function PeerGroupingMethodologyPage() {
       ]}
       items={SECTIONS}
     >
-      <p className="document-lede">
+      <p>
           A figure means little until we know what it is being compared with. Civica therefore fixes its comparison
           groups in advance: for living standards and health, countries in the same World Bank region and income group;
           for government, countries with the same kind of political regime. The method is in its first version and has

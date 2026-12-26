@@ -256,7 +256,7 @@ export default async function PulseMethodologyPage() {
       ]}
       items={SECTIONS}
     >
-      <p className="document-lede">
+      <p>
           Civica Pulse is a log of events that bear on how a country is governed, such as a court being curtailed or an
           election being postponed, gathered from specialist monitors and news and sorted with the help of AI models.
           It exists to test whether dated, sourced events add something useful between the releases of established
