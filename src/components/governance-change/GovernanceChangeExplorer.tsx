@@ -135,8 +135,8 @@ function WindowForm({
       </Filters>
       <noscript>
         <p className="editorial-meta">
-          Choosing other years or a direction needs JavaScript. This page shows
-          the default window; choosing a measure works without it.
+          You need JavaScript to choose other years or a direction. You can
+          switch measures without it.
         </p>
       </noscript>
     </>
@@ -184,7 +184,7 @@ function WindowResult({
   const coverage = (
     <span>
       {result.comparableJurisdictions} of {result.eligibleJurisdictions}{" "}
-      sovereign-state records have a figure for both years.
+      sovereign countries have a figure for both years.
     </span>
   );
 
@@ -198,13 +198,13 @@ function WindowResult({
           description={
             <>
               <p>
-                {series.shortLabel}, {publisher}, {result.startYear} and{" "}
-                {result.endYear}. A rise or a fall is a move along the
-                publisher&rsquo;s scale and nothing more.
+                {series.shortLabel}, {publisher}, {result.startYear} to{" "}
+                {result.endYear}. A rise or a fall is a move on the
+                publisher&rsquo;s scale.
               </p>
               <p>
-                The thin line shows the change measured from the years next
-                to these two. It is not a statistical confidence interval.
+                The thin line shows how the change differs if either year
+                moves by one. It is not a confidence interval.
               </p>
             </>
           }
@@ -224,18 +224,18 @@ function WindowResult({
         <Beeswarm
           beside
           headingLevel={2}
-          title={`Half of the countries moved by ${formatChartValue(typical, format)} or less`}
+          title={`The median change, up or down, is ${formatChartValue(typical, format)}`}
           description={
             <p>
-              Every change between {result.startYear} and {result.endYear}, one
-              dot for each country. {coverage}
+              One dot for each country&rsquo;s change from {result.startYear} to{" "}
+              {result.endYear}. {coverage}
             </p>
           }
           measure={`Change in ${series.shortLabel.toLowerCase()}, points of the publisher’s scale`}
           band={{ from: -typical, to: typical, label: `Changes of ${formatChartValue(typical, format)} or less, either way` }}
           values={result.rows.map((row) => ({ key: row.jurisdictionSlug, name: row.jurisdictionName, value: row.rawDelta }))}
           format={{ ...format, signed: true }}
-          table={{ href: "#every-change", label: "Every change is in the table below" }}
+          table={{ href: "#every-change", label: "See every change in the table" }}
           population={{ count: result.eligibleJurisdictions, name: "states in the series" }}
           source={source}
         />
@@ -257,9 +257,8 @@ function WindowResult({
           <>
             <p>{coverage}</p>
             <p>
-              A country
-              without a figure for both years is left out. It is never counted as zero or
-              as no change.
+              A country without a figure for both years is left out, not
+              counted as zero.
             </p>
             <p>{scale.note}</p>
           </>
@@ -267,18 +266,17 @@ function WindowResult({
         source={
           <>
             {source}. {series.definition}{" "}
-            {upstreamVintage && upstreamVintage !== RELEASE_NOT_RECORDED ? `Release: ${upstreamVintage}.` : "The release it came from is not recorded."}
+            {upstreamVintage && upstreamVintage !== RELEASE_NOT_RECORDED ? `Release: ${upstreamVintage}.` : "The release is not recorded."}
           </>
         }
       >
         {result.status === "no_ranking" ? (
           <Notice tone="warning">
-            Civica does not put the countries in the order of their change here:{" "}
-            {result.comparableJurisdictions} of {result.eligibleJurisdictions} have
-            a figure for both years. An order needs at least{" "}
-            {GOVERNANCE_CHANGE_MIN_COMPARABLE} countries, and at least{" "}
-            {Math.round(GOVERNANCE_CHANGE_MIN_COVERAGE * 100)}% of those that
-            have any figure on this measure.
+            Too few countries have both years to rank them:{" "}
+            {result.comparableJurisdictions} of {result.eligibleJurisdictions}.
+            Civica ranks them only when at least {GOVERNANCE_CHANGE_MIN_COMPARABLE}{" "}
+            countries, and {Math.round(GOVERNANCE_CHANGE_MIN_COVERAGE * 100)}% of
+            those with any figure, have both.
           </Notice>
         ) : null}
         <DataTable

@@ -21,9 +21,9 @@ import "@/app/styles/routes/governance-evidence.css";
 export const revalidate = 2592000;
 
 export const metadata: Metadata = {
-  title: "Governance Evidence Dashboard",
+  title: "Governance evidence",
   description:
-    "Compare established governance sources on their native scales, with provenance, vintage, uncertainty, and missingness preserved.",
+    "What established publishers measure about how each country is governed, each on its own scale.",
   alternates: { canonical: "https://civicaatlas.org/governance-evidence" },
 };
 
@@ -41,12 +41,11 @@ export default async function GovernanceEvidencePage() {
     <>
       <PageHeader
         titleId="governance-evidence-hero-title"
-        title="What the established sources report"
+        title="Governance evidence"
         description={
           <>
             {reachInWords(world, countries.length) ?? "Several publishers measure how countries are governed."}{" "}
-            Each keeps its own scale here, with the interval it publishes. Civica does not
-            average them, grade countries, or resolve their disagreement.
+            Each keeps its own scale and interval. Civica does not average them or grade countries.
           </>
         }
       >
@@ -73,9 +72,8 @@ export default async function GovernanceEvidencePage() {
           title="Countries"
           lead={
             <p>
-              Open a country for its own figures. The sources share constructs
-              and some of the same raw evidence, so agreement between them is
-              not independent confirmation.
+              The sources use some of the same raw evidence, so agreement between
+              them is not independent confirmation.
             </p>
           }
         >

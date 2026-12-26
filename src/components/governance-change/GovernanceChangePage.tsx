@@ -28,12 +28,11 @@ export async function GovernanceChangePage({
           { label: "Governance evidence", href: "/governance-evidence" },
           { label: "Governance change" },
         ]}
-        title="What changed between two years"
+        title="Governance change"
         description={
           <>
-            Choose one publisher&rsquo;s measure and two years. Civica
-            subtracts one published figure from the other, and shows how far
-            the answer moves when either year shifts by one.
+            Choose a publisher&rsquo;s measure and two years to see whose
+            figure rose or fell. Civica subtracts one published figure from the other.
           </>
         }
       />
@@ -48,8 +47,8 @@ export async function GovernanceChangePage({
           </Suspense>
         ) : (
           <Notice tone="warning">
-            The publisher&rsquo;s figures cannot be read right now. That says
-            nothing about whether a country changed.
+            The figures are temporarily unavailable. This does not mean that
+            nothing changed.
           </Notice>
         )}
       </div>

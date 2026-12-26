@@ -49,12 +49,12 @@ test("a country's figure says its interval, the publisher's scale, and who else 
   const text = draw({ country: { slug: "here", name: "Here" }, row: row({}), world: [at("here", 1, 0.8, 1.2), at("touching", 1.4, 1.2, 1.6), at("apart", 2, 1.8, 2.2)] });
   assert.match(text, /Rule of law: 1\.00/);
   assert.match(text, /from −2\.5, weaker, to 2\.5, stronger/);
-  assert.match(text, /90% interval from 0\.80 to 1\.20\. The intervals of 1 other state meet it, by Civica’s count, so the order among them is uncertain\./);
+  assert.match(text, /90% interval from 0\.80 to 1\.20\. The intervals of 1 other state overlap it, by Civica’s count, so their order is uncertain\./);
 });
 
 test("a sum of two ratings is never passed off as the publisher's figure", () => {
   const text = draw({ measure: rights, country: { slug: "a", name: "A" }, row: row({ sourceId: "freedom_house", indicatorId: "pr_cl_total", value: 2, uncertaintyLower: null, uncertaintyUpper: null }), world: [at("a", 2), at("b", 2)] });
-  assert.match(text, /Civica added the two ratings; Freedom House prints them apart\./);
+  assert.match(text, /Civica added the two ratings, which Freedom House publishes separately\./);
   // Said beside the publisher's name as well, and 14 to 2, so that the freest stand on the right, as on the other measures.
   assert.match(text, /Civica calculation/);
   assert.match(text, /The scale runs from 14, least free, to 2, freest\./);
@@ -67,14 +67,14 @@ test("a country the publisher leaves out keeps its panel and the reason", () => 
   assert.match(text, /V-Dem publishes no figure for 2024\./);
   // A stored code never reaches a reader, and an unknown one claims no more than Civica knows.
   assert.doesNotMatch(text, /[a-z]+_[a-z]+/);
-  assert.equal(evidenceAbsence(democracy, 2024, "outside_comparable_series"), "Civica holds no figure for 2024");
+  assert.equal(evidenceAbsence(democracy, 2024, "outside_comparable_series"), "Civica has no figure for 2024");
 });
 
 test("a country without the interval that others have is not called alike or unlike anyone", () => {
   const world = [at("a", 0.79), at("b", 0.8, 0.6, 1)];
   assert.equal(alike(world, "a"), null);
   const text = draw({ country: { slug: "a", name: "Andorra" }, row: row({ value: 0.79, uncertaintyLower: null, uncertaintyUpper: null }), world });
-  assert.match(text, /The release has no interval for Andorra/);
+  assert.match(text, /No interval is given for Andorra/);
   assert.doesNotMatch(text, /gives no interval for a country/);
 });
 

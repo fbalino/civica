@@ -41,6 +41,7 @@ test("a rise is a rise on the publisher's scale, whichever end is the favourable
 });
 
 test("half of the moves are no larger than the middle one, in either direction", () => {
-  assert.equal(middleMove(result(world([4, -1, 2, 0])).rows), 1);
+  assert.equal(middleMove(result(world([4, -1, 2, 0])).rows), 1.5);
+  assert.equal(middleMove(result(world([4, -1, 2])).rows), 2);
   assert.equal(middleMove([]), null);
 });

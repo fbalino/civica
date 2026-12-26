@@ -47,9 +47,10 @@ export function changeStory(result: GovernanceChangeResult, view: GovernanceChan
   };
 }
 
-/** Half of all countries moved by this much or less, in either direction. */
+/** The median size of a change, rise or fall alike. */
 export function middleMove(rows: readonly GovernanceChangeRow[]): number | null {
   if (rows.length === 0) return null;
   const moves = rows.map(({ rawDelta }) => Math.abs(rawDelta)).sort((a, b) => a - b);
-  return moves[Math.ceil(moves.length / 2) - 1];
+  const half = Math.floor(moves.length / 2);
+  return moves.length % 2 === 1 ? moves[half] : (moves[half - 1] + moves[half]) / 2;
 }
