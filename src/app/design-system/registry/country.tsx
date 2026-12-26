@@ -5,20 +5,20 @@ import { AnswerStrip } from "@/components/country/AnswerStrip";
 import { ClassMark } from "@/components/country/ClassMark";
 import { CountryDirectory } from "@/components/country/CountryDirectory";
 import { CountryFlag } from "@/components/CountryFlag";
+import { CountryBand } from "@/components/country/CountryBand";
 import { CountryMasthead } from "@/components/country/CountryMasthead";
+import { chamberArt, seatArt } from "@/components/charts/power/band";
 import { CountrySection } from "@/components/country/CountrySection";
 import { NameList } from "@/components/country/NameList";
 import { FigureSection } from "@/components/editorial/FigureSection";
 import { CountryTabBar } from "@/components/country/CountryTabBar";
 import { RegimeMeanings } from "@/components/country/RegimeMeanings";
 import { StatPair, StatPairs } from "@/components/country/StatPair";
-import { Plate } from "@/components/Plate";
 import directory from "@/lib/jurisdictions/directory.generated.json";
 import { JurisdictionStatusDisclosure } from "@/components/jurisdiction/JurisdictionStatusDisclosure";
 import type { JurisdictionStatusLabel, JurisdictionStatusPresentation } from "@/lib/jurisdictions/status-presentation";
 import { JURISDICTION_STATUS_SOURCES, JURISDICTION_STATUS_VERSION } from "@/lib/jurisdictions/status-taxonomy";
 import { chamberAnswer } from "@/lib/country/chamber-answer";
-import { darkEngravingCaption, engravingCaption } from "@/lib/data/engraving-captions";
 import { regimeMark } from "@/lib/country/regime-mark";
 import { AskCivicaDemo, LetterPickerDemo } from "./country-demos";
 import type { RegistryGroup } from "./types";
@@ -60,7 +60,21 @@ const CHAMBERS = chamberAnswer([chamber("Senate", 31, 16, 9), chamber("House", 9
 
 const SPLIT = chamberAnswer([chamber("House", 99, 52, 40), chamber("Senate", 31, 9, 14)])!;
 
-const plate = <Plate src="/engravings/countries/ury.webp" darkSrc="/engravings/countries/ury-dark.webp" caption={engravingCaption("ury")} darkCaption={darkEngravingCaption("ury")} />;
+/** Invented chambers: the band draws them as the Legislature section would. */
+const ASSEMBLY = chamberArt(
+  [{ id: "assembly", name: "Assembly", total: 99, parties: [{ id: "green", name: "Green List", seats: 48 }, { id: "union", name: "National Union", seats: 29 }, { id: "coast", name: "Coast Party", seats: 17 }, { id: "rural", name: "Rural League", seats: 5 }] }],
+  "assembly",
+);
+const COUNCIL = seatArt([{ seats: 150 }]);
+
+const trail = (name: string) => [{ label: "Countries", href: "/country" }, { label: name }];
+const note = (words: string, source: string) => (
+  <>
+    <a href="#CountryBand">{words}</a>
+    <span>{source}</span>
+  </>
+);
+
 const figures = (
   <StatPairs>
     <StatPair label="Population" value="3,449,444" note="2025 est." />
@@ -75,39 +89,51 @@ export const country: RegistryGroup = {
   intro: "The parts of a page about one country, and the ways to find one. The page stays neutral: the one color is the small mark of the class a publisher gives.",
   entries: [
     {
+      name: "CountryBand",
+      file: "src/components/country/CountryBand.tsx",
+      purpose: "The band across the top of a country page: its name very large, and its parliament behind it.",
+      rule: "Only at the top of a country page, through CountryMasthead. The picture is data: the seats of the lower or only chamber, read by headerArt() in src/lib/country as the Legislature section reads them; gray where nobody holds a seat or its party is not shown; the country's outline where no number of seats is on record. The line at its top right says what the dots are and whose count it is. It is near black in both themes and dims the picture under the name, so the name reads over any color. The chambers here are invented.",
+      examples: [
+        { state: "A chamber with its parties", wide: true, show: <CountryBand nameAs="p" name="Ardenia" breadcrumbs={trail("Ardenia")} art={ASSEMBLY} note={note("Assembly: 99 seats, one dot each", "An invented source")} /> },
+        { state: "A number of seats and no parties; a long name", wide: true, show: <CountryBand nameAs="p" name="Saint Vincent and the Grenadines" breadcrumbs={trail("Saint Vincent and the Grenadines")} art={COUNCIL} note={note("Consultative Council: 150 seats, one dot each", "An invented source")} /> },
+        { state: "No number of seats: the outline", wide: true, show: <CountryBand nameAs="p" name="Ardenia" breadcrumbs={trail("Ardenia")} art={{ kind: "outline", iso3: "JPN" }} /> },
+      ],
+    },
+    {
+      name: "SeatPoster",
+      file: "src/components/charts/power/SeatPoster.tsx",
+      purpose: "Every seat of one chamber as a dot, very large.",
+      rule: "Only inside CountryBand: it is a picture, with no names and no table, and the Legislature section below says what it shows. For a chart of a chamber use SeatChart.",
+      examples: [{ state: "Seats in two colors and a gray rest. The chamber is invented", wide: true, show: <CountryBand nameAs="p" name="Belmora" breadcrumbs={trail("Belmora")} art={seatArt([{ seats: 30, color: "var(--party-1)" }, { seats: 12, color: "var(--party-2)" }, { seats: 18 }])} /> }],
+    },
+    {
+      name: "CountryOutline",
+      file: "src/components/charts/world/CountryOutline.tsx",
+      purpose: "One country's shape from the world map, filling its box.",
+      rule: "Only inside CountryBand, where no number of seats is on record. To say where a country lies, use LocatorMap.",
+      examples: [{ state: "In the band", wide: true, show: <CountryBand nameAs="p" name="Ardenia" breadcrumbs={trail("Ardenia")} art={{ kind: "outline", iso3: "JPN" }} /> }],
+    },
+    {
       name: "CountryMasthead",
       file: "src/components/country/CountryMasthead.tsx",
-      purpose: "The top of a country page: its name as large as the column allows, its class, where it lies, and its picture.",
-      rule: "Only on country pages; every other page opens with PageHeader. The page stays neutral behind it. The one color is the small mark beside the class, and the class always names who gives it. Where nobody classes a place, the summary takes the line.",
+      purpose: "The top of a country page: CountryBand, then its class, figures, and where it lies.",
+      rule: "Only on country pages; every other page opens with PageHeader. Under the band the page is neutral: the one color is the small mark beside the class, and the class always names who gives it. Where nobody classes a place, the summary takes the line.",
       examples: [
         {
-          state: "A short name, with everything",
+          state: "With everything. The chamber is invented",
           wide: true,
           show: (
             <CountryMasthead
               nameAs="p"
               name="Uruguay"
-              breadcrumbs={[{ label: "Countries", href: "/country" }, { label: "Uruguay" }]}
+              breadcrumbs={trail("Uruguay")}
+              art={ASSEMBLY}
               classed={{ ...regimeMark("Liberal Democracy")!, by: "V-Dem" }}
               summary="Presidential republic"
               locator={<LocatorMap iso3="URY" name="Uruguay" />}
-              plate={plate}
             >
               {figures}
             </CountryMasthead>
-          ),
-        },
-        {
-          state: "A long name, no class, no picture",
-          wide: true,
-          show: (
-            <CountryMasthead
-              nameAs="p"
-              name="Saint Vincent and the Grenadines"
-              breadcrumbs={[{ label: "Countries", href: "/country" }, { label: "Saint Vincent and the Grenadines" }]}
-              summary="Parliamentary democracy under a constitutional monarchy"
-              locator={<LocatorMap iso3="VCT" name="Saint Vincent and the Grenadines" />}
-            />
           ),
         },
       ],

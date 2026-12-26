@@ -24,8 +24,8 @@ const OVERSHOOT = 10;
 /** The size-adjust of the face, and the tracking of poster type (tokens.css). */
 const SIZE_ADJUST = 1.04;
 const TRACKING = -0.055;
-/** A masthead column is about this many times wider than its tallest name block. */
-const COLUMN_SHAPE = 2.4;
+/** The band of a country page is about this many times wider than its tallest name block. */
+const COLUMN_SHAPE = 3.5;
 
 /** Width of a line at the headline weight, in em. Accents add no width. */
 export function headlineEms(text: string): number {

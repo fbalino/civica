@@ -18,6 +18,7 @@ test("one page width and one margin line every shell up", () => {
   const tokens = source("src/app/styles/tokens.css");
   const shells = source("src/app/styles/shells.css");
   const chrome = source("src/app/styles/chrome.css");
+  const band = source("src/components/country/country-band.css");
   const masthead = source("src/components/country/country-masthead.css");
 
   assert.match(tokens, /--page:\s*90rem;/);
@@ -27,7 +28,9 @@ test("one page width and one margin line every shell up", () => {
     [shells, ".section-nav__track"],
     [chrome, ".site-header__bar"],
     [chrome, ".site-footer__inner"],
-    [masthead, ".masthead"],
+    [band, ".country-band__top"],
+    [band, ".country-band__name"],
+    [masthead, ".masthead__text"],
   ];
   for (const [css, selector] of onTheGrid) {
     const rule = new RegExp(`${selector.replaceAll(".", "\\.")} \\{([^}]*max-width[^}]*)\\}`).exec(css)?.[1] ?? "";
@@ -54,7 +57,8 @@ test("pages open with PageHeader, and art appears only on a plate", () => {
   const disclosed = new Set(["components/Plate.tsx", "components/ThemedDecorativeImage.tsx"]);
   const elsewhere = files.filter(([file, text]) => /<ThemedDecorativeImage\b/.test(text) && !disclosed.has(file)).map(([file]) => file);
   assert.deepEqual(elsewhere, []);
-  assert.match(source("src/components/factbook/FactbookHeaderStrip.tsx"), /<Plate\b/);
+  // A country's header is drawn from data and shows no picture.
+  assert.doesNotMatch(source("src/components/factbook/FactbookHeaderStrip.tsx"), /<(?:Plate|img)\b|\/engravings\//);
 });
 
 test("country directory is sequential and does not use CSS multi-column flow", () => {

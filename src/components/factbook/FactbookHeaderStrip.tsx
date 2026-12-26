@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { SourceCard } from "@/components/sources/SourceCard";
-import { Plate } from "@/components/Plate";
+import { IntentLink } from "@/components/IntentLink";
 import { CountryMasthead } from "@/components/country/CountryMasthead";
 import { CountryTabBar } from "@/components/country/CountryTabBar";
 import { StatPair, StatPairs } from "@/components/country/StatPair";
@@ -9,6 +9,7 @@ import { formatGdp } from "@/lib/data/format-gdp";
 import { formatPopulation } from "@/lib/i18n/presentation";
 import { regimeMark } from "@/lib/country/regime-mark";
 import { publisherWords } from "@/lib/factbook/reconcile/reader-language";
+import type { HeaderArt } from "@/lib/country/header-art";
 import type { FactSourceRef } from "@/lib/factbook/reconcile/fact-panel-model";
 import type { JurisdictionStatusPresentation } from "@/lib/jurisdictions/status-presentation";
 
@@ -41,18 +42,8 @@ interface FactbookHeaderStripProps {
   /** Area and life expectancy as the page prints them, with their sources. */
   area?: MastheadFigure | null;
   lifeExpectancy?: MastheadFigure | null;
-  /** The country's landmark art, shown as a framed plate. Set only when the
-   *  file exists. */
-  engravingSrc?: string | null;
-  /** Optional dark-mode version of `engravingSrc`, swapped in by theme. */
-  engravingDarkSrc?: string | null;
-  /** What the plate calls the picture. All of them are AI-assisted. */
-  heroArtKind?: "engraving" | "photographic" | "watercolor";
-  /** What the art depicts, e.g. "Mount Fuji with a five-storied pagoda". The
-   *  plate discloses what kind of picture it is with or without this. */
-  heroCaption?: string | null;
-  /** Optional dark-mode caption when the dark engraving depicts a different scene. */
-  heroDarkCaption?: string | null;
+  /** The band behind the name, from `headerArt()`. */
+  header?: HeaderArt;
 }
 
 /** A masthead figure and its sources. Null, and the pair says so, when no source is on record. */
@@ -82,11 +73,7 @@ export function FactbookHeaderStrip({
   populationResolver,
   gdpResolver,
   gdpBasis = null,
-  engravingSrc = null,
-  engravingDarkSrc = null,
-  heroArtKind = "engraving",
-  heroCaption = null,
-  heroDarkCaption = null,
+  header = { art: null, note: null },
 }: FactbookHeaderStripProps) {
   // The resolver's pick, when there is one: `population` and `gdp` are cache
   // columns that can lag it by a day. GDP facts are in billions of dollars.
@@ -121,15 +108,13 @@ export function FactbookHeaderStrip({
           ) : null
         }
         locator={locator}
-        plate={
-          engravingSrc ? (
-            <Plate
-              src={engravingSrc}
-              darkSrc={engravingDarkSrc}
-              caption={heroCaption}
-              darkCaption={heroDarkCaption}
-              kind={heroArtKind === "photographic" ? "image" : "illustration"}
-            />
+        art={header.art}
+        note={
+          header.note ? (
+            <>
+              <IntentLink href={`/country/${slug}#legislature`}>{header.note.words}</IntentLink>
+              <span>{header.note.source}</span>
+            </>
           ) : null
         }
       >

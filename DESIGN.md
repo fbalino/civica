@@ -89,16 +89,31 @@ Every page sits on one grid: `--page` wide with `--margin` at each side, so its 
 | Document with sections | `<MethodologyLayout header facts items>`: the title over the page, contents on the left, text on the right | `/methodology/*`, `/privacy`, `/about`, `/api-docs`, `/blog/[slug]` |
 | One form | `<PageHeader>`, then `.form-page`: the form, and what to know beside it (`src/app/styles/routes/forms.css`) | `/contact`, `/report-data-issue` |
 | Long page read by section | `<PageHeader>` and `<SectionNav>` | `/glossary`, `/design-system/*` |
-| Country page | `<CountryMasthead>`, `<CountryTabBar>` (docked: the country's name and its three pages always in sight, then the sections of the first page, which alone slide; two lines of one strip below 960px), then `.page`. The first page: `<AnswerStrip>` (who governs, last change at the top, who controls the legislature, next election), the record, then one `<CountrySection>` for each entry of `COUNTRY_SECTIONS` | `/country/[slug]` and its tabs |
+| Country page | `<CountryMasthead>` (the band, then class, figures, and the small map), `<CountryTabBar>` (docked: the country's name and its three pages always in sight, then the sections of the first page, which alone slide; two lines of one strip below 960px), then `.page`. The first page: `<AnswerStrip>` (who governs, last change at the top, who controls the legislature, next election), the record, then one `<CountrySection>` for each entry of `COUNTRY_SECTIONS` | `/country/[slug]` and its tabs |
 | Only prose | `<EditorialPage>` | |
 
 - A long document shows what each section says and folds the rest: `fold` on `<MarkdownContent>`, `<ReadOn>` in a page, `<Disclosure>` for one item of a list. Every word stays in the page, a link into a fold opens it, and nothing a reader must know (a limit, a disclosure, a state) is folded away.
 - A country’s pages do not repeat each other. The first says who governs and what each publisher measures over the years. The data page says where the country stands among all others and what Civica holds on it. A section that moves keeps its id on a link to its new place (`MOVED` in the data page).
-- Nothing goes above a page title but breadcrumbs, and nothing goes behind it.
+- Nothing goes above a page title but breadcrumbs, and nothing goes behind it. The one exception is the band of a country page, below.
 - The header scrolls away, and one strip at most is docked. A page that docks another bar, or a strip of another height, sets `--docked-bar-height` in `src/app/styles/base.css`; `scroll-padding-top` then clears it for anchors and for Tab.
 - Contents that stand beside a long text or its sections come back on a phone as a `<PlaceBar>`: the name of the place, and a sheet of the others.
 - Breakpoints are 480, 640, 768, 960, 1200, and 1280px, or the 1px complement. Use a container query when the switch depends on the component.
 - Large type steps down on a phone by itself. Controls a finger uses are at least 44px.
+
+### The band of a country page
+
+`<CountryBand>`, through `<CountryMasthead>`, only at the top of a country's pages. It is as wide as the window, `--band-height` high (`--band-height-phone` on a phone), and near black in both themes: it carries `data-theme="dark"`, so what stands on it takes the dark values. It holds the breadcrumbs, a line that says what the picture is, and the name, very large.
+
+The picture behind the name is data, never art:
+
+| On record | Picture |
+| --- | --- |
+| Seats of the lower or only chamber | One dot a seat, in the colors and order of its `SeatChart` (`headerArt()` in `src/lib/country/header-art.ts`) |
+| Seats vacant, unknown, withheld, or not voted on | Gray (`--band-nodata`). Where gray and color share an arc it is shown end to end, so no crop can hide the gray |
+| No number of seats | The country's outline, gray |
+| No shape on the map either | The plain band |
+
+The name is white and reads 3:1 or better over any color: the picture is dimmed by `--band-dim` behind its whole box, never by an outline or shadow on the letters. A party color darker than `--band-dark-mark` is lifted as on any dark page. The seats appear once, along the arc, within a second, by CSS alone; with reduced motion nothing moves. In print the name is in ink and the picture is left out.
 
 ### Alternative text
 

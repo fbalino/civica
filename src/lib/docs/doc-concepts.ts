@@ -539,12 +539,6 @@ const CLM_014_CONCEPTS: DocConcept[] = [
         relationship: "link-only",
         note: "About links to /licensing#imagery rather than restating the policy.",
       },
-      {
-        kind: "reader-tsx",
-        path: "src/components/factbook/FactbookHeaderStrip.tsx",
-        relationship: "link-only",
-        note: "Every country/territory masthead engraving caption links to /licensing#imagery.",
-      },
     ],
     publicClaimIds: ["licensing.imagery-policy"],
   },

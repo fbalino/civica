@@ -36,6 +36,12 @@
   /* A country's name, the largest thing on the site. */
   --text-poster: 15.5rem;
   --poster-block: 22rem; /* The height a country's name may fill */
+  --band-dim: 0.5; /* How far the picture is dimmed under the name */
+  --band-height: 37rem;
+  --band-height-phone: 25rem;
+  --band-art-max: 100rem;
+  --band-dot-max: 6rem;
+  --band-dark-mark: 0.44; /* A party color darker than this is lifted on the band */
   --poster-rise: 0.14em; /* Room for accents above it */
   --poster-fall: 0.2em; /* And for tails below */
 
@@ -251,6 +257,15 @@
   --above-2: oklch(0.45 0.12 292);
 }
 
+/* @theme-independent The band behind a country's name is a dark ground in both
+   themes, and paper has one theme. */
+:root {
+  --band-ground: oklch(0.175 0.007 260);
+  --band-ink: oklch(0.99 0.002 260);
+  --band-nodata: oklch(0.4 0.012 260);
+  --band-print-ink: oklch(0.2 0.02 260);
+}
+
 [data-theme="dark"] {
   --surface-page: oklch(0.2 0.006 260);
   --surface-raised: oklch(0.235 0.007 260);
@@ -346,4 +361,18 @@
   --reference: oklch(0.38 0.006 260);
   --above-1: oklch(0.56 0.1 292);
   --above-2: oklch(0.76 0.09 292);
+
+  /* An alias is resolved where it is declared. Said again here, so that a dark
+     part of a light page (data-theme on it) gets the dark colors too. */
+  --party-1: var(--series-1);
+  --party-2: var(--series-2);
+  --party-3: var(--series-3);
+  --party-4: var(--series-4);
+  --party-5: var(--series-5);
+  --party-6: var(--series-6);
+  --party-7: var(--series-7);
+  --party-8: var(--series-8);
+  --system-list: var(--series-4);
+  --system-plurality: var(--series-5);
+  --system-mixed: var(--series-6);
 }

@@ -1,0 +1,229 @@
+/*
+ * The band at the top of a country page. It is a dark page of its own in both
+ * themes (data-theme="dark" on it), so party colors take their dark values and
+ * a color too dark to see is lifted (components/charts/charts.css). The
+ * picture starts right of the middle and runs out of the right and lower
+ * edges; where the name stands it is dimmed by --band-dim.
+ */
+@layer features {
+  .country-band {
+    display: flex;
+    flex-direction: column;
+    height: var(--band-height);
+    overflow: hidden;
+    background: var(--band-ground);
+    color: var(--band-ink);
+  }
+
+  /* On this ground, deeper than any page, a party's deep blue or green still
+     shows as itself. Only what would be lost is lifted (charts.css). */
+  .country-band[data-theme="dark"] {
+    --chart-edge-low: var(--band-dark-mark);
+  }
+
+  .country-band__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--s-2) var(--s-6);
+    width: 100%;
+    max-width: var(--page);
+    margin-inline: auto;
+    padding: var(--s-4) var(--margin) var(--s-3);
+  }
+
+  .country-band__top > .editorial-breadcrumbs {
+    margin: 0;
+  }
+
+  .country-band__note {
+    margin: 0;
+    font-size: var(--text-13);
+    line-height: var(--lead-small);
+    text-align: end;
+  }
+
+  .country-band__note > span {
+    display: block;
+    color: var(--ink-2);
+  }
+
+  .country-band__stage {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: 0;
+    container-type: size;
+  }
+
+  /* ── The seats ─────────────────────────────────────────────────────── */
+
+  .seat-poster {
+    /* As wide as the band and a little more, unless a small chamber's dots
+       would pass --band-dot-max. */
+    --wide: min(104cqw, var(--band-art-max), var(--across) * var(--band-dot-max));
+    --tall: calc(var(--wide) * var(--high) / var(--across));
+    position: absolute;
+    top: max(0px, 100cqh - var(--tall) * 0.92);
+    left: calc(100cqw - var(--wide) * 0.8);
+    width: var(--wide);
+    height: var(--tall);
+  }
+
+  .seat-poster[data-whole] {
+    --wide: min(72cqw, var(--band-art-max), var(--across) * var(--band-dot-max), 180cqh * var(--across) / var(--high));
+    left: calc(100cqw - var(--wide) - var(--margin) / 2);
+  }
+
+  .seat-poster > svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .seat-poster path {
+    fill: none;
+    stroke: var(--chart-mark);
+    stroke-width: 84;
+    stroke-linecap: round;
+  }
+
+  .seat-poster [data-edge] > path {
+    stroke: var(--chart-edge);
+  }
+
+  .seat-poster [data-gray] > path {
+    stroke: var(--band-nodata);
+  }
+
+  /* ── The outline ───────────────────────────────────────────────────── */
+
+  .country-outline {
+    position: absolute;
+    top: 0;
+    left: 42cqw;
+    width: 72cqw;
+    height: 140cqh;
+    fill: var(--band-nodata);
+  }
+
+  /* ── The name ──────────────────────────────────────────────────────── */
+
+  .country-band__name {
+    container-type: inline-size;
+    position: relative;
+    z-index: var(--z-base);
+    width: 100%;
+    max-width: var(--page);
+    margin-inline: auto;
+    padding: 0 var(--margin) var(--s-4);
+  }
+
+  /* As large as the band allows, whatever the length of the name. The two
+     numbers come from src/lib/text/poster.ts. */
+  .country-band__name > :first-child {
+    position: relative;
+    width: max-content;
+    margin: 0;
+    padding-block: var(--poster-rise) var(--poster-fall);
+    color: var(--band-ink);
+    font-size: min(var(--text-poster), calc(100cqi / var(--name-ems)), calc(var(--poster-block) / var(--name-lines)));
+    font-weight: var(--weight-head);
+    line-height: var(--lead-poster);
+    letter-spacing: var(--track-poster);
+    text-wrap: nowrap;
+    isolation: isolate;
+  }
+
+  .country-band__name > :first-child > span {
+    position: relative;
+    display: block;
+    margin-inline-start: calc(-1 * var(--poster-edge));
+  }
+
+  /* The dimming: the ground again, part way, behind the whole box of the name,
+     fading out beyond it. */
+  .country-band__name > :first-child::before {
+    content: "";
+    position: absolute;
+    z-index: calc(-1 * var(--z-base));
+    inset: calc(-1 * var(--s-16));
+    background: var(--band-ground);
+    opacity: var(--band-dim);
+    mask-image:
+      linear-gradient(to right, transparent, black var(--s-16), black calc(100% - var(--s-16)), transparent),
+      linear-gradient(to bottom, transparent, black var(--s-16), black calc(100% - var(--s-16)), transparent);
+    mask-composite: intersect;
+  }
+
+  /* The seats appear along the arc, once. Without scripts they do the same. */
+  @media (prefers-reduced-motion: no-preference) {
+    .seat-poster path {
+      animation: enter-fade var(--duration-slow) var(--ease-out) backwards;
+      animation-delay: calc(var(--at) * var(--duration-draw));
+    }
+  }
+
+  @media (max-width: 640px) {
+    .country-band {
+      --poster-block: 15rem;
+      --band-dot-max: 3.5rem;
+      height: var(--band-height-phone);
+    }
+
+    .country-band__note {
+      text-align: start;
+    }
+
+    .seat-poster {
+      --wide: min(160cqw, var(--across) * var(--band-dot-max));
+      top: var(--s-4);
+      left: calc(100cqw - var(--wide) * 0.74);
+    }
+
+    .seat-poster[data-whole] {
+      --wide: min(calc(100cqw - var(--margin)), var(--across) * var(--band-dot-max));
+      left: calc(100cqw - var(--wide) - var(--margin) / 2);
+    }
+
+    .country-outline {
+      left: 30cqw;
+      width: 82cqw;
+    }
+  }
+
+  /* Paper has no dark ground: the name in ink, and no picture to explain. */
+  @media print {
+    .country-band {
+      height: auto;
+      background: none;
+      color: var(--band-print-ink);
+    }
+
+    .country-band :is(a, span, li),
+    .country-band__name > :first-child {
+      color: var(--band-print-ink);
+    }
+
+    .country-band__name > :first-child::before,
+    .country-band__note,
+    .seat-poster,
+    .country-outline {
+      display: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .country-band__name > :first-child {
+      color: CanvasText;
+    }
+
+    .country-band__name > :first-child::before {
+      display: none;
+    }
+  }
+}

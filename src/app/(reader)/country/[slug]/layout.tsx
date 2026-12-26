@@ -4,14 +4,6 @@ import { factSourceRefOf } from "@/lib/factbook/reconcile/fact-panel-model";
 import { shownBasis } from "@/lib/factbook/reconcile/source-comparison";
 import { notFound } from "next/navigation";
 import { getJurisdictionBySlug } from "@/lib/db/queries-jurisdictions";
-import {
-  darkEngravingCaption,
-  engravingCaption,
-} from "@/lib/data/engraving-captions";
-import {
-  darkTerritoryEngravingCaption,
-  territoryEngravingCaption,
-} from "@/lib/data/territory-engraving-captions";
 import { withOg } from "@/lib/og";
 import { JsonLd } from "@/lib/seo/json-ld";
 import {
@@ -29,10 +21,9 @@ import { getFactbookSections } from "@/lib/db/queries-factbook";
 import { readGovernment } from "@/lib/country/powers";
 import { systemInWords } from "@/lib/country/sentence";
 import { governmentInWords } from "@/lib/text/clean";
-import {
-  countryHeroPhoto,
-  territoryHeroPhoto,
-} from "@/lib/data/country-hero-photos";
+import { chambersOf } from "@/lib/country/factbook-government";
+import { headerArt } from "@/lib/country/header-art";
+import { getLegislatureForJurisdiction } from "@/lib/factbook/legislature";
 import { fallbackWithoutDatabase } from "@/lib/platform/cached-render";
 import { OpenAtTheName } from "./OpenAtTheName";
 
@@ -112,50 +103,13 @@ export default async function CountryLayout({
 
   // The Factbook tab reads the same sections, once for both.
   const sections = await getFactbookSections(jurisdiction.id).catch(fallbackWithoutDatabase(() => []));
-  const system = systemInWords(readGovernment(sections.find(({ sectionName }) => sectionName === "government")?.sectionData));
+  const government = sections.find(({ sectionName }) => sectionName === "government")?.sectionData;
+  const system = systemInWords(readGovernment(government));
+  // The seats behind the name. The reads are those of the Legislature section, shared per render.
+  const legislature = await getLegislatureForJurisdiction(jurisdiction.id).catch(fallbackWithoutDatabase(() => null));
+  const header = headerArt({ legislature, factbook: chambersOf(government), iso3: jurisdiction.iso3 });
 
   const govLabel = governmentInWords(jurisdiction.governmentTypeDetail ?? jurisdiction.governmentType);
-
-  const engravingCode = jurisdiction.iso3
-    ? jurisdiction.iso3.toLowerCase()
-    : null;
-  // Release art is WebP-only. Check checked-in caption/hero registries instead
-  // of runtime fs.existsSync over public/ so static art is never traced into
-  // serverless function bundles.
-  const iso3Caption = engravingCode ? engravingCaption(engravingCode) : null;
-  const iso3EngravingSrc = iso3Caption
-    ? `/engravings/countries/${engravingCode}.webp`
-    : null;
-  const territoryCaption = territoryEngravingCaption(slug);
-  const territoryEngravingSrc = territoryCaption
-    ? `/engravings/territories/${slug}.webp`
-    : null;
-  const countryEngravingSrc = iso3EngravingSrc ?? territoryEngravingSrc;
-  const iso3EngravingDarkSrc = iso3EngravingSrc
-    ? `/engravings/countries/${engravingCode}-dark.webp`
-    : null;
-  const territoryEngravingDarkSrc = territoryEngravingSrc
-    ? `/engravings/territories/${slug}-dark.webp`
-    : null;
-  const countryEngravingDarkSrc = iso3EngravingSrc
-    ? iso3EngravingDarkSrc
-    : territoryEngravingSrc
-      ? territoryEngravingDarkSrc
-      : null;
-  const photoHero =
-    countryHeroPhoto(jurisdiction.iso3) ?? territoryHeroPhoto(slug);
-  const countryHeroSrc = photoHero?.lightSrc ?? countryEngravingSrc;
-  const countryHeroDarkSrc = photoHero?.darkSrc ?? countryEngravingDarkSrc;
-  const heroCaption =
-    photoHero?.lightCaption ??
-    (iso3EngravingSrc ? iso3Caption : territoryCaption);
-  const heroDarkCaption =
-    photoHero?.darkCaption ??
-    (iso3EngravingDarkSrc
-      ? (darkEngravingCaption(jurisdiction.iso3) ?? heroCaption)
-      : territoryEngravingDarkSrc
-        ? (darkTerritoryEngravingCaption(slug) ?? heroCaption)
-        : null);
 
   // Structured data: Home → Countries & areas → {Name} breadcrumb, plus a
   // Country node only for the closed sovereign-state class and a neutral Place
@@ -211,11 +165,7 @@ export default async function CountryLayout({
             : null
         }
         gdpBasis={headerFacts["gdp_ppp_usd_billions"] ? shownBasis(headerFacts["gdp_ppp_usd_billions"], "gdp_ppp_usd_billions") : null}
-        engravingSrc={countryHeroSrc}
-        engravingDarkSrc={countryHeroDarkSrc}
-        heroArtKind={photoHero ? (photoHero.kind ?? "watercolor") : "engraving"}
-        heroCaption={heroCaption}
-        heroDarkCaption={heroDarkCaption}
+        header={header}
       />
 
       {children}

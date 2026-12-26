@@ -1212,6 +1212,10 @@
         {
           "symbol": "getCanonicalFactsForJurisdiction",
           "file": "src/lib/factbook/reconcile/api.ts"
+        },
+        {
+          "symbol": "getLegislatureForJurisdiction",
+          "file": "src/lib/factbook/legislature.ts"
         }
       ],
       "storage": [
@@ -1219,24 +1223,26 @@
         "country_facts",
         "data_disputes",
         "sources",
-        "static engraving/gallery/bounds manifests"
+        "government_bodies",
+        "legislature_parties",
+        "static map geometry"
       ],
       "fields": [
         "identity/status",
         "government type",
         "population_total",
         "gdp_ppp_usd_billions",
-        "map/gallery/art captions"
+        "seats of the lower or only chamber, by party"
       ],
       "provenance": [
-        "Population/GDP resolver panels; government taxonomy; sourced jurisdiction-status/v1 note and links; Wikimedia captions/licenses; AI-assisted illustration captions."
+        "Population/GDP resolver panels; government taxonomy; sourced jurisdiction-status/v1 note and links; the publisher, vote, and read date of the seats, or the CIA World Factbook for a bare count."
       ],
       "coverage": [
-        "Every valid jurisdiction route; gallery, bounds, engraving, and individual facts are independently optional."
+        "Every valid jurisdiction route; seats, locator map, and individual facts are independently optional."
       ],
       "states": {
         "loading": "No route-level loading state; the server response waits for the query.",
-        "empty": "Unknown jurisdiction returns 404; missing facts/art fall back independently.",
+        "empty": "Unknown jurisdiction returns 404; missing facts fall back independently; without seats the outline or the plain band.",
         "error": "The slug lookup currently collapses DB outage and unknown slug to 404.",
         "partial": "Independent modules may render when this row has no usable data.",
         "stale": "Source freshness is shown from sources.last_sync_at or a named frozen vintage where implemented.",
@@ -1245,7 +1251,7 @@
       },
       "tests": [
         "src/components/charts/world/locator.test.ts",
-        "src/lib/illustrations/country-engraving-validation.test.ts",
+        "src/lib/country/header-art.test.ts",
         "src/lib/jurisdictions/status-presentation.test.ts",
         "src/lib/seo/__tests__/jurisdiction-jsonld.test.ts"
       ],
@@ -2085,5 +2091,5 @@
       "releaseReason": "The operational report accompanies the release but is not part of the normalized export tables."
     }
   ],
-  "semanticSha256": "d3e62e46be8a291e3a08507ba50d9f0e8d82851be6a4bdabd2f8f062e45f12c2"
+  "semanticSha256": "9e7a065ad04dd837c7fe055f1e2dd08906bbc61216c8a48b6b9793f39ea79d43"
 }
