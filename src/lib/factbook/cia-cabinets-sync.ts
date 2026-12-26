@@ -31,6 +31,11 @@
  * date as one sourced body-level statement. Each country's writes commit in
  * one Neon transaction.
  *
+ * The head-of-state and head-of-government rows never become offices or terms.
+ * They are kept in the page's own words as a second body-level statement
+ * (`listed-heads.ts`), so a reader is told when a list newer than the archived
+ * Factbook names somebody else than Wikidata.
+ *
  * `computeCabinetPlan()` fetches and parses pages (reads jurisdictions only);
  * the apply path re-reads each country's stored roster, resolves people with
  * a deterministic tiered match, plans the reconciliation with the pure
@@ -73,6 +78,7 @@ import {
   type RosterTitle,
 } from "@/lib/factbook/cabinet-roster";
 import { resolveAtlasReleaseId } from "@/lib/factbook/country-fact-history-writer";
+import { headRows, LISTED_HEADS_PREDICATE, writeHeads, type ListedHead } from "@/lib/factbook/listed-heads";
 import {
   buildGovernmentBodyHistoryStatement,
   buildOfficeHistoryStatement,
@@ -926,6 +932,8 @@ export interface PlannedCountry {
   lastUpdated: string | null;
   /** ISO form of `lastUpdated`, or null when absent/unparseable. */
   rosterStamp: string | null;
+  /** The heads of state and of government on the page, as printed. */
+  heads: ListedHead[];
   /** When this page response was retrieved (ISO, UTC). */
   retrievedAt: string | null;
   fetchStatus: number;
@@ -1107,6 +1115,7 @@ export async function computeCabinetPlan(
         jurisdictionName: null,
         lastUpdated: null,
         rosterStamp: null,
+        heads: [],
         retrievedAt,
         fetchStatus: status,
         parseFailed: false,
@@ -1146,6 +1155,7 @@ export async function computeCabinetPlan(
       country.lastUpdated = parsed.lastUpdated;
       country.rosterStamp = parseRosterStamp(parsed.lastUpdated);
       country.parseFailed = parsed.parseFailed;
+      country.heads = headRows(parsed.positions);
       if (parsed.parseFailed) {
         const reason =
           "CIA World Leaders HTTP 200 page failed the leaders-section schema";
@@ -1426,7 +1436,7 @@ export async function readCountryRosterState(
   if (bodies.length > 1) throw new CabinetExecutiveBodyConflictError();
   const body = bodies[0] ?? null;
   if (!body) {
-    return { body: null, state: { offices: [], terms: [], rosterStatement: null } };
+    return { body: null, state: { offices: [], terms: [], rosterStatement: null, headsStatement: null } };
   }
   const officeRows = await executeRows<{
     id: string;
@@ -1469,22 +1479,24 @@ export async function readCountryRosterState(
           )
         ORDER BY t.id`,
   );
-  const rosterRows = await executeRows<{
+  const bodyRows = await executeRows<{
     id: string;
+    predicate: string;
     object_value: string | null;
     source_hash: string | null;
     source_url: string | null;
     source_license: string | null;
   }>(
     db,
-    sql`SELECT id::text AS id, object_value, source_hash, source_url, source_license
+    sql`SELECT id::text AS id, predicate, object_value, source_hash, source_url, source_license
         FROM statements
         WHERE subject_table = 'government_bodies'
           AND subject_id = ${body.id}::uuid
-          AND predicate = ${CABINET_ROSTER_PREDICATE}
+          AND predicate IN (${CABINET_ROSTER_PREDICATE}, ${LISTED_HEADS_PREDICATE})
           AND source_id = ${CIA_WORLD_LEADERS_SOURCE_ID}`,
   );
-  const roster = rosterRows[0] ?? null;
+  const roster = bodyRows.find(({ predicate }) => predicate === CABINET_ROSTER_PREDICATE) ?? null;
+  const heads = bodyRows.find(({ predicate }) => predicate === LISTED_HEADS_PREDICATE) ?? null;
   return {
     body,
     state: {
@@ -1519,6 +1531,9 @@ export async function readCountryRosterState(
             sourceUrl: roster.source_url,
             sourceLicense: roster.source_license,
           }
+        : null,
+      headsStatement: heads
+        ? { id: heads.id, objectValue: heads.object_value, sourceUrl: heads.source_url, sourceLicense: heads.source_license }
         : null,
     },
   };
@@ -1692,6 +1707,26 @@ export function buildCountryRosterBatch(input: CountryBatchInput): SQL[] {
         IS DISTINCT FROM (EXCLUDED.object_value, EXCLUDED.source_hash, EXCLUDED.source_url, EXCLUDED.source_license)`);
   }
 
+  if (plan.headsStatement) {
+    statementsOut.push(sql`
+      INSERT INTO statements (
+        subject_table, subject_id, predicate, object_value, source_id,
+        source_url, source_license, retrieved_at
+      )
+      VALUES (
+        'government_bodies', ${bodyId}::uuid, ${LISTED_HEADS_PREDICATE},
+        ${plan.headsStatement.objectValue}, ${CIA_WORLD_LEADERS_SOURCE_ID},
+        ${input.sourceUrl}, ${CIA_ROSTER_LICENSE}, ${input.retrievedAt}::timestamp
+      )
+      ON CONFLICT (subject_table, subject_id, predicate, source_id) DO UPDATE SET
+        object_value = EXCLUDED.object_value,
+        source_url = EXCLUDED.source_url,
+        source_license = EXCLUDED.source_license,
+        retrieved_at = EXCLUDED.retrieved_at
+      WHERE (statements.object_value, statements.source_url, statements.source_license)
+        IS DISTINCT FROM (EXCLUDED.object_value, EXCLUDED.source_url, EXCLUDED.source_license)`);
+  }
+
   const expectedOffices = [
     ...plan.listedOffices,
     ...plan.releasedOfficeIds.map((officeId) => ({
@@ -1773,6 +1808,8 @@ export interface CiaCabinetSyncSummary {
   statementsInserted: number;
   statementsUpdated: number;
   rosterStatementsWritten: number;
+  /** Lists of heads of state and of government written: at most one a country. */
+  headsStatementsWritten: number;
   /** Pages without a parseable "Last Updated" date (roster date kept). */
   rosterStampMissing: number;
   /** Every real row mutation this run (zero for an unchanged shard). */
@@ -1850,6 +1887,7 @@ export async function syncCiaCabinets(
     statementsInserted: 0,
     statementsUpdated: 0,
     rosterStatementsWritten: 0,
+    headsStatementsWritten: 0,
     rosterStampMissing: 0,
     totalRowsWritten: 0,
     freshnessStamped: false,
@@ -1915,6 +1953,7 @@ export async function syncCiaCabinets(
         rosterHash: rosterContentHash(
           eligible.map((pos) => ({ title: pos.title, holder: pos.normalizedName })),
         ),
+        heads: country.heads.length > 0 ? writeHeads(country.heads) : null,
         sourceUrl,
         state,
         newId,
@@ -1998,6 +2037,7 @@ export async function syncCiaCabinets(
       summary.statementsInserted += statementInserts;
       summary.statementsUpdated += statementUpdates;
       summary.rosterStatementsWritten += rosterPlan.rosterStatement ? 1 : 0;
+      summary.headsStatementsWritten += rosterPlan.headsStatement ? 1 : 0;
       summary.totalRowsWritten += mutations;
       log(`  ✓ ${country.jurisdictionName ?? country.slug}: ${mutations} row change(s)`);
     } catch (err) {
@@ -2019,7 +2059,8 @@ export async function syncCiaCabinets(
   summary.statementsWritten =
     summary.statementsInserted +
     summary.statementsUpdated +
-    summary.rosterStatementsWritten;
+    summary.rosterStatementsWritten +
+    summary.headsStatementsWritten;
 
   if (!dryRun) {
     const stamped = await (options.markSynced ?? markSourcesSynced)(
@@ -2049,7 +2090,7 @@ export async function syncCiaCabinets(
   log(`Persons — existing:       ${summary.personsExisting}`);
   log(`Persons — ID-less new:    ${summary.personsIdlessCreated}`);
   log(`Diplomatic dropped:       ${summary.diplomaticSkipped}`);
-  log(`Statements inserted/updated/roster: ${summary.statementsInserted}/${summary.statementsUpdated}/${summary.rosterStatementsWritten}`);
+  log(`Statements inserted/updated/roster/heads: ${summary.statementsInserted}/${summary.statementsUpdated}/${summary.rosterStatementsWritten}/${summary.headsStatementsWritten}`);
   log(`Total rows written:       ${summary.totalRowsWritten}`);
   log(`Freshness stamped:        ${summary.freshnessStamped}`);
   if (summary.skipped.length > 0) {

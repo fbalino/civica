@@ -288,6 +288,34 @@ test("a stamp bump keeps one undated row per holder, and an identical rerun writ
   }
 });
 
+test("the heads of a page are kept in its own words beside the roster, and never become offices", async () => {
+  const fx = await fixture();
+  try {
+    const heads = async () =>
+      (await fx.query<{ object_value: string }>(`SELECT object_value FROM statements WHERE subject_table = 'government_bodies' AND predicate = 'listed_heads'`)).map((row) => JSON.parse(row.object_value));
+    const roster = (premier: string | null): Position[] => [["Pres.", "Ana Maria PRESIDENTE"], ["Vice Pres.", "Tom SECOND"], ["Prime Min.", premier], ["Min. of Finance", "Jane DOE"]];
+    const first = await run(fx, page("7/1/2026", roster("Leo al-FIRST")));
+    assert.equal(first.headsStatementsWritten, 1);
+    assert.deepEqual(await heads(), [[{ title: "Pres.", name: "Ana Maria PRESIDENTE" }, { title: "Prime Min.", name: "Leo al-FIRST" }]]);
+    assert.equal(await fx.count("offices", "name IN ('Pres.', 'Prime Min.')"), 0);
+
+    // A new prime minister alone is a change, and the one before stays in the ledger.
+    const changed = await run(fx, page("7/1/2026", roster("Mia NEWCOMER")));
+    assert.deepEqual([changed.totalRowsWritten, changed.headsStatementsWritten, changed.freshnessStamped], [1, 1, true]);
+    assert.equal((await heads())[0][1].name, "Mia NEWCOMER");
+    assert.equal(await historyCount(fx, "statements"), 1);
+    assert.equal((await run(fx, page("7/1/2026", roster("Mia NEWCOMER")))).totalRowsWritten, 0);
+
+    // A vacant post takes the name away. A page without a date says nothing.
+    await run(fx, page("8/1/2026", roster(null)));
+    assert.deepEqual(await heads(), [[{ title: "Pres.", name: "Ana Maria PRESIDENTE" }]]);
+    await run(fx, page("", roster("Eva UNDATED")));
+    assert.equal((await heads())[0].length, 1);
+  } finally {
+    await fx.close();
+  }
+});
+
 test("an existing executive body is never renamed by the roster import", async () => {
   const fx = await fixture();
   try {

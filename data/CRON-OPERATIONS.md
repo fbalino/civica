@@ -253,6 +253,13 @@ term start or end date.
 - The page date is one `cabinet_roster_last_updated` statement on the
   executive body, with a SHA-256 of the normalized roster in `source_hash`.
   It changes only when the date or roster content changes.
+- The head-of-state and head-of-government rows never become offices or
+  terms, which the Wikidata record owns. They are one `listed_heads` statement
+  on the executive body, as JSON in the page's own words, dated by the
+  `cabinet_roster_last_updated` statement beside it. Reader pages compare it
+  with Wikidata where the list is newer than the archived Factbook
+  (`src/lib/factbook/listed-heads.ts`). Until a country's list is stored, the
+  capture of 2026-12-25 in `heads-lists.captured.json` stands in for it.
 - `retrieved_at` on these statements records the retrieval that established
   their current content, not the latest check. Per-country verification is the
   shard's successful execution record plus the `countriesVerified` and

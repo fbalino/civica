@@ -69,6 +69,7 @@ function cabinetSummary(dryRun: boolean): CiaCabinetSyncSummary {
     statementsInserted: 1,
     statementsUpdated: 0,
     rosterStatementsWritten: 0,
+    headsStatementsWritten: 0,
     rosterStampMissing: 0,
     totalRowsWritten: 3,
     freshnessStamped: !dryRun,

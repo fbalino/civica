@@ -93,6 +93,7 @@ export const CIA_SLUG_OVERRIDES: Record<string, string> = {
   "c-te-d-ivoire": "cote-divoire",
   "north-korea": "korea-north",
   "south-korea": "korea-south",
+  micronesia: "micronesia-federated-states-of",
 };
 
 /** The CIA World Leaders page URL for a Civica jurisdiction slug. */
@@ -356,6 +357,8 @@ export interface CountryRosterState {
   /** Terms on every CIA-typed office of the executive body. */
   terms: RosterStateTerm[];
   rosterStatement: RosterStatementState | null;
+  /** The list's heads of state and of government, as `writeHeads` wrote them. */
+  headsStatement: Omit<RosterStatementState, "sourceHash"> | null;
 }
 
 export interface PlannedOfficeWrite {
@@ -393,6 +396,7 @@ export interface CountryRosterPlan {
   termsRetired: string[];
   statementWrites: PlannedStatementWrite[];
   rosterStatement: PlannedRosterStatementWrite | null;
+  headsStatement: Omit<PlannedRosterStatementWrite, "sourceHash"> | null;
   /** Listed titles and their resolved office ids, for the batch assertion. */
   listedOffices: Array<{ officeId: string; name: string; displayOrder: number }>;
   releasedOfficeIds: string[];
@@ -405,6 +409,8 @@ export interface CountryRosterInput {
   /** ISO roster date parsed from the page, or null when absent/unparseable. */
   rosterStamp: string | null;
   rosterHash: string;
+  /** The heads the page lists, as `writeHeads` writes them. Null where it lists none. */
+  heads: string | null;
   sourceUrl: string;
   state: CountryRosterState;
   /** Allocates UUIDs for new offices and terms (injected for determinism). */
@@ -426,6 +432,7 @@ function emptyPlan(guard: RosterGuardFailure): CountryRosterPlan {
     termsRetired: [],
     statementWrites: [],
     rosterStatement: null,
+    headsStatement: null,
     listedOffices: [],
     releasedOfficeIds: [],
     rosterStampMissing: false,
@@ -655,6 +662,15 @@ export function planCountryRoster(input: CountryRosterInput): CountryRosterPlan 
     }
   }
 
+  // The heads stand by the page's date, so a page without one says nothing of them.
+  let headsStatement: CountryRosterPlan["headsStatement"] = null;
+  const objectValue = input.heads ?? (state.headsStatement ? "[]" : null);
+  if (input.rosterStamp !== null && objectValue !== null) {
+    const stored = state.headsStatement;
+    if (!stored) headsStatement = { kind: "insert", objectValue };
+    else if (stored.objectValue !== objectValue || stored.sourceUrl !== input.sourceUrl || stored.sourceLicense !== CIA_ROSTER_LICENSE) headsStatement = { kind: "update", objectValue };
+  }
+
   const termsReinstated = [...reinstated].sort();
   const termsRetired = [...retired].filter((id) => !reinstated.has(id)).sort();
   const mutationCount =
@@ -664,7 +680,8 @@ export function planCountryRoster(input: CountryRosterInput): CountryRosterPlan 
     termsReinstated.length +
     termsRetired.length +
     statementWrites.length +
-    (rosterStatement ? 1 : 0);
+    (rosterStatement ? 1 : 0) +
+    (headsStatement ? 1 : 0);
   return {
     guard: null,
     officeWrites,
@@ -674,6 +691,7 @@ export function planCountryRoster(input: CountryRosterInput): CountryRosterPlan 
     termsRetired,
     statementWrites,
     rosterStatement,
+    headsStatement,
     listedOffices,
     releasedOfficeIds,
     rosterStampMissing,
