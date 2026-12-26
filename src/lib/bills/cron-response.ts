@@ -14,11 +14,15 @@ export async function billsCronResponse(
   const started = new Date().toISOString();
   try {
     const summary = await run();
+    const partial = summary.sourceOutcomes.some(
+      (outcome) => outcome.status === "partial",
+    );
     return NextResponse.json({
       ok: true,
       step,
       started,
       finished: new Date().toISOString(),
+      ...(partial ? { outcome: "partial" as const } : {}),
       summary,
     });
   } catch (error) {

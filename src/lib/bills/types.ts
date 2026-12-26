@@ -84,6 +84,18 @@ export type BillSourceFetchOutcome =
     }
   | {
       sourceId: string;
+      status: "partial";
+      /** Structured rows returned by the publisher before detail enrichment/mapping. */
+      fetched: number;
+      /** Canonical drafts retained for this source after detail enrichment/mapping. */
+      mapped: number;
+      /** Rows skipped because their detail could not be read or lacked a valid date; stored rows remain untouched. */
+      detailFailures: number;
+      code: BillSourceFailureCode;
+      error: string;
+    }
+  | {
+      sourceId: string;
       status: "failed";
       fetched: number;
       mapped: 0;
