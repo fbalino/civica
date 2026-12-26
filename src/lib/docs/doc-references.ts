@@ -245,13 +245,13 @@ const ROOT_FILE_ALLOWLIST = new Set([
   "drizzle.config.ts",
 ]);
 
-// Backtick-wrapped repo-relative paths under a known top-level source
-// directory, ending in a recognizable file extension. Deliberately
+// Backtick-wrapped repo-relative paths under a known top-level directory,
+// ending in a file extension or, for a directory, in "/". Deliberately
 // excludes `~/civica/plan/...` references (they start with "~", not a
 // directory-name word character, so they never match) — those are the
 // owner-global planning convention, out of scanner scope by design.
 const REPO_DIR_PATH_RE =
-  /`((?:src|scripts|plan|content|analysis|docs|public|mockups)\/[A-Za-z0-9_./-]+\.[A-Za-z0-9]+)`/g;
+  /`((?:src|scripts|plan|content|analysis|docs|public|mockups|data|e2e|drizzle|\.github|\.gemini|\.claude|\.orchestrator)\/(?:[A-Za-z0-9_./()[\]-]*(?:\.[A-Za-z0-9]+|\/))?)`/g;
 const ROOT_FILE_RE = /`([A-Za-z0-9_.-]+\.[A-Za-z0-9]+)`/g;
 
 export function extractRepoFilePointers(text: string): string[] {
@@ -263,6 +263,57 @@ export function extractRepoFilePointers(text: string): string[] {
     if (ROOT_FILE_ALLOWLIST.has(match[1])) found.add(match[1]);
   }
   return Array.from(found);
+}
+
+/* ────────────────────────────────────────────────────────────────
+ * Size and freshness of the always-read files
+ * ──────────────────────────────────────────────────────────────── */
+
+/** A file every agent session reads must stay short enough to hold in mind. */
+export const SIZE_LIMITS: readonly { path: string; maxLines: number; maxBytes: number }[] = [
+  { path: "AGENTS.md", maxLines: 150, maxBytes: 8_000 },
+  { path: "plan/current-handoff.md", maxLines: 60, maxBytes: 4_000 },
+];
+
+/** What is over its limit, each as a short message. */
+export function findSizeProblems(text: string, limit: { maxLines: number; maxBytes: number }): string[] {
+  const lines = text.replace(/\n$/, "").split("\n").length;
+  const bytes = Buffer.byteLength(text, "utf8");
+  return [
+    ...(lines > limit.maxLines ? [`${lines} lines, over the limit of ${limit.maxLines}`] : []),
+    ...(bytes > limit.maxBytes ? [`${bytes} bytes, over the limit of ${limit.maxBytes}`] : []),
+  ];
+}
+
+/** How far the handoff may trail the newest dated plan or decision. */
+export const HANDOFF_MAX_LAG_DAYS = 7;
+
+/** The date on the handoff's "**Updated:** YYYY-MM-DD" line. */
+export function extractHandoffDate(text: string): string | null {
+  return /^\*\*Updated:\*\* (\d{4}-\d{2}-\d{2})/m.exec(text)?.[1] ?? null;
+}
+
+/**
+ * The newest day the repository records a plan or decision: dated plan file
+ * names, ADR "Date:" lines, and dates on "**Decision" lines of the log. Read
+ * from the files only, so the check does not change with the clock.
+ */
+export function newestRecordedDate(planFiles: readonly string[], records: readonly string[]): string | null {
+  const dates = [
+    ...planFiles.flatMap((file) => file.match(/\d{4}-\d{2}-\d{2}/g) ?? []),
+    ...records.flatMap((text) =>
+      text
+        .split("\n")
+        .filter((line) => /^(?:- )?\*\*(?:Date:|Decision)/.test(line))
+        .flatMap((line) => line.match(/\d{4}-\d{2}-\d{2}/g) ?? []),
+    ),
+  ];
+  return dates.sort().at(-1) ?? null;
+}
+
+/** Whole days from `earlier` to `later`; negative when `earlier` is the later one. */
+export function daysBetween(earlier: string, later: string): number {
+  return Math.round((Date.parse(later) - Date.parse(earlier)) / 86_400_000);
 }
 
 /* ────────────────────────────────────────────────────────────────
