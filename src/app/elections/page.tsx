@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getAllChamberCompositions } from "@/lib/db/queries-chamber-composition";
 import { getElectionOutlooks } from "@/lib/db/queries-election-outlook";
 import { getQualifiedElections } from "@/lib/db/queries-elections";
+import { getStoredSystems } from "@/lib/db/queries-government-bodies";
 import ElectionsClient from "./ElectionsClient";
 import { withOg } from "@/lib/og";
 import { stripUndefined } from "@/lib/data/strip-undefined";
@@ -38,11 +39,11 @@ export default async function ElectionsPage() {
   const today = calendarDate(new Date());
   const elections = await readOrCredentialFreeFallback(
     async () => {
-      const rows = await getQualifiedElections();
+      const [rows, systems] = await Promise.all([getQualifiedElections(), getStoredSystems()]);
       const outlooks = await getElectionOutlooks({ rows, today });
       const compositions = await getAllChamberCompositions({ elections: rows, outlooks });
       const seated = new Set([...compositions].flatMap(([id, { status, sourceRow }]) => (status === "reported" && sourceRow?.sourceId ? [id] : [])));
-      return stripUndefined(buildElectionsPageModel(rows, { outlooks: [...outlooks.values()], today, seated }));
+      return stripUndefined(buildElectionsPageModel(rows, { outlooks: [...outlooks.values()], today, seated, systems }));
     },
     () => null,
   );

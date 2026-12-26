@@ -110,7 +110,8 @@ export default async function ElectoralSystemsPage() {
               Civica groups the available records from{" "}
               <a href="https://api.data.ipu.org/v1/documentation/">IPU Parline</a> (CC BY-NC-SA 4.0), which names a family and a kind of
               system for each chamber. The lower or only chamber speaks for its country. The alternative vote and the single transferable
-              vote stand together here because their ballots look alike; IPU files them apart. Every other group is IPU&rsquo;s own. The
+              vote stand together here because their ballots look alike; IPU files them apart. Every other group is IPU&rsquo;s own. Where
+              the kind it gives belongs to another family, only the family is used here. The
               review of IPU&rsquo;s reuse terms is pending, so these rows are not in the public downloads.
             </p>
             <p>

@@ -153,6 +153,13 @@ test("no country keeps a turnout for an upper chamber that voted alone", () => {
   assert.equal(dropped.length, 14);
 });
 
+test("a chamber stored as mixed is not said to be elected from party lists", () => {
+  const rows = countryRows("spain").map((each) => ({ ...each, election: { ...each.election, electoralSystem: "List PR" } })) as unknown as Rows;
+  const systems = new Map(rows.flatMap(({ election }) => (election.bodyId ? [[election.bodyId, { family: "mixed_system", subsystem: "list_proportional_representation_list_pr" }] as const] : [])));
+  const labels = (stored: typeof systems) => new Set(buildElectionsPageModel(rows, { outlooks: [], today: TODAY, systems: stored }).past.flatMap(({ contests = [] }) => contests.flatMap(({ system }) => system?.label ?? [])));
+  assert.deepEqual([[...labels(systems)], [...labels(new Map())]], [["Mixed system"], ["List PR"]]);
+});
+
 test("two chambers elected on one day keep their own system, the lower one first", () => {
   const rows = countryRows("spain").map((each) => ({ ...each, election: { ...each.election, electoralSystem: `System of ${each.election.id}`, electionName: `2023 ${each.audit.jurisdictionIdentity?.sourceRecordId} election` } })) as unknown as Rows;
   const [vote] = pastOf(rows).past.filter(({ type }) => type === "legislative");

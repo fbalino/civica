@@ -15,17 +15,8 @@ import { forEitherChamber, type SizeGap } from "@/lib/country/chambers";
 import { entryOvertaken, type ElectionLine } from "@/lib/country/elections";
 import type { FactbookChamber } from "@/lib/country/factbook-government";
 import type { LegislatureKeyFacts } from "@/lib/db/queries-legislature";
+import { systemInWords } from "@/lib/elections/system-names";
 import type { Cite } from "./notes";
-
-/** The short names of voting systems, as they read in a sentence. */
-const SYSTEMS: Readonly<Record<string, string>> = {
-  "List PR": "party-list proportional representation",
-  "First Past the Post": "first past the post",
-  "Mixed-Member Proportional": "mixed-member proportional representation",
-  "Parallel (MMM)": "parallel voting",
-  "Two-Round": "voting in two rounds",
-  "FPTP + Block Vote": "first past the post and block vote",
-};
 
 const FILLED = { directly: "all directly elected", indirectly: "all indirectly elected", "by appointment": "all appointed" } as const;
 
@@ -82,7 +73,7 @@ export function legislatureSection({ name, slug, hasBills, chambers, governing, 
     <>
       {facts && (facts.electoralSystem || facts.turnoutPercent != null || facts.lastElectionResultsStatus) ? (
         <p>
-          {facts.electoralSystem ? `${facts.electionChamber ? `The ${facts.electionChamber.replace(/^the /i, "")} is elected by` : "Elected by"} ${SYSTEMS[facts.electoralSystem] ?? facts.electoralSystem.toLowerCase()}. ` : null}
+          {facts.electoralSystem ? `${facts.electionChamber ? `The ${facts.electionChamber.replace(/^the /i, "")} is elected by` : "Elected by"} ${systemInWords(facts.electoralSystem)}. ` : null}
           {facts.turnoutPercent != null ? <>{facts.turnoutPercent.toFixed(1)}% of voters turned out in {facts.lastElectionYear}.<SourceMark notes={cite("idea")} /></> : null}
           {facts.lastElectionResultsStatus === "compiled" ? <> <Link href="/elections">The result by party</Link> is under Elections.</> : facts.lastElectionResultsStatus === "not_compiled" ? " The result of that vote by party is not compiled under Elections." : null}
         </p>

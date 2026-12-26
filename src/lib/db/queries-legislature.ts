@@ -4,6 +4,7 @@ import { getLegislativeBodies } from "@/lib/db/queries-government-bodies";
 import { getElectionOutlook } from "@/lib/db/queries-election-outlook";
 import { nextElections, unsettledInWords, type ElectionLine } from "@/lib/country/elections";
 import { latestLegislativeElection } from "@/lib/elections/calendar";
+import { systemOfVote } from "@/lib/elections/system-names";
 import { borrowedTurnouts } from "@/lib/elections/turnout";
 
 /**
@@ -83,6 +84,7 @@ export async function getLegislatureContext(
   const past = latestLegislativeElection(elections, bodies);
   const ofLegislature = ({ office }: ElectionLine) => office !== "executive";
   const pastAudit = past?.audit ?? null;
+  const chamber = bodies.find(({ id }) => id === past?.election.bodyId);
 
   const systemStatement = past?.statements.find((statement) => {
     if (
@@ -107,7 +109,7 @@ export async function getLegislatureContext(
   return {
     keyFacts: {
       electoralSystem: systemStatement
-        ? (past?.election.electoralSystem ?? null)
+        ? systemOfVote(past?.election.electoralSystem ?? null, chamber && { family: chamber.electoralSystemFamily, subsystem: chamber.electoralSubsystem })
         : null,
       turnoutPercent:
         past?.election.turnoutPercent != null && !borrowedTurnouts(elections).has(past.election.id)
@@ -115,7 +117,7 @@ export async function getLegislatureContext(
           : null,
       electionChamber:
         bodies.length > 1
-          ? (bodies.find(({ id }) => id === past?.election.bodyId)?.name ?? null)
+          ? (chamber?.name ?? null)
           : null,
       lastElectionYear: yearOf(past?.election.electionDate),
       lastElectionName: past?.election.electionName ?? null,

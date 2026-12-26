@@ -3,6 +3,7 @@ import type { QualifiedElection } from "@/lib/db/queries-elections";
 import { sourcedPartyColor } from "@/lib/data/party-colors";
 import { APPOINTED, isPopular, isUnconfirmed, monthOnly, remarkOn, unsettledInWords, votesInWords, votingDays, whenInWords, type CountryElections, type ElectionLine } from "@/lib/country/elections";
 import { hasElectionDatePassed } from "./date-status";
+import { systemOfVote, type StoredSystem } from "./system-names";
 import { borrowedTurnouts, chamberCode } from "./turnout";
 import {
   ELECTION_CORPUS_AUDIT,
@@ -164,7 +165,7 @@ const bodyOf = ({ audit }: ElectionInput) => audit.chamberContestKey?.split("|")
  */
 export function buildElectionsPageModel(
   rows: readonly ElectionInput[],
-  { outlooks, today, seated = new Set() }: { outlooks: readonly ElectionOutlook[]; today: string; /** Ids of the chambers whose seats by party a publisher gives. */ seated?: ReadonlySet<string> },
+  { outlooks, today, seated = new Set(), systems = new Map() }: { outlooks: readonly ElectionOutlook[]; today: string; /** Ids of the chambers whose seats by party a publisher gives. */ seated?: ReadonlySet<string>; /** How each chamber is elected, by its id. */ systems?: ReadonlyMap<string, StoredSystem> },
 ): ElectionsPageModel {
   const countries = indexTable<ElectionCountry>((country) => country.slug);
   const sources = indexTable<ElectionSource>(
@@ -236,17 +237,20 @@ export function buildElectionsPageModel(
   const indirect = new Set(outlooks.flatMap(({ held }) => held.flatMap((line) => (line.how !== APPOINTED && !isPopular(line) ? [line.id] : []))));
   /** The rows of one day, the one that stands for them first. */
   const together = (row: ElectionInput) => [row, ...(relatedByEvent.get(row.election.id) ?? [])];
-  const contest = (row: ElectionInput): ChamberContest => ({
-    id: row.election.id,
-    appointed: appointed.has(row.election.id) || undefined,
-    seated: (row.election.bodyId && row.results.every(({ seatsWon }) => seatsWon === null) && seated.has(row.election.bodyId) && newest.get(row.election.bodyId) === row.election.id) || undefined,
-    chamber: chamberOf(row),
-    system:
-      row.election.electoralSystem && row.audit.evidence.sourceId === "ipu_parline" && row.eventSourceUrl
-        ? { label: row.election.electoralSystem, url: row.eventSourceUrl }
-        : undefined,
-    results: resultRows(row),
-  });
+  const contest = (row: ElectionInput): ChamberContest => {
+    const system = systemOfVote(row.election.electoralSystem, systems.get(row.election.bodyId ?? ""));
+    return {
+      id: row.election.id,
+      appointed: appointed.has(row.election.id) || undefined,
+      seated: (row.election.bodyId && row.results.every(({ seatsWon }) => seatsWon === null) && seated.has(row.election.bodyId) && newest.get(row.election.bodyId) === row.election.id) || undefined,
+      chamber: chamberOf(row),
+      system:
+        system && row.audit.evidence.sourceId === "ipu_parline" && row.eventSourceUrl
+          ? { label: system, url: row.eventSourceUrl }
+          : undefined,
+      results: resultRows(row),
+    };
+  };
   return {
     upcoming: everywhere(({ ahead }) => votingDays(ahead)),
     datePassed: everywhere(({ passed }) => votingDays(passed)),

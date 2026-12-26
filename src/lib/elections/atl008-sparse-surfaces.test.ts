@@ -35,7 +35,7 @@ test("a country's legislature and elections keep sparse, outage, result and timi
   // When the legislature votes next is read by the rule every page shares.
   assert.match(query, /getElectionOutlook/);
   assert.match(query, /lastElectionResultsStatus/);
-  assert.match(query, /systemStatement\s+\? \(past\?\.election\.electoralSystem/);
+  assert.match(query, /systemStatement\s+\? systemOfVote\(past\?\.election\.electoralSystem/);
   assert.match(query, /predicate !== "ipu_last_election"/);
   // An outage is told apart from an empty record.
   assert.match(page, /legislatureResult, contextResult, electionsResult, historyResult, intervalsResult\]\.some\(\(\{ status \}\) => status === "unavailable"\)/);

@@ -1,6 +1,7 @@
 import { cache } from "react";
-import { asc, eq } from "drizzle-orm";
+import { asc, eq, isNotNull } from "drizzle-orm";
 import { db } from "./index";
+import type { StoredSystem } from "@/lib/elections/system-names";
 import { governmentBodies } from "./schema";
 
 /**
@@ -24,4 +25,13 @@ export const getGovernmentBodies = cache(async (jurisdictionId: string) =>
 export async function getLegislativeBodies(jurisdictionId: string) {
   const bodies = await getGovernmentBodies(jurisdictionId);
   return bodies.filter((body) => body.branch === "legislative");
+}
+
+/** How every chamber on record is elected, in IPU Parline's two terms, by the chamber's id. */
+export async function getStoredSystems(): Promise<Map<string, StoredSystem>> {
+  const rows = await db
+    .select({ id: governmentBodies.id, family: governmentBodies.electoralSystemFamily, subsystem: governmentBodies.electoralSubsystem })
+    .from(governmentBodies)
+    .where(isNotNull(governmentBodies.electoralSubsystem));
+  return new Map(rows.map(({ id, ...system }) => [id, system]));
 }

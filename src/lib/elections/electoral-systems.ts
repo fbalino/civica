@@ -23,6 +23,9 @@ import { sql } from "drizzle-orm";
 import { db } from "@/lib/db/index";
 import { readerNameColumn } from "@/lib/db/reader-name";
 import { governmentBodies, jurisdictions } from "@/lib/db/schema";
+import { believedKind, systemLabel } from "./system-names";
+
+export { IPU_FAMILY_LABEL, IPU_SUBTYPE_LABEL } from "./system-names";
 
 /** The six section keys the page renders, in display order. */
 export type SystemKey =
@@ -32,37 +35,6 @@ export type SystemKey =
   | "ranked"
   | "trs"
   | "other";
-
-/**
- * Human-readable label for an IPU sub-type term, keyed 1:1 off the term IPU
- * stores. Shown on country chips / tooltips so the sub-type stays visible even
- * inside a grouped section (e.g. MMP vs Parallel within Mixed-Member). IPU's
- * terms are the source of truth — these are display strings only.
- */
-export const IPU_SUBTYPE_LABEL: Record<string, string> = {
-  first_past_the_post_fptp: "First Past the Post",
-  first_past_the_post_fptp__block_vote_bv: "FPTP + Block Vote",
-  list_proportional_representation_list_pr: "List PR",
-  two_round_system_trs: "Two-Round",
-  parallel_systems: "Parallel (MMM)",
-  mixed_member_proportional_system_mmp: "Mixed-Member Proportional",
-  single_non_transferable_vote_sntv: "Single Non-Transferable Vote",
-  block_vote_bv: "Block Vote",
-  single_transferable_vote_stv: "Single Transferable Vote",
-  alternative_vote_av: "Alternative Vote",
-  other: "Other",
-};
-
-/**
- * IPU family term → human label (for the "Other systems" section and any
- * family-level display).
- */
-export const IPU_FAMILY_LABEL: Record<string, string> = {
-  plurality_majority: "Plurality / Majority",
-  proportional_representation: "Proportional Representation",
-  mixed_system: "Mixed",
-  other_systems: "Other",
-};
 
 /**
  * Bucket a chamber's IPU (family, subsystem) into one of the six page sections.
@@ -75,13 +47,16 @@ export function bucketForChamber(
   subsystem: string | null
 ): SystemKey | null {
   if (!family && !subsystem) return null;
+  const kind = believedKind({ family, subsystem });
+  // Moldova: a proportional family with a kind that is not. The family's own section, then.
+  if (kind === null && family === "proportional_representation") return "pr";
 
   // Ranked / preferential ballots first — AV and STV are IPU sub-types filed
   // under different families, but on a "how the ballot works" page they are the
   // preferential-voting family. (Documented decision v1.)
   if (
-    subsystem === "alternative_vote_av" ||
-    subsystem === "single_transferable_vote_stv"
+    kind === "alternative_vote_av" ||
+    kind === "single_transferable_vote_stv"
   ) {
     return "ranked";
   }
@@ -90,18 +65,18 @@ export function bucketForChamber(
   if (family === "mixed_system") return "mixed";
 
   // Two-Round.
-  if (subsystem === "two_round_system_trs") return "trs";
+  if (kind === "two_round_system_trs") return "trs";
 
   // First Past the Post (incl. the rare fptp+block-vote combo IPU records).
   if (
-    subsystem === "first_past_the_post_fptp" ||
-    subsystem === "first_past_the_post_fptp__block_vote_bv"
+    kind === "first_past_the_post_fptp" ||
+    kind === "first_past_the_post_fptp__block_vote_bv"
   ) {
     return "fptp";
   }
 
   // List PR.
-  if (subsystem === "list_proportional_representation_list_pr") return "pr";
+  if (kind === "list_proportional_representation_list_pr") return "pr";
 
   // Everything IPU classifies but the five named systems don't cover —
   // SNTV, Block Vote, IPU's literal `other`, or `other_systems` family.
@@ -185,10 +160,7 @@ export async function getElectoralSystemBuckets(): Promise<BucketMap> {
     const key = bucketForChamber(r.family, r.subsystem);
     if (!key) continue;
 
-    const subtypeLabel =
-      (r.subsystem && IPU_SUBTYPE_LABEL[r.subsystem]) ||
-      (r.family && IPU_FAMILY_LABEL[r.family]) ||
-      "Classified";
+    const subtypeLabel = systemLabel(r) ?? "Classified";
 
     empty[key].push({
       slug: r.slug,
