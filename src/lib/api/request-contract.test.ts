@@ -14,6 +14,7 @@ import {
   inspectBoundedBodyParserInvocation,
   inspectSafeParseInvocation,
   inspectSchemaParserInvocation,
+  type SchemaParserWrapperSource,
 } from "./route-io-policy/checks";
 import { REQUEST_CONTRACT_MAPPINGS } from "./route-io-policy/registry";
 
@@ -523,6 +524,15 @@ test("every declared request schema is implemented and invoked", async () => {
     return contents;
   };
 
+  const sharedWrappers: readonly SchemaParserWrapperSource[] = [
+    {
+      module: "@/lib/api/country-route",
+      exportName: "withCountryApiRoute",
+      sourceText: await source("src/lib/api/country-route.ts"),
+      fileName: "src/lib/api/country-route.ts",
+    },
+  ];
+
   for (const mapping of REQUEST_CONTRACT_MAPPINGS) {
     if (mapping.contract.body.kind !== "none") {
       const body = mapping.contract.body;
@@ -646,6 +656,7 @@ test("every declared request schema is implemented and invoked", async () => {
                 "parsePathContract",
                 paramsId,
                 endpoint.filePath,
+                sharedWrappers,
               ),
               [],
               `${endpoint.filePath}#${method} does not invoke ${paramsId}`,
@@ -655,4 +666,100 @@ test("every declared request schema is implemented and invoked", async () => {
       }
     }
   }
+});
+
+test("schema parser analyzer follows withCountryApiRoute and rejects routes that do not parse their declared schema", async () => {
+  const countryRouteSource = await readFile(
+    path.join(process.cwd(), "src/lib/api/country-route.ts"),
+    "utf8",
+  );
+  const realWrappers: readonly SchemaParserWrapperSource[] = [
+    {
+      module: "@/lib/api/country-route",
+      exportName: "withCountryApiRoute",
+      sourceText: countryRouteSource,
+      fileName: "src/lib/api/country-route.ts",
+    },
+  ];
+
+  const goodWrappedRoute = `
+    import { withCountryApiRoute } from "@/lib/api/country-route";
+    export async function GET(req: Request, { params }: { params: Promise<{ slug: string }> }) {
+      return withCountryApiRoute("api/countries/[slug]/test", req, params, async () => Response.json({ ok: true }));
+    }
+  `;
+  assert.deepEqual(
+    inspectSchemaParserInvocation(
+      goodWrappedRoute,
+      "GET",
+      "parsePathContract",
+      "jurisdiction-slug-params/v1",
+      "good.ts",
+      realWrappers,
+    ),
+    [],
+  );
+
+  // Seeded bad case 1: route declares a different path schema than the wrapper parses.
+  const mismatchedSchemaFindings = inspectSchemaParserInvocation(
+    goodWrappedRoute,
+    "GET",
+    "parsePathContract",
+    "v1-country-code-params/v1",
+    "mismatched.ts",
+    realWrappers,
+  );
+  assert.ok(mismatchedSchemaFindings.length > 0);
+
+  // Seeded bad case 2: route imports the wrapper without invoking it in the handler.
+  const unusedWrapperRoute = `
+    import { withCountryApiRoute } from "@/lib/api/country-route";
+    void withCountryApiRoute;
+    export async function GET() {
+      return Response.json({ ok: true });
+    }
+  `;
+  const unusedWrapperFindings = inspectSchemaParserInvocation(
+    unusedWrapperRoute,
+    "GET",
+    "parsePathContract",
+    "jurisdiction-slug-params/v1",
+    "unused.ts",
+    realWrappers,
+  );
+  assert.ok(unusedWrapperFindings.length > 0);
+
+  // Seeded bad case 3: route calls a wrapper whose body omits parsePathContract.
+  const brokenWrapper: readonly SchemaParserWrapperSource[] = [
+    {
+      module: "@/lib/api/country-route",
+      exportName: "withCountryApiRoute",
+      sourceText: `
+        export async function withCountryApiRoute(_op: string, _req: Request, _params: Promise<{ slug: string }>, handler: () => Promise<Response>) {
+          return handler();
+        }
+      `,
+      fileName: "broken-wrapper.ts",
+    },
+  ];
+  const brokenWrapperFindings = inspectSchemaParserInvocation(
+    goodWrappedRoute,
+    "GET",
+    "parsePathContract",
+    "jurisdiction-slug-params/v1",
+    "broken.ts",
+    brokenWrapper,
+  );
+  assert.ok(brokenWrapperFindings.length > 0);
+
+  // Seeded bad case 4: route declares a query schema but only uses the path wrapper.
+  const missingQueryFindings = inspectSchemaParserInvocation(
+    goodWrappedRoute,
+    "GET",
+    "parseQueryContract",
+    "country-export-query/v1",
+    "missing-query.ts",
+    realWrappers,
+  );
+  assert.ok(missingQueryFindings.length > 0);
 });
