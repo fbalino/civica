@@ -1,13 +1,12 @@
 <!--
   Phase 5 (content templating, runtime) — 2026-05-06: this file is now
   the source of truth for /about. The TSX shell at
-  src/app/about/page.tsx wraps it via <MarkdownContent>.
+  src/app/about/page.tsx renders it in three slices: the introduction,
+  "Who makes it", and everything from {#how-it-works} on.
 
-  IMPORTANT — only the prose sections live here. The "What we do"
-  3-card grid (Country Profiles / Civica Index / Civica Pulse), the DB-driven
-  data-sources grid populated from getAllSources(), and the
-  source-dot provenance legend stay in TSX. Edit those there. Edit
-  prose HERE.
+  IMPORTANT — only the prose sections live here. The links to what Civica
+  publishes, the funding disclosure, the sources and their table, and the
+  key to the source marks stay in TSX. Edit those there. Edit prose HERE.
 
   Substitution markers:
     {{state.X}}                 typed config from site-state.ts
@@ -24,56 +23,58 @@
   PUBLIC_CLAIM: about.provenance-coverage
 -->
 
-Civica Atlas is a provenance-first comparative reference to how every country is governed. It brings country profiles, political institutions, constitutions, elections, and source-linked facts into one browsable atlas.
+Civica Atlas is a provenance-first comparative reference to how every country is governed. Provenance is the record of where a value came from, so the aim is a reference in which a reader can check a figure instead of taking it on trust. The atlas brings country profiles, political institutions, constitutions, elections and source-linked facts together, and it is the main thing Civica makes.
 
-The atlas is the primary product. Civica's original Index and Pulse outputs are secondary research experiments: they remain beta while their constructs, methods, sensitivity, incremental value, and failure modes are tested. The project publishes its methods and records source disagreement where the data supports it. Some values remain unreconciled, and the project has not completed independent review.
+Civica publishes its methods and, where it holds figures from more than one publisher, shows where they differ. Some values remain unreconciled, and the project has not completed independent review.
 
-## How it works {#how-it-works}
+## Who makes it {#standing-posture}
 
-Civica separates source ingestion, reconciliation, and reader presentation. Each layer has its own provenance and failure checks.
+Civica is independently maintained by Fernando Baliño, who has final editorial responsibility. It does not have the formal review structures of the institutions it cites. What it offers in the meantime is work that can be inspected: versioned methods, visible beta labels, source records and a history of corrections.
 
-**Sync orchestrators (one per source).** Each production source has a registered ingestion path and cadence. Supported observations retain source and retrieval metadata; statement-level coverage remains incomplete.
+Those institutions shape the approach. Our World in Data is an important reference for presenting public data openly, V-Dem supplies a widely used classification of political regimes, and the World Bank, IMF, UN agencies, OECD and other established publishers provide much of the data underneath.
 
-**Reconciliation resolver.** When two or more sources publish a value for the same country and fact-key, the resolver picks a canonical figure using deterministic rules: measurements ahead of projections, freshest reading for fast-changing numbers, national statistical offices and primary producers ahead of republishers on tied dates, and Factbook wording for slow-changing identity facts. When sources disagree beyond a per-fact threshold, it opens a dispute record for human review rather than silently picking.
+## How a figure is chosen {#how-it-works}
 
-**Reader surfaces.** Country pages consume the resolver for supported fact keys. Values backed by a canonical resolver record open a source card: the selected source and why it was selected, the available alternatives, their dates, and their terms. Coverage is incomplete and will be published explicitly rather than implied to be universal.
+When publishers report different values for the same country and measure, Civica chooses one by fixed rules, a process called reconciliation: a measurement goes before a forecast, the newest reading goes first for figures that change quickly, and on equal dates the national statistics office or original producer goes before a publisher that repeats it. A disagreement larger than a set margin is opened for a person to review instead of being settled silently, and names and other facts that rarely change keep the Factbook's wording until a reviewer approves a change. Not every fact goes through these rules yet, and not every statement on the site can yet be traced to its source.
 
-For a plain-English walkthrough, see [How we approach data](/methodology/approach). For the deep technical specification, see [Methodology — Reconciliation](/country/methodology/reconciliation).
+[How we approach data](/methodology/approach) follows one real figure through the rules, and the [reconciliation method](/country/methodology/reconciliation) is the full specification.
 
-## Methodology {#methodology}
+## What is experimental {#methodology}
 
-Civica maintains versioned methodology records for load-bearing research and reconciliation decisions. Published pages cover reconciliation rules, fact and domain coverage audits, Civica Conditions, the archived Civica Index, Civica Pulse, peer grouping, and the Power and Transfer Ledger prototype. Documentation does not substitute for independent review.
+Two parts of the site are research experiments and are labelled beta. The original Civica Index combined several indicators into a single score; it is kept for the record, and Civica does not recommend ranking countries with it. Civica Pulse is a log of governance events sorted with the help of AI models. It shows the most recent completed run, so it is not a continuous measure of governance change, and its numerical effects have not been validated on a representative sample or reviewed independently. Both stay in beta while we test whether they measure what they claim to, how sensitive they are to choices of method, what they add to existing indicators and where they fail.
 
-Browse the full set at [/methodology](/methodology).
+The reconciliation rules and the Power and Transfer Ledger prototype are marked beta too. Published methods cover these, Civica Conditions, peer grouping and the coverage audits, although documentation is no substitute for independent review. The [methodology page](/methodology) lists them all.
 
-## Standing posture {#standing-posture}
+## How AI is used {#ai-use}
 
-Civica's approach is shaped by the institutions and data publishers it cites. Our World in Data is an important reference for transparent public-data presentation. V-Dem supplies a widely used comparative-politics regime classification. The World Bank, IMF, UN agencies, OECD, and other established publishers form the backbone of the data layer.
+AI tools help build this site. They write code and draft text, classify Pulse events, extract some figures from documents, answer questions in Ask Civica and have produced some of the illustrations. None of them is an author or an independent reviewer, and Fernando Baliño remains responsible for what the project publishes.
 
-Civica is independently maintained by Fernando Baliño, who has final editorial responsibility. It does not have the formal review structures of the institutions it cites. Versioned methods, visible beta labels, source records, and correction history make the project's own work inspectable while external review remains pending.
+This disclosure follows `civica-ai-use-disclosure/v1`.
 
-## Language scope {#language}
+**Code, planning, and internal audits.** OpenAI Codex and Anthropic's Claude and Claude Code have drafted code and documentation, inspected the repository, run tests, researched candidates and criticized methods, and Fable 5 is used for consequential design choices. These systems can find defects and propose changes, but their work stays subject to version control, tests, checks on data and claims, and human acceptance. Agreement between agents is not independent peer review or academic validation. Some earlier sessions lack complete records of model and version, and what is missing is left unknown.
 
-Civica Atlas has an English interface and English editorial copy. It does not currently offer a translated interface. Upstream names or passages can appear in another language when a source-form record is retained; those strings are displayed in their recorded form and are not a Civica translation unless a visible label explicitly says so.
+**Production research systems.** Under its current `pulse-v2.16-beta` rules, Pulse asks four models from different companies to classify each event: OpenAI GPT-5.6 Terra, Anthropic Claude Sonnet 5, Moonshot Kimi K3 and xAI Grok 4.5. They are run through subscription command-line tools, and every run that classifies an event sends it to a person for review. A separate Claude Sonnet 5 pass tries to refute the result, and another decides which jurisdiction the event belongs to. Rows kept from earlier panels, run through paid APIs (including DeepSeek V4 Flash, GLM 4.7 and Claude Haiku 4.5), stay labelled with their version. Agreement among models does not establish truth, and Pulse remains experimental until people have evaluated the current method on new events. Two trial runs with GPT-5.3 Codex Spark tested the coding instructions and the workspace. Their labels are for diagnosis only, can never serve as a reference standard and say nothing about how reliable or valid human coding would be. Claude Haiku 4.5 also writes some review and bill summaries and extracts selected tables, such as those in Statistics South Africa PDFs. Such output has no more standing than the checked process that produced it.
 
-Entity-name records distinguish English display, source, native, official, and transliterated forms only when the source supplies enough evidence to identify the language, script, role, source, vintage, and translation or transliteration status. Missing name-form metadata remains missing rather than being inferred from spelling or script. Constitution search currently covers the English-language version supplied by Constitute Project; its original-language and translation status remain unknown and are labelled that way.
+**Reader assistance.** Ask Civica uses Claude Sonnet 4.6 to answer questions from context the site supplies. Its answers are not checked facts, citations, corrections or research results.
 
-## Access and reuse {#open-and-free}
+**Prose and illustrations.** Codex and Claude have helped draft and check The Record and the text of product, policy and method pages, although earlier writing was not attributed to a model sentence by sentence. Illustrations on landing and essay pages, and the archived launch engravings, were made with Codex-driven image generation, and the first set lacks complete records of prompts, reference images and model versions. Country pages use data-drawn header bands and real photographs of parliament buildings instead. The [imagery policy](/licensing#imagery) explains this limit and how to request a correction. Fernando Baliño is the named author because authorship records human responsibility; tools are disclosed as assistance and are not authors.
 
-Civica Atlas is free to access without an account. The repository is publicly viewable on GitHub, but its root license records a non-open, all-rights-reserved code posture and grants no general right to copy, modify, redistribute, or build derivative services. Public-domain (CIA Factbook archive) and CC0 (Wikidata) source data is generally reusable; other sources carry non-commercial or publisher-specific terms. Per-source licenses are preserved where disclosed on reader surfaces, but that coverage is not yet complete everywhere. See [Licensing](/licensing#reuse) for the current code, notice, and source-by-source posture. If you are an academic interested in reviewing the methodology, citing the data, or collaborating on extensions, please [get in touch](/contact). External review is an explicit goal of the project, not a hypothetical.
+The machine-readable [AI-use record](https://github.com/fbalino/civica/blob/main/data/research/ai-use-disclosure-v1.json) lists each material role, system, control and limitation. It is updated when a production model, provider, role, publication boundary or record-retention policy changes.
 
-Country headers are drawn from data (parliamentary seats or a country outline), and country pages show real photographs of parliament buildings from Wikimedia Commons where available; see [photographs](/licensing#photographs). Landing and essay pages carry AI-assisted editorial plates, not documentary photographs; see the [imagery policy](/licensing#imagery) for tools, records, review, and reuse rights.
+## How to use and cite it {#open-and-free}
 
-## Use of models and agents {#ai-use}
+The site is free to read and needs no account. What you may reuse depends on who published the figure. The CIA Factbook archive is in the public domain and Wikidata is released under CC0, a dedication that waives copyright, while other publishers attach non-commercial or other terms of their own. Pages show a source's license where it is recorded, although that coverage is not yet complete. The code is publicly visible on GitHub but is not open source: its license reserves all rights and grants no general right to copy, modify, redistribute or build a service from it. [Licensing](/licensing#reuse) sets out the terms source by source.
 
-This disclosure follows `civica-ai-use-disclosure/v1`. Models and agents assist with several parts of Civica; Fernando Baliño remains responsible for what the project publishes.
+To cite a figure, name its publisher and year, and give the address of the Civica page and the date you read it. Methodology pages offer ready-made citations, and the [API documentation](/api-docs) describes how to retrieve data.
 
-**Code, planning, and internal audits.** OpenAI Codex and Anthropic Claude/Claude Code have drafted code and documentation, inspected the repository, run tests, researched candidates, and criticized methods. Fable 5 is used for consequential design choices. These systems can find defects and propose changes. Their work stays subject to version control, tests, data and claims checks, and human acceptance. Agent agreement is not independent peer review or academic validation. Historical sessions do not all have complete model/version transcripts, and missing session metadata is left unknown.
+Country page headers are drawn from data (parliamentary seats or a country outline), and country pages show real photographs of parliament buildings from Wikimedia Commons where available; see [photographs](/licensing#photographs). Landing and essay pages carry AI-assisted illustrations, which are not documentary photographs; see the [imagery policy](/licensing#imagery) for tools, records, review and reuse rights.
 
-**Production research systems.** Under the current `pulse-v2.16-beta` contract, Pulse uses OpenAI GPT-5.6 Terra, Anthropic Claude Sonnet 5, Moonshot Kimi K3, and xAI Grok 4.5 as four cross-vendor classification voters over a subscription-CLI transport, where every classified run queues for human review. A separate Claude Sonnet 5 pass supplies an adversarial verification signal, and another Claude Sonnet 5 pass handles jurisdiction attribution. Earlier retained rows produced by paid-API ensembles (including DeepSeek V4 Flash, GLM 4.7, and Claude Haiku 4.5) remain explicitly versioned in the ledger. Model agreement does not establish truth; Pulse remains experimental while prospective, method-matched human evaluation is pending. Two GPT-5.3 Codex Spark dry runs tested the independent-coding instructions and workspace. Their labels are diagnostic, permanently non-gold, and cannot measure human reliability or validity. Claude Haiku 4.5 supports optional review summaries, bounded bill summaries, and selected structured extraction such as Stats SA PDFs; generated output retains the evidentiary standing of its validated pipeline.
+## Report a mistake {#report}
 
-**Reader assistance.** Ask Civica uses Claude Sonnet 4.6 to generate answers from supplied site context. Those answers are not canonical facts, citations, corrections, or research results.
+If a figure or record looks wrong, use the [data issue form](/report-data-issue), which gives you a receipt. The [policies page](/policies) explains how reports are handled. Academics who would like to review the methods, cite the data or collaborate are asked to [get in touch](/contact), because external review is an explicit goal of the project.
 
-**Prose and illustrations.** Codex and Claude have assisted with drafts and audits of The Record and of product, policy, and methodology text. The historical corpus does not have sentence-level model attribution. Editorial plates on landing and essay pages (along with archived launch engravings) use Codex-driven image generation; the launch corpus lacks complete prompt, reference-image, and model-version records. Country pages instead use data-drawn header bands and real Wikimedia Commons photographs of parliament buildings. The [imagery policy](/licensing#imagery) explains the plate limitation and the correction route. Fernando is the named author because authorship records human responsibility; tools are disclosed as assistance and are not authors.
+## Language {#language}
 
-The machine-readable [AI-use record](https://github.com/fbalino/civica/blob/main/data/research/ai-use-disclosure-v1.json) lists each material role, system, control, and limitation. It is updated when a production model, provider, role, publication boundary, or record-retention policy changes.
+Civica Atlas has an English interface and English editorial copy. It does not currently offer a translated interface. Names or passages recorded from a source can appear in another language. They are shown as recorded and are not a Civica translation unless a visible label explicitly says so.
+
+For the names of countries, people and institutions, Civica distinguishes the English display form from the source's, the native, the official and the transliterated forms only when the source gives enough evidence of language, script, role, source, edition and translation or transliteration status. Where that evidence is missing it stays missing, and Civica does not infer it from spelling or script. Constitution search covers the English version supplied by the Constitute Project; what the original language was and how the text was translated are unknown and labelled that way.

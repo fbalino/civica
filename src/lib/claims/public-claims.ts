@@ -425,7 +425,7 @@ export const PUBLIC_CLAIMS = [
     surface: "about",
     routeOrArtifact: "/about",
     exactClaim:
-      "The project publishes its methods and records source disagreement where the data supports it. Some values remain unreconciled, and the project has not completed independent review.",
+      "Civica publishes its methods and, where it holds figures from more than one publisher, shows where they differ. Some values remain unreconciled, and the project has not completed independent review.",
     tier: "reconciled-fact",
     evidenceSources: [
       "content/about.md",
@@ -439,7 +439,7 @@ export const PUBLIC_CLAIMS = [
     source: {
       path: "content/about.md",
       fragment:
-        "records source disagreement where the data supports it. Some values remain unreconciled, and the project has not completed independent review.",
+        "where it holds figures from more than one publisher, shows where they differ. Some values remain unreconciled, and the project has not completed independent review.",
     },
   },
   {

@@ -116,11 +116,12 @@ async function main() {
     const page = await context.newPage();
     await page.goto(`${baseUrl}/about#language`, { waitUntil: "networkidle" });
     const languageHeading = page.getByRole("heading", {
-      name: "Language scope",
+      name: "Language",
+      exact: true,
     });
     await languageHeading.scrollIntoViewIfNeeded();
     if (!(await languageHeading.isVisible())) {
-      throw new Error("The public Language scope section is not visible");
+      throw new Error("The public Language section is not visible");
     }
     const disclosure = await languageHeading
       .locator("xpath=following-sibling::*[1]")
@@ -132,7 +133,7 @@ async function main() {
       throw new Error("The rendered public language disclosure is incomplete");
     }
     await languageHeading.locator("..").screenshot({
-      path: resolve(outputDirectory, "about-language-scope.png"),
+      path: resolve(outputDirectory, "about-language.png"),
     });
     await context.close();
   } finally {

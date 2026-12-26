@@ -22,11 +22,11 @@ if (!layout.includes('lang="en"'))
 
 const about = read("content/about.md");
 for (const fragment of [
-  "## Language scope {#language}",
+  "## Language {#language}",
   "English interface and English editorial copy",
   "does not currently offer a translated interface",
   "not a Civica translation unless a visible label explicitly says so",
-  "Missing name-form metadata remains missing rather than being inferred",
+  "does not infer it from spelling or script",
 ]) {
   if (!about.includes(fragment))
     errors.push(`about language disclosure is missing: ${fragment}`);

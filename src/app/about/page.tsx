@@ -42,110 +42,109 @@ export const metadata: Metadata = {
 
 const SOURCE_DESCRIPTIONS: Record<string, string> = {
   cia_factbook:
-    "Comprehensive country profiles covering geography, demographics, government, economy, military, and more. The Factbook was sunset on February 4, 2026; Civica preserves the final January 2026 archive as a frozen reference layer.",
+    "Country profiles covering geography, population, government, economy, military and more. The Factbook closed on February 4, 2026; Civica keeps the final January 2026 edition, which is not updated.",
   wikidata:
-    "Structured knowledge base providing the country-identity spine plus heads of state, heads of government, and legislative body data. Updated regularly via SPARQL queries.",
+    "Country identities, heads of state and government, and legislatures, queried with SPARQL and updated regularly.",
   ipu_parline:
-    "Inter-Parliamentary Union database on national parliaments. Provides chamber composition, electoral systems, and parliamentary structure for legislatures worldwide.",
+    "The Inter-Parliamentary Union’s database of national parliaments: chambers, electoral systems and parliamentary structure.",
   constitute_project:
-    "Full-text constitution database. Civica draws on a growing set of constitutional texts, amendment histories, and comparative constitutional data for selected jurisdictions.",
+    "Full texts of constitutions, with their amendment histories, for a growing set of jurisdictions.",
   parlgov:
-    "Political party and election data for established democracies. Covers party positions, election results, and cabinet composition across parliamentary systems.",
+    "Parties, elections and cabinets in established parliamentary democracies.",
   congress_gov:
-    "Official legislative information for the United States Congress. Bill texts, voting records, and member data via the Library of Congress API.",
+    "Bill texts, votes and members of the United States Congress, through the Library of Congress interface.",
   uk_parliament:
-    "Members API for the Parliament of the United Kingdom. Current and historical data on MPs, Lords, constituencies, and parliamentary activity.",
+    "Members, constituencies and activity of the United Kingdom Parliament.",
   eu_parliament:
-    "Open data portal for the European Parliament. MEP profiles, committee membership, plenary votes, and legislative procedure data.",
+    "Members, committees, plenary votes and legislative procedures of the European Parliament.",
   bjornskov_rode:
-    "Academic regime-classification dataset (Bjørnskov & Rode 2020, distributed by QoG). Underpins Civica's regime-type taxonomy as an alternate governance lens.",
+    "An academic classification of political regimes (Bjørnskov and Rode 2020, distributed by the Quality of Government Institute), offered as an alternative way to group countries.",
   vdem:
-    "Varieties of Democracy — indicators on democratic quality produced by the V-Dem Institute. Provides Regimes of the World classification used as Civica's default governance peer lens.",
+    "Indicators of democratic quality from the V-Dem Institute, including the Regimes of the World classification that Civica uses by default to group peers.",
   worldbank_wgi:
-    "Worldwide Governance Indicators — World Bank's six aggregate measures of governance quality, an input to the Civica Index.",
+    "Six aggregate measures of the quality of governance, also used in the archived Civica Index.",
   worldbank_wdi:
-    "World Development Indicators — World Bank's flagship economic and demographic dataset.",
+    "The World Bank’s main economic and demographic dataset.",
   freedom_house:
-    "Freedom in the World — annual assessment of political rights and civil liberties.",
+    "Freedom in the World, an annual assessment of political rights and civil liberties.",
   transparency_intl:
-    "Corruption Perceptions Index — Transparency International's ranking of perceived public-sector corruption.",
+    "The Corruption Perceptions Index, which ranks perceived corruption in the public sector.",
   undp_hdi:
-    "Human Development Index — UNDP composite measure of health, education, and standard of living.",
+    "The Human Development Index, a composite of health, education and standard of living.",
   global_peace_index:
-    "Global Peace Index — Institute for Economics & Peace measure of societal safety, ongoing conflict, and militarisation.",
-  fragile_states_index:
-    "Fragile States Index — Fund for Peace annual assessment of state vulnerability.",
+    "The Institute for Economics & Peace’s measure of safety, conflict and militarisation.",
   imf_weo:
-    "World Economic Outlook — IMF macroeconomic measurements and projections covering inflation, GDP, fiscal balance, and external accounts.",
+    "The World Economic Outlook: measurements and forecasts of inflation, GDP, fiscal balance and external accounts.",
   un_data:
-    "UN Data and World Population Prospects — demographic and development data from UN Statistics Division and UN DESA.",
+    "Population and development data from the UN Statistics Division and the Department of Economic and Social Affairs, including World Population Prospects.",
   who_gho:
-    "Global Health Observatory — WHO health indicators including life expectancy, infant mortality, and disease burden.",
+    "Health indicators such as life expectancy, infant mortality and the burden of disease.",
   unesco_uis:
-    "UNESCO Institute for Statistics — education and literacy indicators including attainment levels and enrolment rates.",
+    "Education and literacy, including attainment and enrolment.",
   oecd_stat:
-    "OECD.Stat — economic, social, and governance indicators for OECD members and selected partner countries.",
+    "Economic, social and governance indicators for OECD members and selected partners.",
   fao_faostat:
-    "FAOSTAT — agricultural, land-use, and food-security statistics from the UN Food and Agriculture Organization.",
+    "Agriculture, land use and food security.",
   ilo_ilostat:
-    "ILOSTAT — labour-market statistics from the International Labour Organization, including ILO-modelled estimates for low-survey-coverage countries.",
+    "Labour statistics, including the ILO’s modelled estimates for countries with few surveys.",
   eurostat:
-    "Eurostat — official statistics for EU member states and EFTA countries, harmonized methodology across the European Statistical System.",
+    "Harmonized official statistics for the EU and EFTA countries.",
   wto_stats:
-    "WTO Stats — international trade statistics from the World Trade Organization, focused on merchandise trade flows and tariff data.",
+    "Merchandise trade and tariffs.",
   cia_world_leaders:
-    "CIA World Leaders — directory of heads of state, heads of government, and national cabinets maintained by the US Central Intelligence Agency.",
+    "Heads of state and government and cabinet members, as listed by the US Central Intelligence Agency.",
   international_idea:
-    "International IDEA — voter turnout and electoral participation records.",
+    "Voter turnout and electoral participation.",
   vparty:
-    "V-Dem V-Party — expert-coded ideological and organizational data on political parties (fixed 2022 academic release).",
+    "Expert-coded data on parties’ ideology and organization, a fixed academic release of 2022.",
   us_census:
-    "US Census Bureau — official demographic and economic statistics for the United States.",
+    "Official population and economic statistics of the United States.",
   ons_uk:
-    "Office for National Statistics (UK) — official population, CPIH inflation, GDP growth, unemployment, and public-sector net debt for the United Kingdom.",
+    "The UK’s population, inflation (CPIH), GDP growth, unemployment and public-sector net debt.",
   insee_fr:
-    "INSEE — official population, inflation, GDP, and unemployment statistics for France.",
+    "France’s population, inflation, GDP and unemployment.",
   statcan_ca:
-    "Statistics Canada — official population, inflation, GDP, and unemployment statistics for Canada.",
+    "Canada’s population, inflation, GDP and unemployment.",
   ibge_br:
-    "IBGE — official population, IPCA inflation, unemployment, and GDP statistics for Brazil.",
+    "Brazil’s population, inflation (IPCA), unemployment and GDP.",
   stats_sa:
-    "Statistics South Africa — official population, CPI inflation, labour-force unemployment, and quarterly GDP releases for South Africa.",
+    "South Africa’s population, consumer inflation, unemployment and quarterly GDP.",
   legisinfo_ca:
-    "LEGISinfo — official bill records from the Parliament of Canada.",
+    "Bills before the Parliament of Canada.",
   camara_br:
-    "Câmara dos Deputados — official legislative bill records from Brazil's lower chamber.",
+    "Bills before Brazil’s Chamber of Deputies.",
   senado_br:
-    "Senado Federal — official legislative records from Brazil's Senate.",
+    "Legislative records of Brazil’s Senate.",
   bundestag_dip:
-    "Bundestag DIP — official legislative documentation from the German Bundestag.",
+    "Legislative documents of the German Bundestag.",
   data_assemblee_fr:
-    "Assemblée Nationale — open legislative records from France's lower chamber.",
+    "Legislative records of France’s National Assembly.",
   senat_fr:
-    "Sénat — open legislative records from France's Senate.",
+    "Legislative records of France’s Senate.",
   amnesty:
-    "Amnesty International — human-rights alerts ingested as a specialist Pulse feed.",
+    "Human-rights alerts that feed Civica Pulse.",
   hrw:
-    "Human Rights Watch — human-rights dispatches ingested as a specialist Pulse feed.",
+    "Human-rights reports that feed Civica Pulse.",
   civicus_monitor:
-    "CIVICUS Monitor — civic-space alerts ingested as a specialist Pulse feed.",
+    "Alerts about civic space that feed Civica Pulse.",
   gdelt:
-    "GDELT Project — global news-event index ingested as a news Pulse feed.",
+    "A global index of news events that feeds Civica Pulse.",
   wikimedia_commons:
-    "Wikimedia Commons — openly licensed photographs of parliament buildings shown on country pages.",
+    "Openly licensed photographs of parliament buildings shown on country pages.",
 };
 
 const SECTIONS: ReaderSidebarItem[] = [
-  { id: "what-it-is", label: "What it is" },
-  { id: "how-it-works", label: "How it works" },
-  { id: "methodology", label: "Methodology" },
-  { id: "sources", label: "Data sources" },
-  { id: "provenance", label: "Provenance" },
-  { id: "standing-posture", label: "Standing posture" },
-  { id: "language", label: "Language scope" },
-  { id: "open-and-free", label: "Access and reuse" },
-  { id: "ai-use", label: "Models and agents" },
+  { id: "what-it-is", label: "What this is" },
+  { id: "standing-posture", label: "Who makes it" },
   { id: "project-disclosure", label: "Funding and independence" },
+  { id: "sources", label: "Data sources" },
+  { id: "provenance", label: "Source marks" },
+  { id: "how-it-works", label: "How a figure is chosen" },
+  { id: "methodology", label: "What is experimental" },
+  { id: "ai-use", label: "How AI is used" },
+  { id: "open-and-free", label: "Use and citation" },
+  { id: "report", label: "Report a mistake" },
+  { id: "language", label: "Language" },
 ];
 
 export default async function AboutPage() {
@@ -163,6 +162,12 @@ export default async function AboutPage() {
     license: prettyDisplayValue(source.license),
     retrievedAt: source.lastSyncAt ? source.lastSyncAt.toISOString() : null,
     description: SOURCE_DESCRIPTIONS[source.id] ?? null,
+  }));
+
+  const disclosureRows = PROJECT_DISCLOSURE_PUBLIC_SECTIONS.map((section) => ({
+    key: section.id,
+    term: <span id={`project-disclosure-${section.id}`}>{section.heading}</span>,
+    value: withWrittenDates(section.text),
   }));
 
   // The prose lives in content/about.md; what is live data or a list of links stays here.
@@ -184,7 +189,7 @@ export default async function AboutPage() {
     <MethodologyLayout
       header={{
         title: "About Civica Atlas",
-        description: "A provenance-first comparative reference to how every country is governed.",
+        description: "Who makes this site, where its facts come from, and how to use them.",
         plate: {
           src: "/hero-art/pages/home-governance-evidence.webp",
           darkSrc: "/hero-art/pages/home-governance-evidence-dark.webp",
@@ -194,13 +199,13 @@ export default async function AboutPage() {
       items={SECTIONS}
     >
       <section id="what-it-is" className="editorial-section">
-        <h2>What it is</h2>
-        {/* Everything before "How it works" in content/about.md. */}
+        <h2>What this is</h2>
+        {/* Everything before "Who makes it" in content/about.md. */}
         <MarkdownContent
           file="content/about.md"
           state={state as unknown as Record<string, unknown>}
           stats={null}
-          slice={{ to: "how-it-works" }}
+          slice={{ to: "standing-posture" }}
         />
         <LinkRows
           label="What Civica publishes"
@@ -208,38 +213,68 @@ export default async function AboutPage() {
             {
               href: "/country",
               title: "Country profiles",
-              text: "Geography, demographics, government, economy, energy, environment, military, and more. Each fact is reconciled across multiple named sources where coverage exists, with source, freshness, and license context attached where available.",
+              text: "Geography, population, government, economy, energy, environment, military and more. Where several publishers cover a fact they are compared, and its source, date and license are given where the record holds them.",
             },
             {
               href: "/governance-evidence",
               title: "Governance evidence",
-              text: "A source-native dashboard for comparing established governance indicators without averaging them into a Civica country score or rank. The former composite is preserved as versioned research.",
+              text: "Established governance indicators side by side, each on its publisher’s own scale. Civica does not average them into a country score or rank; its earlier composite index is preserved as versioned research.",
             },
             {
               href: "/civica-conditions",
               title: "Civica Conditions",
-              text: "Material outcomes, kept on a layer of their own.",
+              text: "Indicators of human development, peace and security, and economic stability, kept separate from one another and from measures of government.",
             },
             {
               href: "/civica-index/pulse-changelog",
               title: "Civica Pulse",
-              text: "An experimental governance-event ledger with model-assisted classification. The public feed reflects the most recent completed run and does not establish a continuous measure of governance change. Numeric effects remain experimental pending representative validation and independent review.",
+              text: "A log of governance events, classified with the help of AI models.",
               meta: pulse.status === "beta" ? "Beta" : undefined,
             },
           ]}
         />
       </section>
 
-      {prose({ from: "how-it-works", to: "standing-posture" })}
+      {prose({ from: "standing-posture", to: "how-it-works" })}
+
+      <section id="project-disclosure" className="editorial-section">
+        <h2>Project funding and independence</h2>
+        <DefinitionRows rows={disclosureRows.slice(0, 3)} />
+        <Disclosure summary="Editorial control, source and vendor relationships, and conflicts of interest">
+          <DefinitionRows rows={disclosureRows.slice(3)} />
+        </Disclosure>
+        <p>
+          Effective {formatPublicDate(PROJECT_DISCLOSURE.effectiveOn, "long")}. The next scheduled review
+          is {formatPublicDate(PROJECT_DISCLOSURE.nextScheduledReviewOn, "long")}, and the record is also
+          reviewed after any material change. The{" "}
+          <Link
+            href={`https://github.com/fbalino/civica/blob/main/${PROJECT_DISCLOSURE_ARTIFACT_PATH}`}
+          >
+            machine-readable disclosure
+          </Link>{" "}
+          is versioned and kept with the packets prepared for reviewers: it is
+          attached to the Index packet, and must be attached to the Pulse packet
+          when that is assembled. Please{" "}
+          <Link href={PROJECT_DISCLOSURE.correctionUrl}>report a correction</Link>{" "}
+          if this disclosure is incomplete or outdated.
+        </p>
+      </section>
 
       <section id="sources" className="editorial-section">
-        <h2>Data sources</h2>
+        <h2>Where the facts come from</h2>
+        <p>
+          The facts come from published records: international organizations such
+          as the World Bank, the IMF and the UN agencies, national statistics
+          offices, research projects such as V-Dem, parliaments, Wikidata, and a
+          fixed archive of the CIA World Factbook. The Factbook closed on
+          February 4, 2026, and Civica keeps its final January 2026 edition.
+        </p>
         <p>
           {sourcesForDisplay.length > 0
-            ? `Civica currently catalogues ${sourcesForDisplay.length} source records. `
-            : "Civica catalogues named source records as the database is available. "}
-          Reader surfaces show source and freshness context where the underlying
-          record carries it.
+            ? `The catalogue holds ${sourcesForDisplay.length} source records, not all of which currently supply a figure on the site. `
+            : "Civica keeps a catalogue of its sources, which is listed here when the database is available. "}
+          Pages show a source and its date where the underlying record carries
+          them.
         </p>
         {sourcesForDisplay.length > 0 ? (
           <Disclosure summary="Every source and its terms" meta={sourcesForDisplay.length}>
@@ -268,19 +303,16 @@ export default async function AboutPage() {
       </section>
 
       <section id="provenance" className="editorial-section">
-        <h2>Provenance</h2>
+        <h2>Source marks</h2>
         {/* PUBLIC_CLAIM: methodology.provenance-coverage */}
         <p>
-          Source indicators appear on supported resolver-backed facts and data
-          tables; compact summaries do not all expose the same detail. The
-          current audit finds {PROVENANCE_COVERAGE_SUMMARY.complete} of{" "}
-          {PROVENANCE_COVERAGE_SUMMARY.total} compact renderer classes (
-          {PROVENANCE_COVERAGE_SUMMARY.percent}%) provide source, date or
-          vintage, and rights context on the surface itself. See the{" "}
-          <Link href="/methodology/approach#reader-pages">
-            measured coverage and named exceptions
-          </Link>
-          .
+          Figures that Civica has compared across publishers, and data tables,
+          carry a source mark. Small summaries do not all show the same detail.
+          Of {PROVENANCE_COVERAGE_SUMMARY.total} kinds of small summary we
+          check, {PROVENANCE_COVERAGE_SUMMARY.complete} (
+          {PROVENANCE_COVERAGE_SUMMARY.percent}%) show the source, date and
+          reuse terms in place, and the{" "}
+          <Link href="/methodology/approach#reader-pages">approach page names the rest</Link>.
         </p>
         <DefinitionRows
           rows={[
@@ -293,40 +325,17 @@ export default async function AboutPage() {
             {
               term: "A figure you can press",
               value:
-                "A figure Civica chose between publishers opens a card of its own. Point at it, tap it, or press Enter to see why it was chosen, what the other publishers give and for which year, the editions and their terms, and whether the figure is under review.",
+                "A figure that Civica chose between publishers opens a card of its own. Point at it, tap it or press Enter to see why it was chosen, what the other publishers report and for which year, their editions and terms, and whether the figure is under review.",
             },
             { term: "Two dots after a figure", value: "Two publishers differ for the same year." },
           ]}
         />
       </section>
 
-      {prose({ from: "standing-posture" }, { keep: 1, words: 60, open: ["standing-posture"] })}
-
-      <section id="project-disclosure" className="editorial-section">
-        <h2>Project funding and independence</h2>
-        <DefinitionRows
-          rows={PROJECT_DISCLOSURE_PUBLIC_SECTIONS.map((section) => ({
-            key: section.id,
-            term: <span id={`project-disclosure-${section.id}`}>{section.heading}</span>,
-            value: withWrittenDates(section.text),
-          }))}
-        />
-        <p>
-          Effective {formatPublicDate(PROJECT_DISCLOSURE.effectiveOn, "long")}. The next scheduled review
-          is {formatPublicDate(PROJECT_DISCLOSURE.nextScheduledReviewOn, "long")}; the record is also
-          reviewed after any material change. The{" "}
-          <Link
-            href={`https://github.com/fbalino/civica/blob/main/${PROJECT_DISCLOSURE_ARTIFACT_PATH}`}
-          >
-            machine-readable disclosure
-          </Link>{" "}
-          is versioned and preserved in its linked reviewer packets. The
-          current record is bound to the Index packet and is mandatory when the
-          Pulse reviewer packet is assembled. Please{" "}
-          <Link href={PROJECT_DISCLOSURE.correctionUrl}>report a correction</Link>{" "}
-          if this disclosure is incomplete or outdated.
-        </p>
-      </section>
+      {prose(
+        { from: "how-it-works" },
+        { keep: 1, words: 60, open: ["how-it-works", "methodology", "open-and-free", "report"] },
+      )}
 
       <footer className="editorial-footer-nav">
         <Link href="/about/advisory-board">Advisory board</Link>
