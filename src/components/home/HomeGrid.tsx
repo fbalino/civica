@@ -344,7 +344,7 @@ export function HomeSections({ data, catalogCount }: { data: HomeData; catalogCo
                 <div className="lookup-box__head">
                   <h3><Link href="/country" className="lookup-box__lead">Look up a country</Link></h3>
                   <p>
-                    See who governs a country, who sits in its parliament, and when it votes next, with provenance (the publisher, date, and reuse terms) attached to every figure.
+                    See who governs a country, who sits in its parliament, and when it votes next. Figures name their publisher, and most open the record behind them.
                   </p>
                 </div>
                 {lookupBand ? (
