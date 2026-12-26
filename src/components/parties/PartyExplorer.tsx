@@ -13,8 +13,10 @@ import { Checkbox, Filters, Select } from "@/components/editorial/Field";
 import { EmptyState, Note } from "@/components/editorial/Notice";
 import { SearchField } from "@/components/editorial/SearchField";
 import { plain } from "@/lib/almanac/find";
+import { formatChartValue } from "@/lib/charts/format";
 import { sourceLabel } from "@/lib/data/sources";
 import { formatPublicDate, formatPublicNumber } from "@/lib/i18n/presentation";
+import { REGIONS, regionOf } from "@/lib/jurisdictions/regions";
 import { plural } from "@/lib/text/plural";
 import { CIVICA_CALCULATION_LABEL } from "@/lib/provenance/publisher-attribution";
 import { browserPartyRows, type BrowserPartyRow, type PartyBrowserModel } from "@/lib/parties/browser-model";
@@ -110,7 +112,7 @@ const COLUMNS: Column<BrowserPartyRow>[] = [
     sortValue: (party) => party.position?.economicLR ?? null,
     cell: (party) => (
       <Position party={party}>
-        {party.position?.economicLR.toFixed(2).replace("-", "−")}
+        {party.position ? formatChartValue(party.position.economicLR, { digits: 2 }) : null}
         <span className="data-table__meta">{`coded ${party.position?.codedYear}`}</span>
       </Position>
     ),
@@ -144,19 +146,25 @@ export function PartyExplorer({ model }: { model: PartyBrowserModel }) {
   const [placed, setPlaced] = useState(false);
   const [governing, setGoverning] = useState(false);
 
-  const regions = useMemo(() => [...new Set(countries.flatMap(({ region: name }) => name ?? []))].sort(), [countries]);
-  const inRegion = countries.filter(({ region: name }) => region === ALL || name === region);
+  const searchTexts = useMemo(
+    () => new Map(parties.map((party) => [party.id, plain(`${party.partyName} ${party.country.name} ${party.chamber}`)])),
+    [parties],
+  );
+  const inRegion = useMemo(
+    () => countries.filter(({ region: name }) => region === ALL || regionOf(name) === region),
+    [countries, region],
+  );
   const shown = useMemo(() => {
     const words = plain(query.trim()).split(/\s+/);
     return parties.filter((party) => {
-      if (region !== ALL && party.country.region !== region) return false;
+      if (region !== ALL && regionOf(party.country.region) !== region) return false;
       if (country !== ALL && party.country.slug !== country) return false;
       if (placed && !party.position) return false;
       if (governing && party.coalitionStatus !== "in_government") return false;
-      const text = plain(`${party.partyName} ${party.country.name} ${party.chamber}`);
+      const text = searchTexts.get(party.id) ?? "";
       return words.every((word) => text.includes(word));
     });
-  }, [parties, query, region, country, placed, governing]);
+  }, [parties, searchTexts, query, region, country, placed, governing]);
 
   const groups = shown.filter(({ group }) => group).length;
 
@@ -167,10 +175,10 @@ export function PartyExplorer({ model }: { model: PartyBrowserModel }) {
         <Select
           label="Region"
           value={region}
-          options={[{ value: ALL, label: "All regions" }, ...regions.map((name) => ({ value: name, label: name }))]}
+          options={[{ value: ALL, label: "All regions" }, ...REGIONS.map((name) => ({ value: name, label: name }))]}
           onValueChange={(next) => {
             setRegion(next);
-            if (next !== ALL && countries.find(({ slug }) => slug === country)?.region !== next) setCountry(ALL);
+            if (next !== ALL && regionOf(countries.find(({ slug }) => slug === country)?.region) !== next) setCountry(ALL);
           }}
         />
         <Select label="Country" value={country} options={[{ value: ALL, label: "All countries" }, ...inRegion.map(({ slug, name }) => ({ value: slug, label: name }))]} onValueChange={setCountry} />
@@ -186,7 +194,6 @@ export function PartyExplorer({ model }: { model: PartyBrowserModel }) {
           <SourceDotLegend scope={SOURCE_SCOPE} dots={model.sources.map(({ id, retrievedAt }) => ({ source: id, retrievedAt }))} />
           <ChartArrival>
             <DataTable
-            key={`${query} ${region} ${country} ${placed} ${governing}`}
             caption="Parties holding seats in a national chamber"
             captionHidden
             columns={COLUMNS}

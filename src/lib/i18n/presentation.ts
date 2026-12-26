@@ -14,13 +14,44 @@ export function comparePublicLabels(left: string, right: string): number {
   return publicCollator.compare(left.normalize("NFC"), right.normalize("NFC"));
 }
 
+const MAX_FORMATTER_CACHE = 64;
+
+function formatterCacheKey(options: object): string {
+  const entries = Object.entries(options)
+    .filter(([, value]) => value !== undefined)
+    .sort(([left], [right]) => (left < right ? -1 : left > right ? 1 : 0));
+  return JSON.stringify(entries);
+}
+
+function getCachedFormatter<T>(
+  cache: Map<string, T>,
+  key: string,
+  create: () => T,
+): T {
+  const cached = cache.get(key);
+  if (cached !== undefined) return cached;
+  if (cache.size >= MAX_FORMATTER_CACHE) {
+    const oldest = cache.keys().next().value;
+    if (oldest !== undefined) cache.delete(oldest);
+  }
+  const created = create();
+  cache.set(key, created);
+  return created;
+}
+
+const numberFormatters = new Map<string, Intl.NumberFormat>();
+const dateFormatters = new Map<string, Intl.DateTimeFormat>();
+
 export function formatPublicNumber(
   value: number,
   options: Intl.NumberFormatOptions = {},
 ): string {
-  return new Intl.NumberFormat(PUBLIC_PRESENTATION_LOCALE, options).format(
-    value,
-  );
+  const key = formatterCacheKey(options);
+  return getCachedFormatter(
+    numberFormatters,
+    key,
+    () => new Intl.NumberFormat(PUBLIC_PRESENTATION_LOCALE, options),
+  ).format(value);
 }
 
 /**
@@ -85,10 +116,16 @@ export function formatPublicDate(
 ): string {
   const date = publicDate(value);
   if (Number.isNaN(date.getTime())) return "Date unavailable";
-  return new Intl.DateTimeFormat(PUBLIC_PRESENTATION_LOCALE, {
+  const options: Intl.DateTimeFormatOptions = {
     timeZone: "UTC",
     ...(typeof style === "string" ? PUBLIC_DATE_STYLES[style] : style),
-  }).format(date);
+  };
+  const key = formatterCacheKey(options);
+  return getCachedFormatter(
+    dateFormatters,
+    key,
+    () => new Intl.DateTimeFormat(PUBLIC_PRESENTATION_LOCALE, options),
+  ).format(date);
 }
 
 /** A stored sentence with its "2026-07-25" as the rest of the page writes it. The record keeps its own form, and a date inside an identifier stays. */

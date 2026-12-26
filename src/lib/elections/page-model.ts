@@ -375,3 +375,17 @@ export function electionCoverageByCountry(
   }
   return coverage;
 }
+
+/** Sorted slugs that have at least one qualified election row with compiled results. */
+export function countriesWithCompiledResults(): string[] {
+  const slugs = new Set<string>();
+  for (const row of ELECTION_CORPUS_AUDIT.rows) {
+    const isPublic =
+      row.disposition === "qualified_event" ||
+      row.disposition === "qualified_contest";
+    if (isPublic && row.fieldEligibility.results) {
+      slugs.add(row.jurisdiction.slug);
+    }
+  }
+  return [...slugs].sort();
+}

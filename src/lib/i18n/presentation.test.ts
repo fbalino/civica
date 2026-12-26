@@ -160,3 +160,48 @@ test("a population is rounded the same way everywhere, and never into the wrong 
     assert.equal(formatPopulation(value), words);
   }
 });
+
+test("number and date formatters are cached per style and bounded in size", () => {
+  const RealNumberFormat = Intl.NumberFormat;
+  const RealDateTimeFormat = Intl.DateTimeFormat;
+  let numberConstructs = 0;
+  let dateConstructs = 0;
+  const WrappedNumberFormat = function (this: unknown, ...args: ConstructorParameters<typeof Intl.NumberFormat>) {
+    numberConstructs += 1;
+    return new RealNumberFormat(...args);
+  } as unknown as typeof Intl.NumberFormat;
+  const WrappedDateTimeFormat = function (this: unknown, ...args: ConstructorParameters<typeof Intl.DateTimeFormat>) {
+    dateConstructs += 1;
+    return new RealDateTimeFormat(...args);
+  } as unknown as typeof Intl.DateTimeFormat;
+
+  Intl.NumberFormat = WrappedNumberFormat;
+  Intl.DateTimeFormat = WrappedDateTimeFormat;
+  try {
+    const freshDateOpts = { year: "2-digit", month: "short", day: "numeric" } as const;
+    const reversedDateOpts = { day: "numeric", month: "short", year: "2-digit" } as const;
+    for (let i = 0; i < 20; i += 1) {
+      assert.equal(formatPublicNumber(1234.5, { minimumFractionDigits: 2, maximumFractionDigits: 2 }), "1,234.50");
+      assert.equal(formatPublicDate("2026-07-08", freshDateOpts), "Jul 8, 26");
+      assert.equal(formatPublicDate("2026-07-08", reversedDateOpts), "Jul 8, 26");
+    }
+    assert.equal(numberConstructs, 1, "formatPublicNumber should reuse one formatter per option shape");
+    assert.equal(dateConstructs, 1, "formatPublicDate should reuse one formatter regardless of option key order");
+
+    // Distinct option shapes should remain bounded (evict oldest when full).
+    const signs = ["auto", "always", "exceptZero", "never"] as const;
+    for (let i = 0; i < 80; i += 1) {
+      formatPublicNumber(1234.5, {
+        minimumFractionDigits: i % 20,
+        maximumFractionDigits: 20,
+        signDisplay: signs[Math.floor(i / 20)],
+      });
+    }
+    const beforeRevisit = numberConstructs;
+    formatPublicNumber(1234.5, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    assert.equal(numberConstructs, beforeRevisit + 1, "cache should evict the oldest entry once bounded size is exceeded");
+  } finally {
+    Intl.NumberFormat = RealNumberFormat;
+    Intl.DateTimeFormat = RealDateTimeFormat;
+  }
+});

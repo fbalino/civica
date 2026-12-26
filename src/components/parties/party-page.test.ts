@@ -86,6 +86,20 @@ test("the chart and the table agree on every party", () => {
   assert.match(positions(rows), /Greens Aland −1\.50 0\.20 2018 Yes/);
 });
 
+test("a tiny negative economic position never prints minus zero, and the region filter uses the five canonical regions", () => {
+  const rows = [
+    party("Chile", "Center", { country: { name: "Chile", slug: "chile", iso2: "CL", region: "South America" }, placed: [-0.004, 0.1, 2020] }),
+    party("Canada", "North", { country: { name: "Canada", slug: "canada", iso2: "CA", region: "North America" }, placed: [0.5, 0.1, 2020] }),
+  ];
+  const html = renderToStaticMarkup(createElement(PartyExplorer, { model: modelOf(rows) }));
+  const text = words(html);
+  assert.doesNotMatch(text, /−0\.00/);
+  assert.match(text, /\b0\.00 coded 2020/);
+  assert.match(html, /<option[^>]*value="Americas"[^>]*>Americas<\/option>/);
+  assert.doesNotMatch(html, /<option[^>]*value="South America"/);
+  assert.doesNotMatch(html, /<option[^>]*value="North America"/);
+});
+
 test("the sentence over the picture names both ends of the chosen country", () => {
   const { drawn } = partyPositions(partiesWithRecord([party("Aland", "Greens", { placed: [-1.5, 0.2, 2018] }), party("Aland", "Blues", { placed: [2, 0.7, 2019] })]).positions);
   assert.equal(countryFinding("Aland", drawn), "Aland: of 2 placed parties, Greens stands furthest left on the economy, at −1.50, and Blues furthest right, at 2.00. Blues has the highest anti-pluralism, 0.70.");
