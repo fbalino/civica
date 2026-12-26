@@ -36,7 +36,7 @@ test("loadLocalEnv loads unset variables without overriding explicit values", ()
       "utf8",
     );
 
-    const emptyExplicit: NodeJS.ProcessEnv = {
+    const emptyExplicit: Record<string, string | undefined> = {
       DATABASE_URL: "",
       STAGING_VAR: "postgres://explicit-staging",
     };
@@ -45,13 +45,13 @@ test("loadLocalEnv loads unset variables without overriding explicit values", ()
     assert.equal(emptyExplicit.STAGING_VAR, "postgres://explicit-staging");
     assert.equal(emptyExplicit.OTHER_VAR, "from-file");
 
-    const unset: NodeJS.ProcessEnv = {};
+    const unset: Record<string, string | undefined> = {};
     loadLocalEnv(envPath, unset);
     assert.equal(unset.DATABASE_URL, "postgres://from-file/prod");
     assert.equal(unset.OTHER_VAR, "from-file");
 
     const missingPath = path.join(dir, "does-not-exist.env");
-    const intact: NodeJS.ProcessEnv = { DATABASE_URL: "" };
+    const intact: Record<string, string | undefined> = { DATABASE_URL: "" };
     loadLocalEnv(missingPath, intact);
     assert.equal(intact.DATABASE_URL, "");
   });

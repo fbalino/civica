@@ -87,8 +87,9 @@ const apply = readFileSync(
   "utf8",
 );
 
-const fail = (message: string): never =>
+function fail(message: string): never {
   scriptFail("DAT-016 retention validation failed", message);
+}
 
 const sourceFiles = (directory: string): string[] =>
   walkFiles(resolve(root, directory), {

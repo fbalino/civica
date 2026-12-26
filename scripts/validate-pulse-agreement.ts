@@ -39,7 +39,15 @@ for (const marker of [
 ]) {
   if (!stored.includes(marker)) fail(`stored-run derivation is missing ${marker}`);
 }
-for (const severity of ["minor", "moderate", "significant", "major", "critical"] as const) {
+for (const severity of [
+  "low_pos",
+  "moderate_pos",
+  "high_pos",
+  "low_neg",
+  "moderate_neg",
+  "severe_neg",
+  "catastrophic_neg",
+] as const) {
   if (
     !singleEngineRequiresReview(severity, null) ||
     !singleEngineRequiresReview(severity, {

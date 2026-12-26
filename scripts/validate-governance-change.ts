@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { requireFragments as checkFragments } from "./lib/script-utils";
 
 import {

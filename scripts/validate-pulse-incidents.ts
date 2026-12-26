@@ -5,8 +5,9 @@ import { PULSE_DELTA_ALGORITHM_VERSION } from "../src/lib/pulse/v2/versioning";
 
 loadLocalEnv();
 
-const fail = (message: string): never =>
+function fail(message: string): never {
   scriptFail("PUL-031 incident validation failed", message);
+}
 
 const schema = readFileSync("src/lib/db/schema.ts", "utf8");
 const cluster = readFileSync("src/lib/pulse/v2/cluster.ts", "utf8");

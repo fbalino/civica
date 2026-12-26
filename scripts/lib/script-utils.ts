@@ -16,13 +16,13 @@ import { config as dotenvConfig } from "dotenv";
  */
 export function loadLocalEnv(
   envPath: string = ".env.local",
-  target: NodeJS.ProcessEnv = process.env,
+  target: Record<string, string | undefined> = process.env,
 ): void {
   dotenvConfig({
     path: envPath,
     override: false,
     quiet: true,
-    processEnv: target,
+    processEnv: target as Record<string, string>,
   });
 }
 

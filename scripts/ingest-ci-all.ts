@@ -1,5 +1,5 @@
-import { loadLocalEnv } from "./lib/script-utils";
-loadLocalEnv();
+import { config } from "dotenv";
+config({ path: ".env.local" });
 
 import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";

@@ -47,8 +47,8 @@
  *   --limit N     process only the first N matched elections (quick sampling).
  *   --file PATH   parse a local .xlsx instead of fetching (offline / CI).
  */
-import { loadLocalEnv } from "./lib/script-utils";
-loadLocalEnv();
+import { config } from "dotenv";
+config({ path: ".env.local" });
 
 import { readFileSync } from "fs";
 import { neon } from "@neondatabase/serverless";

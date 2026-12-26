@@ -37,8 +37,8 @@
  *
  * Flags: --dry-run (read-only preview), --limit N (cap rows processed).
  */
-import { loadLocalEnv } from "./lib/script-utils";
-loadLocalEnv();
+import { config } from "dotenv";
+config({ path: ".env.local" });
 
 import { neon } from "@neondatabase/serverless";
 import { drizzle } from "drizzle-orm/neon-http";

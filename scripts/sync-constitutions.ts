@@ -14,8 +14,8 @@
  *   --slug=<civica-slug>   restrict to these jurisdiction slug(s); repeatable.
  *   --regenerate-taxonomy  re-fetch /topics and rewrite topic-taxonomy.generated.json.
  */
-import { loadLocalEnv } from "./lib/script-utils";
-loadLocalEnv();
+import { config } from "dotenv";
+config({ path: ".env.local" });
 
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";

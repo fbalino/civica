@@ -15,8 +15,8 @@
  * Freshness is stamped only by the shared `writeEntityNameForms` writer after
  * committed rows (sanctioned `markSourcesSynced` path).
  */
-import { loadLocalEnv } from "./lib/script-utils";
-loadLocalEnv();
+import { config } from "dotenv";
+config({ path: ".env.local" });
 
 import { db } from "../src/lib/db";
 import { syncEntityNameForms } from "../src/lib/i18n/name-form-sync";

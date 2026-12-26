@@ -1,5 +1,5 @@
-import { loadLocalEnv } from "./lib/script-utils";
-loadLocalEnv();
+import { config } from "dotenv";
+config({ path: ".env.local" });
 import { readFileSync } from "node:fs";
 import type { StagedCiAdapter } from "../src/lib/ci/atomic-ingestion";
 

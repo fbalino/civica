@@ -1,5 +1,5 @@
-import { loadLocalEnv } from "./lib/script-utils";
-loadLocalEnv();
+import { config } from "dotenv";
+config({ path: ".env.local" });
 
 import { writeCountryMetrics, type CountryMetricInput } from "../src/lib/metrics/ingest";
 import { buildIso3Map, createDb } from "../src/lib/ci/ingest";

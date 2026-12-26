@@ -1,6 +1,6 @@
-import { loadLocalEnv } from "./lib/script-utils";
+import { config } from "dotenv";
 
-loadLocalEnv();
+config({ path: ".env.local" });
 
 import { neon } from "@neondatabase/serverless";
 import { drizzle } from "drizzle-orm/neon-http";
