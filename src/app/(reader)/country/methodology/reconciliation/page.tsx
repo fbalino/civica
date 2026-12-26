@@ -329,7 +329,9 @@ export default async function ReconciliationMethodologyPage() {
           ingestion path:{" "}
           <Link href="/civica-index/methodology">Civica Index</Link>{" "}
           dimension scores (V-Dem, Freedom House, World Bank WGI,
-          UNDP HDI, Transparency CPI, Global Peace Index),{" "}
+          Transparency CPI),{" "}
+          <Link href="/civica-conditions/methodology">Civica Conditions</Link>{" "}
+          inputs (UNDP HDI, Global Peace Index, World Bank economic indicators),{" "}
           <Link href="/civica-index/methodology/pulse">Civica Pulse</Link>{" "}
           events, the Bjornskov-Rode / CGV regime taxonomy, and
           constitutional text from the Constitute Project.
@@ -706,10 +708,10 @@ export default async function ReconciliationMethodologyPage() {
           (2024) wins canonical with{" "}
           <code>decisionReason=&apos;fresher_winner&apos;</code>.
           Multiple Tier-1 publishers (UN, World Bank, CIA) all carry
-          a 2024 reading; the runtime canonical pick among same-vintage
-          Tier-1 publishers is sensitive to the tied-date tiebreak
-          ordering rather than to a methodology assertion (open
-          question logged at v1.0-followup §3.1). The alternates panel
+          a 2024 reading; under <code>source-precedence/v1</code>, equal-vintage
+          ties resolve deterministically by source precedence (national office,
+          then UN Data and primary producers ahead of republishers, Wikidata,
+          and the archived Factbook). The alternates panel
           renders WHO 76.37 (2021) labelled as the editorial canonical
           alongside the World Bank, CIA, UNDP, and Wikidata rows.
         </p>
@@ -777,10 +779,10 @@ export default async function ReconciliationMethodologyPage() {
           past the twelve-month edge &mdash; so it keeps the canonical
           pick with{" "}
           <code>decisionReason=&apos;incumbent_held&apos;</code>. Beside
-          the reconciled figure the country page shows a small circled-i
-          whose tooltip reads &ldquo;Quarter-on-quarter, seasonally
-          adjusted &mdash; not directly comparable to annual
-          figures,&rdquo; and the full basis is recorded in the
+          the reconciled figure the country page shows an info tip whose
+          text reads &ldquo;Quarter-on-quarter, seasonally adjusted &mdash;
+          growth from the previous quarter, not directly comparable to
+          annual figures,&rdquo; and the full basis is recorded in the
           alternates panel. The reader is never handed a number measured
           on an undisclosed basis.
         </p>
@@ -1182,15 +1184,16 @@ export default async function ReconciliationMethodologyPage() {
           The same split applies to imports.
         </p>
         <p>
-          A second case is queued for v1.1: ONS-UK&rsquo;s
-          Public-Sector Net Debt (PSND, the UK statistical concept)
-          versus the IMF&rsquo;s General-Government Gross Debt
-          (Maastricht-style). ONS&rsquo;s PSND excludes public-sector
+          A second case is already split in the UK debt series: ONS-UK&rsquo;s
+          Public-Sector Net Debt excluding public-sector banks
+          (<code>public_debt_psnd_pct_gdp</code>, the UK statistical concept)
+          sits alongside the harmonised{" "}
+          <code>public_debt_pct_gdp</code> measure (IMF General-Government
+          Gross Debt, Maastricht-style). ONS&rsquo;s PSND excludes public-sector
           banks and applies UK-specific accounting; the IMF measure
-          applies harmonised international accounting. Forcing them
-          into a single <code>public_debt_pct_gdp</code> fact-key
-          would mix incommensurable measures. The v1.1 split will
-          declare them as siblings under separate fact-keys.
+          applies harmonised international accounting. Keeping them as sibling
+          fact keys avoids mixing incommensurable series and shows both on the
+          United Kingdom page.
         </p>
         <p>
           The shape mirrors what reference institutions like Our
@@ -1303,13 +1306,12 @@ export default async function ReconciliationMethodologyPage() {
           foot of the card carries the methodology version.
         </p>
         <p>
-          On factbook reader pages, multi-year series (inflation,
+          On country Almanac pages, multi-year series (inflation,
           public debt, GDP variants, unemployment, military
-          expenditure, current-account balance, exports, imports) get
-          a &ldquo;Civica canonical (reconciled)&rdquo; row prepended
-          above the CIA&rsquo;s per-year prose. The CIA&rsquo;s
-          historical context is preserved; the reconciled current
-          canonical sits at the top.
+          expenditure, current-account balance, exports, imports) lead
+          with the reconciled figure, its publisher, and its year, with
+          the CIA World Factbook&rsquo;s figure and year-by-year run
+          shown beneath so historical context stays intact.
         </p>
       </section>
 
@@ -1493,15 +1495,16 @@ export default async function ReconciliationMethodologyPage() {
           (Worked Example 8 above) is a live entry in that log.
         </p>
         <p>
-          Readers can also file a dispute manually. The unified
-          corrections form at{" "}
+          Readers can also file a dispute manually. Atlas and factbook
+          record issues use the{" "}
+          <Link href="/report-data-issue">/report-data-issue</Link>{" "}
+          form, which records the exact country, entity, field, release,
+          and displayed source and returns an intake receipt. Index and
+          Pulse methodology or event disputes use{" "}
           <Link href="/civica-index/corrections">
             /civica-index/corrections
-          </Link>{" "}
-          accepts factbook fact disputes; per-fact &ldquo;report
-          this fact&rdquo; links pre-fill the country and fact key
-          for you, which substantially improves submission quality.
-          Each submission becomes a row in the operator queue.
+          </Link>
+          . Each submission becomes a row in the operator queue.
         </p>
         <p>
           Operators review through an admin shell. They see both
@@ -1733,14 +1736,23 @@ export default async function ReconciliationMethodologyPage() {
         <h3>Citing a frozen vintage of the entire reconciled atlas</h3>
         <p>
           <em>
-            Civica Atlas Reconciled {reconciliation.firstVintageVersion} — vintage{" "}
-            {reconciliation.firstVintage}. Civica Atlas, 2026.{" "}
+            Civica Atlas Reconciled {reconciliation.version} — vintage{" "}
+            {reconciliation.firstCompleteCandidateVintage}. Civica Atlas, 2026.{" "}
             <Link href="https://civicaatlas.org/country/methodology/reconciliation">
               https://civicaatlas.org/country/methodology/reconciliation
             </Link>
-            . Cut date: May 5, 2026. Methodology version{" "}
-            {reconciliation.firstVintageVersion}.
+            . Cut date:{" "}
+            {formatPublicDate(reconciliation.firstCompleteCandidateCutDate, "long")}.
+            Methodology version {reconciliation.version}.
           </em>
+        </p>
+        <p>
+          (The earlier canonical-only cut is{" "}
+          <code>
+            Civica Atlas Reconciled {reconciliation.firstVintageVersion} — vintage{" "}
+            {reconciliation.firstVintage}
+          </code>
+          , cut {formatPublicDate(reconciliation.firstVintageCutDate, "long")}.)
         </p>
 
         <p>
