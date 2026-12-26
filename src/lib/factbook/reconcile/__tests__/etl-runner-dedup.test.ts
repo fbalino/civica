@@ -152,6 +152,7 @@ async function createEtlDatabase() {
 
   return {
     client,
+    baseDb: baseDb as never,
     db: countedDb as never,
     resetCounts: () => {
       queryCount = 0;
@@ -162,7 +163,7 @@ async function createEtlDatabase() {
 }
 
 test("runFactbookSync skips unchanged rows within 30 days, renews after 30 days, and cuts DB round trips", async () => {
-  const { client, db, resetCounts, counts } = await createEtlDatabase();
+  const { client, baseDb, db, resetCounts, counts } = await createEtlDatabase();
   try {
     const inflationDef = getFactKey("inflation_rate")!;
     const gdpGrowthDef = getFactKey("gdp_real_growth_rate")!;
@@ -208,17 +209,12 @@ test("runFactbookSync skips unchanged rows within 30 days, renews after 30 days,
             opts: Parameters<typeof markSourcesSynced>[1],
           ) => {
             stampedRows.push(opts.rowsWritten);
-            // Update sources.last_sync_at directly on client so query count reflects fact/preload queries cleanly.
-            if (!opts.dryRun && opts.rowsWritten > 0) {
-              const stampAt = opts.at ?? currentNow;
-              const list = Array.isArray(ids) ? ids : [ids];
-              await client.query(
-                "UPDATE sources SET last_sync_at = $1 WHERE id = ANY($2)",
-                [stampAt, list],
-              );
-              return list;
-            }
-            return [];
+            // Delegate to the sanctioned freshness writer on baseDb so queryCount isolates fact/preload queries.
+            return markSourcesSynced(ids, {
+              ...opts,
+              at: opts.at ?? currentNow,
+              executor: baseDb,
+            });
           }) as never,
         },
         execute: async (ctx) => {
