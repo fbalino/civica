@@ -188,7 +188,7 @@ test("number and date formatters are cached per style and bounded in size", () =
     assert.equal(numberConstructs, 1, "formatPublicNumber should reuse one formatter per option shape");
     assert.equal(dateConstructs, 1, "formatPublicDate should reuse one formatter regardless of option key order");
 
-    // Distinct option shapes should remain bounded (evict oldest when full).
+    // Distinct option shapes should remain bounded (a full store keeps the styles it has).
     const signs = ["auto", "always", "exceptZero", "never"] as const;
     for (let i = 0; i < 80; i += 1) {
       formatPublicNumber(1234.5, {
@@ -197,9 +197,11 @@ test("number and date formatters are cached per style and bounded in size", () =
         signDisplay: signs[Math.floor(i / 20)],
       });
     }
-    const beforeRevisit = numberConstructs;
+    const full = numberConstructs;
     formatPublicNumber(1234.5, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    assert.equal(numberConstructs, beforeRevisit + 1, "cache should evict the oldest entry once bounded size is exceeded");
+    assert.equal(numberConstructs, full, "a style stored early is still reused when the store is full");
+    formatPublicNumber(1234.5, { minimumFractionDigits: 19, maximumFractionDigits: 20, signDisplay: "never" });
+    assert.equal(numberConstructs, full + 1, "a style past the limit is made again rather than stored");
   } finally {
     Intl.NumberFormat = RealNumberFormat;
     Intl.DateTimeFormat = RealDateTimeFormat;
