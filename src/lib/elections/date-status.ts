@@ -1,3 +1,5 @@
+import { plural } from "@/lib/text/plural";
+
 /**
  * Whether a recorded future election date is still ahead, judged against the
  * day the page is rendered. The audited release labels every row relative to
@@ -6,12 +8,54 @@
  */
 
 export const DATE_PASSED_LABEL = "Date passed, result not yet recorded";
+export const DUE_NO_RESULT_LABEL = "Due, result not yet recorded";
 
-/** Note under a passed election date; warns about seats only if some are shown. */
-export function passedElectionNote(showsPartySeats: boolean): string {
-  return showsPartySeats
-    ? `${DATE_PASSED_LABEL}; seats shown may predate it`
+export interface PassedVoteDate {
+  date: string;
+  about?: string | null;
+  when?: string;
+}
+
+/**
+ * True when only the year of a vote is known and that year has not ended.
+ * Of a year alone nobody can say that the day has passed.
+ */
+export function isYearOnlyDue(
+  { date, about, when }: PassedVoteDate,
+  today?: string,
+): boolean {
+  if (date.length !== 4) return false;
+  if (about !== undefined ? about !== null : when !== undefined && when !== date) {
+    return false;
+  }
+  return today ? date >= today.slice(0, 4) : true;
+}
+
+/** Remark on one passed or due vote without a result on record. */
+export function passedVoteRemark(entry: PassedVoteDate, today?: string): string {
+  return isYearOnlyDue(entry, today)
+    ? "due in that year, no result on record yet"
+    : "date passed, no result on record yet";
+}
+
+/** Row heading for passed or due votes on /compare. */
+export function passedVotesHeading(
+  entries: readonly PassedVoteDate[],
+  today?: string,
+): string {
+  return entries.some((entry) => isYearOnlyDue(entry, today))
+    ? DUE_NO_RESULT_LABEL
     : DATE_PASSED_LABEL;
+}
+
+/** Disclosure summary under the calendar on /elections. */
+export function passedVotesSummary(
+  entries: readonly PassedVoteDate[],
+  today?: string,
+): string {
+  return entries.some((entry) => isYearOnlyDue(entry, today))
+    ? `${plural(entries.length, "election was", "elections were")} due, with no result in Civica’s data`
+    : `${plural(entries.length, "date has passed", "dates have passed")} with no result in Civica’s data`;
 }
 
 export interface FutureElectionDate {

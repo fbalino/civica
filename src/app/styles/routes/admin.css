@@ -42,7 +42,7 @@
 
   .admin-nav {
     position: sticky;
-    top: var(--s-4);
+    top: calc(var(--docked-bar-height, 0px) + var(--s-4));
     min-width: 0;
   }
 
@@ -613,7 +613,7 @@
 
   .coding-sticky-form {
     position: sticky;
-    top: var(--s-4);
+    top: calc(var(--docked-bar-height, 0px) + var(--s-4));
   }
 
   .coding-evidence-card {

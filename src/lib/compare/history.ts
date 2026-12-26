@@ -107,7 +107,7 @@ export function historyFinding(countries: readonly CountryHistory[], panels: rea
   const [most, next] = [...moves].sort((a, b) => Math.abs(b.change) - Math.abs(a.change));
   // Nobody moved, or two moved as far as each other in the digits shown.
   if (size(most.change) === 0 || size(most.change) === size(next.change)) return plain;
-  return { title: `${most.name} moved most on ${entry.shortLabel.toLowerCase()}: ${formatChartValue(most.change, { digits: scale.digits, signed: true })} from ${first} to ${last}`, change: true };
+  return { title: `${most.name} changed most on ${entry.shortLabel.toLowerCase()}: ${formatChartValue(most.change, { digits: scale.digits, signed: true })} from ${first} to ${last}`, change: true };
 }
 
 export interface HistoryRecord {

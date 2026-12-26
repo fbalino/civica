@@ -58,8 +58,8 @@ export async function GET(request: Request) {
         meta: shapeGovernmentTypesMeta(data.length),
       }),
     );
-  } catch (e) {
-    console.error("API /v1/government-types error:", e);
+  } catch {
+    console.error("[api/v1/government-types] unhandled_route_failure");
     return withStructuralFamilyDeprecation(
       apiError("Internal server error", 500),
     );

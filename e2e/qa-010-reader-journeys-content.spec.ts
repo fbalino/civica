@@ -19,13 +19,13 @@ test.describe("elections (QA-010)", () => {
     await expect(
       page.getByRole("heading", {
         level: 1,
-        name: "National elections, past and next",
+        name: "Elections",
       }),
     ).toBeVisible();
 
     await page.goto("/elections/systems");
     await expect(
-      page.getByRole("heading", { level: 1, name: "How electoral systems work" }),
+      page.getByRole("heading", { level: 1, name: "Electoral systems" }),
     ).toBeVisible();
 
     expect(errors.hardFailures(), errors.hardFailures().join("\n")).toEqual([]);

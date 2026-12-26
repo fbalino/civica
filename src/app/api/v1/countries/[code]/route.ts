@@ -117,40 +117,41 @@ export async function GET(
         apiError("Country not found.", 404),
       );
     }
-    const classificationMap = await buildGovernmentClassificationMap([country]);
-
-    // The holders as the country's page gives them: an office whose stored
-    // holder no page names has none here.
-    const { bodies, offices, terms, heldOffices, compositions } =
-      await getGivenHierarchy(country);
-
-    const constitutionResults = await db
-      .select({
-        year: constitutions.year,
-        yearUpdated: constitutions.yearUpdated,
-      })
-      .from(constitutions)
-      .where(eq(constitutions.jurisdictionId, country.id))
-      .limit(1);
-
-    // Phase F.4 — resolver-direct fetch for every reconciled fact.
-    // One batch query covers all 11 in-scope fact-keys.
+    // Run up to 4 independent reads together (bounded by SERVERLESS_DB_MAX_CONCURRENT_REQUESTS).
     const factKeys = Object.values(FACT_FIELDS);
-    const frozen =
-      selection.mode === "vintage"
-        ? await getFrozenFactsForJurisdiction(
-            country.id,
-            factKeys,
-            selection.asOf,
-          )
-        : null;
+    const [classificationMap, hierarchy, constitutionResults, factRead] =
+      await Promise.all([
+        buildGovernmentClassificationMap([country]),
+        getGivenHierarchy(country),
+        db
+          .select({
+            year: constitutions.year,
+            yearUpdated: constitutions.yearUpdated,
+          })
+          .from(constitutions)
+          .where(eq(constitutions.jurisdictionId, country.id))
+          .limit(1),
+        selection.mode === "vintage"
+          ? getFrozenFactsForJurisdiction(
+              country.id,
+              factKeys,
+              selection.asOf,
+            ).then((frozen) => ({ kind: "vintage" as const, frozen }))
+          : getCanonicalFactsForJurisdiction(country.id, factKeys).then(
+              (resolutions) => ({ kind: "live" as const, resolutions }),
+            ),
+      ]);
+
+    const { bodies, offices, terms, heldOffices, compositions } = hierarchy;
+    const frozen = factRead.kind === "vintage" ? factRead.frozen : null;
     if (frozen && !frozen.exists)
       return withStructuralFamilyDeprecation(
         apiError("The requested immutable vintage is unavailable.", 400),
       );
     const facts =
-      frozen?.resolutions ??
-      (await getCanonicalFactsForJurisdiction(country.id, factKeys));
+      factRead.kind === "vintage"
+        ? factRead.frozen.resolutions
+        : factRead.resolutions;
     const selectionMetadata = metadataFromResolutions(
       selection,
       facts,
@@ -310,8 +311,8 @@ export async function GET(
         meta: shapeCountryDetailMeta(selectionMetadata),
       }),
     );
-  } catch (e) {
-    console.error("API /v1/countries/[code] error:", e);
+  } catch {
+    console.error("[api/v1/countries/[code]] unhandled_route_failure");
     return withStructuralFamilyDeprecation(
       apiError("Internal server error", 500),
     );

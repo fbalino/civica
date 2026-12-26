@@ -54,6 +54,7 @@ export const floating: RegistryGroup = {
     },
     {
       name: "Popover",
+      covers: ["PopoverSurface"],
       file: "src/components/editorial/Popover.tsx",
       purpose: "A card about one thing on the page, opened from that thing.",
       rule: "For details a reader may want without leaving: sources, scope, a short set of choices. It never covers its trigger or traps the focus. On a phone it is a bottom sheet. For work that needs the reader's whole attention, use a Sheet.",

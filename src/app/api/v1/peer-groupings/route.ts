@@ -199,8 +199,8 @@ export async function GET(request: Request) {
         },
       },
     });
-  } catch (e) {
-    console.error("API /v1/peer-groupings error:", e);
+  } catch {
+    console.error("[api/v1/peer-groupings] unhandled_route_failure");
     return apiError("Internal server error", 500);
   }
 }

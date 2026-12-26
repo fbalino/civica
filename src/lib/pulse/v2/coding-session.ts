@@ -86,16 +86,31 @@ export function buildPulseCodingCookieHeaders(
   const payload = `${participantId}.${expires}.${nonce}`;
   const value = `${payload}.${hmac(secret, payload)}`;
   const secure = process.env.NODE_ENV === "production" ? "; Secure" : "";
-  const common = `Path=/admin/pulse-coding; HttpOnly; SameSite=Lax; Max-Age=${expires - now}`;
-  return [["Set-Cookie", `${PULSE_CODING_SESSION_COOKIE}=${encodeURIComponent(value)}; ${common}${secure}`]];
+  const common = `Path=/; HttpOnly; SameSite=Lax; Max-Age=${expires - now}`;
+  return [
+    [
+      "Set-Cookie",
+      `${PULSE_CODING_SESSION_COOKIE}=${encodeURIComponent(value)}; ${common}${secure}`,
+    ],
+    [
+      "Set-Cookie",
+      `${PULSE_CODING_SESSION_COOKIE}=; Path=/admin/pulse-coding; HttpOnly; SameSite=Lax; Max-Age=0${secure}`,
+    ],
+  ];
 }
 
 export function buildPulseCodingClearCookieHeaders(): Array<[string, string]> {
   const secure = process.env.NODE_ENV === "production" ? "; Secure" : "";
-  return [[
-    "Set-Cookie",
-    `${PULSE_CODING_SESSION_COOKIE}=; Path=/admin/pulse-coding; HttpOnly; SameSite=Lax; Max-Age=0${secure}`,
-  ]];
+  return [
+    [
+      "Set-Cookie",
+      `${PULSE_CODING_SESSION_COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${secure}`,
+    ],
+    [
+      "Set-Cookie",
+      `${PULSE_CODING_SESSION_COOKIE}=; Path=/admin/pulse-coding; HttpOnly; SameSite=Lax; Max-Age=0${secure}`,
+    ],
+  ];
 }
 
 export async function getPulseCodingParticipantSession(): Promise<PulseCodingParticipantSession | null> {

@@ -372,10 +372,10 @@ test("daily cadence includes corroboration and scoring in the score route", () =
     })),
     [
       { stage: "ingest", cron: "0 8 * * *", operations: ["ingest"] },
-      { stage: "cluster", cron: "20 8 * * *", operations: ["cluster"] },
+      { stage: "cluster", cron: null, operations: ["cluster"] },
       {
         stage: "classify",
-        cron: "40 8 * * *",
+        cron: null,
         operations: ["classify", "verify", "subject_attribute"],
       },
       {

@@ -46,7 +46,7 @@ export interface OverviewCountry {
   facts: Readonly<Record<string, ResolverOutput>> | null;
 }
 
-const absent = <span className="compare-absent">No value recorded</span>;
+const absent = <span className="compare-absent">No data</span>;
 /** An outage is not an absence, so it never says that nothing is on record. */
 const unavailable = <span className="compare-absent">Temporarily unavailable</span>;
 const nothingFor = ({ facts }: Pick<OverviewCountry, "facts">) => (facts === null ? unavailable : absent);
@@ -57,7 +57,7 @@ function Figure({ country, factKey, label, value, source }: { country: OverviewC
   if (fact?.canonical) return <SourceCard source={factSourceRefOf(fact, factKey as string)} label={label} place={country.place.name} value={value} />;
   return (
     <>
-      {value} {source ?? <span className="compare-aside">{country.facts === null ? "Source temporarily unavailable" : "No source record"}</span>}
+      {value} {source ?? <span className="compare-aside">{country.facts === null ? "Source temporarily unavailable" : "No source"}</span>}
     </>
   );
 }
@@ -157,7 +157,7 @@ export function CompareOverview({ countries }: { countries: readonly OverviewCou
     <>
       <Outlines countries={countries} />
       <DataTable
-        caption="Reconciled figures. Press one to see every source behind it."
+        caption="Press a figure to see its sources."
         narrow="columns"
         rows={present([
           ...AMOUNTS.map((row) => amountRow(countries, row)),
@@ -197,7 +197,7 @@ export function outlineGap(label: string, iso3: string, area: number): { inTitle
   if (Math.abs(share - 1) < VISIBLE_GAP) return null;
   const name = inSentence(label);
   if (share < 1 && leftOut >= LEFT_OUT) return { inTitle: ", counting distant parts that are not drawn", words: `The figure of ${name} counts parts that lie far from the rest, about ${Math.round(leftOut * 100)}% of its land on this map. Its outline leaves them out.` };
-  return { inTitle: ", by their published areas", words: `The outline of ${name} on this map shows about ${Math.round(share * 100)}% of the published area: the map and the publisher do not measure the same ground.` };
+  return { inTitle: ", by their published areas", words: `The outline of ${name} on this map shows about ${Math.round(share * 100)}% of the published area: the map and the source measure the area differently.` };
 }
 
 function Outlines({ countries }: { countries: readonly OverviewCountry[] }) {
@@ -205,9 +205,9 @@ function Outlines({ countries }: { countries: readonly OverviewCountry[] }) {
   const rows = countries.map((country): AreaRow => {
     const area = amountOf(country, areaRow);
     const { slug: id, name: label, iso3, color } = country.place;
-    if (area === null) return { id, label, area: 0, areaText: "Not on record", undrawn: "No area to draw" };
+    if (area === null) return { id, label, area: 0, areaText: "No data", undrawn: "No area to draw" };
     const figure = { id, label, area, color, ...(area > 0 ? null : { areaText: "under 1" }) };
-    if (!iso3 || !hasPlace(iso3)) return { ...figure, undrawn: "The map used here has no outline of it" };
+    if (!iso3 || !hasPlace(iso3)) return { ...figure, undrawn: "This map has no outline for it" };
     return area < DRAWN_FROM ? { ...figure, undrawn: "Too small to draw on this map" } : { ...figure, iso3 };
   });
   // One shape alone compares nothing.
@@ -234,7 +234,7 @@ function Outlines({ countries }: { countries: readonly OverviewCountry[] }) {
       beside
       columns
       title={title}
-      description={["Every outline is drawn to one scale, from an equal-area map. The figures are square kilometers of land and inland water.", ...seen.flatMap((row) => gaps.get(row)?.words ?? [])].join(" ")}
+      description={["The outlines are drawn to one scale. Areas are in square kilometers, including inland water.", ...seen.flatMap((row) => gaps.get(row)?.words ?? [])].join(" ")}
       notes={<p>Civica divided one published area by the other.</p>}
       source="The source of each area is in the table below."
       rows={rows}

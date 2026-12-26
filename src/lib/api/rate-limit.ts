@@ -38,10 +38,20 @@ export type DurableRateLimitIncrementResult = {
   retryAfterMs: number;
 };
 
+export type DurableRateLimitPairIncrementResult = {
+  first: DurableRateLimitIncrementResult;
+  /** Null when `first` exceeded its limit so the second bucket was not incremented. */
+  second: DurableRateLimitIncrementResult | null;
+};
+
 export interface DurableRateLimitStore {
   increment(
     input: DurableRateLimitOptions,
   ): Promise<DurableRateLimitIncrementResult>;
+  incrementPair?(
+    first: DurableRateLimitOptions,
+    second: DurableRateLimitOptions,
+  ): Promise<DurableRateLimitPairIncrementResult>;
 }
 
 export interface DurableRateLimitDependencies {
@@ -115,11 +125,7 @@ function incrementStatement({
   windowMs,
 }: DurableRateLimitOptions): SQL {
   return sql`
-    WITH expired_cleanup AS (
-      DELETE FROM rate_limits
-      WHERE expires_at <= statement_timestamp()
-      RETURNING 1
-    ), clock AS (
+    WITH clock AS (
       SELECT
         floor(extract(epoch FROM statement_timestamp()) * 1000)::bigint
           AS observed_at_ms
@@ -151,8 +157,101 @@ function incrementStatement({
         ceil(extract(epoch FROM (incremented.expires_at - clock_timestamp())) * 1000)
       )::bigint AS retry_after_ms
     FROM incremented
-    CROSS JOIN (SELECT count(*) FROM expired_cleanup) AS cleanup_summary
   `;
+}
+
+/**
+ * Atomically check and increment two ordered budgets in one PostgreSQL
+ * statement. The second bucket is incremented ONLY when the first bucket is
+ * still within its limit, so a request refused by the first budget never burns
+ * the second counter.
+ */
+function incrementPairStatement(
+  first: DurableRateLimitOptions,
+  second: DurableRateLimitOptions,
+): SQL {
+  return sql`
+    WITH clock AS (
+      SELECT
+        floor(extract(epoch FROM statement_timestamp()) * 1000)::bigint
+          AS observed_at_ms
+    ), first_bucket AS (
+      SELECT
+        (observed_at_ms / ${first.windowMs}::bigint) * ${first.windowMs}::bigint
+          AS window_start_ms
+      FROM clock
+    ), second_bucket AS (
+      SELECT
+        (observed_at_ms / ${second.windowMs}::bigint) * ${second.windowMs}::bigint
+          AS window_start_ms
+      FROM clock
+    ), first_inc AS (
+      INSERT INTO rate_limits AS current_bucket (key, count, expires_at)
+      SELECT
+        ${first.scope} || ':' || ${first.subjectHash} || ':' || window_start_ms::text,
+        1,
+        to_timestamp(
+          (window_start_ms + ${first.windowMs}::bigint)::double precision / 1000.0
+        )
+      FROM first_bucket
+      ON CONFLICT (key) DO UPDATE SET
+        count = LEAST(
+          current_bucket.count::bigint + 1,
+          ${first.limit}::bigint + 1
+        )::integer
+      RETURNING count, expires_at
+    ), second_inc AS (
+      INSERT INTO rate_limits AS current_bucket (key, count, expires_at)
+      SELECT
+        ${second.scope} || ':' || ${second.subjectHash} || ':' || second_bucket.window_start_ms::text,
+        1,
+        to_timestamp(
+          (second_bucket.window_start_ms + ${second.windowMs}::bigint)::double precision / 1000.0
+        )
+      FROM second_bucket
+      CROSS JOIN first_inc
+      WHERE first_inc.count <= ${first.limit}
+      ON CONFLICT (key) DO UPDATE SET
+        count = LEAST(
+          current_bucket.count::bigint + 1,
+          ${second.limit}::bigint + 1
+        )::integer
+      RETURNING count, expires_at
+    )
+    SELECT
+      first_inc.count AS first_count,
+      greatest(
+        0,
+        ceil(extract(epoch FROM (first_inc.expires_at - clock_timestamp())) * 1000)
+      )::bigint AS first_retry_after_ms,
+      second_inc.count AS second_count,
+      greatest(
+        0,
+        ceil(extract(epoch FROM (second_inc.expires_at - clock_timestamp())) * 1000)
+      )::bigint AS second_retry_after_ms
+    FROM first_inc
+    LEFT JOIN second_inc ON true
+  `;
+}
+
+/**
+ * Remove expired fixed-window rows outside the request path (invoked by the
+ * shared cron boundary's prune hook). Expired rows never affect correctness
+ * because bucket keys include `window_start_ms`.
+ */
+export async function pruneExpiredRateLimits(
+  execute: DurableRateLimitSqlExecutor = (query) => db.execute(query),
+): Promise<number> {
+  const result = await execute(sql`
+    WITH deleted AS (
+      DELETE FROM rate_limits
+      WHERE expires_at <= statement_timestamp()
+      RETURNING 1
+    )
+    SELECT count(*)::integer AS deleted_count FROM deleted
+  `);
+  const row = rowsFromResult(result)[0];
+  return row ? finiteInteger(row.deleted_count, "deleted_count") : 0;
 }
 
 /**
@@ -183,6 +282,47 @@ export function createPostgresDurableRateLimitStore(
         );
       }
       return { count, retryAfterMs };
+    },
+    async incrementPair(first, second) {
+      assertDurableRateLimitOptions(first);
+      assertDurableRateLimitOptions(second);
+      const result = await execute(incrementPairStatement(first, second));
+      const row = rowsFromResult(result)[0];
+      if (!row) {
+        throw new Error(
+          "Durable rate-limit pair increment returned no PostgreSQL row.",
+        );
+      }
+      const firstCount = finiteInteger(row.first_count, "first_count");
+      const firstRetryAfterMs = finiteInteger(
+        row.first_retry_after_ms,
+        "first_retry_after_ms",
+      );
+      if (firstCount < 1 || firstCount > first.limit + 1) {
+        throw new Error(
+          "Durable rate-limit first count violated the bounded counter contract.",
+        );
+      }
+      if (firstCount > first.limit) {
+        return {
+          first: { count: firstCount, retryAfterMs: firstRetryAfterMs },
+          second: null,
+        };
+      }
+      const secondCount = finiteInteger(row.second_count, "second_count");
+      const secondRetryAfterMs = finiteInteger(
+        row.second_retry_after_ms,
+        "second_retry_after_ms",
+      );
+      if (secondCount < 1 || secondCount > second.limit + 1) {
+        throw new Error(
+          "Durable rate-limit second count violated the bounded counter contract.",
+        );
+      }
+      return {
+        first: { count: firstCount, retryAfterMs: firstRetryAfterMs },
+        second: { count: secondCount, retryAfterMs: secondRetryAfterMs },
+      };
     },
   };
 }
@@ -234,4 +374,97 @@ export async function checkDurableRateLimit(
     remaining: options.limit - incremented.count,
     retryAfterMs: 0,
   };
+}
+
+function classifyIncrement(
+  incremented: DurableRateLimitIncrementResult,
+  limit: number,
+): DurableRateLimitResult {
+  if (
+    !Number.isSafeInteger(incremented.count) ||
+    incremented.count < 1 ||
+    incremented.count > limit + 1 ||
+    !Number.isSafeInteger(incremented.retryAfterMs) ||
+    incremented.retryAfterMs < 0
+  ) {
+    return {
+      status: "store_unavailable",
+      allowed: false,
+      remaining: 0,
+      retryAfterMs: null,
+    };
+  }
+  if (incremented.count > limit) {
+    return {
+      status: "limited",
+      allowed: false,
+      remaining: 0,
+      retryAfterMs: incremented.retryAfterMs,
+    };
+  }
+  return {
+    status: "allowed",
+    allowed: true,
+    remaining: limit - incremented.count,
+    retryAfterMs: 0,
+  };
+}
+
+/**
+ * Evaluate two ordered budgets in one store round-trip. If `first` refuses,
+ * `second` is not incremented and returns `null`.
+ */
+export async function checkDurableRateLimitPair(
+  first: DurableRateLimitOptions,
+  second: DurableRateLimitOptions,
+  dependencies: DurableRateLimitDependencies = {},
+): Promise<{
+  first: DurableRateLimitResult;
+  second: DurableRateLimitResult | null;
+}> {
+  assertDurableRateLimitOptions(first);
+  assertDurableRateLimitOptions(second);
+  const store = dependencies.store ?? postgresDurableRateLimitStore;
+
+  try {
+    if (store.incrementPair) {
+      const pair = await store.incrementPair(first, second);
+      const firstResult = classifyIncrement(pair.first, first.limit);
+      if (firstResult.status !== "allowed") {
+        return { first: firstResult, second: null };
+      }
+      if (!pair.second) {
+        return {
+          first: firstResult,
+          second: {
+            status: "store_unavailable",
+            allowed: false,
+            remaining: 0,
+            retryAfterMs: null,
+          },
+        };
+      }
+      return {
+        first: firstResult,
+        second: classifyIncrement(pair.second, second.limit),
+      };
+    }
+
+    const firstResult = await checkDurableRateLimit(first, { store });
+    if (firstResult.status !== "allowed") {
+      return { first: firstResult, second: null };
+    }
+    const secondResult = await checkDurableRateLimit(second, { store });
+    return { first: firstResult, second: secondResult };
+  } catch {
+    return {
+      first: {
+        status: "store_unavailable",
+        allowed: false,
+        remaining: 0,
+        retryAfterMs: null,
+      },
+      second: null,
+    };
+  }
 }

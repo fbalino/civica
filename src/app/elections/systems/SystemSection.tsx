@@ -24,11 +24,11 @@ export function SystemSection({ system, countries, retrievedAt }: { system: Syst
       <SectionHeader title={name} dek={about} />
       <div className="system__words">
         <div>
-          <h3>What speaks for it</h3>
+          <h3>Advantages</h3>
           {list(advantages)}
         </div>
         <div>
-          <h3>What it costs</h3>
+          <h3>Drawbacks</h3>
           {list(tradeOffs)}
         </div>
       </div>

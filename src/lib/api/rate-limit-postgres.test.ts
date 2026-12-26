@@ -6,7 +6,9 @@ import { drizzle } from "drizzle-orm/pglite";
 
 import {
   checkDurableRateLimit,
+  checkDurableRateLimitPair,
   createPostgresDurableRateLimitStore,
+  pruneExpiredRateLimits,
   type DurableRateLimitStore,
 } from "./rate-limit";
 
@@ -141,7 +143,7 @@ test("two limiter clients share one atomic bounded PostgreSQL counter", async ()
   }
 });
 
-test("every atomic increment removes expired legacy identity rows", async () => {
+test("increment stays off expired rows and pruneExpiredRateLimits removes only expired rows", async () => {
   const state = await harness();
   try {
     await state.database.exec(`
@@ -161,6 +163,16 @@ test("every atomic increment removes expired legacy identity rows", async () => 
       { store: state.storeA },
     );
     assert.equal(result.status, "allowed");
+
+    // Request path must NOT perform a global DELETE on rate_limits.
+    const beforePrune = await state.database.query<{ expired_legacy: number }>(
+      `SELECT count(*) FILTER (WHERE key IN ('chat-durable:203.0.113.42:1', 'constitution-search:2001:db8::1:1'))::integer AS expired_legacy FROM rate_limits`,
+    );
+    assert.equal(Number(beforePrune.rows[0].expired_legacy), 2);
+
+    const client = drizzle(state.database);
+    const deleted = await pruneExpiredRateLimits((query) => client.execute(query));
+    assert.equal(deleted, 2);
 
     const rows = await state.database.query<{
       expired_legacy: number;
@@ -184,6 +196,55 @@ test("every atomic increment removes expired legacy identity rows", async () => 
       1,
       "unexpired rows must remain until their window ends",
     );
+  } finally {
+    await state.database.close();
+  }
+});
+
+test("atomic pair check enforces both budgets in one query and leaves second counter untouched when first refuses", async () => {
+  const state = await harness();
+  try {
+    const burst = {
+      scope: "chat-burst",
+      subjectHash: SUBJECT_HASH,
+      limit: 2,
+      windowMs: 60_000,
+    } as const;
+    const sustained = {
+      scope: "chat-sustained",
+      subjectHash: SUBJECT_HASH,
+      limit: 3,
+      windowMs: 60 * 60_000,
+    } as const;
+
+    const r1 = await checkDurableRateLimitPair(burst, sustained, {
+      store: state.storeA,
+    });
+    assert.equal(r1.first.status, "allowed");
+    assert.equal(r1.second?.status, "allowed");
+
+    const r2 = await checkDurableRateLimitPair(burst, sustained, {
+      store: state.storeB,
+    });
+    assert.equal(r2.first.status, "allowed");
+    assert.equal(r2.second?.status, "allowed");
+
+    // Third request hits burst limit (2). Sustained counter must stay at 2 (not 3).
+    const r3 = await checkDurableRateLimitPair(burst, sustained, {
+      store: state.storeA,
+    });
+    assert.equal(r3.first.status, "limited");
+    assert.equal(r3.second, null);
+
+    const counts = await state.database.query<{ key: string; count: number }>(
+      "SELECT key, count FROM rate_limits ORDER BY key",
+    );
+    const burstRow = counts.rows.find((row) => row.key.startsWith("chat-burst:"));
+    const sustainedRow = counts.rows.find((row) =>
+      row.key.startsWith("chat-sustained:"),
+    );
+    assert.equal(Number(burstRow?.count), 3);
+    assert.equal(Number(sustainedRow?.count), 2);
   } finally {
     await state.database.close();
   }
@@ -252,13 +313,17 @@ test("PostgreSQL time selects the fixed window and supplies the retry interval",
       retryAfterMs: 0,
     });
 
+    const client = drizzle(state.database);
+    const pruned = await pruneExpiredRateLimits((query) => client.execute(query));
+    assert.equal(pruned, 1);
+
     const afterReset = await state.database.query<{ count: number }>(
       "SELECT count(*)::integer AS count FROM rate_limits",
     );
     assert.equal(
       Number(afterReset.rows[0].count),
       1,
-      "the same atomic increment statement must remove the expired window",
+      "pruneExpiredRateLimits must remove the expired window while keeping the active window",
     );
   } finally {
     await state.database.close();

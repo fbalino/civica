@@ -64,8 +64,8 @@ export function ConstitutionSearchResults({
         </h2>
         <p>
           {response.data.length} passage{response.data.length === 1 ? "" : "s"}, the closest match first
-          {response.pagination.hasMore ? ", and more on the next page" : ""}. The
-          English is the Constitute Project&rsquo;s: the original language and
+          {response.pagination.hasMore ? "; more on the next page" : ""}. The
+          English text is the Constitute Project&rsquo;s; the original language and
           translation status are not verified.
         </p>
       </div>

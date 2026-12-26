@@ -160,14 +160,16 @@
 
 /* ── The strip that stays ───────────────────────────────────────────
    <SectionNav>: the sections of this page, at the top edge once the header has
-   scrolled away. More of it than fits slides under a faded edge. */
+   scrolled away, and under it when it returns. Its ground is a step below the
+   header's: it belongs to the page. More of it than fits slides under a faded
+   edge. */
 .section-nav {
   position: sticky;
-  top: 0;
+  top: var(--header-inset, 0px);
   /* What a long section docks under it is pushed out beneath it, never over it. */
   z-index: calc(var(--z-rule) + 1);
   border-bottom: var(--hair) solid var(--rule-hair);
-  background: var(--surface-page);
+  background: var(--surface-sunken);
 }
 
 .section-nav__track {
@@ -269,6 +271,27 @@
   white-space: normal;
 }
 
+/* Whose site this is, once the header has gone: the mark, leading home. It
+   hangs in the page margin, so the name keeps its place on the page grid and
+   loses no room. A thin line holds it apart from the country's own dot. */
+.section-nav a.section-nav__home {
+  position: absolute;
+  top: 0;
+  left: max(0px, calc(50% - var(--page) / 2));
+  justify-content: center;
+  width: var(--margin);
+  background: linear-gradient(var(--rule-mid), var(--rule-mid)) no-repeat right var(--s-1) center / var(--hair) var(--s-4);
+}
+
+.section-nav__home > .brand-mark {
+  width: var(--s-4);
+}
+
+/* The header says it while it shows. The place stays, so nothing moves. */
+html[data-header="shown"] .section-nav--country[data-stuck] > .section-nav__home {
+  visibility: hidden;
+}
+
 .section-nav--country > .section-nav__track {
   gap: var(--s-6);
   width: 100%;
@@ -342,6 +365,14 @@
   }
 }
 
+/* A phone's margin has no room for it, and there the header is one short swipe
+   away. */
+@media (max-width: 767px) {
+  .section-nav a.section-nav__home {
+    display: none;
+  }
+}
+
 /* Two lines of one strip: whose pages, then the sections of this one. */
 @media (max-width: 959px) {
   .section-nav--country {
@@ -407,6 +438,15 @@
   }
 
   .section-nav--country[data-stuck]:not(:focus-within) > .section-nav__pages + .section-nav__tools {
+    display: none;
+  }
+
+  /* The same while the header shows: the sections and their tools wait. */
+  html[data-header="shown"] .section-nav--country[data-stuck]:not(:has(:focus-visible)):has(> .section-nav__track) {
+    margin-bottom: calc(var(--s-10) + var(--s-1));
+  }
+
+  html[data-header="shown"] .section-nav--country[data-stuck]:not(:has(:focus-visible)) > :is(.section-nav__track, .section-nav__track + .section-nav__tools) {
     display: none;
   }
 }
@@ -608,11 +648,11 @@
 
 .methodology-sidebar {
   position: sticky;
-  top: 0;
+  top: var(--header-inset, 0px);
   align-self: start;
   display: flex;
   flex-direction: column;
-  max-height: 100dvh;
+  max-height: calc(100dvh - var(--header-inset, 0px));
   padding-block: var(--s-4) var(--s-8);
 }
 

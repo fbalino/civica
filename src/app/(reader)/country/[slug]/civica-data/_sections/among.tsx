@@ -79,22 +79,28 @@ export function amongStates({ slug, countryName, year, world, rows }: {
       interval: own && own.uncertaintyLower !== null && own.uncertaintyUpper !== null ? { low: own.uncertaintyLower, high: own.uncertaintyUpper } : undefined,
     };
   });
+  const [medianNote] = cite("median");
   return (
     <StripDistribution
       beside
       title={medianFinding(strips.map(({ values }) => ({ own: values.find(({ key }) => key === slug)?.value ?? null, values: values.map(({ value }) => value) })))!}
       description={
         <>
-          <p>Each tick is one sovereign state in {year}. A higher number means more of what the publisher measures{scales.some(({ id }) => id === "transparency_intl:score") ? "; on the last line it means less corruption is perceived" : ""}.</p>
-          <p>A distance between two countries that is smaller than the publisher’s range says little.</p>
-          <p>Newer years, and how each measure moved, are on the Factbook tab, under <IntentLink href={`/country/${slug}#evidence`}>Evidence</IntentLink>.</p>
+          <p>Each tick marks one sovereign state in {year}; a higher value means more of what the publisher measures{scales.some(({ id }) => id === "transparency_intl:score") ? " (on the Corruption Perceptions Index, less perceived corruption)" : ""}.</p>
+          <p>Longitudinal trends appear under <IntentLink href={`/country/${slug}#evidence`}>Evidence</IntentLink> on the Factbook tab.</p>
         </>
       }
       selected={{ key: slug, name: countryName }}
       strips={strips}
       population={STATES}
       notes={missing.length > 0 ? <p>Not on record for {countryName} in {year}: {joinWords(missing.map(({ measure, publisher }) => `${measure} (${publisher})`))}.</p> : undefined}
-      source={<SourceLine notes={cite(...new Set(scales.map(({ note }) => note)), "median")} />}
+      about={
+        <>
+          <p>A difference between two countries that is smaller than the publisher’s interval says little, because either estimate could plausibly lie that much higher or lower.</p>
+          <p>{medianNote.name}</p>
+        </>
+      }
+      source={<SourceLine notes={cite(...new Set(scales.map(({ note }) => note)), "median")} showCalculations={false} />}
     />
   );
 }

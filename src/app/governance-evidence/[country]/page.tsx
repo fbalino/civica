@@ -35,9 +35,9 @@ type Props = { params: Promise<{ country: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { country: slug } = await params;
   const country = await getJurisdictionRow(slug);
-  if (!country) return { title: "Country Not Found" };
-  const title = `${country.name} — Governance Evidence`;
-  const description = `What established governance sources report for ${country.name}, on their native scales, with provenance, vintage, uncertainty, and missingness preserved.`;
+  if (!country) return { title: "Country not found" };
+  const title = `${country.name}: governance evidence`;
+  const description = `What established publishers report on how ${country.name} is governed, each on its own scale, with sources.`;
   const url = absoluteUrl(`/governance-evidence/${country.slug}`);
   return {
     title,
@@ -78,7 +78,7 @@ export default async function CountryGovernanceEvidencePage({ params }: Props) {
         description={
           <>
             {held.figures} Civica does not average
-            them, grade the country, or resolve their disagreement.
+            them or grade the country.
           </>
         }
       >
@@ -111,20 +111,15 @@ export default async function CountryGovernanceEvidencePage({ params }: Props) {
 
         <FigureSection
           headingLevel={2}
-          title="Read these together with care"
+          title="About these figures"
           notes={
             <p>
-              The sources share constructs and some of the same raw evidence, so
-              agreement between them is not independent confirmation.
+              The sources use some of the same raw evidence, so agreement between
+              them is not independent confirmation.
             </p>
           }
         >
           <Note>
-            <p>
-              The {year} figures were put together in 2026 from publisher series
-              that had been revised since. They do not show what Civica or a
-              publisher reported in {year}.
-            </p>
             <p>
               Original publication cut:{" "}
               {series.originalPublicationCutAt ??
@@ -132,16 +127,17 @@ export default async function CountryGovernanceEvidencePage({ params }: Props) {
               .
             </p>
           </Note>
-          <Disclosure summary="Every figure, with its unit, edition, and terms">
+          <Disclosure summary="All figures, units, editions and terms">
             <GovernanceEvidenceTable countryName={country.name} rows={rows} />
             <Note>
+              {rows.some((row) => row.seriesType === "harmonized_backcast") ? "A harmonized backcast is assembled later from publishers’ series for earlier years, so it was not published in this form at the time. " : null}
               To cite this edition: {series.citationLabel}. Release{" "}
               <code>{releaseId}</code>.
             </Note>
           </Disclosure>
           <div>
             <Button href={`/api/governance-evidence/${country.slug}`} variant="secondary">
-              Download the figures open to reuse
+              Download the reusable figures
             </Button>
           </div>
         </FigureSection>

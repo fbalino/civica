@@ -12,6 +12,7 @@ import {
 } from "@/lib/elections/corpus-audit-live";
 import { CIA_FACTBOOK_RETRIEVED_AT } from "@/lib/data/sources";
 import { contradictedVotes } from "@/lib/elections/contradicted";
+import { getFactbookGovernmentSection } from "./queries-factbook";
 import { getFactbookLastVotes } from "./queries-factbook-government";
 import { buildJurisdictionStatusPresentation } from "@/lib/jurisdictions/status-presentation";
 
@@ -76,11 +77,16 @@ export type QualifiedElection = ReturnType<
 
 interface ElectionScope {
   jurisdictionIds?: readonly string[];
+  /** Already-read Factbook Government sections by jurisdiction id. */
+  governments?: ReadonlyMap<string, unknown> | Promise<ReadonlyMap<string, unknown>>;
 }
 
 /** The qualified rows, and which of them the Factbook contradicts while nothing else on record supports them. */
 async function readQualified(scope: ElectionScope) {
-  const [records, factbook] = await Promise.all([loadLiveElectionRecords(scope), getFactbookLastVotes(scope.jurisdictionIds)]);
+  const [records, factbook] = await Promise.all([
+    loadLiveElectionRecords(scope),
+    scope.governments ?? getFactbookLastVotes(scope.jurisdictionIds),
+  ]);
   const rows = qualifyElectionRecords(records);
   const contradicted = new Set([...Map.groupBy(rows, ({ election }) => election.jurisdictionId)].flatMap(([id, own]) => [...contradictedVotes(own, factbook.get(id), CIA_FACTBOOK_RETRIEVED_AT)]));
   return { rows, contradicted };
@@ -103,5 +109,10 @@ export async function getQualifiedElections(
 
 /** One country's qualified elections, read once per page render. */
 export const getCountryElections = cache((jurisdictionId: string) =>
-  getQualifiedElections({ jurisdictionIds: [jurisdictionId] }),
+  getQualifiedElections({
+    jurisdictionIds: [jurisdictionId],
+    governments: getFactbookGovernmentSection(jurisdictionId).then(
+      (government) => new Map([[jurisdictionId, government]]),
+    ),
+  }),
 );

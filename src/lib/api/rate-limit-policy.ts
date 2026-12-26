@@ -367,8 +367,8 @@ const CONFIRMED_ADMIN_LOGIN = durableDb(
 const CONFIRMED_CHAT = durableDb(
   ["chat-burst", "chat-sustained"],
   "source-confirmed",
-  "Both paid-chat budgets use the shared fail-closed HMAC/Neon boundary before parsing or model work.",
-  "checkRequestRateLimit(",
+  "Both paid-chat budgets run in one atomic HMAC/Neon statement before parsing or model work.",
+  "checkRequestRateLimitPair(",
 );
 const CONFIRMED_ADVISORY = durableDb(
   ["advisory-application-form"],
@@ -436,12 +436,6 @@ const V1_ROUTES = [
   "api/v1/countries/route.ts",
   "api/v1/elections/route.ts",
   "api/v1/government-types/route.ts",
-  "api/v1/index/[country_slug]/history/route.ts",
-  "api/v1/index/[country_slug]/route.ts",
-  "api/v1/index/by-government-type/route.ts",
-  "api/v1/index/compare/route.ts",
-  "api/v1/index/methodology/route.ts",
-  "api/v1/index/rankings/route.ts",
   "api/v1/peer-groupings/route.ts",
   "api/v1/pulse/[country_slug]/dimensions/route.ts",
   "api/v1/pulse/[country_slug]/events/route.ts",
@@ -449,6 +443,15 @@ const V1_ROUTES = [
   "api/v1/pulse/cluster-coverage/route.ts",
   "api/v1/pulse/methodology/route.ts",
   "api/v1/pulse/source-coverage/route.ts",
+] as const;
+
+const RETIRED_V1_INDEX_ROUTES = [
+  "api/v1/index/[country_slug]/history/route.ts",
+  "api/v1/index/[country_slug]/route.ts",
+  "api/v1/index/by-government-type/route.ts",
+  "api/v1/index/compare/route.ts",
+  "api/v1/index/methodology/route.ts",
+  "api/v1/index/rankings/route.ts",
 ] as const;
 
 /** Exact non-preflight GET exemptions; all other public GETs must be durable or platform-controlled. */
@@ -619,20 +622,24 @@ export const RATE_LIMIT_ROUTE_POLICIES: readonly RateLimitRoutePolicyMapping[] =
         "enforceRequestRateLimit(",
       ),
     ),
-    route(
+    ...[
       "api/countries/[slug]/bills/route.ts",
-      ["GET"],
-      CONFIRMED_PUBLIC_READ,
-    ),
-    route(
       "api/countries/[slug]/constitution/route.ts",
-      ["GET"],
-      CONFIRMED_PUBLIC_READ,
-    ),
-    route(
       "api/countries/[slug]/democracy/route.ts",
-      ["GET"],
-      CONFIRMED_PUBLIC_READ,
+      "api/countries/[slug]/international/route.ts",
+      "api/countries/[slug]/leaders/route.ts",
+      "api/countries/[slug]/structure/route.ts",
+    ].map((filePath) =>
+      route(
+        filePath,
+        ["GET"],
+        durableDb(
+          ["public-dynamic-read"],
+          "source-confirmed",
+          "Shared country API route wrapper enforces the durable public-dynamic-read rate limit before database reads.",
+          "withCountryApiRoute(",
+        ),
+      ),
     ),
     route("api/countries/[slug]/export/route.ts", ["GET"], CONFIRMED_EXPORT),
     route(
@@ -641,22 +648,7 @@ export const RATE_LIMIT_ROUTE_POLICIES: readonly RateLimitRoutePolicyMapping[] =
       CONFIRMED_EXPORT,
     ),
     route(
-      "api/countries/[slug]/international/route.ts",
-      ["GET"],
-      CONFIRMED_PUBLIC_READ,
-    ),
-    route(
-      "api/countries/[slug]/leaders/route.ts",
-      ["GET"],
-      CONFIRMED_PUBLIC_READ,
-    ),
-    route(
       "api/countries/[slug]/scores/route.ts",
-      ["GET"],
-      CONFIRMED_PUBLIC_READ,
-    ),
-    route(
-      "api/countries/[slug]/structure/route.ts",
       ["GET"],
       CONFIRMED_PUBLIC_READ,
     ),
@@ -670,7 +662,7 @@ export const RATE_LIMIT_ROUTE_POLICIES: readonly RateLimitRoutePolicyMapping[] =
       ["GET"],
       platform(
         "health-status",
-        "The verified all-path WAF bounds a public health probe without putting the database-backed application limiter in front of the database availability check.",
+        "The verified all-path WAF bounds a public health probe without putting the database-backed application limiter in front of the database availability check. One server shares each report for a few seconds.",
       ),
     ),
     route(
@@ -743,6 +735,19 @@ export const RATE_LIMIT_ROUTE_POLICIES: readonly RateLimitRoutePolicyMapping[] =
     // Versioned public API: GET is durable; fixed OPTIONS preflight is exempt.
     ...V1_ROUTES.flatMap((filePath) => [
       route(filePath, ["GET"], CONFIRMED_V1),
+      route(filePath, ["OPTIONS"], preflight()),
+    ]),
+    ...RETIRED_V1_INDEX_ROUTES.flatMap((filePath) => [
+      route(
+        filePath,
+        ["GET"],
+        durableDb(
+          ["public-api-v1"],
+          "source-confirmed",
+          "Shared retired-Index handler enforces the durable public-api-v1 rate limit before returning 410.",
+          "handleRetiredIndexGet(request)",
+        ),
+      ),
       route(filePath, ["OPTIONS"], preflight()),
     ]),
 

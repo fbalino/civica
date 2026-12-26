@@ -23,6 +23,8 @@ async function withReaderFields(rows: JurisdictionRow[]) {
   }));
 }
 
+const cachedJurisdictionById = cache(() => new Map<string, JurisdictionRow>());
+
 /**
  * The stored row behind a country slug, under the name readers know the place
  * by, or null for an unknown slug. Cached for one page render, so the layout,
@@ -35,7 +37,30 @@ export const getJurisdictionRow = cache(
       .from(jurisdictions)
       .where(eq(jurisdictions.slug, slug))
       .limit(1);
-    return row ? { ...row, name: readerName(row.slug, row.name) } : null;
+    if (!row) return null;
+    const named = { ...row, name: readerName(row.slug, row.name) };
+    cachedJurisdictionById().set(named.id, named);
+    return named;
+  },
+);
+
+/**
+ * The stored row behind a jurisdiction id. Reuses a row already loaded by slug
+ * in the same render, so single-country queries do not re-read `jurisdictions`.
+ */
+export const getJurisdictionById = cache(
+  async (id: string): Promise<JurisdictionRow | null> => {
+    const known = cachedJurisdictionById().get(id);
+    if (known) return known;
+    const [row] = await db
+      .select()
+      .from(jurisdictions)
+      .where(eq(jurisdictions.id, id))
+      .limit(1);
+    if (!row) return null;
+    const named = { ...row, name: readerName(row.slug, row.name) };
+    cachedJurisdictionById().set(named.id, named);
+    return named;
   },
 );
 

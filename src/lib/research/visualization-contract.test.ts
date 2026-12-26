@@ -66,7 +66,7 @@ test("in-scope component witnesses retain the primitives their contracts rely on
     "compare-indicator-history": [
       "IndicatorPanels",
       "SourceDot",
-      "Publisher vintage",
+      "Edition",
       "Download CSV",
       "Not offered: the publisher",
     ],

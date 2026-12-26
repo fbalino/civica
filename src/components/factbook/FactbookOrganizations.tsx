@@ -6,6 +6,7 @@ import { DataTable } from "@/components/editorial/DataTable";
 import { FigureSection } from "@/components/editorial/FigureSection";
 import { EmptyState, Notice } from "@/components/editorial/Notice";
 import { Unfold } from "@/components/almanac/Unfold";
+import { InfoNote } from "@/components/sources/InfoNote";
 import { membershipFinding } from "@/lib/country/data-findings";
 import { capital } from "@/lib/text/case";
 import { inSentence } from "@/lib/text/place-in-sentence";
@@ -113,6 +114,7 @@ export function FactbookOrganizations({ slug, countryName, data, source }: Factb
     (a, b) => Number(a.status !== "current") - Number(b.status !== "current") || KIND_ORDER.indexOf(kindOf(a)) - KIND_ORDER.indexOf(kindOf(b)) || a.orgName.localeCompare(b.orgName),
   );
 
+  const hasUnRoster = memberships.some((m) => m.sourceId === null);
   return (
     <FigureSection
       wide
@@ -129,13 +131,23 @@ export function FactbookOrganizations({ slug, countryName, data, source }: Factb
             </p>
           ) : null}
           <p>
-            {memberships.some((m) => m.sourceId === null) ? "UN membership is read from the United Nations list of member states. " : ""}
-            The lists are partial, so an organization that is not here may still have {place} as a member. The CIA World Factbook’s longer list is{" "}
+            Civica’s audited membership rosters cover a curated set of international organizations, so absence from this table does not imply non-membership. The CIA World Factbook’s broader list is{" "}
             <IntentLink href={`/country/${slug}#${FACTBOOK_MEMBERSHIPS}`}>in the Almanac</IntentLink>.
           </p>
         </>
       }
-      source={source}
+      source={
+        hasUnRoster ? (
+          <div className="source-line-bar">
+            {source}
+            <InfoNote label="About these lists">
+              <p>United Nations membership is compiled directly from the official UN list of member states.</p>
+            </InfoNote>
+          </div>
+        ) : (
+          source
+        )
+      }
     >
       <Unfold when="narrow" closedLabel={`Show the ${rows.length} ${rows.length === 1 ? "organization" : "organizations"}`} openLabel="Fold the organizations">
         <DataTable

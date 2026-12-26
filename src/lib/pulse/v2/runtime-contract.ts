@@ -146,7 +146,7 @@ export interface PulseConnectorFact {
 export interface PulseCadenceFact {
   stage: "ingest" | "cluster" | "classify" | "score";
   route: string;
-  cron: string;
+  cron: string | null;
   operations: readonly string[];
 }
 
@@ -336,7 +336,7 @@ export interface PulseRuntimeMethodContract {
     stages: Array<{
       stage: PulseCadenceFact["stage"];
       route: string;
-      cron: string;
+      cron: string | null;
       operations: string[];
     }>;
   };
@@ -582,9 +582,20 @@ export function buildPulseRuntimeMethod(
       .flatMap((connector) => connector.sourceIds),
   );
 
+  const stageOrder: Record<PulseCadenceFact["stage"], number> = {
+    ingest: 0,
+    cluster: 1,
+    classify: 2,
+    score: 3,
+  };
   const stages = facts.cadence
     .map((stage) => ({ ...stage, operations: [...stage.operations] }))
-    .sort((a, b) => cronMinuteOfDay(a.cron) - cronMinuteOfDay(b.cron));
+    .sort((a, b) => {
+      if (a.cron !== null && b.cron !== null) {
+        return cronMinuteOfDay(a.cron) - cronMinuteOfDay(b.cron);
+      }
+      return stageOrder[a.stage] - stageOrder[b.stage];
+    });
 
   return {
     schemaVersion: PULSE_RUNTIME_CONTRACT_SCHEMA_VERSION,
@@ -1134,13 +1145,13 @@ export const CURRENT_PULSE_RUNTIME_FACTS: PulseRuntimeFacts = {
     {
       stage: "cluster",
       route: "/api/cron/pulse/v2/cluster",
-      cron: "20 8 * * *",
+      cron: null,
       operations: ["cluster"],
     },
     {
       stage: "classify",
       route: "/api/cron/pulse/v2/classify",
-      cron: "40 8 * * *",
+      cron: null,
       operations: ["classify", "verify", "subject_attribute"],
     },
     {

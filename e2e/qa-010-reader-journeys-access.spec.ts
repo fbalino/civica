@@ -95,7 +95,7 @@ test.describe("404 / error (QA-010)", () => {
     const res = await page.goto(notFound.path);
     expect(res?.status()).toBe(404);
     await expect(
-      page.getByRole("heading", { level: 1, name: "This page is off the map" }),
+      page.getByRole("heading", { level: 1, name: "Page not found" }),
     ).toBeVisible();
     // The 404 offers a real recovery path (a working country search), not a
     // dead end. The global SiteFooter also renders a "Find a country"

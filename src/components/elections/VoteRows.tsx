@@ -16,7 +16,7 @@ export function ElectionSourceDot({ source }: { source: ElectionSource | null })
 }
 
 /** Said of this record alone: another publisher may give the seats of the chamber. */
-const NO_RESULT = "No result by party in the election record";
+const NO_RESULT = "No result by party";
 
 const membersWere = ({ unelected }: Pick<ChamberContest, "unelected">) => (unelected ? "Members not elected" : "Members appointed");
 
@@ -52,7 +52,7 @@ function Turnout({ turnout, turnoutElsewhere, indirect, source }: Pick<PastElect
     return turnoutElsewhere ? (
       <DataValueState status="not_observed" label="No separate turnout" reason="The recorded turnout belongs to the vote for the other chamber." />
     ) : (
-      <DataValueState status="missing" label="No turnout on record" />
+      <DataValueState status="missing" label="No turnout data" />
     );
   }
   return (
@@ -88,7 +88,7 @@ export function VoteRows({
         return (
           <li key={id} data-source-dot-group>
             <span className="vote-rows__date">
-              {date ? <time dateTime={date}>{formatPublicDate(date, withYear ? "long" : { month: "long", day: "numeric" })}</time> : "Day not on record"}{" "}
+              {date ? <time dateTime={date}>{formatPublicDate(date, withYear ? "long" : { month: "long", day: "numeric" })}</time> : "Day unknown"}{" "}
               <ElectionSourceDot source={sourceAt(source)} />
             </span>
             <span className="vote-rows__what">
@@ -113,7 +113,7 @@ export function VoteRows({
                   {contest.seated ? <a href={`/country/${country.slug}#legislature`}>Its seats today</a> : null}
                 </div>
               ))}
-              {contests.length === 0 ? <DataValueState status="missing" label={type === "legislative" ? NO_RESULT : "No winner in the election record"} /> : null}
+              {contests.length === 0 ? <DataValueState status="missing" label={type === "legislative" ? NO_RESULT : "No winner listed"} /> : null}
             </div>
           </li>
         );

@@ -7,7 +7,7 @@
   @media screen and (min-width: 768px) {
     .country-directory__letters[data-for="wide"] {
       position: sticky;
-      top: 0;
+      top: var(--header-inset, 0px);
       z-index: var(--z-rule);
       background: var(--surface-page);
     }

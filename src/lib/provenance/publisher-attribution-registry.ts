@@ -843,27 +843,6 @@ export const DERIVED_FIELD_READERS: readonly DerivedFieldReader[] = [
     approvedBy: "CLM-020",
   },
   {
-    file: "src/app/api/v1/index/[country_slug]/route.ts",
-    class: "retired_index_api",
-    allowedTokens: ["ciCompositeScores", "normalizedScore", "normalized_score", "totalRanked"],
-    note: "Returns 410 after the composite sunset.",
-    approvedBy: "CLM-020",
-  },
-  {
-    file: "src/app/api/v1/index/compare/route.ts",
-    class: "retired_index_api",
-    allowedTokens: ["normalizedScore", "normalized_score", "totalRanked"],
-    note: "Returns 410 after the composite sunset.",
-    approvedBy: "CLM-020",
-  },
-  {
-    file: "src/app/api/v1/index/rankings/route.ts",
-    class: "retired_index_api",
-    allowedTokens: ["ciCompositeScores", "totalRanked"],
-    note: "Returns 410 after the composite sunset.",
-    approvedBy: "CLM-020",
-  },
-  {
     file: "src/components/ci/CIPulseScoreDisplay.tsx",
     class: "not_rendered",
     allowedTokens: ["totalRanked"],

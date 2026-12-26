@@ -7,9 +7,9 @@ import { PageHeader } from "@/components/PageHeader";
 import "@/app/styles/routes/not-found.css";
 
 export const metadata: Metadata = {
-  title: "Page Not Found — 404",
+  title: "Page not found",
   description:
-    "This address isn't in the Civica atlas. Search for a country or head to the world map, elections, governance evidence, or The Record.",
+    "There is no page at this address. Search for a country, or go to one of the main pages.",
   robots: { index: false, follow: false },
 };
 
@@ -21,24 +21,24 @@ export default function NotFound() {
   return (
     <>
       <PageHeader
-        title="This page is off the map"
-        description="Nothing is at this address. The page may have moved, or the link may be mistyped."
+        title="Page not found"
+        description="Nothing is at this address. The page may have moved, or the link may be wrong."
       >
         <CountrySearchCombobox placeholder="Find a country" ariaLabel="Find a country" />
       </PageHeader>
       <div className="page not-found">
-        <h2>Where to go from here</h2>
+        <h2>Main pages</h2>
         <LinkRows
           rows={[
             { href: "/country", title: "Countries", text: "Every country and territory, A to Z." },
-            { href: "/atlas", title: "World map", text: "Regimes and income groups, country by country." },
-            { href: "/elections", title: "Elections", text: "Results, turnout, and the votes ahead." },
+            { href: "/atlas", title: "World map", text: "The regime type and income group of every country." },
+            { href: "/elections", title: "Elections", text: "Results, turnout and upcoming dates." },
             { href: "/governance-evidence", title: "Governance evidence", text: "What established publishers measure, on their own scales." },
-            { href: "/blog", title: "The Record", text: "Essays on government and the data behind it." },
+            { href: "/blog", title: "The Record", text: "Articles on governments and political systems." },
           ]}
         />
         <p>
-          Should this page exist? <Link href="/contact">Tell us</Link>
+          Should there be a page here? <Link href="/contact">Tell us</Link>
         </p>
       </div>
     </>

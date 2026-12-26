@@ -40,7 +40,7 @@ export interface TenureProps extends FigureText {
   order?: "longest" | "given";
 }
 
-const NOBODY = { status: "missing", reason: "The record has no start date for anyone in this list." } as const;
+const NOBODY = { status: "missing", reason: "No one in this list has a known start date." } as const;
 /** The country after the name, unless the name says it: "Felipe VI of Spain". */
 const withPlace = (name: string, place?: string) => (place === undefined || name.includes(place) ? name : `${name}, ${place}`);
 /** The place is left out where the name or the office already says it. */
@@ -70,7 +70,7 @@ function tenureFigure({ people, asOf, order, notes, ...frame }: TenureProps) {
         person.name,
         ...(several ? [person.place ?? "Not recorded"] : []),
         ...(offices ? [person.office ?? "Not recorded"] : []),
-        person.start === null ? "Start date not recorded" : formatChartDate(person.start),
+        person.start === null ? "Start date unknown" : formatChartDate(person.start),
         person.start === null ? "Not known" : upcoming.includes(person as DatedHolder) ? "Not yet started" : timeInOffice(person.start, asOf),
       ],
     })),
@@ -87,7 +87,7 @@ function OffAxis({ undated, upcoming }: { undated: readonly OfficeHolder[]; upco
     <dl className="tenure-off">
       {undated.length > 0 && !folded ? (
         <div>
-          <dt>No start date on record</dt>
+          <dt>Start date unknown</dt>
           {undated.map((person) => <dd key={person.id}>{describe(person)}</dd>)}
         </div>
       ) : null}
@@ -102,7 +102,7 @@ function OffAxis({ undated, upcoming }: { undated: readonly OfficeHolder[]; upco
   if (!folded) return list;
   return (
     <>
-      <Disclosure look="line" summary={`${undated.length} more have no start date on record`}>
+      <Disclosure look="line" summary={`${undated.length} more have no known start date`}>
         <ul className="tenure-undated">{undated.map((person) => <li key={person.id}>{describe(person)}</li>)}</ul>
       </Disclosure>
       {upcoming.length > 0 ? list : null}

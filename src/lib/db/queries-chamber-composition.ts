@@ -4,6 +4,7 @@ import type { CountryElections } from "@/lib/country/elections";
 import { db } from "./index";
 import { getElectionOutlook, getElectionOutlooks } from "./queries-election-outlook";
 import { getCountryElections, getQualifiedElections, type QualifiedElection } from "./queries-elections";
+import { getFactbookGovernmentSection } from "./queries-factbook";
 import { getFactbookChamberTexts } from "./queries-factbook-government";
 import { getLegislativeBodies } from "./queries-government-bodies";
 import {
@@ -129,14 +130,15 @@ export const getChamberCompositions = cache(
   async (
     jurisdictionId: string,
   ): Promise<Map<string, LoadedChamberComposition>> => {
-    const [bodies, rows, elections, outlook, texts] = await Promise.all([
-      getLegislativeBodies(jurisdictionId),
+    const bodies = await getLegislativeBodies(jurisdictionId);
+    if (bodies.length === 0) return new Map();
+    const [rows, elections, outlook, government] = await Promise.all([
       readPartyRows(eq(governmentBodies.jurisdictionId, jurisdictionId)),
       getCountryElections(jurisdictionId),
       getElectionOutlook(jurisdictionId),
-      getFactbookChamberTexts([jurisdictionId]),
+      getFactbookGovernmentSection(jurisdictionId),
     ]);
-    return resolveCountry(bodies, rows, { elections, outlook, government: texts.get(jurisdictionId) });
+    return resolveCountry(bodies, rows, { elections, outlook, government });
   },
 );
 
@@ -144,8 +146,9 @@ export const getChamberCompositions = cache(
 interface Known {
   /** Leave it out for every country on record. */
   ids?: readonly string[];
-  elections?: readonly QualifiedElection[];
-  outlooks?: ReadonlyMap<string, CountryElections>;
+  bodies?: Bodies | Promise<Bodies>;
+  elections?: readonly QualifiedElection[] | Promise<readonly QualifiedElection[]>;
+  outlooks?: ReadonlyMap<string, CountryElections> | Promise<ReadonlyMap<string, CountryElections>>;
 }
 
 /** The same compositions for several countries or for all, keyed by body id. */
@@ -156,17 +159,18 @@ export async function getAllChamberCompositions({ ids, ...known }: Known = {}): 
   const scope = ids && inArray(governmentBodies.jurisdictionId, [...ids]);
   const elections = Promise.resolve(known.elections ?? getQualifiedElections({ jurisdictionIds: ids }));
   const [bodies, rows, texts, votes, outlooks] = await Promise.all([
-    db
-      .select({
-        id: governmentBodies.id,
-        jurisdictionId: governmentBodies.jurisdictionId,
-        name: governmentBodies.name,
-        chamberType: governmentBodies.chamberType,
-        totalSeats: governmentBodies.totalSeats,
-      })
-      .from(governmentBodies)
-      .where(and(isLegislative, scope))
-      .orderBy(asc(governmentBodies.hierarchyLevel), asc(governmentBodies.name), asc(governmentBodies.id)),
+    known.bodies ??
+      db
+        .select({
+          id: governmentBodies.id,
+          jurisdictionId: governmentBodies.jurisdictionId,
+          name: governmentBodies.name,
+          chamberType: governmentBodies.chamberType,
+          totalSeats: governmentBodies.totalSeats,
+        })
+        .from(governmentBodies)
+        .where(and(isLegislative, scope))
+        .orderBy(asc(governmentBodies.hierarchyLevel), asc(governmentBodies.name), asc(governmentBodies.id)),
     readPartyRows(scope),
     getFactbookChamberTexts(ids),
     elections,

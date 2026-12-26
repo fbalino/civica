@@ -99,7 +99,7 @@
     y: var(--strip-top);
     width: var(--strip-tick);
     height: var(--strip-height);
-    fill: var(--mark-soft);
+    fill: var(--chart-mark, var(--mark-soft));
     transform: translateX(-50%);
     transform-box: fill-box;
   }
@@ -114,6 +114,9 @@
     width: var(--strip-tick-strong);
     height: calc(var(--strip-height) + var(--strip-reach));
     fill: var(--here);
+    stroke: var(--surface-page);
+    stroke-width: var(--chart-gap);
+    paint-order: stroke;
   }
 
   /* ── Every country in order, with its interval ─────────────────────── */

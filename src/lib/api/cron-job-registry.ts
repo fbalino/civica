@@ -1,6 +1,9 @@
 import vercelConfig from "../../../vercel.json";
 
-import { SCHEDULED_PRODUCTION_ADAPTERS } from "@/lib/data/production-adapter-registry";
+import {
+  MANUAL_CRON_PRODUCTION_ADAPTERS,
+  SCHEDULED_PRODUCTION_ADAPTERS,
+} from "@/lib/data/production-adapter-registry";
 
 /**
  * A lease outlives the longest declared cron route by at least ten minutes.
@@ -52,6 +55,22 @@ for (const route of schedules.keys()) {
   }
 }
 
+const manualCronJobs: CronJobDefinition[] = MANUAL_CRON_PRODUCTION_ADAPTERS.map(
+  (adapter) => {
+    if (schedules.has(adapter.route)) {
+      throw new Error(
+        `Manual-only cron adapter ${adapter.id} must not be scheduled in vercel.json`,
+      );
+    }
+    return {
+      id: adapter.id,
+      route: adapter.route,
+      schedule: null,
+      retired: false,
+    };
+  },
+);
+
 const retiredJobs: CronJobDefinition[] = [
   {
     id: "pulse.v1.ingest",
@@ -75,6 +94,7 @@ const retiredJobs: CronJobDefinition[] = [
 
 export const CRON_JOB_DEFINITIONS: readonly CronJobDefinition[] = [
   ...scheduledJobs,
+  ...manualCronJobs,
   ...retiredJobs,
 ];
 

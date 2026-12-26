@@ -189,10 +189,12 @@ export function CountryEvidenceCoverage({
           beside
           title={`${totals.held} of ${totals.size} kinds of fact are on record for ${inSentence(countryName)}, ${totals.independent === 0 ? "none" : totals.independent} of them from two producers`}
           description={
+            <p>Each cell counts how many indicators Civica holds for a subject; this measures Civica&apos;s data coverage rather than the country itself.</p>
+          }
+          about={
             <>
-              <p>Each cell says how many of a subject’s kinds of fact Civica holds. The stronger its color, the more is missing.</p>
-              <p>Two sources that repeat one producer count as several sources, but not as two producers. This describes Civica&apos;s records. It does not grade the country.</p>
-              <p><Link href="/country/methodology/reconciliation#how-civica-chooses">How Civica chooses between sources</Link></p>
+              <p>Darker shading marks higher proportions of missing indicators. Multiple sources that republish the same underlying producer are counted as separate records, not independent producers.</p>
+              <p><Link href="/country/methodology/reconciliation#how-civica-chooses">Read the reconciliation methodology</Link></p>
             </>
           }
           unit="kinds of fact"

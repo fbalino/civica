@@ -79,7 +79,7 @@ test("who leads a chamber is said only as far as the record goes", () => {
   assert.equal(finding(chamber("h", 99, [["Front", 48], ["National", 29], ["Rest", 22]])), "Front leads, 2 short of a majority");
   assert.equal(finding(chamber("h", 10, [["Front", 4], ["National", 4], ["Rest", 2]])), "Front and National hold as many seats");
   // Half of the seats carry no party: nobody can be called short of anything.
-  assert.equal(finding(chamber("h", 248, [["LDP", 39], ["CDP", 22]])), "Parties are on record for 61 of 248 seats");
+  assert.equal(finding(chamber("h", 248, [["LDP", 39], ["CDP", 22]])), "Parties are known for 61 of 248 seats");
   assert.equal(finding(chamber("h", 80, [])), "80 seats");
   assert.equal(finding(chamber("h", 80, [["Front", 40]], "Past and present members are listed together.")), "80 seats");
 });
@@ -137,7 +137,7 @@ test("a country a publisher leaves out keeps its row and the reason", () => {
   // Outside the edition is not the same as unpublished: it is said once, and there is no page to link to.
   const beyond = [arvenia, place("tamm", "Tamm", "var(--series-3)")];
   assert.deepEqual(comparedMeasures(beyond, [evidence[0], null]).map(({ estimates }) => estimates.map(({ label }) => label)), Array.from({ length: 5 }, () => ["Arvenia"]));
-  assert.deepEqual(gapSentences(evidenceGaps(beyond, [evidence[0], null])), ["This evidence edition covers sovereign states only, so Tamm is not in it."]);
+  assert.deepEqual(gapSentences(evidenceGaps(beyond, [evidence[0], null])), ["These figures cover sovereign states only, so Tamm is not included."]);
   const empty = { ...evidence[1], rows: evidence[1]!.rows.slice(0, 1) } as CountryEvidence;
   assert.deepEqual(gapSentences(evidenceGaps([arvenia, brask], [evidence[0], empty])), ["None of the publishers has a figure for Brask in this edition."]);
 });
@@ -156,7 +156,7 @@ test("history keeps the publisher's own numbers and scale", () => {
   assert.deepEqual(historyYears(panels, "25"), [2000, 2025]);
   assert.deepEqual(historyYears(panels, "all"), [1975, 2025]);
   // Brask has no value before 2000, so Arvenia's rise from 1975 is not weighed against it.
-  const shared = { change: true, title: "Arvenia moved most on liberal democracy: +0.090 from 2000 to 2025" };
+  const shared = { change: true, title: "Arvenia changed most on liberal democracy: +0.090 from 2000 to 2025" };
   assert.deepEqual(historyFinding(countries, panels, [1975, 2025]), shared);
   assert.deepEqual(historyFinding(countries, panels, [2000, 2025]), shared);
   // Two that moved as far as each other, and years too few to say.

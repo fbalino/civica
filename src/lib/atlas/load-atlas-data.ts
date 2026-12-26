@@ -117,11 +117,43 @@ export function emptyAtlasLayerData(): AtlasLayerData {
 
 /** Regime and income observations for every jurisdiction with an ISO code. */
 export async function loadAtlasLayerData(): Promise<AtlasLayerData> {
-  // jurisdiction id → lower-case iso3 (atlas Country.id space)
-  const juris = await db
-    .select({ id: jurisdictions.id, iso3: jurisdictions.iso3 })
-    .from(jurisdictions)
-    .where(sql`${jurisdictions.iso3} IS NOT NULL`);
+  const [juris, sourceRows, factRows] = await Promise.all([
+    // jurisdiction id → lower-case iso3 (atlas Country.id space)
+    db
+      .select({ id: jurisdictions.id, iso3: jurisdictions.iso3 })
+      .from(jurisdictions)
+      .where(sql`${jurisdictions.iso3} IS NOT NULL`),
+    db
+      .select({
+        id: sources.id,
+        name: sources.name,
+        baseUrl: sources.baseUrl,
+        lastSyncAt: sources.lastSyncAt,
+      })
+      .from(sources)
+      .where(inArray(sources.id, ["vdem", "world_bank"])),
+    db
+      .select({
+        jurisdictionId: countryFacts.jurisdictionId,
+        factKey: countryFacts.factKey,
+        factValue: countryFacts.factValue,
+        sourceId: countryFacts.sourceId,
+        sourceUrl: countryFacts.sourceUrl,
+        upstreamVintageLabel: countryFacts.upstreamVintageLabel,
+        asOf: countryFacts.asOf,
+      })
+      .from(countryFacts)
+      .where(
+        and(
+          sql`${countryFacts.status} = 'active'`,
+          sql`(
+            (${countryFacts.factKey} = 'vdem_row' AND ${countryFacts.sourceId} = 'vdem')
+            OR
+            (${countryFacts.factKey} = 'world_bank_income_group' AND ${countryFacts.sourceId} = 'world_bank')
+          )`,
+        ),
+      ),
+  ]);
   const iso3ById = new Map(juris.map((j) => [j.id, j.iso3!.toLowerCase()]));
 
   const out: Record<string, AtlasLayerValues> = {};
@@ -138,39 +170,8 @@ export async function loadAtlasLayerData(): Promise<AtlasLayerData> {
   // Missing regime or income observations remain explicit nulls.
   for (const jurisdiction of juris) ensure(jurisdiction.iso3!.toLowerCase());
 
-  const sourceRows = await db
-    .select({
-      id: sources.id,
-      name: sources.name,
-      baseUrl: sources.baseUrl,
-      lastSyncAt: sources.lastSyncAt,
-    })
-    .from(sources)
-    .where(inArray(sources.id, ["vdem", "world_bank"]));
   const sourceById = new Map(sourceRows.map((source) => [source.id, source]));
   const layerSources = defaultAtlasLayerSources(sourceById);
-
-  const factRows = await db
-    .select({
-      jurisdictionId: countryFacts.jurisdictionId,
-      factKey: countryFacts.factKey,
-      factValue: countryFacts.factValue,
-      sourceId: countryFacts.sourceId,
-      sourceUrl: countryFacts.sourceUrl,
-      upstreamVintageLabel: countryFacts.upstreamVintageLabel,
-      asOf: countryFacts.asOf,
-    })
-    .from(countryFacts)
-    .where(
-      and(
-        sql`${countryFacts.status} = 'active'`,
-        sql`(
-          (${countryFacts.factKey} = 'vdem_row' AND ${countryFacts.sourceId} = 'vdem')
-          OR
-          (${countryFacts.factKey} = 'world_bank_income_group' AND ${countryFacts.sourceId} = 'world_bank')
-        )`,
-      ),
-    );
 
   for (const row of factRows) {
     if (!row.factValue) continue;

@@ -901,6 +901,13 @@ const FIXED_CACHE_BOUNDARIES = new Map<
     },
   ],
   [
+    "withCountryApiRoute",
+    {
+      module: "@/lib/api/country-route",
+      profileId: "public-live",
+    },
+  ],
+  [
     "withPrivateSafeJsonErrors",
     {
       module: "@/lib/api/problem-response",
@@ -961,11 +968,12 @@ const FIXED_RESPONSE_HELPERS = new Map<
     { module: "@/lib/api/deprecation", profileId: "error-no-store" },
   ],
   [
-    "retiredPulseScalarResponse",
-    {
-      module: "@/lib/api/pulse-scalar-retirement",
-      profileId: "error-no-store",
-    },
+    "handleRetiredIndexGet",
+    { module: "@/lib/api/retired-index-route", profileId: "error-no-store" },
+  ],
+  [
+    "handleRetiredIndexOptions",
+    { module: "@/lib/api/retired-index-route", profileId: "public-live" },
   ],
   [
     "immutableArtifactResponse",

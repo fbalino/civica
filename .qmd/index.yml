@@ -6,10 +6,13 @@ models:
 collections:
   current:
     path: .
-    pattern: "{AGENTS.md,DESIGN.md,README.md,content/**/*.md,data/*.md,data/migrations/*.md,docs/**/*.md,plan/MODERNIZATION-PLAN.md,plan/current-handoff.md,plan/2026-12-25-overhaul-plan.md,public/engravings/README.md,public/fonts/README.md,scripts/data/README.md}"
+    pattern: "{AGENTS.md,DESIGN.md,README.md,content/**/*.md,data/*.md,data/migrations/README.md,docs/**/*.md,plan/current-handoff.md,plan/2026-12-25-overhaul-plan.md,public/engravings/README.md,public/fonts/README.md,scripts/data/README.md}"
     ignore:
       - docs/agent-context/legacy-memory/**
+      - docs/agent-context/search.md
       - docs/archive/**
+      - docs/future-proposals.md
+      - docs/v2-future-proposals.md
       - docs/phase-5-10-deployment-plan.md
       - docs/taxonomy-v2-gap-analysis.md
       - "**/node_modules/**"
@@ -24,16 +27,16 @@ collections:
       /content: Current public prose rendered on /about, /methodology*, /policies, and /data-approach.
       /data: Operational runbooks and system contracts (cron, auth, migrations, backup, privacy, rate limiting).
       /docs: Developer reference, commands, durable ADRs, and agent context routing.
+      /docs/agent-context: Authoritative agent rules by area (data, statements, pages, checks, repository map).
       /docs/decisions: Durable architectural decision records (ADRs).
-      /plan: Active modernization roadmap, current handoff, and overhaul plan.
+      /plan: Current handoff and active overhaul plan.
       /public: Asset and self-hosted font documentation.
       /scripts: Checked-in ingest source-data documentation.
   history:
     path: .
     includeByDefault: false
-    pattern: "{plan/**/*.md,data/releases/**/*.md,docs/agent-context/legacy-memory/**/*.md,docs/archive/**/*.md,docs/phase-5-10-deployment-plan.md,docs/taxonomy-v2-gap-analysis.md}"
+    pattern: "{plan/**/*.md,data/releases/**/*.md,data/migrations/CHANGELOG.md,docs/agent-context/legacy-memory/**/*.md,docs/archive/**/*.md,docs/future-proposals.md,docs/v2-future-proposals.md,docs/phase-5-10-deployment-plan.md,docs/taxonomy-v2-gap-analysis.md}"
     ignore:
-      - plan/MODERNIZATION-PLAN.md
       - plan/current-handoff.md
       - plan/2026-12-25-overhaul-plan.md
       - "**/node_modules/**"
@@ -41,11 +44,12 @@ collections:
       - "**/dist/**"
       - "**/build/**"
     context:
-      /: Historical archive of dated plans, academic-readiness program, evidence, research, release packets, and legacy memory. Not current authority.
-      /plan: Historical academic-readiness checklist, dated plans, decisions log, and progress ledger.
+      /: Historical archive of dated plans, academic-readiness program, evidence, research, release packets, proposals, and legacy memory. Not current authority.
+      /plan: Historical academic-readiness checklist, finished plans, decisions log, and progress ledger.
       /plan/evidence: Task-level evidence records and audit artifacts (including live country-data defects in EXP-001).
       /plan/research: Background research notes, reviewer drafts, and index design studies.
       /data/releases: Frozen release-packet documentation and known limitations (historical snapshots).
+      /data/migrations: Historical migration release-note archive index.
       /docs/agent-context/legacy-memory: Archived legacy memory snapshot from 2026-12-13; discovery only.
       /docs/archive: Archived editorial drafts.
-      /docs: Frozen historical deployment plan and taxonomy v2 derivation record.
+      /docs: Deferred proposals, frozen deployment plan, and taxonomy v2 derivation record.

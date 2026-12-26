@@ -23,14 +23,14 @@ import "@/app/styles/routes/politics.css";
 export const revalidate = 2592000;
 
 export const metadata: Metadata = {
-  title: "Cross-national Election Records — Calendar & Results",
+  title: "Elections by country: dates and results",
   description:
-    "An audited multi-source collection of national election records: legislative contests from IPU Parline, uneven presidential records from Wikidata, turnout from International IDEA, and separately labelled term-length projections.",
+    "National elections by country: results, turnout and upcoming dates. Legislative results from IPU Parline; presidential records from Wikidata are less complete; some years are estimates.",
   alternates: { canonical: "https://civicaatlas.org/elections" },
   openGraph: withOg({
-    title: "Cross-national Election Records — Calendar & Results · Civica Atlas",
+    title: "Elections by country: dates and results · Civica Atlas",
     description:
-      "An audited multi-source collection of legislative contests, uneven presidential records, turnout, and separately labelled term-length projections.",
+      "Each country’s election results, turnout and upcoming dates. Presidential records are less complete, and some years are estimates.",
     url: "https://civicaatlas.org/elections",
   }),
 };
@@ -72,8 +72,8 @@ export default async function ElectionsPage() {
 function SystemsTeaser() {
   return (
     <section className="politics-aside">
-      <h2>How votes become seats</h2>
-      <p>The same ballots can give a party four seats or ten, depending on the rule that counts them.</p>
+      <h2>Electoral systems</h2>
+      <p>The electoral system, the rule that turns votes into seats, decides how much of a legislature a given share of the vote wins.</p>
       <Button href="/elections/systems" variant="secondary" arrow>
         Compare electoral systems
       </Button>
