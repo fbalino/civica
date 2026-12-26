@@ -26,36 +26,68 @@ export interface ElectionOutlook extends CountryElections {
   place: { slug: string; name: string; iso2: string | null; continent: string | null; isState: boolean };
 }
 
+export interface ElectionOutlookPlace {
+  id: string;
+  slug: string;
+  name: string;
+  iso2: string | null;
+  continent: string | null;
+  type: string;
+}
+
+export interface ElectionOutlookBody {
+  id: string;
+  jurisdictionId: string;
+  name: string;
+  chamberType: string | null;
+}
+
 /**
  * Every vote behind and ahead of a country, by `electionOutlook`: the one
  * reading behind the country page, its data tab, /elections, /compare, and the
  * home page, so that no two of them can give one vote two dates.
  */
-export async function getElectionOutlooks({ ids, rows, today = calendarDate(new Date()) }: {
+export async function getElectionOutlooks({
+  ids,
+  rows,
+  places: knownPlaces,
+  bodies: knownBodies,
+  governments: knownGovernments,
+  today = calendarDate(new Date()),
+}: {
   /** Leave it out for every place on record. */
   ids?: readonly string[];
   /** The qualified elections, where the page has read them already. */
-  rows?: readonly QualifiedElection[];
+  rows?: readonly QualifiedElection[] | Promise<readonly QualifiedElection[]>;
+  /** Already-read jurisdiction rows, to avoid re-reading `jurisdictions`. */
+  places?: readonly ElectionOutlookPlace[] | Promise<readonly ElectionOutlookPlace[]>;
+  /** Already-read legislative bodies, to avoid re-reading `government_bodies`. */
+  bodies?: readonly ElectionOutlookBody[] | Promise<readonly ElectionOutlookBody[]>;
+  /** Already-read Factbook Government sections by jurisdiction id. */
+  governments?: ReadonlyMap<string, unknown> | Promise<ReadonlyMap<string, unknown>>;
   today?: string;
 } = {}): Promise<Map<string, ElectionOutlook>> {
   if (ids?.length === 0) return new Map();
-  const [places, bodies, sections, elections] = await Promise.all([
-    db
-      .select({ id: jurisdictions.id, slug: jurisdictions.slug, name: jurisdictions.name, iso2: jurisdictions.iso2, continent: jurisdictions.continent, type: jurisdictions.type })
-      .from(jurisdictions)
-      .where(ids ? inArray(jurisdictions.id, [...ids]) : ne(sql`LOWER(${jurisdictions.name})`, "none")),
-    db
-      .select({ id: governmentBodies.id, jurisdictionId: governmentBodies.jurisdictionId, name: governmentBodies.name, chamberType: governmentBodies.chamberType })
-      .from(governmentBodies)
-      .where(sql`${eq(governmentBodies.branch, "legislative")}${ids ? sql` AND ${inArray(governmentBodies.jurisdictionId, [...ids])}` : sql``}`)
-      .orderBy(asc(governmentBodies.hierarchyLevel), asc(governmentBodies.name), asc(governmentBodies.id)),
-    db
-      .select({ id: countryFactbookSections.jurisdictionId, government: governmentLines })
-      .from(countryFactbookSections)
-      .where(sql`${eq(countryFactbookSections.sectionName, "government")}${ids ? sql` AND ${inArray(countryFactbookSections.jurisdictionId, [...ids])}` : sql``}`),
+  const [places, bodies, government, elections] = await Promise.all([
+    knownPlaces ??
+      db
+        .select({ id: jurisdictions.id, slug: jurisdictions.slug, name: jurisdictions.name, iso2: jurisdictions.iso2, continent: jurisdictions.continent, type: jurisdictions.type })
+        .from(jurisdictions)
+        .where(ids ? inArray(jurisdictions.id, [...ids]) : ne(sql`LOWER(${jurisdictions.name})`, "none")),
+    knownBodies ??
+      db
+        .select({ id: governmentBodies.id, jurisdictionId: governmentBodies.jurisdictionId, name: governmentBodies.name, chamberType: governmentBodies.chamberType })
+        .from(governmentBodies)
+        .where(sql`${eq(governmentBodies.branch, "legislative")}${ids ? sql` AND ${inArray(governmentBodies.jurisdictionId, [...ids])}` : sql``}`)
+        .orderBy(asc(governmentBodies.hierarchyLevel), asc(governmentBodies.name), asc(governmentBodies.id)),
+    knownGovernments ??
+      db
+        .select({ id: countryFactbookSections.jurisdictionId, government: governmentLines })
+        .from(countryFactbookSections)
+        .where(sql`${eq(countryFactbookSections.sectionName, "government")}${ids ? sql` AND ${inArray(countryFactbookSections.jurisdictionId, [...ids])}` : sql``}`)
+        .then((sections) => new Map(sections.map((section) => [section.id, section.government]))),
     rows ?? getQualifiedElections({ jurisdictionIds: ids }),
   ]);
-  const government = new Map(sections.map((section) => [section.id, section.government]));
   const bodiesOf = Map.groupBy(bodies, ({ jurisdictionId }) => jurisdictionId);
   const electionsOf = Map.groupBy(elections, ({ election }) => election.jurisdictionId);
   return new Map(

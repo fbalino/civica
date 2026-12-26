@@ -5,10 +5,9 @@ import { NO_ELECTIONS } from "@/lib/country/elections";
 import { getFactbookGovernmentTexts } from "@/lib/db/queries-factbook-government";
 import { getElectionOutlooks } from "@/lib/db/queries-election-outlook";
 import { getQualifiedElections } from "@/lib/db/queries-elections";
-import {
-  getGovernmentStructure,
-  getLegislatureComposition,
-} from "@/lib/db/queries-government";
+import { getAllChamberCompositions } from "@/lib/db/queries-chamber-composition";
+import { getGovernmentStructure } from "@/lib/db/queries-government";
+import { getLegislativeBodies } from "@/lib/db/queries-government-bodies";
 import { getGovernanceEvidence } from "@/lib/db/queries-governance-evidence";
 import { getIndicatorHistoryForCountry } from "@/lib/db/queries-indicators";
 import { getJurisdictionsBySlugs } from "@/lib/db/queries-jurisdictions";
@@ -88,6 +87,24 @@ export async function loadComparison(countries: readonly ComparedCountry[]) {
   const each = <T>(read: (country: ComparedCountry) => Promise<T>) =>
     Promise.all(countries.map(read));
 
+  // Shared batched reads for elections, outlooks, and chambers. Each section
+  // awaits them inside its own `section()` wrapper so a failure stays scoped.
+  const bodiesByCountryPromise = each((country) => getLegislativeBodies(country.id));
+  const allBodiesPromise = bodiesByCountryPromise.then((lists) => lists.flat());
+  const electionRowsPromise = getQualifiedElections({ jurisdictionIds: ids });
+  const outlooksPromise = getElectionOutlooks({
+    ids,
+    places: countries,
+    bodies: allBodiesPromise,
+    rows: electionRowsPromise,
+  });
+  // Attach no-op handlers so a shared rejection never becomes unhandled while
+  // each section records its own outage.
+  bodiesByCountryPromise.catch(() => {});
+  allBodiesPromise.catch(() => {});
+  electionRowsPromise.catch(() => {});
+  outlooksPromise.catch(() => {});
+
   const [
     facts,
     governanceEvidence,
@@ -108,12 +125,22 @@ export async function loadComparison(countries: readonly ComparedCountry[]) {
         structures.map((structure, i) => ({ ...structure, factbook: texts.get(ids[i])?.government ?? null, headsList: lists.get(countries[i].slug) ?? null })),
       ),
     ),
-    section("chambers", () =>
-      each((country) => getLegislatureComposition(country.id)),
-    ),
+    section("chambers", async () => {
+      const [bodiesByCountry, compositions] = await Promise.all([
+        bodiesByCountryPromise,
+        getAllChamberCompositions({
+          ids,
+          bodies: allBodiesPromise,
+          elections: electionRowsPromise,
+          outlooks: outlooksPromise,
+        }),
+      ]);
+      return bodiesByCountry.map((bodies) =>
+        bodies.map((body) => ({ body, composition: compositions.get(body.id) })),
+      );
+    }),
     section("elections", async () => {
-      const rows = await getQualifiedElections({ jurisdictionIds: ids });
-      const outlooks = await getElectionOutlooks({ ids, rows });
+      const [rows, outlooks] = await Promise.all([electionRowsPromise, outlooksPromise]);
       const byCountry = Map.groupBy(rows, (row) => row.election.jurisdictionId);
       return ids.map((id) => ({ rows: byCountry.get(id) ?? [], outlook: outlooks.get(id) ?? NO_ELECTIONS }));
     }),

@@ -144,8 +144,9 @@ export const getChamberCompositions = cache(
 interface Known {
   /** Leave it out for every country on record. */
   ids?: readonly string[];
-  elections?: readonly QualifiedElection[];
-  outlooks?: ReadonlyMap<string, CountryElections>;
+  bodies?: Bodies | Promise<Bodies>;
+  elections?: readonly QualifiedElection[] | Promise<readonly QualifiedElection[]>;
+  outlooks?: ReadonlyMap<string, CountryElections> | Promise<ReadonlyMap<string, CountryElections>>;
 }
 
 /** The same compositions for several countries or for all, keyed by body id. */
@@ -156,17 +157,18 @@ export async function getAllChamberCompositions({ ids, ...known }: Known = {}): 
   const scope = ids && inArray(governmentBodies.jurisdictionId, [...ids]);
   const elections = Promise.resolve(known.elections ?? getQualifiedElections({ jurisdictionIds: ids }));
   const [bodies, rows, texts, votes, outlooks] = await Promise.all([
-    db
-      .select({
-        id: governmentBodies.id,
-        jurisdictionId: governmentBodies.jurisdictionId,
-        name: governmentBodies.name,
-        chamberType: governmentBodies.chamberType,
-        totalSeats: governmentBodies.totalSeats,
-      })
-      .from(governmentBodies)
-      .where(and(isLegislative, scope))
-      .orderBy(asc(governmentBodies.hierarchyLevel), asc(governmentBodies.name), asc(governmentBodies.id)),
+    known.bodies ??
+      db
+        .select({
+          id: governmentBodies.id,
+          jurisdictionId: governmentBodies.jurisdictionId,
+          name: governmentBodies.name,
+          chamberType: governmentBodies.chamberType,
+          totalSeats: governmentBodies.totalSeats,
+        })
+        .from(governmentBodies)
+        .where(and(isLegislative, scope))
+        .orderBy(asc(governmentBodies.hierarchyLevel), asc(governmentBodies.name), asc(governmentBodies.id)),
     readPartyRows(scope),
     getFactbookChamberTexts(ids),
     elections,
