@@ -44,7 +44,7 @@ const SOURCE_DESCRIPTIONS: Record<string, string> = {
   cia_factbook:
     "Country profiles covering geography, population, government, economy, military and more. The Factbook closed on February 4, 2026; Civica keeps the final January 2026 edition, which is not updated.",
   wikidata:
-    "Country identities, heads of state and government, and legislatures, queried with SPARQL and updated regularly.",
+    "Country identities, heads of state and government, and legislatures, updated regularly.",
   ipu_parline:
     "The Inter-Parliamentary Union’s database of national parliaments: chambers, electoral systems and parliamentary structure.",
   constitute_project:
@@ -271,7 +271,7 @@ export default async function AboutPage() {
         </p>
         <p>
           {sourcesForDisplay.length > 0
-            ? `The catalogue holds ${sourcesForDisplay.length} source records, not all of which currently supply a figure on the site. `
+            ? `The catalogue holds ${sourcesForDisplay.length} source records. Some supply things other than country figures, such as bills or news reports, and not all currently appear on the site. `
             : "Civica keeps a catalogue of its sources, which is listed here when the database is available. "}
           Pages show a source and its date where the underlying record carries
           them.

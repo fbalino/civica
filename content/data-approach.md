@@ -26,7 +26,7 @@ A reference built on one source inherits that source's limits. The CIA closed th
 
 ## Where the figures come from {#multi-source}
 
-Civica reads {{stats.activeSources | "multiple"}} active sources:
+Country facts currently come from {{stats.activeSources | "multiple"}} active sources:
 
 - **A fixed archive:** the CIA World Factbook, final January 2026 edition, in the public domain.
 - **International publishers ({{ctx.tier1ShippedCount}}):** {{ctx.tier1ShippedShortNamesProse}}.
@@ -34,7 +34,7 @@ Civica reads {{stats.activeSources | "multiple"}} active sources:
 - **Wikidata,** which supplies country identities and current office holders.
 - **National statistics offices,** added in stages. So far there are {{ctx.nsoActiveCount}}: {{ctx.nsoActiveNamesProse}}.
 
-Each source is read on its own schedule: quarterly for most international publishers, twice a year for the IMF's World Economic Outlook, yearly for the International Labour Organization and for country classifications, monthly or quarterly for national statistics offices, and daily for legislative bills, CIA cabinet listings and the Pulse event log. A schedule does not guarantee that a run succeeded, so pages show the most recent completed result. We keep each fact's provenance, meaning its source, date and license and whether it was measured or forecast, wherever the source supplies them. The [fact provenance report](/methodology/provenance-coverage) counts how many sources cover each fact, and [source coverage](/methodology/source-coverage) shows how recent each subject is.
+Each source is read on its own schedule: quarterly for most international publishers, twice a year for the IMF's World Economic Outlook, yearly for the International Labour Organization and for country classifications, monthly or quarterly for national statistics offices, and daily for legislative bills, CIA cabinet listings and the Pulse event log. The [list of sources](/about#sources) is longer, because it also names the parliaments and news services behind the bills and the event log. A schedule does not guarantee that a run succeeded, so pages show the most recent completed result. We keep each fact's provenance, meaning its source, date and license and whether it was measured or forecast, wherever the source supplies them. The [fact provenance report](/methodology/provenance-coverage) counts how many sources cover each fact, and [source coverage](/methodology/source-coverage) shows how recent each subject is.
 
 ## How one figure is chosen {#disagree}
 
@@ -42,7 +42,7 @@ Choosing among publishers is called reconciliation. It follows six fixed steps a
 
 ## What the six steps leave to a person {#disagree-rules}
 
-Some disagreements should not be settled by rule. If a newer figure differs from the earlier one by more than a set margin, we keep the earlier figure and open a dispute for review, because a jump that large is often a unit error or a change of definition, such as central-government debt in place of general-government debt. Facts that rarely change, such as official names or land area, keep the Factbook's wording until a reviewer approves a change. Where publishers cover different scopes, for example Eurostat the European Union, the OECD its members and the IMF the whole world, we keep every figure and label its scope. The [reconciliation method](/country/methodology/reconciliation) gives each rule and margin.
+Some disagreements should not be settled by rule. A figure that would replace the one the rules currently prefer is first compared with it. If the two differ by more than a set margin, we keep the one we had and open a dispute for review, because a jump that large is often a unit error or a change of definition, such as central-government debt in place of general-government debt. Facts that rarely change, such as official names or land area, keep the Factbook's wording until a reviewer approves a change. Where publishers cover different scopes, for example Eurostat the European Union, the OECD its members and the IMF the whole world, we keep every figure and label its scope. The [reconciliation method](/country/methodology/reconciliation) gives each rule and margin.
 
 ## What you see on a country page {#reader-pages}
 

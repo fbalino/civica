@@ -21,8 +21,8 @@ export const APPROACH_EXAMPLE = {
     row_eligibility: "All five records hold a value and none has failed a check, so all five are considered.",
     measurement_partition: "The IMF figure is for 2031, so it is a forecast and is set aside. Four measurements remain.",
     source_lineage: "The World Bank takes its population series from the United Nations, so the two identical figures are one piece of evidence.",
-    precedence_rule: "Wikidata’s 2019 is the oldest. The Factbook prints “2025 est.”, but that is an estimate made ahead of time, so we count it as 2024. Among the 2024 records the United Nations goes first, because it produces the figure.",
-    guard_result: "The UN figure is within 1% of the Factbook’s, far inside the margin that would hold it for review, which for population is a difference of more than half.",
+    precedence_rule: "Wikidata’s 2019 is the oldest. The Factbook labels its figure “2025 est.”, but for population the CIA builds that estimate from the year before, so we count it as 2024. Among the 2024 records the United Nations goes first, because it produces the figure.",
+    guard_result: "The UN figure is within 1% of the Factbook’s, so it passes. The margin for population is a difference of more than half: the check is there to catch errors of unit or definition, not ordinary disagreement.",
     canonical_selection: "The page shows the UN’s 45,696,160 for 2024 and keeps the other four records beside it.",
   } satisfies Record<DecisionTraceCode, string>,
 } as const;
