@@ -81,7 +81,7 @@ export const CONDITIONS_MEASURES: readonly ConditionsMeasure[] = [
     format: { digits: 3 },
     scale: [1, 5],
     ramp: "sequential",
-    finding: (_, low, high) => `Global Peace Index ranges from ${low} to ${high}`,
+    finding: (_, low, high) => `The Global Peace Index ranges from ${low} to ${high}`,
   },
 ];
 
