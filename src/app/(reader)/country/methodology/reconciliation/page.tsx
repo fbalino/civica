@@ -476,7 +476,7 @@ export default async function ReconciliationMethodologyPage() {
             Genesis-Online API needs an account that is created by hand and
             reviewed, which Civica&rsquo;s unattended syncs cannot do.
             Eurostat republishes Destatis figures within weeks, on a
-            harmonized method, so Germany is covered through Eurostat.
+            harmonized method, so Germany is covered through Eurostat. It can be added once that account step can be automated or done by hand.
           </li>
           <li>
             <strong>NBS-Nigeria</strong> (not included yet) — the National

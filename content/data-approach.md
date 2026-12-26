@@ -34,7 +34,7 @@ Country facts currently come from {{stats.activeSources | "multiple"}} active so
 - **Wikidata,** which supplies country identities and current office holders.
 - **National statistics offices,** added in stages. So far there are {{ctx.nsoActiveCount}}: {{ctx.nsoActiveNamesProse}}.
 
-Each source is read on its own schedule: quarterly for most international publishers, twice a year for the IMF's World Economic Outlook, yearly for the International Labour Organization, each July for country classifications, monthly or quarterly for national statistics offices, and daily for legislative bills, CIA cabinet listings and the Pulse event log. The [list of sources](/about#sources) is longer, because it also names the parliaments and news services behind the bills and the event log. A schedule does not guarantee that a run succeeded, so pages show the most recent completed result. We keep each fact's provenance, meaning its source, date and license and whether it was measured or forecast, wherever the source supplies them. The [fact provenance report](/methodology/provenance-coverage) counts how many sources cover each fact, and [source coverage](/methodology/source-coverage) shows how recent each subject is.
+Each source is read on its own schedule: quarterly for most international publishers, twice a year for the IMF's World Economic Outlook, yearly for the International Labour Organization, each July for country classifications, monthly or quarterly for national statistics offices, and daily for legislative bills, CIA cabinet listings and the Pulse event log. The [list of sources](/about#sources) is longer, because it also names sources of other material, such as parliaments, news services and constitution texts. A schedule does not guarantee that a run succeeded, so pages show the most recent completed result. We keep each fact's provenance, meaning its source, date and license and whether it was measured or forecast, wherever the source supplies them. The [fact provenance report](/methodology/provenance-coverage) counts how many sources cover each fact, and [source coverage](/methodology/source-coverage) shows how recent each subject is.
 
 ## How one figure is chosen {#disagree}
 
@@ -57,7 +57,7 @@ This is renderer-class coverage, a count of kinds of display, and says nothing a
 
 ## Why some methods are marked Beta {#beta}
 
-Beta marks a method of our own that no outside expert has reviewed. It covers the reconciliation rules, the archived {{state.civicaIndex.dimensionCount}}-dimension Civica Index and Civica Pulse, whose {{state.pulse.backtest.cases.length}} historical test cases were run on an earlier classifier. Classifications that we cite from others, such as those of V-Dem, the World Bank and Bjørnskov-Rode / CGV (a typology of political regimes), keep their publisher's standing. The methodology page explains [what Beta means](/methodology#beta-meaning).
+Beta marks a method of our own that no outside expert has reviewed. It covers the reconciliation rules, the Power and Transfer Ledger prototype, the archived {{state.civicaIndex.dimensionCount}}-dimension Civica Index and Civica Pulse, whose {{state.pulse.backtest.cases.length}} historical test cases were run on an earlier classifier. Classifications that we cite from others, such as those of V-Dem, the World Bank and Bjørnskov-Rode / CGV (a typology of political regimes), keep their publisher's standing. The methodology page explains [what Beta means](/methodology#beta-meaning).
 
 ## What is still missing {#rolling-out}
 
