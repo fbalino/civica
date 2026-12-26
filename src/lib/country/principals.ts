@@ -2,8 +2,9 @@ import type { getGovernmentStructure, getLeaderTimeline } from "@/lib/db/queries
 import { isCiaRosterOfficeType, isUnlistedRosterOffice, publishedTermStartDate } from "@/lib/factbook/cabinet-roster";
 import { buildOtherOfficeBranches, OFFICE_RANK, type OfficeStint, type PersonGroup, type PersonMedia } from "@/lib/factbook/leader-branches";
 import { titleCaseTitle } from "@/lib/text/title-case";
-import { highestOf, isOvertaken, officeTitle, partyInOffice, roleInWords, rosterName, sameName, samePerson, sharedTitle } from "./leaders";
+import { highestOf, isOvertaken, officeTitle, roleInWords, rosterName, sameName, samePerson, sharedTitle } from "./leaders";
 import { joinWords } from "@/lib/charts/words";
+import { resultInWords } from "./party-on-record";
 import { alsoInWords, isRefuted, lapsedPosts, POST_WORDS, startInPost, type TopPost, type TopPosts } from "./top-posts";
 
 type OfficeRow = Awaited<ReturnType<typeof getLeaderTimeline>>[number];
@@ -17,6 +18,8 @@ export interface Principal {
   /** Who names this person for which post, where the sources differ. */
   named?: { by: "wikidata" | "cia"; as: string };
   party: string | null;
+  /** Where no party is given as their own: the one of a dated result, in the Factbook's words. */
+  result?: string;
   /** The first day in office, as exactly as it is known. */
   since: string | null;
   /** The Factbook's other first day for the same person, in a sentence. */
@@ -84,13 +87,16 @@ export function principalsOf({ rows, posts, government, rosterDay, today }: {
       const shown = settled.length > 0 ? settled : disputed;
       const since = shown.flatMap(({ startDate }) => (startDate ? [startDate.slice(0, 10)] : [])).sort()[0] ?? null;
       const also = shown.flatMap(({ officeType, startDate }) => (startDate?.slice(0, 10) === since ? (posts[officeType as TopPost]?.also ?? []) : []))[0];
+      const party = shown.find(({ partyName }) => partyName)?.partyName ?? null;
+      const result = party ? null : resultInWords({ personName, partyName: null, officeType: shown[0].officeType, startDate: since, isCurrent: true }, government);
       return {
         name: personName,
         // The CIA's own title for a post stands. A stored one may name no office at all.
         office: shown.length > 1 ? "Head of state and government" : titleCaseTitle(printed.some(({ holder }) => holder.person === personName) ? shown[0].officeName : officeTitle(shown[0].officeName, shown[0].officeType)),
         both: shown.length > 1,
         ...(disputed.length > 0 ? { named: { by: printed.some(({ type, holder }) => type === disputed[0].officeType && holder.person === personName) ? "cia" : "wikidata", as: joinWords(disputed.map(({ officeType }) => POST_WORDS[officeType as TopPost])) } } : null),
-        party: shown.find(({ partyName }) => partyName)?.partyName ?? null,
+        party,
+        ...(result ? { result } : null),
         since,
         ...(also ? { also: alsoInWords(also) } : null),
         media,
@@ -119,7 +125,7 @@ export function gapsInPosts({ offices, currentTerms }: Pick<Awaited<ReturnType<t
 function readTop(row: OfficeRow, posts: TopPosts): OfficeRow {
   const post = isTop(row.officeType) ? posts[row.officeType] : null;
   if (!post) return row;
-  return { ...row, startDate: startInPost(post, row).since, officeName: post.each ? sharedTitle(row.officeName) : row.officeName, partyName: partyInOffice(row.partyName, row.startDate) };
+  return { ...row, startDate: startInPost(post, row).since, officeName: post.each ? sharedTitle(row.officeName) : row.officeName };
 }
 
 /** A later row of the same person may carry the portrait or the birthday the first did not. */

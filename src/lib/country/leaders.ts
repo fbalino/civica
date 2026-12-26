@@ -55,31 +55,12 @@ export function startAsKnown(day: string | null, printed: string | null = null):
   return printed?.startsWith(day.slice(0, 7)) ? day.slice(0, 7) : day;
 }
 
-/**
- * Parties that ended years before a leader they are recorded for took office.
- * The record keeps a membership without its end, and nobody holds a post today
- * for a party that is gone. The years are those of the linked Wikidata items,
- * read on 2026-12-25.
- */
-const ENDED_PARTIES: Readonly<Record<string, number>> = {
-  "Communist Party of the Soviet Union": 1991, // Q79854
-  "Zimbabwe African People's Union": 1987, // Q203423
-  "Hungarian Democratic Forum": 2011, // Q766275
-  "Rally of the Togolese People": 2012, // Q1514253
-  "Action Congress of Nigeria": 2013, // Q343617
-  "Ak Jol": 2010, // Q413561
-};
-
-/** The party recorded for a term, unless it had ended before the term began. */
-export const partyInOffice = (party: string | null, since: string | null): string | null =>
-  party !== null && since !== null && ENDED_PARTIES[party] < Number(since.slice(0, 4)) ? null : party;
-
 const holderOf = (row: LeaderRow): Holder => ({
   // "Philippe of Belgium", on Belgium's own page.
   person: row.officeType === "head_of_state" || row.officeType === "head_of_government" ? row.personName.replace(/ of (?:the )?\p{Lu}[\p{L}' -]+$/u, "") : row.personName,
   post: postWithoutPlace(officeTitle(row.officeName, row.officeType)),
   // Wikidata files having no party as a party of its own.
-  party: row.partyName && /^(?:independent politician|independent|non-?partisan(?:ism)?)$/i.test(row.partyName) ? "independent" : partyInOffice(row.partyName, row.startDate?.toString() ?? null),
+  party: row.partyName && /^(?:independent politician|independent|non-?partisan(?:ism)?)$/i.test(row.partyName) ? "independent" : row.partyName,
   since: publishedTermStartDate(row.officeType, row.startDate)?.toString().slice(0, 10) ?? null,
 });
 
@@ -505,7 +486,7 @@ export function cabinetOf(rows: readonly LeaderRow[], highest: readonly Holder[]
     const role = roleInWords(officeName);
     if (HIGHEST.test(role) && highest.some(({ person }) => sameName(person, personName))) continue;
     const known = people.get(personName);
-    if (!known) people.set(personName, { person: personName, roles: [role], party: partyInOffice(row.partyName, null) });
+    if (!known) people.set(personName, { person: personName, roles: [role], party: row.partyName });
     else if (!known.roles.includes(role)) known.roles.push(role);
   }
   return [...people.values()]

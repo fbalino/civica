@@ -19,6 +19,7 @@ import { cabinetOf, highestOf, lastChange, samePerson, type LeaderRow } from "./
 import { officialNames } from "./names";
 import { governmentFinding, readGovernment } from "./powers";
 import { womenInWords } from "./members";
+import { withBelievedParties } from "./party-on-record";
 import { principalsOf } from "./principals";
 import { remarksOn } from "./remarks";
 import { latestLists } from "@/lib/factbook/heads-lists";
@@ -224,8 +225,79 @@ test("a first of January is a day only where the Factbook prints it too", () => 
   assert.deepEqual([since("liberia"), since("brazil"), since("micronesia")], ["2024-01-22", "2023-01-01", "2023"]);
 });
 
-test("nobody holds a post today for a party that had ended before", () => {
-  none("parties", ({ head, state }) => highestOf([head, state]).find(({ party }) => /Soviet Union|Hungarian Democratic Forum|Togolese People/.test(party ?? ""))?.person);
+/** The rows as the page reads them, with the parties it believes. */
+const believed = (slug: string) => withBelievedParties(PLACES[slug].leaders, PLACES[slug].government, TODAY);
+const cardOf = (slug: string, person: string) => {
+  const rows = believed(slug).map((row) => ({ partyColor: null, photoUrl: null, dateOfBirth: null, photoLicense: null, photoCredit: null, ...row }));
+  return principalsOf({ rows, posts: postsOf(slug), government: PLACES[slug].government, rosterDay: null, today: TODAY }).principals.find(({ name }) => name === person);
+};
+
+test("no party is given as somebody's own that has ended, or that another result or a later membership contradicts", () => {
+  const left = Object.keys(PLACES).flatMap((slug) => {
+    const rows = believed(slug);
+    return [...new Set(PLACES[slug].leaders.flatMap(({ personName, partyName }, i) => (partyName !== rows[i].partyName ? [`${slug}: ${personName}, ${partyName}`] : [])))];
+  });
+  // Each read by hand against the Factbook's result and the memberships of the day.
+  assert.deepEqual(left, [
+    "austria: Alexander Van der Bellen, The Greens – The Green Alternative",
+    "bosnia-and-herzegovina: Željko Komšić, Social Democratic Party of Bosnia and Herzegovina",
+    "c-te-d-ivoire: Alassane Ouattara, Democratic Party of Côte d'Ivoire – African Democratic Rally",
+    "chad: Mahamat Déby, independent politician",
+    "chile: José Antonio Kast, independent politician",
+    "ethiopia: Abiy Ahmed, Ethiopian People's Revolutionary Democratic Front",
+    "fiji: Sitiveni Rabuka, Soqosoqo ni Vakavulewa ni Taukei",
+    "gabon: Brice Clotaire Oligui Nguema, Democratic Union of Builders",
+    "georgia: Mikheil Kavelashvili, People's Power",
+    "guatemala: Bernardo Arévalo de León, Semilla Movement",
+    "hungary: András Baka, Hungarian Democratic Forum",
+    "israel: Isaac Herzog, Israeli Labor Party",
+    "kazakhstan: Kassym-Jomart Tokayev, Nur Otan",
+    "kazakhstan: Olzhas Bektenov, Amanat",
+    "kyrgyzstan: Sadyr Japarov, Ak Jol",
+    "latvia: Andris Kulbergs, independent politician",
+    "mauritania: Mohamed Ould Ghazouani, Union for the Republic",
+    "mexico: Claudia Sheinbaum, Party of the Democratic Revolution",
+    "moldova: Maia Sandu, Liberal Democratic Party of Moldova",
+    "nepal: Pushpa Kamal Dahal, Communist Party of Nepal (Maoist Centre)",
+    "nigeria: Bola Tinubu, Action Congress of Nigeria",
+    "poland: Karol Nawrocki, independent politician",
+    "poland: Donald Tusk, Civic Platform",
+    "russia: Vladimir Putin, United Russia",
+    "san-marino: Denise Bronzetti, Party of Socialists and Democrats",
+    "singapore: Tharman Shanmugaratnam, People's Action Party",
+    "timor-leste: José Ramos-Horta, Revolutionary Front for an Independent East Timor",
+    "timor-leste: Xanana Gusmão, Revolutionary Front for an Independent East Timor",
+    "togo: Faure Essozimna Gnassingbé, Rally of the Togolese People",
+    "united-kingdom: Andy Burnham, Co-operative Party",
+    "uzbekistan: Shavkat Mirziyoyev, Communist Party of the Soviet Union",
+    "zimbabwe: Emmerson Mnangagwa, Zimbabwe African People's Union",
+  ].toSorted((a, b) => left.indexOf(a) - left.indexOf(b)));
+  none("ended parties", ({ slug }) => believed(slug).find(({ partyName, isCurrent }) => isCurrent && /Soviet Union|Hungarian Democratic Forum|Togolese People|Action Congress/.test(partyName ?? ""))?.personName);
+});
+
+test("where no party can be given as somebody's own, the Factbook's stands with the year of its result", () => {
+  const said = (slug: string, person: string) => { const { party, result } = cardOf(slug, person)!; return [party, result]; };
+  const OF = "in the CIA World Factbook’s result of";
+  assert.deepEqual(said("mexico", "Claudia Sheinbaum"), [null, `Movement for National Regeneration (MORENA) ${OF} 2024`]);
+  assert.deepEqual(said("moldova", "Maia Sandu"), [null, `Party of Action and Solidarity (PAS) ${OF} 2024`]);
+  assert.deepEqual(said("bosnia-and-herzegovina", "Željko Komšić"), [null, `Democratic Front (DF) ${OF} 2022`]);
+  assert.deepEqual(said("timor-leste", "José Ramos-Horta"), [null, `National Congress for Timorese Reconstruction (CNRT) ${OF} 2022`]);
+  assert.deepEqual(said("c-te-d-ivoire", "Alassane Ouattara"), [null, `Rally of the Republicans (RDR) ${OF} 2025`]);
+  // Rabuka stood in no presidential vote, and nothing else dates either of his two parties.
+  assert.deepEqual(said("fiji", "Sitiveni Rabuka"), [null, undefined]);
+  // What both sources say stays, also under another spelling, and so does a coalition beside the party in it.
+  assert.deepEqual(said("uruguay", "Yamandú Orsi"), ["Broad Front", undefined]);
+  assert.deepEqual(said("argentina", "Javier Milei"), ["Freedom Advances", undefined]);
+  assert.deepEqual(said("pakistan", "Shehbaz Sharif"), ["Pakistan Muslim League (N)", undefined]);
+  assert.deepEqual(said("bosnia-and-herzegovina", "Denis Bećirović"), ["Social Democratic Party of Bosnia and Herzegovina", undefined]);
+  // A result for the presidency in 2021 says nothing of somebody who took another post in 2026.
+  assert.deepEqual(said("bulgaria", "Rumen Radev"), ["Progressive Bulgaria", undefined]);
+});
+
+test("a party the importer has stored since the memberships were read is its later word", () => {
+  const [row] = PLACES.fiji.leaders.filter(({ personName }) => personName === "Sitiveni Rabuka");
+  const party = (partyName: string) => withBelievedParties([{ ...row, partyName }], PLACES.fiji.government, TODAY)[0].partyName;
+  assert.deepEqual([party("A Party Founded Later"), party("Soqosoqo ni Vakavulewa ni Taukei")], ["A Party Founded Later", null]);
 });
 
 test("the last change at the top is never earlier than a change on record", () => {

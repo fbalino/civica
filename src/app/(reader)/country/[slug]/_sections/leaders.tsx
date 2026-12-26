@@ -39,6 +39,7 @@ export function leadersFigure({ slug, principals, posts, readOn }: {
   if (principals.length === 0) return null;
   const held = Object.values(posts).filter((post) => post !== null);
   const sources = new Set<PublisherKey>(held.flatMap(({ source, datedBy, other, body, contested, instead, refuted, chair, also }) => [source, datedBy, ...(other ? [other.source] : []), ...(body ? (["wikidata"] as const) : []), ...(refuted ? (["wikidata", "roster"] as const) : []), ...(contested || instead || chair || also ? (["cia"] as const) : [])]));
+  if (principals.some(({ result }) => result)) sources.add("cia");
   const byCia = cite(...(["cia", "roster"] as const).filter((key) => sources.has(key)));
   const named = ciaNames(posts);
   const contested = (Object.keys(posts) as TopPost[]).flatMap((type) => (posts[type] && contestedInWords(posts[type], POST_WORDS[type])) ?? []);
@@ -71,7 +72,7 @@ export function leadersFigure({ slug, principals, posts, readOn }: {
           office: person.office,
           start: person.since,
           portrait: portrait(person),
-          more: lines(person.party, person.also, born(person)),
+          more: lines(person.party ?? person.result, person.also, born(person)),
         }))}
         asOf={readOn}
         source={source}
@@ -88,7 +89,7 @@ export function leadersFigure({ slug, principals, posts, readOn }: {
               <h4>{person.name}</h4>
               <p>{person.office}</p>
               {person.named ? <p>Named by {person.named.by === "cia" ? "the CIA" : "Wikidata"} as {person.named.as}</p> : null}
-              {person.party ? <p>{person.party}</p> : null}
+              {person.party ?? person.result ? <p>{person.party ?? person.result}</p> : null}
               <p>{person.since ? `In office since ${writtenDate(person.since)}` : held.some((post) => post.contested && person.name.startsWith(post.holder.person)) ? "The sources disagree on the start date" : "No start date on record"}</p>
               {person.also ? <p>{person.also}</p> : null}
               {born(person) ? <p>{born(person)}</p> : null}

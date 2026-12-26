@@ -327,7 +327,7 @@ function sharesIn(list: string): CandidateShare[] | null {
 }
 
 /** The entries of "2024: … 2020: …", each with its year. One is printed "2025- …". */
-function resultsByYear(government: unknown): { year: number; body: string }[] {
+export function resultsByYear(government: unknown): { year: number; body: string }[] {
   const parts = (lineOf(government, "Executive branch", "election results") ?? "").split(/(?:^|\s)((?:19|20)\d\d)(?:\s?:|-(?=\s))\s*/).slice(1);
   return parts.flatMap((part, i) => (i % 2 === 0 ? [{ year: Number(part), body: (parts[i + 1] ?? "").replace(/;?\s*note\s*[-–:].*$/i, "").trim() }] : []));
 }

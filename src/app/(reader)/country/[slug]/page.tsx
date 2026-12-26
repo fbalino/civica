@@ -19,6 +19,7 @@ import { chambersOf, englishName, fieldOf, lineOf, partyListAnchor, postOf, pres
 import { cabinetOf, highestOf, rosterBefore, type Holder, type PostToday } from "@/lib/country/leaders";
 import { isBillsSupportedSlug } from "@/lib/bills/coverage";
 import { officialNames } from "@/lib/country/names";
+import { withBelievedParties } from "@/lib/country/party-on-record";
 import { gapsInPosts, principalsOf } from "@/lib/country/principals";
 import { readGovernment } from "@/lib/country/powers";
 import { remarksOn } from "@/lib/country/remarks";
@@ -161,7 +162,7 @@ export default async function CountryFactbookTab({ params }: { params: Promise<{
   const renamesGulf = sectionDataHasNormalizableGeographicName(stored.geography);
 
   // Who holds the two highest posts, from both sources that name them.
-  const leaders = atlasSurfaceQueryValue(leadersResult) ?? [];
+  const leaders = withBelievedParties(atlasSurfaceQueryValue(leadersResult) ?? [], government, today);
   const chief = postOf(government, "chief of state");
   const headsList = atlasSurfaceQueryValue(headsResult)?.get(slug) ?? null;
   const posts = topPosts(leaders, government, today, headsList);
