@@ -172,6 +172,8 @@ test("a list of world leaders newer than the Factbook is the CIA's later word", 
   // It agrees with Wikidata: the Factbook's name is the one before, and refutes a first day that is not later than its own.
   assert.deepEqual(names(beside("2022-10-17", printed("Tom Before", "2022-10-13"), on("2026-11-03", "Ana Maria SAMPLE (Acting)"))), ["Ana Sample", "wikidata", null, undefined, "2022-10-17"]);
   assert.deepEqual(names(beside("2025-12-20", printed("Tom Before", "2022-10-13"), on("2026-11-03", "Ana SAMPLE"))), ["Ana Sample", "wikidata", "2025-12-20", undefined, undefined]);
+  // A given name millions share is not the same person.
+  assert.equal(beside("2022-10-27", null, on("2026-11-03", "Muhammad Ali NEWCOMER"), [row("Mohammed Shia al-Sample", "2022-10-27")])?.other?.holder.person, "Mohammed Shia al-Sample");
   // Wikidata has nobody.
   assert.deepEqual(names(beside(null, printed("Tom Before", "2022-10-13"), on("2026-11-03", "Ana SAMPLE, Dr."), [])), ["Ana Sample", "roster", null, undefined, undefined]);
   // Another post, or two people in one, says nothing of this one.

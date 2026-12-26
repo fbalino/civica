@@ -97,7 +97,7 @@ export const SCHEDULED_PRODUCTION_ADAPTERS: readonly ScheduledProductionAdapter[
       route: "/api/cron/factbook/sync-cia-cabinets",
       inputKind: "external",
       sources: ["cia_world_leaders"],
-      implementationPaths: ["src/lib/factbook/cia-cabinets-sync.ts"],
+      implementationPaths: ["src/lib/factbook/cia-cabinets-sync.ts", "src/lib/factbook/listed-heads.ts"],
     },
     {
       id: "factbook.refresh-cache",

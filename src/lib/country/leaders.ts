@@ -129,6 +129,9 @@ const REGNAL = / [IVX]+$/;
 /** Posts several people hold together: each source names whichever it likes. */
 const SHARED_POST = /^(?:co-|captains|chairperson of the presidency)/i;
 
+/** Given names so common that one of them alone, in two names, says nothing. */
+const COMMON = /^(?:m[ou]h?amm?[ae]d|ahm[ae]d|ali|hassan|jose|juan|maria|john|jean)$/;
+
 /** Whether two sources mean the same person. When it cannot be told, they are taken to, and nothing is claimed. */
 export function samePerson(a: Pick<Holder, "person" | "since">, b: Pick<Holder, "person" | "since">): boolean {
   const [own, other] = [tokens(a.person), tokens(b.person)];
@@ -139,7 +142,7 @@ export function samePerson(a: Pick<Holder, "person" | "since">, b: Pick<Holder, 
   // A regnal name and a personal one have nothing in common, and may be one person's.
   if (shared.length === 0) return REGNAL.test(a.person) !== REGNAL.test(b.person);
   if (shared.length === own.length || shared.length >= other.length) return true;
-  if (a.since?.length !== 10 || b.since?.length !== 10) return true;
+  if (a.since?.length !== 10 || b.since?.length !== 10) return !shared.every((word) => COMMON.test(word));
   return Math.abs(Date.parse(a.since) - Date.parse(b.since)) <= 120 * DAY;
 }
 
@@ -252,10 +255,9 @@ const ACTING = /\b(?:acting|interim|caretaker|transition(?:al)?) /i;
 /** "Hasan SAMPLE Akhund (Acting)" and "Ana SAMPLE, Dr." as people write them. */
 const listedName = (name: string) => personInWords(name.replace(/\s*\([^)]*\)/g, "").replace(/,.*$/, "").replace(/\s+/g, " ").trim());
 
-/** The one person a list has in a post, by the kind of post it is: the first of these titles that it knows. Null where it has nobody there, or several. */
+/** The one person a list has in a post, by the kind of post the first readable title is. Null where it has nobody there, or several. */
 function onList(list: HeadsList, titles: readonly string[]): Holder | null {
-  const kinds = titles.map(headKind);
-  const kind = kinds.find((each) => each !== null && list.heads.some(({ title }) => headKind(title) === each));
+  const kind = titles.map(headKind).find((each) => each !== null);
   const rows = kind ? list.heads.filter(({ title }) => headKind(title) === kind) : [];
   if (rows.length !== 1) return null;
   const [{ title, name }] = rows;
@@ -278,6 +280,7 @@ export function besideList(post: PostToday | null, factbook: FactbookPost | null
   if (!list || list.listedOn < edition || post?.each || factbook?.until || SHARED_POST.test(post?.holder.post ?? "")) return post;
   const record = post?.source === "wikidata" ? post.holder : post?.other?.source === "wikidata" ? post.other.holder : null;
   const printed: Holder | null = factbook && { person: factbook.person, post: factbook.title, party: null, since: factbook.since };
+  // The Factbook says which post it is. A list with a president and no prime minister says nothing of a prime minister.
   const listed = onList(list, [printed?.post, record?.post].filter((title) => title != null));
   if (!listed || (record?.since && record.since >= list.listedOn)) return post;
   const day = { listedOn: list.listedOn, readOn: list.readOn };

@@ -47133,7 +47133,7 @@
       "fromVersion": "civica-index-chip-classes-v71",
       "toVersion": "civica-index-swiss-design-v72",
       "parentSnapshotSha256": "3c18aac8f3af380a622ebf287c060a56c21b14765289b32723293b7fb3a5a465",
-      "snapshotSha256": "fc95b2c2a95233dbcd4bc85fc3005b9bddc4e231dfa0dc21a28910fa518ea198",
+      "snapshotSha256": "ccd2466f649c2cfff0fc82d02156d9b95736042b6654915a5bafcfe3a0ea64a9",
       "categories": [
         "input",
         "band_or_rank",
@@ -47297,7 +47297,7 @@
         {
           "path": "src/lib/data/production-adapter-registry.ts",
           "category": "input",
-          "sha256": "08ed1d755b52d95e3248ad30b75b3720629040cf38da95c205b19bfad53cbeab"
+          "sha256": "79ac67f1b3e8023f8df3f0a2f68c60de1e4ef43f0b68ddd70a0b4c06f884a437"
         },
         {
           "path": "src/lib/data/source-input-manifest.ts",
@@ -47784,7 +47784,7 @@
         "documentation": [
           {
             "path": "plan/evidence/APR-D181/index-change-note.md",
-            "sha256": "b54763d2b6262f5dbcac1acaaee2373fc63cd57ff73e2e388a2090933f29b34c"
+            "sha256": "a46e8ca7a91dca11607fd1cd82ad9c210b4dd5558e4dae64356f84edc1dc1387"
           }
         ],
         "registry": [
@@ -47796,13 +47796,13 @@
         "release_note": [
           {
             "path": "plan/evidence/APR-D181/index-change-note.md",
-            "sha256": "b54763d2b6262f5dbcac1acaaee2373fc63cd57ff73e2e388a2090933f29b34c"
+            "sha256": "a46e8ca7a91dca11607fd1cd82ad9c210b4dd5558e4dae64356f84edc1dc1387"
           }
         ],
         "migration_plan": [
           {
             "path": "plan/evidence/APR-D181/index-change-note.md",
-            "sha256": "b54763d2b6262f5dbcac1acaaee2373fc63cd57ff73e2e388a2090933f29b34c"
+            "sha256": "a46e8ca7a91dca11607fd1cd82ad9c210b4dd5558e4dae64356f84edc1dc1387"
           }
         ],
         "golden_test": [
@@ -47833,5 +47833,5 @@
       ]
     }
   ],
-  "currentSnapshotSha256": "fc95b2c2a95233dbcd4bc85fc3005b9bddc4e231dfa0dc21a28910fa518ea198"
+  "currentSnapshotSha256": "ccd2466f649c2cfff0fc82d02156d9b95736042b6654915a5bafcfe3a0ea64a9"
 }

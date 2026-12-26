@@ -117,6 +117,19 @@ test("Iraq: the prime minister of the newer list is named beside Wikidata's, and
   assert.equal(lastChange([head, state]), null);
 });
 
+test("a president on a list settles nothing about a post the Factbook gives a prime minister", () => {
+  none("settled by another post", ({ slug, government, head, state }) => {
+    const posts = [[postOf(government, "head of government"), head], [postOf(government, "chief of state"), state]] as const;
+    return posts.some(([printed, post]) => {
+      const kind = printed && headKind(printed.title);
+      // Only a row of the same kind can put the Factbook's holder in the past.
+      return kind && post?.contested && !LISTS.get(slug)?.heads.some(({ title }) => headKind(title) === kind);
+    });
+  });
+  const { head_of_government: head } = postsOf("burma");
+  assert.deepEqual([head?.holder.person, head?.source, head?.other?.holder.person], ["Nyo Saw", "cia", "Min Aung Hlaing"]);
+});
+
 test("Mongolia, Laos and Nepal: the CIA's later list is read, and a president and a prime minister are never one for the other", () => {
   const names = (slug: string, post: "head_of_state" | "head_of_government") => { const read = postsOf(slug)[post]; return [read?.holder.person, read?.holder.post, read?.other?.holder.person]; };
   assert.deepEqual(names("mongolia", "head_of_state"), ["Sandag Byambatsogt", "Acting President", "Khurelsukh Ukhnaa"]);

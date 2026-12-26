@@ -35,6 +35,12 @@ release, or stored score changed. No methodology rule changed.
   state's figures in the frozen evidence release, and
   `src/app/governance-evidence/[country]/page.tsx`.
 
+## Input register
+
+- **CIA World Leaders import** (`src/lib/data/production-adapter-registry.ts`): the cabinet import names a second file,
+  `src/lib/factbook/listed-heads.ts`, which reads the heads of state and of
+  government from the same pages. No Index source or import changed.
+
 ## Queries
 
 - `queries-scores.ts` takes a jurisdiction id only. Every caller already

@@ -1,6 +1,6 @@
 {
   "schemaVersion": "civica-verification-matrix/v1",
-  "semanticHash": "2c9086b324c991fcd38809ba39280ea066e88a7721904f597d4e0e126612ac1d",
+  "semanticHash": "e9e54a26ade5e8c1a68df13be701d0b6680234174b233faf8135999ddb5487e4",
   "summary": {
     "route": 194,
     "pipeline": 52,
@@ -2566,7 +2566,7 @@
       "id": "pipeline:factbook.cia-cabinets",
       "kind": "pipeline",
       "title": "factbook.cia-cabinets scheduled production pipeline",
-      "source": "src/lib/factbook/cia-cabinets-sync.ts",
+      "source": "src/lib/factbook/cia-cabinets-sync.ts, src/lib/factbook/listed-heads.ts",
       "critical": true,
       "owner": "Scheduled data operations",
       "fixture": "Registered factbook.cia-cabinets cron adapter and source-input specification",
