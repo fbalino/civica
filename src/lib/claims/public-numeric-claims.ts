@@ -946,7 +946,7 @@ export const PUBLIC_NUMERIC_CLAIMS: readonly PublicNumericClaimRegistration[] =
       "reconciliation.live-layer-totals",
       "src/app/(reader)/country/methodology/reconciliation/page.tsx",
       "/country/methodology/reconciliation",
-      "${formatPublicNumber(stats.totalFacts)} rows across ${stats.distinctFactKeys} fact-keys and ${stats.activeSources} active sources",
+      "${formatPublicNumber(stats.totalFacts)} rows across ${stats.distinctFactKeys} measures and ${stats.activeSources} active sources",
       "getSiteStats live database counters with count-free outage fallback",
     ),
     runtimeClaim(
