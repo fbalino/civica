@@ -83,22 +83,20 @@
  */
 import AdmZip from "adm-zip";
 
-import type { CountryFactHistoryWriter } from "@/lib/factbook/country-fact-history-writer";
-import type { markSourcesSynced } from "@/lib/db/source-freshness";
 import { fetchPublisher, PUBLISHER_BULK_TIMEOUT_MS } from "@/lib/net/publisher-fetch";
 import { parseCsvLine } from "@/lib/text/csv";
-import type {
-  persistProposedDisputes,
-  PersistDisputeSummary,
-} from "./dispute-persistence";
+import { type CivicaSourceRole } from "./_sync-common";
 import {
-  payloadHash,
-  type CivicaSourceRole,
-} from "./_sync-common";
-import {
+  countersMapToRecord,
+  createStandardIndicatorCounters,
+  emitMultiCountryObservations,
   loadIso3Jurisdictions,
   runFactbookSync,
+  type NumericSyncBaseOptions,
   type NumericSyncExtra,
+  type NumericSyncJurisdiction,
+  type NumericSyncResultBase,
+  type StandardIndicatorCounters,
 } from "./etl-runner";
 
 type Db = typeof import("@/lib/db").db;
@@ -266,34 +264,15 @@ export interface WtoCsvRow {
   value: number;
 }
 
-export interface PerWtoStatsCounters {
-  factKey: string;
+export interface PerWtoStatsCounters extends StandardIndicatorCounters {
   wtoIndicatorCode: string;
-  observations: number;
-  jurisdictions_with_value: number;
-  written: number;
-  /** Rows whose ReporterISO3A column was empty or non-3-letter
-   *  (typically WTO's regional aggregates like "World" or "G7"). */
-  skipped_no_iso3: number;
-  /** ISO3 codes that don't match any Civica jurisdiction row. */
-  skipped_no_jurisdiction: number;
-  rejected_envelope: number;
-  rejected_no_value: number;
 }
 
-export interface WtoStatsSyncSummary {
-  startedAt: string;
-  finishedAt: string;
-  durationMs: number;
+export interface WtoStatsSyncSummary extends NumericSyncResultBase {
   jurisdictionsInScope: number;
   vintageLabel: string;
   archiveBytes: number;
   countersByFactKey: Record<string, PerWtoStatsCounters>;
-  totalWritten: number;
-  /** Phase F.6.1 — disputes the resolver flagged as needing review,
-   *  written to `data_disputes` after the sync completes. Null on
-   *  dry runs. */
-  disputes: PersistDisputeSummary | null;
   /** Compatibility summary for callers that previously reported R.12 cleanup.
    *  Cleanup is retired from recurring syncs and therefore reports zero writes. */
   legacyMigration: {
@@ -303,46 +282,25 @@ export interface WtoStatsSyncSummary {
     licenseTightened: boolean;
     retiredFromRecurringSync: true;
   };
-  errors: string[];
-  dryRun: boolean;
 }
 
-export interface WtoStatsSyncOptions {
+export interface WtoStatsSyncOptions extends NumericSyncBaseOptions {
   /** Limit to a specific fact-key (for testing). */
   factKey?: string;
-  /** When true, no DB writes — just exercise fetch + filter + log. */
-  dryRun?: boolean;
-  /** Optional progress callback for streaming logs. */
-  onProgress?: (line: string) => void;
   /** Deterministic fixture seams; production callers omit these. */
   fetchArchive?: typeof fetchAndParseMerchandiseCsv;
   jurisdictions?: WtoStatsJurisdiction[];
-  persistDisputes?: typeof persistProposedDisputes;
-  markSynced?: typeof markSourcesSynced;
-  atlasReleaseId?: string;
-  writeFact?: CountryFactHistoryWriter;
 }
 
-export interface WtoStatsJurisdiction {
-  id: string;
-  slug: string;
-  iso3: string | null;
-}
+export type WtoStatsJurisdiction = NumericSyncJurisdiction;
 
 function freshCounters(
   factKey: string,
   wtoIndicatorCode: string,
 ): PerWtoStatsCounters {
   return {
-    factKey,
+    ...createStandardIndicatorCounters(factKey),
     wtoIndicatorCode,
-    observations: 0,
-    jurisdictions_with_value: 0,
-    written: 0,
-    skipped_no_iso3: 0,
-    skipped_no_jurisdiction: 0,
-    rejected_envelope: 0,
-    rejected_no_value: 0,
   };
 }
 
@@ -566,26 +524,21 @@ export async function syncWtoStats(
           `  ${observationCount} observations matched; ${latestByIso3.size} ISO3 countries with latest value`,
         );
 
-        for (const [iso3, dp] of latestByIso3) {
-          const j = iso3ToJurisdiction.get(iso3);
-          if (!j) {
-            counter.skipped_no_jurisdiction++;
-            continue;
-          }
-
-          const transform = config.valueTransform ?? ((v: number) => v);
-          const numericValue = transform(dp.value);
-
-          if (!ctx.isWithinEnvelope(factKeyDef, numericValue)) {
-            counter.rejected_envelope++;
-            continue;
-          }
-
-          const factYear = dp.year;
-          const asOf = `${factYear}-01-01`;
-          const valueType: "measured" | "projected" = "measured";
-
-          const upstreamPayload = {
+        await emitMultiCountryObservations(ctx, {
+          factKey: config.factKey,
+          factKeyDef,
+          observations: latestByIso3,
+          byCode: iso3ToJurisdiction,
+          counter,
+          getRawValue: (dp) => dp.value,
+          valueTransform: config.valueTransform,
+          getFactYear: (dp) => dp.year,
+          sourceUrl: config.docUrl,
+          upstreamVintageLabel: WTO_STATS_VINTAGE,
+          getValueType: () => "measured",
+          getUpstreamRef: (j, _dp, factYear) =>
+            `wto:${j.iso3}:${config.wtoIndicatorCode}:${config.wtoProductCode}:${factYear}`,
+          buildUpstreamPayload: ({ jurisdiction: j, obs: dp, factYear, numericValue }) => ({
             source: "wto_stats",
             endpoint: `${WTO_BULK_BASE_URL}/${WTO_MERCHANDISE_ARCHIVE}`,
             iso3: j.iso3,
@@ -598,10 +551,8 @@ export async function syncWtoStats(
             rawValueFlag: dp.valueFlag,
             transformedValue: numericValue,
             wtoVintage: WTO_STATS_VINTAGE,
-          };
-          const hash = payloadHash(upstreamPayload);
-
-          const referencesPayload = [
+          }),
+          buildReferences: () => [
             {
               url: config.docUrl,
               allowlistTier: 1,
@@ -609,27 +560,10 @@ export async function syncWtoStats(
               civicaRole: config.civicaRole ?? "canonical",
               license: WTO_STATS_LICENSE,
             },
-          ];
-
-          const wrote = await ctx.writeObservation({
-            jurisdictionId: j.id,
-            jurisdictionSlug: j.slug,
-            factKey: config.factKey,
-            factKeyDef,
-            sourceUrl: config.docUrl,
-            upstreamRef: `wto:${j.iso3}:${config.wtoIndicatorCode}:${config.wtoProductCode}:${factYear}`,
-            upstreamVintageLabel: WTO_STATS_VINTAGE,
-            upstreamPayload,
-            hash,
-            referencesPayload,
-            numericValue,
-            factYear,
-            asOf,
-            valueType,
-            dryLogLine: `  [DRY] ${j.slug} ${config.factKey} = ${numericValue} (${factYear}, flag=${dp.valueFlag})`,
-          });
-          if (wrote) counter.written++;
-        }
+          ],
+          getDryLogLine: ({ jurisdiction: j, obs: dp, factYear, numericValue }) =>
+            `  [DRY] ${j.slug} ${config.factKey} = ${numericValue} (${factYear}, flag=${dp.valueFlag})`,
+        });
         ctx.log(
           `  wrote ${counter.written} rows ` +
             `(unmatched ISO3: ${counter.skipped_no_jurisdiction}, ` +
@@ -642,10 +576,7 @@ export async function syncWtoStats(
         );
       }
 
-      const countersByFactKey: Record<string, PerWtoStatsCounters> = {};
-      for (const c of counters.values()) {
-        countersByFactKey[c.factKey] = c;
-      }
+      const countersByFactKey = countersMapToRecord(counters);
 
       return {
         jurisdictionsInScope: allJurisdictions.length,

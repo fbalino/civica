@@ -32,6 +32,7 @@ import {
 import { getFactKey, type FactKeyDefinition } from "./fact-keys";
 import {
   markExternalSourceSyncedAfterAggregateSuccess,
+  payloadHash,
   recordRequiredSubfeedOutcome,
 } from "./_sync-common";
 
@@ -75,6 +76,206 @@ export type NumericSyncExtra<TSummary extends NumericSyncResultBase> = Omit<
   TSummary,
   keyof NumericSyncResultBase
 >;
+
+export interface BaseIndicatorCounters {
+  factKey: string;
+  jurisdictions_with_value: number;
+  written: number;
+  skipped_no_jurisdiction: number;
+  rejected_envelope: number;
+  rejected_no_value: number;
+}
+
+export interface StandardIndicatorCounters extends BaseIndicatorCounters {
+  observations: number;
+  skipped_no_iso3: number;
+}
+
+export function createBaseIndicatorCounters(
+  factKey: string,
+): BaseIndicatorCounters {
+  return {
+    factKey,
+    jurisdictions_with_value: 0,
+    written: 0,
+    skipped_no_jurisdiction: 0,
+    rejected_envelope: 0,
+    rejected_no_value: 0,
+  };
+}
+
+export function createStandardIndicatorCounters(
+  factKey: string,
+): StandardIndicatorCounters {
+  return {
+    ...createBaseIndicatorCounters(factKey),
+    observations: 0,
+    skipped_no_iso3: 0,
+  };
+}
+
+export function countersMapToRecord<T extends { factKey: string }>(
+  counters: ReadonlyMap<string, T>,
+): Record<string, T> {
+  const out: Record<string, T> = {};
+  for (const counter of counters.values()) {
+    out[counter.factKey] = counter;
+  }
+  return out;
+}
+
+/**
+ * Single definition of `"projected"` across numeric reconcile adapters:
+ * an observation is `"projected"` iff its reference year is strictly greater
+ * than the current UTC calendar year, and `"measured"` otherwise.
+ */
+export function classifyObservationValueType(
+  factYear: number | null,
+  now: Date = new Date(),
+): "measured" | "projected" {
+  if (
+    factYear !== null &&
+    Number.isFinite(factYear) &&
+    factYear > now.getUTCFullYear()
+  ) {
+    return "projected";
+  }
+  return "measured";
+}
+
+export interface EmitMultiCountryObservationsInput<
+  TJurisdiction extends NumericSyncJurisdiction,
+  TObs,
+  TCounter extends BaseIndicatorCounters,
+> {
+  factKey: string;
+  factKeyDef: FactKeyDefinition;
+  observations: Iterable<readonly [string, TObs]>;
+  byCode: ReadonlyMap<string, TJurisdiction>;
+  counter: TCounter;
+  getRawValue: (obs: TObs) => number;
+  valueTransform?: (value: number) => number;
+  getFactYear: (obs: TObs) => number | null;
+  sourceUrl: string | null;
+  upstreamVintageLabel: string | null;
+  getUpstreamRef: (
+    jurisdiction: TJurisdiction,
+    obs: TObs,
+    factYear: number | null,
+  ) => string;
+  buildUpstreamPayload: (args: {
+    jurisdiction: TJurisdiction;
+    obs: TObs;
+    factYear: number | null;
+    numericValue: number;
+  }) => object;
+  buildReferences: (args: {
+    jurisdiction: TJurisdiction;
+    obs: TObs;
+  }) => unknown[];
+  getValueType?: (
+    factYear: number | null,
+    obs: TObs,
+  ) => "measured" | "projected" | undefined;
+  onAccepted?: (args: {
+    jurisdiction: TJurisdiction;
+    obs: TObs;
+    factYear: number | null;
+    numericValue: number;
+    valueType: "measured" | "projected" | undefined;
+  }) => void;
+  getDryLogLine?: (args: {
+    jurisdiction: TJurisdiction;
+    obs: TObs;
+    factYear: number | null;
+    numericValue: number;
+    valueType: "measured" | "projected" | undefined;
+  }) => string;
+}
+
+/**
+ * Shared emission loop for multi-country numeric reconcile adapters:
+ * jurisdiction lookup, value transform, plausibility envelope, annual `asOf`,
+ * optional UTC projection tagging, SHA-256 payload hashing, and snapshot+fact
+ * persistence through `ctx.writeObservation`.
+ */
+export async function emitMultiCountryObservations<
+  TJurisdiction extends NumericSyncJurisdiction,
+  TObs,
+  TCounter extends BaseIndicatorCounters,
+>(
+  ctx: Pick<FactbookSyncContext, "isWithinEnvelope" | "writeObservation">,
+  input: EmitMultiCountryObservationsInput<TJurisdiction, TObs, TCounter>,
+): Promise<void> {
+  const transform = input.valueTransform ?? ((v: number) => v);
+  for (const [code, obs] of input.observations) {
+    const jurisdiction = input.byCode.get(code);
+    if (!jurisdiction) {
+      input.counter.skipped_no_jurisdiction += 1;
+      continue;
+    }
+
+    const numericValue = transform(input.getRawValue(obs));
+    if (!ctx.isWithinEnvelope(input.factKeyDef, numericValue)) {
+      input.counter.rejected_envelope += 1;
+      continue;
+    }
+
+    const rawYear = input.getFactYear(obs);
+    const factYear =
+      rawYear !== null && Number.isFinite(rawYear) ? rawYear : null;
+    const asOf = factYear !== null ? `${factYear}-01-01` : null;
+    const valueType = input.getValueType
+      ? input.getValueType(factYear, obs)
+      : undefined;
+
+    input.onAccepted?.({
+      jurisdiction,
+      obs,
+      factYear,
+      numericValue,
+      valueType,
+    });
+
+    const upstreamPayload = input.buildUpstreamPayload({
+      jurisdiction,
+      obs,
+      factYear,
+      numericValue,
+    });
+    const hash = payloadHash(upstreamPayload);
+    const referencesPayload = input.buildReferences({ jurisdiction, obs });
+
+    const wrote = await ctx.writeObservation({
+      jurisdictionId: jurisdiction.id,
+      jurisdictionSlug: jurisdiction.slug,
+      factKey: input.factKey,
+      factKeyDef: input.factKeyDef,
+      sourceUrl: input.sourceUrl,
+      upstreamRef: input.getUpstreamRef(jurisdiction, obs, factYear),
+      upstreamVintageLabel: input.upstreamVintageLabel,
+      upstreamPayload,
+      hash,
+      referencesPayload,
+      numericValue,
+      factYear,
+      asOf,
+      ...(valueType !== undefined ? { valueType } : {}),
+      ...(input.getDryLogLine
+        ? {
+            dryLogLine: input.getDryLogLine({
+              jurisdiction,
+              obs,
+              factYear,
+              numericValue,
+              valueType,
+            }),
+          }
+        : {}),
+    });
+    if (wrote) input.counter.written += 1;
+  }
+}
 
 export interface FactbookObservationWriteInput {
   jurisdictionId: string;
@@ -180,6 +381,10 @@ export interface FactbookSyncContext {
   recordSubfeed: (source: string, target: string, rowsWritten: number) => boolean;
   /** Increment written count manually when an adapter performs custom writes. */
   markTouched: (jurisdictionId: string, factKey: string, written?: boolean) => void;
+  /** Current UTC calendar year derived from the run clock (`options.now`). */
+  readonly currentUtcYear: number;
+  /** Run clock instant for UTC-year projection checks. */
+  readonly runDate: Date;
   readonly totalWritten: number;
 }
 
@@ -390,6 +595,8 @@ export async function runFactbookSync<TExtra extends object>(
     params.snapshotSourceId ??
     (Array.isArray(sourceId) ? sourceId[0]! : sourceId);
   const nowFn = options.now ?? (() => new Date());
+  const runDate = nowFn();
+  const currentUtcYear = runDate.getUTCFullYear();
   const startedAtMs = Date.now();
   const startedAt = new Date(startedAtMs).toISOString();
   const log = options.onProgress ?? (() => {});
@@ -415,6 +622,8 @@ export async function runFactbookSync<TExtra extends object>(
     errors,
     atlasReleaseId,
     writeFact,
+    runDate,
+    currentUtcYear,
     get totalWritten() {
       return totalWritten;
     },

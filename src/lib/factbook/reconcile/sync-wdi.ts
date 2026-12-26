@@ -36,21 +36,19 @@
  * Plan:        ~/civica/plan/reconciliation-v1-master-plan.md § R.1
  * Resolution:  ~/civica/plan/wb-wdi-expansion-resolution-v1.md
  */
-import type { markSourcesSynced } from "@/lib/db/source-freshness";
-import type { CountryFactHistoryWriter } from "@/lib/factbook/country-fact-history-writer";
 import { fetchPublisher } from "@/lib/net/publisher-fetch";
-import type {
-  persistProposedDisputes,
-  PersistDisputeSummary,
-} from "./dispute-persistence";
+import type { CivicaSourceRole } from "./_sync-common";
 import {
-  payloadHash,
-  type CivicaSourceRole,
-} from "./_sync-common";
-import {
+  countersMapToRecord,
+  createStandardIndicatorCounters,
+  emitMultiCountryObservations,
   loadIso3Jurisdictions,
   runFactbookSync,
+  type NumericSyncBaseOptions,
   type NumericSyncExtra,
+  type NumericSyncJurisdiction,
+  type NumericSyncResultBase,
+  type StandardIndicatorCounters,
 } from "./etl-runner";
 
 // Re-exported for backward compatibility: this type historically lived
@@ -362,44 +360,22 @@ export interface WbDataPoint {
   indicator: { id: string; value: string };
 }
 
-export interface PerWdiCounters {
-  factKey: string;
+export interface PerWdiCounters extends StandardIndicatorCounters {
   wbCode: string;
-  observations: number;
-  jurisdictions_with_value: number;
-  written: number;
-  skipped_no_iso3: number;
-  skipped_no_jurisdiction: number;
-  rejected_envelope: number;
-  rejected_no_value: number;
 }
 
-export interface WdiSyncSummary {
-  startedAt: string;
-  finishedAt: string;
-  durationMs: number;
+export interface WdiSyncSummary extends NumericSyncResultBase {
   jurisdictionsInScope: number;
   countersByFactKey: Record<string, PerWdiCounters>;
-  totalWritten: number;
-  /** Phase F.6.1 — disputes the resolver flagged as needing review,
-   *  written to `data_disputes` after the sync completes. Null on
-   *  dry runs. */
-  disputes: PersistDisputeSummary | null;
-  errors: string[];
-  dryRun: boolean;
 }
 
-export interface WdiSyncOptions {
+export interface WdiSyncOptions extends NumericSyncBaseOptions {
   /** Override configured targets for deterministic aggregate fixtures. */
   targets?: readonly WdiIndicatorConfig[];
   /** Limit to a specific fact-key (for testing). */
   factKey?: string;
   /** Limit to a specific WB indicator code (for testing). */
   wbCode?: string;
-  /** When true, no DB writes — just exercise fetch + filter + log. */
-  dryRun?: boolean;
-  /** Optional progress callback for streaming logs. */
-  onProgress?: (line: string) => void;
   /** Deterministic fixture seams; production callers omit these. */
   fetchIndicator?: (
     wbCode: string,
@@ -407,29 +383,14 @@ export interface WdiSyncOptions {
     endYear: number,
   ) => Promise<WbDataPoint[]>;
   jurisdictions?: WdiJurisdiction[];
-  persistDisputes?: typeof persistProposedDisputes;
-  markSynced?: typeof markSourcesSynced;
-  atlasReleaseId?: string;
-  writeFact?: CountryFactHistoryWriter;
 }
 
-export interface WdiJurisdiction {
-  id: string;
-  slug: string;
-  iso3: string | null;
-}
+export type WdiJurisdiction = NumericSyncJurisdiction;
 
 function freshCounters(factKey: string, wbCode: string): PerWdiCounters {
   return {
-    factKey,
+    ...createStandardIndicatorCounters(factKey),
     wbCode,
-    observations: 0,
-    jurisdictions_with_value: 0,
-    written: 0,
-    skipped_no_iso3: 0,
-    skipped_no_jurisdiction: 0,
-    rejected_envelope: 0,
-    rejected_no_value: 0,
   };
 }
 
@@ -533,7 +494,7 @@ export async function syncWorldBankWdi(
         counters.set(c.factKey, freshCounters(c.factKey, c.wbCode));
       }
 
-      const endYear = new Date().getFullYear();
+      const endYear = ctx.currentUtcYear;
       const startYear = endYear - WB_LOOKBACK_YEARS;
 
       for (const config of targets) {
@@ -570,25 +531,19 @@ export async function syncWorldBankWdi(
         counter.jurisdictions_with_value = latestByIso3.size;
         ctx.log(`  ${latestByIso3.size} countries with at least one non-null value`);
 
-        for (const [iso3, dp] of latestByIso3) {
-          const j = iso3ToJurisdiction.get(iso3);
-          if (!j) {
-            counter.skipped_no_jurisdiction++;
-            continue;
-          }
-
-          const transform = config.valueTransform ?? ((v: number) => v);
-          const numericValue = transform(dp.value as number);
-
-          if (!ctx.isWithinEnvelope(factKeyDef, numericValue)) {
-            counter.rejected_envelope++;
-            continue;
-          }
-
-          const factYear = parseInt(dp.date, 10);
-          const asOf = Number.isFinite(factYear) ? `${factYear}-01-01` : null;
-
-          const upstreamPayload = {
+        await emitMultiCountryObservations(ctx, {
+          factKey: config.factKey,
+          factKeyDef,
+          observations: latestByIso3,
+          byCode: iso3ToJurisdiction,
+          counter,
+          getRawValue: (dp) => dp.value as number,
+          valueTransform: config.valueTransform,
+          getFactYear: (dp) => parseInt(dp.date, 10),
+          sourceUrl: config.docUrl,
+          upstreamVintageLabel: WDI_VINTAGE,
+          getUpstreamRef: (j, dp) => `wb:${j.iso3}:${config.wbCode}:${dp.date}`,
+          buildUpstreamPayload: ({ jurisdiction: j, obs: dp }) => ({
             source: "world_bank",
             endpoint: `${WB_BASE_URL}/country/${j.iso3}/indicator/${config.wbCode}`,
             iso3: j.iso3,
@@ -597,36 +552,18 @@ export async function syncWorldBankWdi(
             date: dp.date,
             value: dp.value,
             wbVintage: WDI_VINTAGE,
-          };
-          const hash = payloadHash(upstreamPayload);
-
-          const referencesPayload = [
+          }),
+          buildReferences: () => [
             {
               url: config.docUrl,
               allowlistTier: 1,
               allowlistName: "World Bank Open Data",
               civicaRole: config.civicaRole ?? "alternate",
             },
-          ];
-
-          const wrote = await ctx.writeObservation({
-            jurisdictionId: j.id,
-            jurisdictionSlug: j.slug,
-            factKey: config.factKey,
-            factKeyDef,
-            sourceUrl: config.docUrl,
-            upstreamRef: `wb:${j.iso3}:${config.wbCode}:${dp.date}`,
-            upstreamVintageLabel: WDI_VINTAGE,
-            upstreamPayload,
-            hash,
-            referencesPayload,
-            numericValue,
-            factYear: Number.isFinite(factYear) ? factYear : null,
-            asOf,
-            dryLogLine: `  [DRY] ${j.slug} ${config.factKey} = ${numericValue} (${dp.date})`,
-          });
-          if (wrote) counter.written++;
-        }
+          ],
+          getDryLogLine: ({ jurisdiction: j, obs: dp, numericValue }) =>
+            `  [DRY] ${j.slug} ${config.factKey} = ${numericValue} (${dp.date})`,
+        });
         ctx.log(
           `  wrote ${counter.written} rows ` +
             `(envelope rejects: ${counter.rejected_envelope}, ` +
@@ -639,14 +576,9 @@ export async function syncWorldBankWdi(
         );
       }
 
-      const countersByFactKey: Record<string, PerWdiCounters> = {};
-      for (const c of counters.values()) {
-        countersByFactKey[c.factKey] = c;
-      }
-
       return {
         jurisdictionsInScope: allJurisdictions.length,
-        countersByFactKey,
+        countersByFactKey: countersMapToRecord(counters),
       };
     },
   });

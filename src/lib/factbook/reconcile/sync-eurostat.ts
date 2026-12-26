@@ -81,19 +81,21 @@
  */
 import { sql } from "drizzle-orm";
 
-import type { CountryFactHistoryWriter } from "@/lib/factbook/country-fact-history-writer";
 import { jurisdictions } from "@/lib/db/schema";
-import type { markSourcesSynced } from "@/lib/db/source-freshness";
 import { fetchPublisher } from "@/lib/net/publisher-fetch";
-import type {
-  persistProposedDisputes,
-  PersistDisputeSummary,
-} from "./dispute-persistence";
+import { type CivicaSourceRole } from "./_sync-common";
 import {
-  payloadHash,
-  type CivicaSourceRole,
-} from "./_sync-common";
-import { runFactbookSync, type NumericSyncExtra } from "./etl-runner";
+  classifyObservationValueType,
+  countersMapToRecord,
+  createBaseIndicatorCounters,
+  emitMultiCountryObservations,
+  runFactbookSync,
+  type BaseIndicatorCounters,
+  type NumericSyncBaseOptions,
+  type NumericSyncExtra,
+  type NumericSyncResultBase,
+  type NumericSyncSingleJurisdiction,
+} from "./etl-runner";
 
 type Db = typeof import("@/lib/db").db;
 
@@ -375,24 +377,14 @@ interface EurostatJsonStatDimension {
  * Per-indicator counter shape. Mirrors the IMF / WHO / OECD / ILO
  * patterns.
  */
-export interface PerEurostatCounters {
-  factKey: string;
+export interface PerEurostatCounters extends BaseIndicatorCounters {
   dataset: string;
   observations: number;
-  jurisdictions_with_value: number;
-  written: number;
   /** Observations belonging to non-EU+EFTA countries (UK, US,
    *  candidates, aggregates). Silently dropped per the resolution §2c
    *  scope decision. */
   skipped_non_eu_efta_member: number;
-  /** Observations whose ISO2 doesn't resolve to a Civica jurisdiction
-   *  (after the EL→GR / UK→GB translation). Should be zero in normal
-   *  runs because all 31 EU+EFTA targets are confirmed in
-   *  jurisdictions; non-zero indicates a coverage regression. */
-  skipped_no_jurisdiction: number;
-  rejected_envelope: number;
-  rejected_no_value: number;
-  /** Counter for forecast-year rows landed (year > current calendar
+  /** Counter for forecast-year rows landed (year > current UTC calendar
    *  year). Defensive — the 5 R.11 datasets ship measured-only data;
    *  this counter should stay at 0 in normal sync runs. */
   projection_rows: number;
@@ -402,58 +394,30 @@ export interface PerEurostatCounters {
   upstreamUpdated: string | null;
 }
 
-export interface EurostatSyncSummary {
-  startedAt: string;
-  finishedAt: string;
-  durationMs: number;
+export interface EurostatSyncSummary extends NumericSyncResultBase {
   jurisdictionsInScope: number;
   vintageLabel: string;
   countersByFactKey: Record<string, PerEurostatCounters>;
-  totalWritten: number;
-  /** Phase F.6.1 — disputes the resolver flagged as needing review,
-   *  written to `data_disputes` after the sync completes. Null on
-   *  dry runs. */
-  disputes: PersistDisputeSummary | null;
-  errors: string[];
-  dryRun: boolean;
 }
 
-export interface EurostatSyncOptions {
+export interface EurostatSyncOptions extends NumericSyncBaseOptions {
   /** Limit to a specific fact-key (for testing). */
   factKey?: string;
   /** Limit to a specific Eurostat dataset code (for testing). */
   dataset?: string;
-  /** When true, no DB writes — just exercise fetch + filter + log. */
-  dryRun?: boolean;
-  /** Optional progress callback for streaming logs. */
-  onProgress?: (line: string) => void;
   /** Deterministic fixture seams; production callers omit these. */
   fetchIndicator?: typeof fetchIndicator;
   jurisdictions?: EurostatJurisdiction[];
-  persistDisputes?: typeof persistProposedDisputes;
-  markSynced?: typeof markSourcesSynced;
-  atlasReleaseId?: string;
-  writeFact?: CountryFactHistoryWriter;
 }
 
-export interface EurostatJurisdiction {
-  id: string;
-  slug: string;
-  iso2: string | null;
-  iso3: string | null;
-}
+export type EurostatJurisdiction = NumericSyncSingleJurisdiction;
 
 function freshCounters(factKey: string, dataset: string): PerEurostatCounters {
   return {
-    factKey,
+    ...createBaseIndicatorCounters(factKey),
     dataset,
     observations: 0,
-    jurisdictions_with_value: 0,
-    written: 0,
     skipped_non_eu_efta_member: 0,
-    skipped_no_jurisdiction: 0,
-    rejected_envelope: 0,
-    rejected_no_value: 0,
     projection_rows: 0,
     upstreamUpdated: null,
   };
@@ -790,8 +754,6 @@ export async function syncEurostat(
         counters.set(c.factKey, freshCounters(c.factKey, c.dataset));
       }
 
-      const currentYear = new Date().getUTCFullYear();
-
       for (const config of targets) {
         const counter = counters.get(config.factKey)!;
         const factKeyDef = ctx.resolveFactKey(
@@ -830,30 +792,27 @@ export async function syncEurostat(
           `  fetched ${observationCount} observations (${nonMemberCount} non-EU+EFTA, ${latestByIso2.size} EU+EFTA members with non-null value, updated=${upstreamUpdated ?? "?"})`,
         );
 
-        for (const [iso2, dp] of latestByIso2) {
-          const j = iso2ToJurisdiction.get(iso2);
-          if (!j) {
-            counter.skipped_no_jurisdiction++;
-            continue;
-          }
-
-          const transform = config.valueTransform ?? ((v: number) => v);
-          const numericValue = transform(dp.value);
-
-          if (!ctx.isWithinEnvelope(factKeyDef, numericValue)) {
-            counter.rejected_envelope++;
-            continue;
-          }
-
-          const factYear = dp.year;
-          const asOf = `${factYear}-01-01`;
-          const valueType: "measured" | "projected" =
-            factYear > currentYear ? "projected" : "measured";
-          if (factYear > currentYear) {
-            counter.projection_rows++;
-          }
-
-          const upstreamPayload = {
+        await emitMultiCountryObservations(ctx, {
+          factKey: config.factKey,
+          factKeyDef,
+          observations: latestByIso2,
+          byCode: iso2ToJurisdiction,
+          counter,
+          getRawValue: (dp) => dp.value,
+          valueTransform: config.valueTransform,
+          getFactYear: (dp) => dp.year,
+          sourceUrl: config.docUrl,
+          upstreamVintageLabel: EUROSTAT_VINTAGE,
+          getValueType: (factYear) =>
+            classifyObservationValueType(factYear, ctx.runDate),
+          onAccepted: ({ valueType }) => {
+            if (valueType === "projected") {
+              counter.projection_rows++;
+            }
+          },
+          getUpstreamRef: (j, _dp, factYear) =>
+            `eurostat:${j.iso2}:${config.dataset}:${config.factKey}:${factYear}`,
+          buildUpstreamPayload: ({ jurisdiction: j, obs: dp, factYear, numericValue }) => ({
             source: "eurostat",
             endpoint: buildDataUrl(config),
             iso2: j.iso2,
@@ -865,10 +824,8 @@ export async function syncEurostat(
             transformedValue: numericValue,
             eurostatVintage: EUROSTAT_VINTAGE,
             eurostatUpstreamUpdated: upstreamUpdated,
-          };
-          const hash = payloadHash(upstreamPayload);
-
-          const referencesPayload = [
+          }),
+          buildReferences: () => [
             {
               url: config.docUrl,
               allowlistTier: 1,
@@ -878,27 +835,10 @@ export async function syncEurostat(
               eurostatDataset: config.dataset,
               eurostatUpstreamUpdated: upstreamUpdated,
             },
-          ];
-
-          const wrote = await ctx.writeObservation({
-            jurisdictionId: j.id,
-            jurisdictionSlug: j.slug,
-            factKey: config.factKey,
-            factKeyDef,
-            sourceUrl: config.docUrl,
-            upstreamRef: `eurostat:${j.iso2}:${config.dataset}:${config.factKey}:${factYear}`,
-            upstreamVintageLabel: EUROSTAT_VINTAGE,
-            upstreamPayload,
-            hash,
-            referencesPayload,
-            numericValue,
-            factYear,
-            asOf,
-            valueType,
-            dryLogLine: `  [DRY] ${j.slug} ${config.factKey} = ${numericValue} (${factYear}, ${valueType})`,
-          });
-          if (wrote) counter.written++;
-        }
+          ],
+          getDryLogLine: ({ jurisdiction: j, factYear, numericValue, valueType }) =>
+            `  [DRY] ${j.slug} ${config.factKey} = ${numericValue} (${factYear}, ${valueType})`,
+        });
         ctx.log(
           `  wrote ${counter.written} rows ` +
             `(non-EU+EFTA: ${counter.skipped_non_eu_efta_member}, ` +
@@ -913,10 +853,7 @@ export async function syncEurostat(
         );
       }
 
-      const countersByFactKey: Record<string, PerEurostatCounters> = {};
-      for (const c of counters.values()) {
-        countersByFactKey[c.factKey] = c;
-      }
+      const countersByFactKey = countersMapToRecord(counters);
 
       return {
         jurisdictionsInScope: allJurisdictions.length,

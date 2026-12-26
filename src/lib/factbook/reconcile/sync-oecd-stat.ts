@@ -64,21 +64,20 @@
  * Plan:        ~/civica/plan/reconciliation-v1-master-plan.md § R.7
  * Resolution:  ~/civica/plan/oecd-stat-resolution-v1.md
  */
-import type { markSourcesSynced } from "@/lib/db/source-freshness";
-import type { CountryFactHistoryWriter } from "@/lib/factbook/country-fact-history-writer";
 import { fetchPublisher } from "@/lib/net/publisher-fetch";
-import type {
-  persistProposedDisputes,
-  PersistDisputeSummary,
-} from "./dispute-persistence";
+import { type CivicaSourceRole } from "./_sync-common";
 import {
-  payloadHash,
-  type CivicaSourceRole,
-} from "./_sync-common";
-import {
+  classifyObservationValueType,
+  countersMapToRecord,
+  createBaseIndicatorCounters,
+  emitMultiCountryObservations,
   loadIso3Jurisdictions,
   runFactbookSync,
+  type BaseIndicatorCounters,
+  type NumericSyncBaseOptions,
   type NumericSyncExtra,
+  type NumericSyncJurisdiction,
+  type NumericSyncResultBase,
 } from "./etl-runner";
 
 type Db = typeof import("@/lib/db").db;
@@ -424,63 +423,35 @@ interface OecdSdmxDimension {
 /**
  * Per-indicator counter shape. Mirrors the IMF / WHO patterns.
  */
-export interface PerOecdStatCounters {
-  factKey: string;
+export interface PerOecdStatCounters extends BaseIndicatorCounters {
   agency: string;
   dataflowId: string;
   observations: number;
-  jurisdictions_with_value: number;
-  written: number;
   /** Observations belonging to non-OECD-member countries. These
    *  are silently dropped per the resolution §2c member-only-scope
    *  decision. */
   skipped_non_oecd_member: number;
-  skipped_no_jurisdiction: number;
-  rejected_envelope: number;
-  rejected_no_value: number;
-  /** Counter for forecast-year rows landed (year > current calendar
+  /** Counter for forecast-year rows landed (year > current UTC calendar
    *  year). Government at a Glance can include projection years for
    *  some measures; mirrors the IMF `forecast_rows` pattern. */
   forecast_rows: number;
 }
 
-export interface OecdStatSyncSummary {
-  startedAt: string;
-  finishedAt: string;
-  durationMs: number;
+export interface OecdStatSyncSummary extends NumericSyncResultBase {
   jurisdictionsInScope: number;
   vintageLabel: string;
   countersByFactKey: Record<string, PerOecdStatCounters>;
-  totalWritten: number;
-  /** Phase F.6.1 — disputes the resolver flagged as needing review,
-   *  written to `data_disputes` after the sync completes. Null on
-   *  dry runs. */
-  disputes: PersistDisputeSummary | null;
-  errors: string[];
-  dryRun: boolean;
 }
 
-export interface OecdStatSyncOptions {
+export interface OecdStatSyncOptions extends NumericSyncBaseOptions {
   /** Limit to a specific fact-key (for testing). */
   factKey?: string;
-  /** When true, no DB writes — just exercise fetch + filter + log. */
-  dryRun?: boolean;
-  /** Optional progress callback for streaming logs. */
-  onProgress?: (line: string) => void;
   /** Deterministic fixture seams; production callers omit these. */
   fetchIndicator?: typeof fetchIndicator;
   jurisdictions?: OecdStatJurisdiction[];
-  persistDisputes?: typeof persistProposedDisputes;
-  markSynced?: typeof markSourcesSynced;
-  atlasReleaseId?: string;
-  writeFact?: CountryFactHistoryWriter;
 }
 
-export interface OecdStatJurisdiction {
-  id: string;
-  slug: string;
-  iso3: string | null;
-}
+export type OecdStatJurisdiction = NumericSyncJurisdiction;
 
 function freshCounters(
   factKey: string,
@@ -488,16 +459,11 @@ function freshCounters(
   dataflowId: string,
 ): PerOecdStatCounters {
   return {
-    factKey,
+    ...createBaseIndicatorCounters(factKey),
     agency,
     dataflowId,
     observations: 0,
-    jurisdictions_with_value: 0,
-    written: 0,
     skipped_non_oecd_member: 0,
-    skipped_no_jurisdiction: 0,
-    rejected_envelope: 0,
-    rejected_no_value: 0,
     forecast_rows: 0,
   };
 }
@@ -695,9 +661,8 @@ export async function syncOecdStat(
         counters.set(c.factKey, freshCounters(c.factKey, c.agency, c.dataflowId));
       }
 
-      const currentYear = new Date().getFullYear();
       const startYear = 2018;
-      const endYear = currentYear + 5;
+      const endYear = ctx.currentUtcYear + 5;
 
       for (const config of targets) {
         const counter = counters.get(config.factKey)!;
@@ -738,29 +703,25 @@ export async function syncOecdStat(
           `  fetched ${observationCount} observations (${nonMemberCount} non-OECD-member, ${latestByIso3.size} OECD members with non-null value)`,
         );
 
-        for (const [iso3, dp] of latestByIso3) {
-          const j = iso3ToJurisdiction.get(iso3);
-          if (!j) {
-            counter.skipped_no_jurisdiction++;
-            continue;
-          }
-
-          const transform = config.valueTransform ?? ((v: number) => v);
-          const numericValue = transform(dp.value);
-
-          if (!ctx.isWithinEnvelope(factKeyDef, numericValue)) {
-            counter.rejected_envelope++;
-            continue;
-          }
-
-          const factYear = dp.year;
-          const asOf = `${factYear}-01-01`;
-
-          if (factYear > currentYear) {
-            counter.forecast_rows++;
-          }
-
-          const upstreamPayload = {
+        await emitMultiCountryObservations(ctx, {
+          factKey: config.factKey,
+          factKeyDef,
+          observations: latestByIso3,
+          byCode: iso3ToJurisdiction,
+          counter,
+          getRawValue: (dp) => dp.value,
+          valueTransform: config.valueTransform,
+          getFactYear: (dp) => dp.year,
+          sourceUrl: config.docUrl,
+          upstreamVintageLabel: OECD_STAT_VINTAGE,
+          onAccepted: ({ factYear }) => {
+            if (classifyObservationValueType(factYear, ctx.runDate) === "projected") {
+              counter.forecast_rows++;
+            }
+          },
+          getUpstreamRef: (j, _dp, factYear) =>
+            `oecd:${j.iso3}:${config.dataflowId}:${config.factKey}:${factYear}`,
+          buildUpstreamPayload: ({ jurisdiction: j, obs: dp, factYear, numericValue }) => ({
             source: "oecd_stat",
             endpoint: buildDataUrl(config, startYear, endYear),
             iso3: j.iso3,
@@ -772,10 +733,8 @@ export async function syncOecdStat(
             rawValue: dp.value,
             transformedValue: numericValue,
             oecdVintage: OECD_STAT_VINTAGE,
-          };
-          const hash = payloadHash(upstreamPayload);
-
-          const referencesPayload = [
+          }),
+          buildReferences: () => [
             {
               url: config.docUrl,
               allowlistTier: 1,
@@ -783,26 +742,10 @@ export async function syncOecdStat(
               civicaRole: config.civicaRole ?? "alternate",
               license: OECD_STAT_LICENSE,
             },
-          ];
-
-          const wrote = await ctx.writeObservation({
-            jurisdictionId: j.id,
-            jurisdictionSlug: j.slug,
-            factKey: config.factKey,
-            factKeyDef,
-            sourceUrl: config.docUrl,
-            upstreamRef: `oecd:${j.iso3}:${config.dataflowId}:${config.factKey}:${factYear}`,
-            upstreamVintageLabel: OECD_STAT_VINTAGE,
-            upstreamPayload,
-            hash,
-            referencesPayload,
-            numericValue,
-            factYear,
-            asOf,
-            dryLogLine: `  [DRY] ${j.slug} ${config.factKey} = ${numericValue} (${factYear})`,
-          });
-          if (wrote) counter.written++;
-        }
+          ],
+          getDryLogLine: ({ jurisdiction: j, factYear, numericValue }) =>
+            `  [DRY] ${j.slug} ${config.factKey} = ${numericValue} (${factYear})`,
+        });
         ctx.log(
           `  wrote ${counter.written} rows ` +
             `(non-OECD: ${counter.skipped_non_oecd_member}, ` +
@@ -816,10 +759,7 @@ export async function syncOecdStat(
         );
       }
 
-      const countersByFactKey: Record<string, PerOecdStatCounters> = {};
-      for (const c of counters.values()) {
-        countersByFactKey[c.factKey] = c;
-      }
+      const countersByFactKey = countersMapToRecord(counters);
 
       return {
         jurisdictionsInScope: allJurisdictions.length,

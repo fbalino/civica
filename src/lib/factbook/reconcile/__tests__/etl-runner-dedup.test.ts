@@ -168,7 +168,10 @@ test("runFactbookSync skips unchanged rows within 30 days, renews after 30 days,
         options: {
           atlasReleaseId: "atlas-test",
           now: () => currentNow,
-          persistDisputes: (async (_db, touched) => {
+          persistDisputes: (async (
+            _db: unknown,
+            touched: Array<{ jurisdictionId: string; factKey: string }>,
+          ) => {
             disputePairsSeen.push(touched.length);
             return {
               jurisdictionsScanned: new Set(touched.map((t) => t.jurisdictionId)).size,
@@ -180,7 +183,7 @@ test("runFactbookSync skips unchanged rows within 30 days, renews after 30 days,
               errors: [],
             };
           }) as never,
-          markSynced: (async (_ids, opts) => {
+          markSynced: (async (_ids: unknown, opts: { rowsWritten: number }) => {
             stampedRows.push(opts.rowsWritten);
             return opts.rowsWritten > 0 ? ["world_bank"] : [];
           }) as never,
