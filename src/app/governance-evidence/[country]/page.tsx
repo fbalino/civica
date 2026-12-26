@@ -121,10 +121,6 @@ export default async function CountryGovernanceEvidencePage({ params }: Props) {
         >
           <Note>
             <p>
-              The {year} figures were assembled in 2026 from publisher series
-              revised since then, so they are not what anyone reported in {year}.
-            </p>
-            <p>
               Original publication cut:{" "}
               {series.originalPublicationCutAt ??
                 "not retained. This release was assembled later from harmonized publisher series and is not an as-published 2024 snapshot"}

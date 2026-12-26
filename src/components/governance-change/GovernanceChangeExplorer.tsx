@@ -30,6 +30,7 @@ import {
   governanceChangePath,
   type GovernanceChangeSeries,
 } from "@/lib/governance-change/series";
+import { summarize } from "@/components/charts/distribution/summary";
 import { changeStory, middleMove } from "@/lib/governance-change/story";
 import { readThroughWords } from "@/lib/indicators/history-catalog";
 import { RELEASE_NOT_RECORDED } from "@/lib/indicators/release-label";
@@ -168,6 +169,8 @@ function WindowResult({
   const upstreamVintage = archive.upstreamReleases.join(", ") || null;
   const story = changeStory(result, view, archive.isInverted);
   const typical = middleMove(result.rows);
+  // The same number the dot picture draws its line at.
+  const middle = summarize(result.rows.map((row) => ({ key: row.jurisdictionSlug, name: row.jurisdictionName, value: row.rawDelta })))?.median ?? null;
   const format = { digits: scale.digits };
   const [low, high] = scale.range;
   const publisher = sourceLabel(series.sourceId);
@@ -220,19 +223,19 @@ function WindowResult({
         />
       ) : null}
 
-      {story && view === "all" && typical !== null ? (
+      {story && view === "all" && typical !== null && middle !== null ? (
         <Beeswarm
           beside
           headingLevel={2}
-          title={`The median change, up or down, is ${formatChartValue(typical, format)}`}
+          title={`The median change is ${formatChartValue(middle, { ...format, signed: true })}`}
           description={
             <p>
               One dot for each country&rsquo;s change from {result.startYear} to{" "}
-              {result.endYear}. {coverage}
+              {result.endYear}.
             </p>
           }
           measure={`Change in ${series.shortLabel.toLowerCase()}, points of the publisher’s scale`}
-          band={{ from: -typical, to: typical, label: `Changes of ${formatChartValue(typical, format)} or less, either way` }}
+          band={{ from: -typical, to: typical, label: `Half of the changes are ${formatChartValue(typical, format)} or less, up or down` }}
           values={result.rows.map((row) => ({ key: row.jurisdictionSlug, name: row.jurisdictionName, value: row.rawDelta }))}
           format={{ ...format, signed: true }}
           table={{ href: "#every-change", label: "See every change in the table" }}

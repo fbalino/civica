@@ -80,7 +80,7 @@ export function CountryDirectory({ countries, hrefPrefix, filtered = false, clas
           {[...classes.values()].sort((a, b) => publisherOrder(a.label) - publisherOrder(b.label)).map(({ label, color, round }) => (
             <li key={label}><ClassMark color={color} round={round} /> {label}</li>
           ))}
-          <li><ClassMark color={null} /> No {classedBy} class on record</li>
+          <li><ClassMark color={null} /> No {classedBy} class</li>
           {classedFor ? <li>Classes for {classedFor}</li> : null}
         </ul>
       ) : null}
