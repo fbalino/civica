@@ -1,6 +1,6 @@
 import { postPlace } from "@/lib/country/post-order";
 import { cache } from "react";
-import { asc, desc, eq } from "drizzle-orm";
+import { asc, desc, eq, sql } from "drizzle-orm";
 import { db } from "./index";
 import {
   governmentBodies,
@@ -77,6 +77,18 @@ export async function getLegislatureComposition(jurisdictionId: string) {
     getChamberCompositions(jurisdictionId),
   ]);
   return bodies.map((body) => ({ body, composition: compositions.get(body.id) }));
+}
+
+/** Number of recorded officeholder terms for one country, without loading the rows. */
+export async function getLeaderTermCount(jurisdictionId: string): Promise<number> {
+  const [row] = await db
+    .select({ count: sql<number>`count(*)::int` })
+    .from(terms)
+    .innerJoin(persons, eq(terms.personId, persons.id))
+    .innerJoin(offices, eq(terms.officeId, offices.id))
+    .innerJoin(governmentBodies, eq(offices.bodyId, governmentBodies.id))
+    .where(eq(governmentBodies.jurisdictionId, jurisdictionId));
+  return row?.count ?? 0;
 }
 
 export async function getLeaderTimeline(jurisdictionId: string) {

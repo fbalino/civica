@@ -29,6 +29,10 @@ import {
   computeGeneratedReadmeBodyHash,
   hasStaleAtlasRedirectMemoryClaim,
   mentionsCurrentAtlasRedirectTarget,
+  findSizeProblems,
+  extractHandoffDate,
+  newestRecordedDate,
+  daysBetween,
 } from "../doc-references";
 import type { AppRoute } from "../routes";
 
@@ -249,6 +253,23 @@ test("extracts an allowlisted root file pointer", () => {
   assert.deepEqual(new Set(pointers), new Set([".env.example", "AGENTS.md"]));
 });
 
+test("extracts runbook, test, hidden-folder and directory pointers", () => {
+  const pointers = extractRepoFilePointers(
+    "See `data/CRON-OPERATIONS.md`, `.gemini/settings.json`, `src/app/(admin)/` and `e2e/`.",
+  );
+  assert.deepEqual(pointers, [
+    "data/CRON-OPERATIONS.md",
+    ".gemini/settings.json",
+    "src/app/(admin)/",
+    "e2e/",
+  ]);
+});
+
+test("does NOT extract a pattern or a placeholder as a path", () => {
+  const pointers = extractRepoFilePointers("Every `data/*.md` and `src/lib/db/queries-<domain>.ts`.");
+  assert.deepEqual(pointers, []);
+});
+
 test("does NOT extract a ~/civica/plan reference (out of scanner scope)", () => {
   const pointers = extractRepoFilePointers(
     "Full architecture documented at `~/civica/plan/content-templating-implementation-v1.md`.",
@@ -366,3 +387,24 @@ test("design documents may only name tokens, classes, and components that exist"
 });
 
 console.log(`\n  ${passed} test(s) passed.`);
+
+/* ── size and freshness ── */
+
+test("reports a file over its line and byte limits", () => {
+  assert.deepEqual(findSizeProblems("a\nb\nc\n", { maxLines: 3, maxBytes: 6 }), []);
+  assert.deepEqual(findSizeProblems("a\nb\nc\n", { maxLines: 2, maxBytes: 5 }), [
+    "3 lines, over the limit of 2",
+    "6 bytes, over the limit of 5",
+  ]);
+});
+
+test("reads the handoff date and the newest dated plan or decision", () => {
+  assert.equal(extractHandoffDate("# Current handoff\n\n**Updated:** 2026-12-13\n"), "2026-12-13");
+  assert.equal(extractHandoffDate("Updated sometime"), null);
+  const newest = newestRecordedDate(
+    ["2026-12-25-overhaul-plan.md", "current-handoff.md"],
+    ["**Decision (owner, 2026-12-20):** x\nThe next vote is on 2029-10-28.", "- **Date:** 2026-12-13"],
+  );
+  assert.equal(newest, "2026-12-25");
+  assert.equal(daysBetween("2026-12-13", "2026-12-25"), 12);
+});

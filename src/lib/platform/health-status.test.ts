@@ -3,6 +3,7 @@ import test from "node:test";
 
 import {
   checkHealthStatus,
+  createCoalescedHealthChecker,
   healthHttpStatus,
   statusPageDecision,
   type HealthStatusDependencies,
@@ -138,4 +139,134 @@ test("critical assets and Ask Civica are separately represented as non-core inci
 test("status-page decisions reject an invalid persistence count", async () => {
   const report = await checkHealthStatus(healthyDependencies());
   assert.throws(() => statusPageDecision(report, 0), /positive integer/);
+});
+
+test("manual-only pulse.v2.cluster and pulse.v2.classify failures do not degrade health while scheduled job failures still alert", async () => {
+  const now = new Date("2026-07-16T12:00:00.000Z");
+  const slot = new Date("2026-07-16T08:00:00.000Z");
+  const manualOnlyRows = [
+    {
+      pipelineId: "pulse.v2.cluster",
+      triggerKind: "manual" as const,
+      scheduleSlot: null,
+      status: "failed" as const,
+      startedAt: new Date("2026-07-16T08:20:00.000Z"),
+      completedAt: new Date("2026-07-16T08:20:05.000Z"),
+      rowsRead: 10,
+      rowsWritten: 0,
+      rowsRejected: 0,
+    },
+    {
+      pipelineId: "pulse.v2.classify",
+      triggerKind: "manual" as const,
+      scheduleSlot: null,
+      status: "failed" as const,
+      startedAt: new Date("2026-07-16T08:40:00.000Z"),
+      completedAt: new Date("2026-07-16T08:40:05.000Z"),
+      rowsRead: 0,
+      rowsWritten: 0,
+      rowsRejected: 0,
+    },
+    {
+      pipelineId: "pulse.v2.ingest",
+      triggerKind: "scheduled" as const,
+      scheduleSlot: slot,
+      status: "succeeded" as const,
+      startedAt: new Date("2026-07-16T08:00:01.000Z"),
+      completedAt: new Date("2026-07-16T08:00:30.000Z"),
+      rowsRead: 50,
+      rowsWritten: 50,
+      rowsRejected: 0,
+    },
+  ];
+
+  const healthy = await checkHealthStatus(
+    healthyDependencies({
+      now: () => now,
+      expectedPipelineSlots: () => new Map([["pulse.v2.ingest", slot]]),
+      loadPipelineRows: async () => manualOnlyRows,
+    }),
+  );
+  assert.equal(healthy.overall, "operational");
+  assert.equal(
+    healthy.components.find((c) => c.id === "scheduled_data_freshness")?.state,
+    "operational",
+  );
+
+  const degraded = await checkHealthStatus(
+    healthyDependencies({
+      now: () => now,
+      expectedPipelineSlots: () => new Map([["pulse.v2.ingest", slot]]),
+      loadPipelineRows: async () => [
+        ...manualOnlyRows.slice(0, 2),
+        {
+          pipelineId: "pulse.v2.ingest",
+          triggerKind: "scheduled" as const,
+          scheduleSlot: slot,
+          status: "failed" as const,
+          startedAt: new Date("2026-07-16T08:00:01.000Z"),
+          completedAt: new Date("2026-07-16T08:00:30.000Z"),
+          rowsRead: 0,
+          rowsWritten: 0,
+          rowsRejected: 0,
+        },
+      ],
+    }),
+  );
+  assert.equal(degraded.overall, "degraded");
+  assert.equal(
+    degraded.components.find((c) => c.id === "scheduled_data_freshness")?.state,
+    "degraded",
+  );
+  assert.deepEqual(statusPageDecision(degraded, 2).components, ["atlas_data"]);
+});
+
+test("coalesced public health checker shares in-flight and short-TTL results but surfaces outages promptly", async () => {
+  let clock = 1_000;
+  let calls = 0;
+  let dbUp = true;
+  const checker = createCoalescedHealthChecker({
+    healthyTtlMs: 15_000,
+    unhealthyTtlMs: 5_000,
+    now: () => clock,
+  });
+  const probe = () => {
+    calls++;
+    return checkHealthStatus(
+      healthyDependencies({
+        checkDatabase: dbUp
+          ? async () => {}
+          : async () => {
+              throw new Error("db down");
+            },
+      }),
+    );
+  };
+
+  // Concurrent requests share one in-flight probe.
+  const [a, b] = await Promise.all([checker.check(probe), checker.check(probe)]);
+  assert.equal(calls, 1);
+  assert.equal(a.overall, "operational");
+  assert.equal(b.overall, "operational");
+
+  // Repeat request inside TTL reuses cached result.
+  clock += 10_000;
+  const cached = await checker.check(probe);
+  assert.equal(calls, 1);
+  assert.equal(cached.overall, "operational");
+
+  // After TTL expires, a real outage is observed immediately.
+  dbUp = false;
+  clock += 6_000;
+  const outage = await checker.check(probe);
+  assert.equal(calls, 2);
+  assert.equal(outage.overall, "unavailable");
+  assert.equal(healthHttpStatus(outage), 503);
+
+  // Recovery is observed after the shorter unhealthy TTL.
+  dbUp = true;
+  clock += 6_000;
+  const recovered = await checker.check(probe);
+  assert.equal(calls, 3);
+  assert.equal(recovered.overall, "operational");
 });

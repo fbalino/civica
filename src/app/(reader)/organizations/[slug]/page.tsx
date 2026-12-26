@@ -27,13 +27,13 @@ export async function generateMetadata({
 }) {
   const { slug } = await params;
   const org = getOrganizationBySlug(slug);
-  if (!org) return { title: "Organization Not Found" };
-  const title = `${org.name} — ${ORG_TYPE_LABEL[org.type]}`;
-  const description = `${org.fullName}: ${ORG_TYPE_LABEL[org.type].toLowerCase()} profile with ${
+  if (!org) return { title: "Organization not found" };
+  const title = `${org.name}: ${ORG_TYPE_LABEL[org.type]}`;
+  const description = `${org.fullName}: ${
     organizationRoster(org.id).coverage === "complete"
-      ? "its full member list, membership map, and regional breakdown"
-      : "the member countries recorded so far and their source"
-  } on Civica Atlas.`;
+      ? "the full member list, a map and the members by region"
+      : "the members Civica has checked so far, with the source"
+  }.`;
   return {
     title,
     description,

@@ -1,8 +1,8 @@
 import { readFileSync } from "node:fs";
-import { config } from "dotenv";
+import { loadLocalEnv } from "./lib/script-utils";
 import { neon } from "@neondatabase/serverless";
 
-config({ path: ".env.local" });
+loadLocalEnv();
 const read = (path: string) => readFileSync(path, "utf8");
 const schema = read("src/lib/db/schema.ts");
 const migration = read("drizzle/authoritative/0030_cute_namora.sql");

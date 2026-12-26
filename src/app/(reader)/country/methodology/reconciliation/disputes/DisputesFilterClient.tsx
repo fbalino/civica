@@ -1,11 +1,10 @@
 "use client";
 
-import { useOptimistic, useState, useTransition } from "react";
+import { useEffect, useOptimistic, useRef, useState, useTransition } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { SegmentedControl } from "@/components/editorial/SegmentedControl";
 import type {
   PublicDisputeRow,
-  PublicAuditLogRow,
   DisputeFilterDistributions,
   DisputeFactGroup,
 } from "@/lib/db/queries-data-disputes";
@@ -20,6 +19,7 @@ import {
   type SeverityBucket,
 } from "@/lib/factbook/reconcile/dispute-vocabulary";
 import { loadAuditLog } from "./actions";
+import { fetchAuditEntry, shouldLoadAudit, type AuditCacheEntry } from "./audit-state";
 import { actionWords, changeWords, FACT_GROUPS, KINDS, noteWords, outcomeWords, pairToShow } from "./outcomes";
 import type { DisputeWords, SideWords } from "./word-types";
 import {
@@ -29,7 +29,7 @@ import {
 } from "./query";
 import { formatPublicDate } from "@/lib/i18n/presentation";
 import { Tag, type TagTone } from "@/components/editorial/Tag";
-import { EmptyState } from "@/components/editorial/Notice";
+import { EmptyState, Notice } from "@/components/editorial/Notice";
 import { Select, Filters } from "@/components/editorial/Field";
 import { Button } from "@/components/editorial/Button";
 import { DataTable } from "@/components/editorial/DataTable";
@@ -56,22 +56,11 @@ const SORT_LABELS: Record<DisputeSortKey, string> = {
 
 function formatDate(iso: string | null): string {
   if (!iso) return "Not recorded";
-  return formatPublicDate(iso, {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  });
+  return formatPublicDate(iso, "long");
 }
 
 function formatDateTime(iso: string): string {
-  return formatPublicDate(iso, {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-    timeZoneName: "short",
-  });
+  return formatPublicDate(iso, "dateTime");
 }
 
 interface Props {
@@ -115,9 +104,14 @@ export function DisputesFilterClient({
   const ageBucket = chosen.age ?? "";
   const sort = chosen.sort;
   const [expandedId, setExpandedId] = useState<string | null>(null);
-  const [auditCache, setAuditCache] = useState<
-    Record<string, PublicAuditLogRow[] | "loading">
-  >({});
+  const [auditCache, setAuditCache] = useState<Record<string, AuditCacheEntry>>({});
+  const mountedRef = useRef(true);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
   const [, startTransition] = useTransition();
 
   function navigate(next: Partial<PublicDisputesPageQuery>) {
@@ -154,18 +148,25 @@ export function DisputesFilterClient({
   };
   const totalPages = Math.max(1, Math.ceil(totalGroups / DISPUTES_PAGE_SIZE));
 
+  const loadDisputeAudit = (disputeId: string) => {
+    startTransition(async () => {
+      await fetchAuditEntry(
+        disputeId,
+        loadAuditLog,
+        (state) => setAuditCache((prev) => ({ ...prev, [disputeId]: state })),
+        () => mountedRef.current,
+      );
+    });
+  };
+
   const handleExpand = (disputeId: string) => {
     if (expandedId === disputeId) {
       setExpandedId(null);
       return;
     }
     setExpandedId(disputeId);
-    if (!auditCache[disputeId]) {
-      setAuditCache((prev) => ({ ...prev, [disputeId]: "loading" }));
-      startTransition(async () => {
-        const rows = await loadAuditLog(disputeId);
-        setAuditCache((prev) => ({ ...prev, [disputeId]: rows }));
-      });
+    if (shouldLoadAudit(auditCache[disputeId])) {
+      loadDisputeAudit(disputeId);
     }
   };
 
@@ -288,6 +289,7 @@ export function DisputesFilterClient({
               expandedId={expandedId}
               auditCache={auditCache}
               onToggleAudit={handleExpand}
+              onRetryAudit={loadDisputeAudit}
             />
           ))}
         </div>
@@ -311,13 +313,15 @@ function DisputeGroupCard({
   expandedId,
   auditCache,
   onToggleAudit,
+  onRetryAudit,
 }: {
   factGroup: DisputeFactGroup<PublicDisputeRow>;
   words: Props["words"];
   shown: SideWords | null;
   expandedId: string | null;
-  auditCache: Record<string, PublicAuditLogRow[] | "loading">;
+  auditCache: Record<string, AuditCacheEntry>;
   onToggleAudit: (id: string) => void;
+  onRetryAudit: (id: string) => void;
 }) {
   const { members } = factGroup;
   const pair = pairToShow(members);
@@ -362,6 +366,7 @@ function DisputeGroupCard({
           expanded={expandedId === dispute.id}
           auditState={auditCache[dispute.id]}
           onToggle={() => onToggleAudit(dispute.id)}
+          onRetry={() => onRetryAudit(dispute.id)}
         />
       ))}
     </Disclosure>
@@ -387,12 +392,14 @@ function DisputeSubRow({
   expanded,
   auditState,
   onToggle,
+  onRetry,
 }: {
   dispute: PublicDisputeRow;
   words: DisputeWords;
   expanded: boolean;
-  auditState: PublicAuditLogRow[] | "loading" | undefined;
+  auditState: AuditCacheEntry | undefined;
   onToggle: () => void;
+  onRetry: () => void;
 }) {
   const auditId = `audit-${dispute.id}`;
   const limit = limitWords(dispute);
@@ -429,6 +436,13 @@ function DisputeSubRow({
       <div id={auditId}>
         {!expanded ? null : auditState === "loading" || auditState === undefined ? (
           <Skeleton label="Loading audit history" />
+        ) : auditState === "error" ? (
+          <Notice tone="warning" live="alert" title="Could not load audit history.">
+            <p>Check your connection and try again.</p>
+            <Button variant="secondary" size="sm" onClick={onRetry}>
+              Retry
+            </Button>
+          </Notice>
         ) : auditState.length === 0 ? (
           <EmptyState title="No audit entries on this dispute.">
             <p>The audit log starts on May 5, 2026. Earlier reviewer decisions are in the outcome above.</p>

@@ -210,7 +210,9 @@ export default async function PulseMethodologyPage() {
     scheduleProse: proseList(
       method.cadence.stages.map((stage) => {
         const operation = stage.operations.join("/").replaceAll("_", " ");
-        return `${operation} at ${cronTime(stage.cron)}`;
+        return stage.cron
+          ? `${operation} at ${cronTime(stage.cron)}`
+          : `${operation} (operator-run, not on Vercel cron)`;
       }),
     ),
     clusterIdentityVersion: method.clustering.identityNormalization.version,

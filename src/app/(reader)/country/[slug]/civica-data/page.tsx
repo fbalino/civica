@@ -22,7 +22,7 @@ import { getConditionsForJurisdictions, getConditionsWorld } from "@/lib/db/quer
 import { getCountrySourceDates } from "@/lib/db/queries-country-source-dates";
 import { getGovernanceEvidence } from "@/lib/db/queries-governance-evidence";
 import { getGovernanceEvidenceWorld } from "@/lib/db/queries-governance-evidence-world";
-import { getLeaderTimeline } from "@/lib/db/queries-government";
+import { getLeaderTermCount } from "@/lib/db/queries-government";
 import { getIndicatorHistoryForCountry, getIndicatorWorld } from "@/lib/db/queries-indicators";
 import { getJurisdictionBySlug } from "@/lib/db/queries-jurisdictions";
 import { getCountryOrganizationsData } from "@/lib/db/queries-organizations";
@@ -104,7 +104,7 @@ type SectionId =
 type SectionPlan = { id: SectionId; label: string; short?: string };
 
 const SECTION_PLAN: SectionPlan[] = [
-  { id: "rankings", label: "On published scales", short: "Scales" },
+  { id: "rankings", label: "Governance indicators", short: "Indicators" },
   { id: "conditions", label: "Conditions" },
   { id: "bills", label: "Bills" },
   { id: "organizations", label: "Organizations" },
@@ -167,7 +167,7 @@ export default async function CountryCivicaDataTab({
     read(() => getCanonicalFactsForJurisdiction(jurisdiction.id, COUNTRY_EVIDENCE_SUPPORTED_FACT_KEYS)),
     read(() => getIndicatorHistoryForCountry(slug)),
     // Only for how many there are to download.
-    read(() => getLeaderTimeline(jurisdiction.id)),
+    read(() => getLeaderTermCount(jurisdiction.id)),
     // This country's own latest retrieval per source (APR-D179), so the cached
     // page changes only when this country's data does.
     getCountrySourceDates(jurisdiction.id).catch(fallbackWithoutDatabase(() => new Map<string, Date>())),
@@ -201,7 +201,7 @@ export default async function CountryCivicaDataTab({
   const isUncompared = [conditionsResult, conditionsWorldResult].some(({ status }) => status === "unavailable");
 
   const factsHeld = Object.values(facts ?? {}).filter(({ canonical }) => canonical).length;
-  const files = countryFiles({ slug, facts: factsHeld, evidence: evidence !== null, series: history, officeholders: atlasSurfaceQueryValue(leadersResult)?.length ?? 0 });
+  const files = countryFiles({ slug, facts: factsHeld, evidence: evidence !== null, series: history, officeholders: atlasSurfaceQueryValue(leadersResult) ?? 0 });
   const scales = evidence ? scalesOf(slug, states).length : 0;
   const measures = conditionsOf(slug, world).length;
   const memberships = organizations?.memberships.filter(({ status }) => status === "current").length ?? 0;
@@ -351,7 +351,7 @@ export default async function CountryCivicaDataTab({
     label: s.label,
     short: s.short,
     says: says[s.id],
-    dek: s.id === "sources" ? <p>Numbers are publishers and letters are Civica’s own arithmetic, as marked on this page. The date is the day Civica last read this country’s records from each.</p> : undefined,
+    dek: s.id === "sources" ? <p>Primary publishers and derived calculations cited on this page, with the date Civica last retrieved records for {name} from each source.</p> : undefined,
     content: contentById[s.id],
   }));
   const elsewhere = Object.fromEntries(Object.entries(MOVED).map(([id, at]) => [id, `/country/${slug}#${at}`]));

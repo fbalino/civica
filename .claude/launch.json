@@ -11,7 +11,7 @@
     {
       "name": "map-demo",
       "runtimeExecutable": "python3",
-      "runtimeArgs": ["-m", "http.server", "8899", "--directory", "/Users/fernandobalino/Projects/civica/tmp/map-demo"],
+      "runtimeArgs": ["-m", "http.server", "8899", "--directory", "tmp/map-demo"],
       "port": 8899
     }
   ]

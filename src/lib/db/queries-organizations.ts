@@ -323,16 +323,94 @@ export function withCheckedRoster(
   );
 }
 
+export interface InternationalMembershipRow {
+  jurisdictionId: string;
+  orgId: string;
+  orgSlug: string;
+  orgName: string;
+  orgFullName: string | null;
+  orgType: string;
+  foundedYear: number | null;
+  joinDate: string | Date | null;
+  joinDatePrecision?: string | null;
+  endDate: string | Date | null;
+  endDatePrecision?: string | null;
+  role: string | null;
+  status: string;
+  disputed: boolean;
+  sourceId?: string | null;
+  sourceUrl: string | null;
+  sourceLicense?: string | null;
+  sourceRetrievedAt?: string | Date | null;
+  upstreamVintage: string | null;
+}
+
+const isoDateOnly = (value: string | Date | null): string | null =>
+  value == null
+    ? null
+    : typeof value === "string"
+      ? value
+      : new Date(value).toISOString().slice(0, 10);
+
 /**
- * Organization memberships for a set of jurisdictions, grouped server-side
- * for the unified /compare page's International section. Returns one row
- * per (jurisdictionId, orgId) pair, sorted by type then name so the UI can
- * render a single row per org with a column per jurisdiction.
+ * Overlay the checked organization rosters over stored rows for several
+ * countries through `withCheckedRoster`, so country pages and /compare apply
+ * one merge rule and keep stored disputes visible.
+ */
+export function mergeInternationalMemberships(
+  countries: readonly { id: string; iso3: string | null }[],
+  stored: readonly InternationalMembershipRow[],
+): Array<OrgMembershipDetail & { jurisdictionId: string }> {
+  const byCountry = new Map<string, OrgMembershipDetail[]>();
+  for (const r of stored) {
+    const list = byCountry.get(r.jurisdictionId) ?? [];
+    list.push({
+      orgId: r.orgId,
+      orgSlug: r.orgSlug,
+      orgName: r.orgName,
+      orgFullName: r.orgFullName ?? r.orgName,
+      orgType: r.orgType,
+      foundedYear: r.foundedYear ?? null,
+      totalMembers: null,
+      hqSlug: null,
+      hqName: null,
+      wikidataQid: null,
+      joinDate: isoDateOnly(r.joinDate),
+      joinDatePrecision: (r.joinDatePrecision as "day" | "year" | "unknown") ?? "unknown",
+      endDate: isoDateOnly(r.endDate),
+      endDatePrecision: (r.endDatePrecision as "day" | "year" | "unknown") ?? "unknown",
+      role: r.role ?? null,
+      status: r.status as "current" | "former" | "withdrawn" | "suspended",
+      disputed: r.disputed,
+      sourceId: r.sourceId ?? null,
+      sourceUrl: r.sourceUrl ?? "",
+      sourceLicense: r.sourceLicense ?? "",
+      sourceRetrievedAt: r.sourceRetrievedAt ? new Date(r.sourceRetrievedAt).toISOString() : "",
+      upstreamVintage: r.upstreamVintage ?? "",
+    });
+    byCountry.set(r.jurisdictionId, list);
+  }
+  return countries
+    .flatMap((country) =>
+      withCheckedRoster(byCountry.get(country.id) ?? [], country.iso3).map(
+        (detail) => ({ jurisdictionId: country.id, ...detail }),
+      ),
+    )
+    .sort(
+      (a, b) =>
+        a.orgType.localeCompare(b.orgType) || a.orgName.localeCompare(b.orgName),
+    );
+}
+
+/**
+ * Organization memberships for a set of jurisdictions, merged with the checked
+ * rosters server-side for the unified /compare page's International section.
  */
 export async function getInternationalMemberships(
-  jurisdictionIds: string[],
+  countries: readonly { id: string; iso3: string | null }[],
 ) {
-  if (jurisdictionIds.length === 0) return [];
+  if (countries.length === 0) return [];
+  const jurisdictionIds = countries.map((country) => country.id);
   const rows = await db
     .select({
       jurisdictionId: organizationMemberships.jurisdictionId,
@@ -365,5 +443,5 @@ export async function getInternationalMemberships(
       AND ${organizationMemberships.status} <> 'unverified_legacy'`,
     )
     .orderBy(asc(organizations.type), asc(organizations.name));
-  return rows;
+  return mergeInternationalMemberships(countries, rows);
 }

@@ -11,9 +11,9 @@ import { DataTable, type Column } from "@/components/editorial/DataTable";
 import { Toggle } from "@/components/editorial/Toggle";
 import type { OrganizationLine } from "./organizations";
 
-const NOT_RECORDED = <DataValueState status="not_observed" label="Not recorded" />;
+const NOT_RECORDED = <DataValueState status="not_observed" label="Unknown" />;
 
-/** What the record can say about one country: only a complete list can say "not a member". */
+/** What a list can say about one country: only a complete one can say "not a member". */
 function Membership({ line, iso3 }: { line: OrganizationLine; iso3: string }) {
   const note = line.members[iso3];
   if (note !== undefined) {
@@ -32,7 +32,7 @@ const rank = (line: OrganizationLine, iso3: string) => (line.members[iso3] !== u
 
 /** What the lists say of one country, with what they cannot say counted apart. */
 export function membershipSummary(country: string, iso3: string | null, lines: readonly OrganizationLine[]): string {
-  if (!iso3) return `These lists are kept by state, so they do not say what ${country} belongs to.`;
+  if (!iso3) return `These lists cover states only, so there is no data for ${country}.`;
   const kinds = lines.map((line) => {
     const note = line.members[iso3];
     if (note === undefined) return line.complete ? "no" : "unknown";
@@ -40,11 +40,11 @@ export function membershipSummary(country: string, iso3: string | null, lines: r
   });
   const count = (kind: (typeof kinds)[number]) => kinds.filter((each) => each === kind).length;
   return [
-    `${country}: on record as a member of ${count("member")} of these ${lines.length} organizations`,
+    `${country}: member of ${count("member")} of these ${lines.length} organizations`,
     count("observer") > 0 ? `observer in ${count("observer")}` : null,
     count("former") > 0 ? `former member of ${count("former")}` : null,
     `not a member of ${count("no")}`,
-    `not recorded for ${count("unknown")}`,
+    `unknown for ${count("unknown")}`,
   ].filter(Boolean).join(", ") + ".";
 }
 
@@ -82,10 +82,10 @@ export function OrganizationDirectory({ lines }: { lines: readonly OrganizationL
     { id: "founded", label: "Founded", priority: 2, numeric: true, sortValue: ({ foundedYear }) => foundedYear, cell: ({ foundedYear }) => String(foundedYear) },
     {
       id: "listed",
-      label: "Listed here",
+      label: "Members listed",
       priority: 3,
       sortValue: ({ complete }) => (complete ? 0 : 1),
-      cell: ({ complete, members, memberCount }) => (complete ? "Every member" : `${Object.values(members).filter((note) => !note.startsWith("Withdrawn")).length} of ${memberCount}`),
+      cell: ({ complete, members, memberCount }) => (complete ? "All" : `${Object.values(members).filter((note) => !note.startsWith("Withdrawn")).length} of ${memberCount}`),
     },
   ];
   return (

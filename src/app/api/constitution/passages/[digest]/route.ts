@@ -113,8 +113,8 @@ export async function GET(
         },
       },
     );
-  } catch (error) {
-    console.error("[/api/constitution/passages]", error);
+  } catch {
+    console.error("[/api/constitution/passages] unhandled_route_failure");
     return apiProblem("DATA_UNAVAILABLE");
   }
 }

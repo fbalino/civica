@@ -1,5 +1,5 @@
-import { config } from "dotenv";
-config({ path: ".env.local", quiet: true });
+import { loadLocalEnv } from "./lib/script-utils";
+loadLocalEnv();
 
 import { asc } from "drizzle-orm";
 import { db } from "../src/lib/db";

@@ -1,4 +1,4 @@
-import { config } from "dotenv";
+import { loadLocalEnv } from "./lib/script-utils";
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { neon } from "@neondatabase/serverless";
@@ -12,7 +12,7 @@ import { buildIso3ByCountryNameRows, fetchBuffer } from "../src/lib/ci/source-ut
 import { reproduceCurrentCiRelease, type CiSpineRow } from "../src/lib/ci/reproduce-current-release";
 import { CURRENT_CI_METHODOLOGY_VERSION, CURRENT_CI_QUARTER, CURRENT_CI_RELEASE_ID, CURRENT_CI_VINTAGE_LABEL } from "../src/lib/ci/current-release";
 
-config({ path: ".env.local" });
+loadLocalEnv();
 const outputPath = "data/releases/ci-beta-r5-2024-Q4/reproduction-manifest.v1.json";
 const sha256 = (value: Buffer | string) => createHash("sha256").update(value).digest("hex");
 const inputs = sourceManifest.inputs;

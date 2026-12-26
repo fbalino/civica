@@ -66,7 +66,7 @@ export const needsEdge = (color: string | undefined): boolean => {
   return PALE.has(color) || (lightness !== undefined && (lightness > 0.63 || lightness < 0.55));
 };
 
-/** How much of something, least to most. One hue. */
+/** How much of something, least to most. Moves in both hue and lightness. */
 export const CHART_SEQUENTIAL = [
   "var(--seq-1)",
   "var(--seq-2)",
@@ -91,6 +91,173 @@ export const CHART_DIVERGING = [
   "var(--above-1)",
   "var(--above-2)",
 ] as const;
+
+/** Which kind of value ramp a measure takes: one direction, or two sides around a middle. */
+export type ChartRamp = "sequential" | "diverging";
+
+/** Smoothly interpolates in OKLCH between adjacent design-token stops. */
+function interpolateStops(stops: readonly string[], position: number): string {
+  const t = Number.isFinite(position) ? Math.max(0, Math.min(1, position)) : 0.5;
+  const last = stops.length - 1;
+  const scaled = t * last;
+  const index = Math.min(last - 1, Math.floor(scaled));
+  const frac = scaled - index;
+  if (frac <= 0.005) return stops[index];
+  if (frac >= 0.995) return stops[index + 1];
+  const weight = Math.round((1 - frac) * 100);
+  return `color-mix(in oklab, ${stops[index]} ${weight}%, ${stops[index + 1]})`;
+}
+
+/** Maps a normalized axis position in [0, 1] smoothly along the sequential ramp in OKLCH/OKLab. */
+export function sequentialColor(position: number): string {
+  return interpolateStops(CHART_SEQUENTIAL, position);
+}
+
+/**
+ * Computes the distance from `center` where a two-hue diverging ramp reaches
+ * its strongest color: the 90th percentile of `|value - center|` across the
+ * drawn values (clamped to `domain`), with a small floor so flat datasets never
+ * collapse. Falls back to 35% of the wider arm when no values are passed.
+ */
+export function divergingReach(
+  values: readonly number[] | undefined,
+  domain: readonly [number, number],
+  center = 0,
+): number {
+  const [low, high] = domain[0] <= domain[1] ? domain : [domain[1], domain[0]];
+  const span = Math.max(high - low, 1e-9);
+  const floor = span * 0.08;
+  if (!values || values.length === 0) {
+    return Math.max(Math.max(center - low, high - center) * 0.35, floor);
+  }
+  const distances = values
+    .filter((v) => Number.isFinite(v))
+    .map((v) => Math.abs(Math.max(low, Math.min(high, v)) - center))
+    .sort((a, b) => a - b);
+  if (distances.length === 0) return Math.max(span * 0.35, floor);
+  const p90 = distances[Math.min(distances.length - 1, Math.floor((distances.length - 1) * 0.9))];
+  return Math.max(p90, floor);
+}
+
+/**
+ * Square-root position along one diverging arm: leaves neutral quickly (clear
+ * hue past ~0.5, full mid-step around 1/8 of `reach`, strongest color at
+ * `reach` = p90 of distance from zero).
+ */
+const DIVERGING_MID = 0.35;
+
+function mixArm(mid: string, outer: string, t: number): string {
+  if (t <= 0.005) return CHART_DIVERGING[2];
+  if (t < DIVERGING_MID) {
+    const frac = t / DIVERGING_MID;
+    if (frac >= 0.995) return mid;
+    return `color-mix(in oklab, ${CHART_DIVERGING[2]} ${Math.round((1 - frac) * 100)}%, ${mid})`;
+  }
+  const frac = Math.min(1, (t - DIVERGING_MID) / (1 - DIVERGING_MID));
+  if (frac <= 0.005) return mid;
+  if (frac >= 0.995) return outer;
+  return `color-mix(in oklab, ${mid} ${Math.round((1 - frac) * 100)}%, ${outer})`;
+}
+
+/**
+ * Maps a value around a meaningful middle (usually zero) smoothly along the
+ * diverging ramp. Uses a square-root curve scaled to `reach` (the 90th
+ * percentile of distance from zero), so values right near zero stay quiet,
+ * countries just below and above zero are clearly distinct, and the strongest
+ * hue is reached near the 90th percentile rather than at extreme outliers.
+ */
+export function divergingColor(
+  value: number,
+  domain: readonly [number, number],
+  center = 0,
+  reach?: number,
+): string {
+  if (!Number.isFinite(value)) return CHART_DIVERGING[2];
+  const delta = value - center;
+  if (delta === 0) return CHART_DIVERGING[2];
+  const scale = reach ?? divergingReach(undefined, domain, center);
+  const t = Math.sqrt(Math.min(1, Math.abs(delta) / Math.max(scale, 1e-9)));
+  return delta < 0
+    ? mixArm(CHART_DIVERGING[1], CHART_DIVERGING[0], t)
+    : mixArm(CHART_DIVERGING[3], CHART_DIVERGING[4], t);
+}
+
+/**
+ * Builds an axis-true CSS gradient for a diverging legend strip using the exact
+ * same square-root mapping as the dots, sampled along `[low, high]` with an
+ * explicit stop at `center`.
+ */
+export function divergingGradient(
+  domain: readonly [number, number],
+  { center = 0, reach }: { center?: number; reach?: number } = {},
+): string {
+  const [low, high] = domain[0] <= domain[1] ? domain : [domain[1], domain[0]];
+  const span = Math.max(high - low, 1e-9);
+  const scale = reach ?? divergingReach(undefined, domain, center);
+  const points = new Set<number>();
+  const STEPS = 16;
+  for (let i = 0; i <= STEPS; i += 1) points.add(low + (span * i) / STEPS);
+  if (center > low && center < high) {
+    points.add(center);
+    // Extra samples right beside zero so the square-root rise renders crisply.
+    for (const offset of [-0.5, 0.5, -1, 1]) {
+      const candidate = center + offset;
+      if (candidate > low && candidate < high) points.add(candidate);
+    }
+  }
+  const stops = [...points]
+    .sort((a, b) => a - b)
+    .map((v) => `${divergingColor(v, domain, center, scale)} ${Math.round(((v - low) / span) * 1000) / 10}%`);
+  return `linear-gradient(in oklab to right, ${stops.join(", ")})`;
+}
+
+/**
+ * The color a value takes on its chart and in the table under it, so dots,
+ * bars, ticks, and legend always agree. On a powers-of-ten axis (`powers`),
+ * position follows `log10(value)` just like the axis itself.
+ */
+export function rampColor(
+  value: number,
+  options: { ramp: ChartRamp; domain: readonly [number, number]; powers?: boolean; center?: number; reach?: number },
+): string {
+  const { ramp, domain, powers = false, center = 0, reach } = options;
+  if (ramp === "diverging") return divergingColor(value, domain, center, reach);
+  const [low, high] = domain[0] <= domain[1] ? domain : [domain[1], domain[0]];
+  if (powers) {
+    if (value <= 0 || low <= 0 || high <= low) return CHART_SEQUENTIAL[0];
+    const position = (Math.log10(value) - Math.log10(low)) / (Math.log10(high) - Math.log10(low));
+    return sequentialColor(position);
+  }
+  const span = high - low;
+  const position = span > 0 ? (value - low) / span : 0.5;
+  return sequentialColor(position);
+}
+
+/** Canonical continent order, so every continent keeps the same color on every chart. */
+export const CONTINENT_ORDER = [
+  "Africa",
+  "Asia",
+  "Europe",
+  "North America",
+  "Oceania",
+  "South America",
+] as const;
+
+/** Fixed balanced role per continent; all six clear 3:1 on their own so every dot keeps the same size. */
+export const CONTINENT_COLORS: Readonly<Record<string, string>> = {
+  Africa: "var(--region-africa)",
+  Asia: "var(--region-asia)",
+  Europe: "var(--region-europe)",
+  "North America": "var(--region-namerica)",
+  Oceania: "var(--region-oceania)",
+  "South America": "var(--region-samerica)",
+};
+
+/** The color a continent keeps across rankings and conditions charts. */
+export function continentColor(continent: string | null | undefined): string {
+  if (!continent) return CHART_CONTEXT;
+  return CONTINENT_COLORS[continent] ?? CHART_CONTEXT;
+}
 
 /** Any mark that is not a series, a party, a class or the selection. */
 export const CHART_NEUTRAL = "var(--mark)";

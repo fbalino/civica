@@ -7,7 +7,7 @@
 
 import { createHash } from "node:crypto";
 
-import { config } from "dotenv";
+import { loadLocalEnv } from "./lib/script-utils";
 import { neon } from "@neondatabase/serverless";
 
 import {
@@ -29,7 +29,7 @@ import {
 import { buildIso3Map, createDb } from "../src/lib/ci/ingest";
 import releaseCoverage from "../src/lib/ci/production-release-coverage.generated.json";
 
-config({ path: ".env.local" });
+loadLocalEnv();
 
 interface LiveRow {
   iso3: string;

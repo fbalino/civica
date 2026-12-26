@@ -270,7 +270,7 @@ export async function getCICountryDetail(
       // Pin the methodology version — without it, quarters carrying both
       // v1.0 and beta rows (e.g. 2023-Q4) mix legacy raw values into a
       // beta-labeled breakdown. Matches the pin on the composite above and
-      // on compareCICountries / getCIByGovernmentTypeDots.
+      // on compareCICountries.
       sql`${ciDimensionScores.jurisdictionId} = ${jId} AND ${ciDimensionScores.quarter} = ${q} AND ${ciDimensionScores.methodologyVersion} = ${methodologyVersion} AND ${ciDimensionScores.releaseId} = ${release.releaseId}`,
     );
 
@@ -429,77 +429,6 @@ export async function compareCICountries(
     dimensions: releaseDimensions.filter(
       (d) => d.jurisdictionId === country.id,
     ),
-  }));
-}
-
-export async function getCIByGovernmentTypeDots(
-  quarter?: string,
-  releaseId: string = CURRENT_CI_RELEASE_ID,
-) {
-  const release = await loadPublishedCiRelease(releaseId);
-  if (quarter && quarter !== release.quarter)
-    throw new Error(`${release.releaseId} does not contain quarter ${quarter}`);
-  const q = release.quarter;
-  const result = await db.execute(sql`
-    SELECT
-      j.id               AS "jurisdictionId",
-      j.government_type  AS "governmentType",
-      j.government_type_detail AS "governmentTypeDetail",
-      j.slug,
-      j.name,
-      j.iso2,
-      j.iso3,
-      cs.score,
-      cs.score_lower AS "scoreLower",
-      cs.score_upper AS "scoreUpper",
-      cs.completeness_flag AS "completenessFlag",
-      cs.vintage_label AS "vintageLabel",
-      cs.supersedes_vintage_label AS "supersedesVintageLabel",
-      cs.rank,
-      cs.total_ranked AS "totalRanked",
-      cs.is_partial AS "isPartial",
-      cs.dimensions_available AS "dimensionsAvailable",
-      cs.missing_dimensions AS "missingDimensions",
-      cs.methodology_version AS "methodologyVersion",
-      cs.release_id AS "releaseId",
-      cs.content_hash AS "contentHash",
-      cs.derivation_version_key AS "derivationVersionKey",
-      cs.derivation_versions AS "derivationVersions"
-    FROM ci_composite_scores cs
-    JOIN jurisdictions j ON cs.jurisdiction_id = j.id
-    WHERE cs.quarter = ${q}
-      AND cs.methodology_version = ${release.methodologyVersion}
-      AND cs.release_id = ${release.releaseId}
-      AND j.government_type IS NOT NULL
-      AND j.type = 'sovereign_state'
-    ORDER BY j.government_type, cs.score DESC
-  `);
-  const rows = resultRows(result);
-  const typedRows = rows as Array<{
-    jurisdictionId: string;
-    governmentType: string;
-    governmentTypeDetail?: string | null;
-    slug: string;
-    name: string;
-    iso2?: string | null;
-    iso3?: string | null;
-    score: number;
-  } & Record<string, unknown>>;
-  for (const row of typedRows) {
-    assertCiReleaseCompositeRow(row as never, release.releaseId);
-  }
-  const classificationMap = await buildGovernmentClassificationMap(
-    typedRows.map((row) => ({
-      id: row.jurisdictionId,
-      slug: row.slug,
-      iso3: row.iso3 ?? null,
-      governmentType: row.governmentType ?? null,
-      governmentTypeDetail: row.governmentTypeDetail ?? null,
-    })),
-  );
-  return typedRows.map((row) => ({
-    ...row,
-    governmentClassification: classificationMap.get(row.jurisdictionId) ?? null,
   }));
 }
 

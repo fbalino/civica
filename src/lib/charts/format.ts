@@ -1,4 +1,5 @@
-import { formatPublicDate, formatPublicNumber } from "@/lib/i18n/presentation";
+import { writtenDate } from "@/lib/country/dates";
+import { formatPublicNumber } from "@/lib/i18n/presentation";
 import { chartDateInterval, type ChartDate } from "./dates";
 
 export interface ValueFormat {
@@ -33,11 +34,11 @@ export function formatChartValue(value: number, format: ValueFormat = {}): strin
 /** "1994", "August 2026" or "August 13, 2026": never more precise than the record. */
 export function formatChartDate(value: ChartDate): string {
   const { precision, isoStart } = chartDateInterval(value);
-  if (precision === "year") return isoStart.slice(0, 4);
-  return formatPublicDate(
-    isoStart,
-    precision === "month"
-      ? { year: "numeric", month: "long" }
-      : { year: "numeric", month: "long", day: "numeric" },
+  return writtenDate(
+    precision === "year"
+      ? isoStart.slice(0, 4)
+      : precision === "month"
+        ? isoStart.slice(0, 7)
+        : isoStart,
   );
 }

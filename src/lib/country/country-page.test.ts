@@ -180,7 +180,10 @@ test("a day and a month of one vote are read together, and two dates of one vote
 
 test("the Factbook's dates are read as far as they go, and no further", () => {
   const read = (text: string) => partialDate(text)?.date ?? null;
-  assert.deepEqual(["28 October 2029, with a runoff, if needed, on 25 November 2029", "30-31 August 2021", "10/2023", "2028", "held in 4 rounds on 16, 23, and 30 May and 4 June 2022"].map(read), ["2029-10-28", "2021-08", "2023-10", "2028", "2022"]);
+  assert.deepEqual(
+    ["28 October 2029, with a runoff, if needed, on 25 November 2029", "30-31 August 2021", "31 March and 21 April 2019", "24 April and 8 May 2024", "10/2023", "2028", "held in 4 rounds on 16, 23, and 30 May and 4 June 2022"].map(read),
+    ["2029-10-28", "2021-08", "2019-04", "2024-05", "2023-10", "2028", "2022"],
+  );
   assert.deepEqual(["scheduled for 24 December 2021 but not held", "postponed indefinitely", "44420", "TBD", "unknown"].map(read), [null, null, null, null, null]);
   assert.deepEqual(["scheduled for 2015 but has been postponed multiple times, currently to be held in December 2026", "March 2021 (postponed)", "were to be held by July 2024, but were delayed"].map(read), ["2026-12", null, null]);
   assert.deepEqual(partialDate("by January 2028"), { date: "2028-01", about: "by" });

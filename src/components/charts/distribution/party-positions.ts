@@ -57,8 +57,8 @@ export function partyPositions(
 
 /** Why a party is left out, for readers. */
 export function exclusionText({ party, reason }: { party: { position: { codedYear: number } | null }; reason: ExclusionReason }): string {
-  if (reason === "not_coded") return "no coded position";
-  if (reason === "coded_too_early") return `last coded in ${party.position?.codedYear}`;
-  if (reason === "outside_scale") return "its recorded position lies outside the published scale";
-  return "shares one coded record with another party";
+  if (reason === "not_coded") return "not rated";
+  if (reason === "coded_too_early") return `last rated in ${party.position?.codedYear}`;
+  if (reason === "outside_scale") return "its rating lies outside the published scale";
+  return "shares one rating with another party";
 }

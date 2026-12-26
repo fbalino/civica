@@ -1,10 +1,10 @@
-import { config } from "dotenv";
+import { loadLocalEnv } from "./lib/script-utils";
 import { readFileSync } from "node:fs";
 import { neon } from "@neondatabase/serverless";
 import { CI_RELEASE_CONTRACTS } from "../src/lib/ci/release-selection";
 import { comparableFixedScaleReleaseReasons } from "../src/lib/pulse/v2/absorption";
 
-config({ path: ".env.local", override: true });
+loadLocalEnv();
 
 function fail(message: string): never {
   throw new Error(`PUL-037 absorption validation failed: ${message}`);

@@ -49,7 +49,7 @@ export function ConstitutionLanding({ countries, starts, sourceRetrievedAt }: Co
         <section className="constitution-landing__figure" aria-labelledby="constitution-age-heading">
           <h2 id="constitution-age-heading">By age</h2>
           <Beeswarm
-            title={`Half of these constitutions were enacted in ${halfSince(dated.map(({ value }) => value))} or later`}
+            title={`The median constitution was enacted in ${halfSince(dated.map(({ value }) => value))}`}
             description="Each dot is one constitution, at the year it was enacted. Later amendments do not move it."
             source={source}
             notes={countries.some(({ slug }) => slug === COMPOSITE) ? <p>The United Kingdom is left out: its text here is a collection of laws from 1215 to 2013.</p> : undefined}
@@ -66,10 +66,10 @@ export function ConstitutionLanding({ countries, starts, sourceRetrievedAt }: Co
         <section className="constitution-landing__figure" aria-labelledby="constitution-topics-heading">
           <h2 id="constitution-topics-heading">By topic</h2>
           <FigureSection
-            title="One question, several answers side by side"
+            title="Compare by topic"
             notes={
               <p>
-                Each opens on the most populous countries with a passage on it in Civica&rsquo;s index. There you can set any {DEFAULT_MAX_SLUGS} side by
+                Each topic opens with the most populous countries that cover it. You can compare any {DEFAULT_MAX_SLUGS} side by
                 side, on {topicCount} topics.
               </p>
             }

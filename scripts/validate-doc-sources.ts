@@ -52,6 +52,7 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
+import { parseArgs as parseCliArgs } from "node:util";
 
 import {
   DOC_CONCEPTS,
@@ -84,8 +85,12 @@ interface Report {
 }
 
 function parseArgs(argv: string[]): { help: boolean } {
-  const help = argv.includes("--help") || argv.includes("-h");
-  return { help };
+  const { values } = parseCliArgs({
+    args: argv,
+    options: { help: { type: "boolean", short: "h" } },
+    strict: false,
+  });
+  return { help: values.help === true };
 }
 
 async function fileExists(relPath: string): Promise<boolean> {

@@ -17,18 +17,18 @@ import "@/app/styles/routes/constitution.css";
 // (APR-D179). Each constitution has its own cached page at /constitution/<slug>.
 export const revalidate = 2592000;
 
-const title = "Constitution Explorer";
+const title = "Constitutions";
 const url = "https://civicaatlas.org/constitution";
 
 export const metadata: Metadata = {
   title,
   description:
-    "Read national constitutions in full and compare, topic by topic, how different countries handle the same constitutional question. Text from the Constitute Project.",
+    "Read national constitutions in full and compare them topic by topic. Text from the Constitute Project.",
   alternates: { canonical: url },
   openGraph: withOg({
     title: `${title} · Civica Atlas`,
     description:
-      "Read and compare the world's constitutions in full, topic by topic.",
+      "Read the world’s constitutions in full and compare them by topic.",
     url,
   }),
 };
@@ -54,9 +54,8 @@ export default async function ConstitutionPage() {
         description={
           <>
             {catalog === null ? "National constitutions" : <span>{countries.length} national constitutions</span>}{" "}
-            in English, in full, from the Constitute Project. Search them all,
-            set the answers to one question side by side, or{" "}
-            <a href="#countries">open one country&rsquo;s</a>.
+            in full and in English, from the Constitute Project, an online collection produced by the Comparative Constitutions Project. Search them,
+            compare them by topic, or <a href="#countries">open one country&rsquo;s</a>.
           </>
         }
       >

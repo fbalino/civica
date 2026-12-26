@@ -1,5 +1,9 @@
 # Civica Academic Publication Readiness — Owner Overview
 
+> **Old checkpoint (checked 2026-12-26).** This page stops in September. The
+> checklist now shows 273 of 321 tasks done. Current work is in
+> `plan/current-handoff.md`.
+
 ## Current checkpoint — September 18, 2026
 
 Repository cleanup and release stabilization are complete. Production now

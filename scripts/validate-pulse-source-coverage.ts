@@ -46,8 +46,8 @@ async function main(): Promise<void> {
     return;
   }
 
-  const { config } = await import("dotenv");
-  config({ path: ".env.local", quiet: true });
+  const { loadLocalEnv } = await import("./lib/script-utils");
+  loadLocalEnv();
   const { loadPulseSourceCoverageReport } =
     await import("../src/lib/pulse/v2/source-coverage");
   const liveAudit = buildPulseSourceCoverageAudit(

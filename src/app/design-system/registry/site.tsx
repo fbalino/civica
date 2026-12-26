@@ -12,7 +12,7 @@ export const site: RegistryGroup = {
       name: "SiteHeader",
       file: "src/components/SiteHeader.tsx",
       purpose: "The bar at the top: where to go, search, and the theme.",
-      rule: "It scrolls away, and a page's own SectionNav takes its place. Its links come from the four nav item files, which the phone menu reads too. Search opens with Command or Control K.",
+      rule: "It scrolls away with the page and returns as soon as the reader scrolls up, above the page's own strip. A jump the site makes does not bring it back, and it holds still while a menu, a card or a sheet is open. Its links come from the four nav item files, which the phone menu reads too. Search opens with Command or Control K.",
       seenAt: "At the top of every page.",
       examples: [],
     },
@@ -44,7 +44,7 @@ export const site: RegistryGroup = {
       name: "BrandMark",
       file: "src/components/BrandMark.tsx",
       purpose: "The mark: six tiles, as on the world map.",
-      rule: "Always beside the name, never as decoration.",
+      rule: "Beside the name, or alone as the way home in a docked country strip. Never as decoration.",
       examples: [{ state: "Beside the name", show: <div className="ds-row"><BrandMark /> Civica Atlas</div> }],
     },
     {

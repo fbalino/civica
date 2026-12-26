@@ -42,15 +42,15 @@ test("a country's elections open at the top and close again", async ({ page }) =
   await expect(page.getByRole("combobox", { name: "Find a country's elections" })).toBeFocused();
 });
 
-test("filters narrow the past votes and say how many are left", async ({ page }) => {
+test("filters narrow the past elections and say how many are left", async ({ page }) => {
   needsRecords();
   await open(page, "/elections");
   const past = page.locator("#past");
   const before = await past.getByRole("status").textContent();
-  await past.getByRole("group", { name: "Filter past votes" }).getByText("Legislature", { exact: true }).click();
+  await past.getByRole("group", { name: "Filter past elections" }).getByText("Legislature", { exact: true }).click();
   await past.getByLabel("Only with seats by party").check();
   await expect(past.getByRole("status")).not.toHaveText(before!);
-  await expect(past.getByText("No winner in the election record")).toHaveCount(0);
+  await expect(past.getByText("No winner listed")).toHaveCount(0);
   await past.getByRole("combobox", { name: "Region" }).selectOption("Oceania");
   await expect(past.locator("details.disclosure--row").first()).toHaveAttribute("open", "");
 });
@@ -82,12 +82,12 @@ test("the party picture changes country, and the table finds a party without its
   await open(page, "/parties");
   const figure = page.getByRole("figure", { name: /experts placed parties/ });
   await chooseCountry(figure, "Find a country in the chart", "Germany");
-  await expect(figure.getByRole("status").first()).toContainText(/^Germany: of \d+ placed parties/);
+  await expect(figure.getByRole("status").first()).toContainText(/^Germany: of \d+ rated parties/);
   await expect(figure.locator(".chart-label:visible", { hasText: /CDU|SPD/ }).first()).toBeVisible();
   // Its two parties carry one record between them, so neither is drawn and the page says why.
   await chooseCountry(figure, "Find a country in the chart", "Slovenia");
   await expect(figure).toContainText("No party of Slovenia has a position that can be drawn");
-  await expect(figure).toContainText("Social Democrats (SD): shares one coded record with another party");
+  await expect(figure).toContainText("Social Democrats (SD): shares one rating with another party");
   await page.getByRole("searchbox", { name: /Search parties/ }).fill("uruguay");
   await expect(page.getByRole("status").filter({ hasText: /^Showing/ })).toContainText(/Showing \d+ of/);
   await expect(page.getByRole("table", { name: /Parties holding seats/ }).getByRole("row").nth(1)).toContainText("Uruguay");
@@ -107,8 +107,8 @@ test("one country's memberships separate no from not known", async ({ page }) =>
   const table = page.getByRole("table");
   await expect(table.getByRole("row", { name: /^UN / })).toContainText("Member");
   await expect(table.getByRole("row", { name: /^EU / })).toContainText("Not a member");
-  await expect(table.getByRole("row", { name: /^NATO / })).toContainText("Not recorded");
-  await expect(page.getByText(/^Uruguay: on record as a member of \d+ of these 23 organizations/)).toBeVisible();
+  await expect(table.getByRole("row", { name: /^NATO / })).toContainText("Unknown");
+  await expect(page.getByText(/^Uruguay: member of \d+ of these 23 organizations/)).toBeVisible();
   // The chosen country is a chip, not a bar across the page.
   const chip = await page.getByRole("button", { name: "Clear Uruguay" }).boundingBox();
   expect(chip!.width).toBeLessThan(200);

@@ -14,14 +14,14 @@ export function CookieConsentPanel({ id, onDecide }: { id: string; onDecide?: (d
     <div className="cookie-consent__panel">
       <div className="cookie-consent__copy">
         <p id={`${id}-title`} className="cookie-consent__title">
-          Help us see which parts of the atlas get used
+          Can Civica count page visits?
         </p>
         <p id={`${id}-body`} className="cookie-consent__body">
-          With your permission, Civica counts which pages get opened, so we
-          know where to put the next round of work. It records page
-          addresses, not you: no session recording, no advertising, no
-          profile. Decline and no analytics code loads at all. Details on
-          the <Link href="/privacy#analytics">privacy page</Link>.
+          If you allow it, Civica records which page addresses are opened, to
+          decide what to work on next. There is no session recording, no
+          advertising and no profile of you. If you decline, no analytics code
+          loads. Details are on the{" "}
+          <Link href="/privacy#analytics">privacy page</Link>.
         </p>
       </div>
       <div className="cookie-consent__actions">

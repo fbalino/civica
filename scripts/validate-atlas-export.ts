@@ -1,11 +1,11 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
-import { config } from "dotenv";
+import { loadLocalEnv } from "./lib/script-utils";
 import { ATLAS_EXPORT_RELEASE_ID, ATLAS_EXPORT_SCHEMA_VERSION, ATLAS_EXPORT_VINTAGE_LABEL, atlasExportSha256, buildAtlasExport, buildAtlasReleaseBom, loadAtlasExportInput, serializeAtlasExport } from "../src/lib/exports/atlas-release";
 import { evaluatePublicExport } from "../src/lib/rights/manifest";
 
-config({ path: ".env.local" });
+loadLocalEnv();
 
 type Release = ReturnType<typeof buildAtlasExport>;
 const manifest = JSON.parse(readFileSync(`data/releases/${ATLAS_EXPORT_RELEASE_ID}/manifest.v1.json`, "utf8"));

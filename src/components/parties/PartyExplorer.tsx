@@ -13,8 +13,10 @@ import { Checkbox, Filters, Select } from "@/components/editorial/Field";
 import { EmptyState, Note } from "@/components/editorial/Notice";
 import { SearchField } from "@/components/editorial/SearchField";
 import { plain } from "@/lib/almanac/find";
+import { formatChartValue } from "@/lib/charts/format";
 import { sourceLabel } from "@/lib/data/sources";
 import { formatPublicDate, formatPublicNumber } from "@/lib/i18n/presentation";
+import { REGIONS, regionOf } from "@/lib/jurisdictions/regions";
 import { plural } from "@/lib/text/plural";
 import { CIVICA_CALCULATION_LABEL } from "@/lib/provenance/publisher-attribution";
 import { browserPartyRows, type BrowserPartyRow, type PartyBrowserModel } from "@/lib/parties/browser-model";
@@ -25,7 +27,7 @@ const ALL = "all";
 /** Rows drawn at first: the full list is close to a thousand. */
 const PAGE_SIZE = 25;
 
-const NO_SOURCE = <DataValueState status="missing" label="Not recorded" reason="Composition source not recorded" />;
+const NO_SOURCE = <DataValueState status="missing" label="Unknown" reason="The source of these seats is unknown." />;
 
 /**
  * Who published this party's seats, read from the record of the chamber and
@@ -60,7 +62,7 @@ function Position({ party, children }: { party: BrowserPartyRow; children: React
     </>
   );
 }
-const NOT_RECORDED = <DataValueState status="not_observed" label="Not recorded" />;
+const NOT_RECORDED = <DataValueState status="not_observed" label="Unknown" />;
 
 const COLUMNS: Column<BrowserPartyRow>[] = [
   {
@@ -110,8 +112,8 @@ const COLUMNS: Column<BrowserPartyRow>[] = [
     sortValue: (party) => party.position?.economicLR ?? null,
     cell: (party) => (
       <Position party={party}>
-        {party.position?.economicLR.toFixed(2).replace("-", "−")}
-        <span className="data-table__meta">{`coded ${party.position?.codedYear}`}</span>
+        {party.position ? formatChartValue(party.position.economicLR, { digits: 2 }) : null}
+        <span className="data-table__meta">{`rated ${party.position?.codedYear}`}</span>
       </Position>
     ),
   },
@@ -144,19 +146,25 @@ export function PartyExplorer({ model }: { model: PartyBrowserModel }) {
   const [placed, setPlaced] = useState(false);
   const [governing, setGoverning] = useState(false);
 
-  const regions = useMemo(() => [...new Set(countries.flatMap(({ region: name }) => name ?? []))].sort(), [countries]);
-  const inRegion = countries.filter(({ region: name }) => region === ALL || name === region);
+  const searchTexts = useMemo(
+    () => new Map(parties.map((party) => [party.id, plain(`${party.partyName} ${party.country.name} ${party.chamber}`)])),
+    [parties],
+  );
+  const inRegion = useMemo(
+    () => countries.filter(({ region: name }) => region === ALL || regionOf(name) === region),
+    [countries, region],
+  );
   const shown = useMemo(() => {
     const words = plain(query.trim()).split(/\s+/);
     return parties.filter((party) => {
-      if (region !== ALL && party.country.region !== region) return false;
+      if (region !== ALL && regionOf(party.country.region) !== region) return false;
       if (country !== ALL && party.country.slug !== country) return false;
       if (placed && !party.position) return false;
       if (governing && party.coalitionStatus !== "in_government") return false;
-      const text = plain(`${party.partyName} ${party.country.name} ${party.chamber}`);
+      const text = searchTexts.get(party.id) ?? "";
       return words.every((word) => text.includes(word));
     });
-  }, [parties, query, region, country, placed, governing]);
+  }, [parties, searchTexts, query, region, country, placed, governing]);
 
   const groups = shown.filter(({ group }) => group).length;
 
@@ -167,15 +175,15 @@ export function PartyExplorer({ model }: { model: PartyBrowserModel }) {
         <Select
           label="Region"
           value={region}
-          options={[{ value: ALL, label: "All regions" }, ...regions.map((name) => ({ value: name, label: name }))]}
+          options={[{ value: ALL, label: "All regions" }, ...REGIONS.map((name) => ({ value: name, label: name }))]}
           onValueChange={(next) => {
             setRegion(next);
-            if (next !== ALL && countries.find(({ slug }) => slug === country)?.region !== next) setCountry(ALL);
+            if (next !== ALL && regionOf(countries.find(({ slug }) => slug === country)?.region) !== next) setCountry(ALL);
           }}
         />
         <Select label="Country" value={country} options={[{ value: ALL, label: "All countries" }, ...inRegion.map(({ slug, name }) => ({ value: slug, label: name }))]} onValueChange={setCountry} />
         <Checkbox label="With a V-Party position" checked={placed} onChange={(event) => setPlaced(event.target.checked)} />
-        <Checkbox label="Recorded in government" checked={governing} onChange={(event) => setGoverning(event.target.checked)} />
+        <Checkbox label="In government" checked={governing} onChange={(event) => setGoverning(event.target.checked)} />
       </Filters>
       <p className="politics-count" role="status">
         Showing {formatPublicNumber(shown.length)} of {formatPublicNumber(parties.length)} rows: {plural(shown.length - groups, "party", "parties")}
@@ -186,7 +194,6 @@ export function PartyExplorer({ model }: { model: PartyBrowserModel }) {
           <SourceDotLegend scope={SOURCE_SCOPE} dots={model.sources.map(({ id, retrievedAt }) => ({ source: id, retrievedAt }))} />
           <ChartArrival>
             <DataTable
-            key={`${query} ${region} ${country} ${placed} ${governing}`}
             caption="Parties holding seats in a national chamber"
             captionHidden
             columns={COLUMNS}
@@ -205,8 +212,8 @@ export function PartyExplorer({ model }: { model: PartyBrowserModel }) {
       <div className="politics-notes">
         <Note>
           <p>
-            A governing party is recorded in {formatPublicNumber(facets.chambersWithGovernment)} of {formatPublicNumber(facets.chambers)} chambers.
-            Elsewhere the role is not on record, which does not mean opposition.
+            Civica knows which parties govern in {formatPublicNumber(facets.chambersWithGovernment)} of {formatPublicNumber(facets.chambers)} chambers, so
+            &ldquo;Unknown&rdquo; in the others does not mean that a party is in opposition.
           </p>
         </Note>
         <WithheldChambers chambers={withheldChambers} />
@@ -223,8 +230,8 @@ function WithheldChambers({ chambers }: { chambers: PartyBrowserModel["withheldC
       look="line"
       summary={
         <>
-          {formatPublicNumber(chambers.length)} {chambers.length === 1 ? "chamber is" : "chambers are"} left out: nobody has signed the seats by party, or they cannot be the chamber&rsquo;s
-          members today
+          {formatPublicNumber(chambers.length)} {chambers.length === 1 ? "chamber is" : "chambers are"} left out, because no publisher can be named for their seats by party or because the figures cannot describe the
+          current members
         </>
       }
     >
@@ -234,7 +241,7 @@ function WithheldChambers({ chambers }: { chambers: PartyBrowserModel["withheldC
             <strong>
               {entry.country}, {entry.chamber}.
             </strong>{" "}
-            {entry.reason} Source: {entry.sourceId ? sourceLabel(entry.sourceId) : "not recorded"}.
+            {entry.reason} Source: {entry.sourceId ? sourceLabel(entry.sourceId) : "unknown"}.
           </li>
         ))}
       </ul>

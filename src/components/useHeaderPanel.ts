@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 
+import { safeHashId } from "@/lib/ui/hash";
+
 /** Everything a full-height panel covers. */
 const COVERED = "#main-content, .site-footer";
 
@@ -64,7 +66,7 @@ export function useHeaderPanel({ covers = false }: { covers?: boolean } = {}) {
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       if (link.origin !== location.origin || link.pathname !== location.pathname) return;
       setOpen(false);
-      const section = link.hash ? document.getElementById(decodeURIComponent(link.hash.slice(1))) : null;
+      const section = link.hash ? document.getElementById(safeHashId(link.hash)) : null;
       // After the page behind the panel is reachable again.
       requestAnimationFrame(() => (section ? focusSection(section) : buttonRef.current?.focus()));
     };

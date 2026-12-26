@@ -37,12 +37,19 @@ test("a swarm does not depend on input order and leaves lone dots on the centre 
   assert.equal(beeswarm(items).y.get("c"), 50);
 });
 
-test("a swarm's dots stand in even rows, balanced about the centre, with its subject on it", () => {
-  const items = Array.from({ length: 7 }, (_, i) => ({ key: `c${i}`, at: 50, r: 4 }));
-  const { y, height } = beeswarm(items, { first: "c5" });
-  assert.equal(height, 63, "seven rows of nine pixels");
+test("a swarm's dots pack tightly around the centre, with its subject on it", () => {
+  const stacked = Array.from({ length: 7 }, (_, i) => ({ key: `c${i}`, at: 50, r: 4 }));
+  const { y, height } = beeswarm(stacked, { first: "c5" });
   assert.equal(y.get("c5"), 50);
-  assert.deepEqual([...y.values()].sort((a, b) => a - b), [7.14, 21.43, 35.71, 50, 64.29, 78.57, 92.86]);
+  const ys = [...y.values()].sort((a, b) => a - b);
+  assert.equal(ys.length, 7);
+  // Symmetric about the centre line.
+  assert.ok(Math.abs(ys[0] + ys[6] - 100) < 0.1);
+  // Staggered x values nestle closer vertically than rigid rows would.
+  const staggered = Array.from({ length: 12 }, (_, i) => ({ key: `s${i}`, at: 48 + (i % 3) * 0.7, r: 4 }));
+  const packed = beeswarm(staggered, { width: 600 });
+  assert.ok(packed.height < 12 * 9.5, `expected compact circle packing, got ${packed.height}`);
+  assert.ok(height > 60);
 });
 
 test("every chamber size is seated exactly, without overlapping seats", () => {

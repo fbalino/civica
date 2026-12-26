@@ -380,18 +380,18 @@ test("the country is not said twice of someone whose office names it", () => {
     { id: "c", name: "Cat", office: "President", place: "Chile", start: "2020-01-01" },
   ];
   const html = render(h(TenureOverview, { ...frame, title: "Time in office", people, asOf: AS_OF }));
-  assert.match(textOf(html), /No start date on record Ann, Prime Minister of Albania Ben, Head of Government, Zambia/);
+  assert.match(textOf(html), /Start date unknown Ann, Prime Minister of Albania Ben, Head of Government, Zambia/);
 });
 
 for (const [name, form] of [["timeline", TenureTimeline], ["overview", TenureOverview]] as const) {
   test(`the ${name} lists people without a start date in words, with no mark on the axis`, () => {
     const html = render(h(form, { ...frame, title: "Time in office", people, asOf: AS_OF }));
     const drawing = drawingOf(html);
-    assert.match(textOf(drawing), /No start date on record Undated Person, Speaker/);
+    assert.match(textOf(drawing), /Start date unknown Undated Person, Speaker/);
     assert.match(textOf(drawing), /Takes office later Future Person, January 15, 2027/);
     assert.doesNotMatch(drawing, /data-mark="[uf]"/);
     for (const id of ["o", "y", "n"]) assert.match(drawing, new RegExp(`data-mark="${id}"`));
-    assert.match(html, /<th scope="row">Undated Person<\/th>.*?Start date not recorded.*?Not known/);
+    assert.match(html, /<th scope="row">Undated Person<\/th>.*?Start date unknown.*?Not known/);
   });
 }
 
@@ -414,7 +414,7 @@ test("on a phone each portrait card has its own scale, in whole years", () => {
 
 test("a country is not said twice after a name that has it", () => {
   const html = textOf(render(h(TenureTimeline, { ...frame, title: "Time in office", asOf: AS_OF, people: [{ id: "a", name: "A", start: 2020 }, { id: "s", name: "Felipe VI of Spain", place: "Spain", start: null }] })));
-  assert.match(html, /No start date on record Felipe VI of Spain Time in office/);
+  assert.match(html, /Start date unknown Felipe VI of Spain Time in office/);
 });
 
 test("the overview piles people up over the year they took office, whatever the precision", () => {
@@ -436,7 +436,7 @@ test("the overview counts the years its title counts from, and folds a long list
   const strong = [...html.matchAll(/<circle[^>]*--chart-mark:var\(--seq-4\)[^>]*data-mark="(\w+)"/g)].map(([, id]) => id);
   assert.deepEqual(strong.sort(), ["r0", "r1", "r2", "r3", "r4"]);
   assert.deepEqual([...html.matchAll(/<strong>(\d+)<\/strong>/g)].map(([, count]) => count).slice(0, 2), ["2", "3"]);
-  assert.match(textOf(html), /9 more have no start date on record Missing 0 Missing 1 /);
+  assert.match(textOf(html), /9 more have no known start date Missing 0 Missing 1 /);
   // Two and three dots stand at almost one height: below a wide figure only the higher year prints its count.
   assert.deepEqual([...html.matchAll(/tenure-overview__crowded"><span[^>]*><strong>(\d+)</g)].map(([, count]) => count), ["2", "2", "2"]);
   // The key says what the stronger dots are.

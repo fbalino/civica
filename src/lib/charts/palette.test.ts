@@ -14,12 +14,19 @@ import {
   CHART_SEQUENTIAL,
   BRANCH_COLORS,
   CHART_TINTS,
+  CONTINENT_COLORS,
+  continentColor,
+  divergingColor,
+  divergingGradient,
+  divergingReach,
   ELECTORAL_SYSTEM_COLORS,
   needsEdge,
   partySlotsBeside,
   PUBLISHER_COLORS,
   publisherColor,
+  rampColor,
   REGIME_CLASSES,
+  sequentialColor,
 } from "./palette";
 import { colorBlindDifference, contrast, difference, inGamut, oklab, readColor, readTokens, toHex, withLightness, type Theme } from "./palette-audit";
 import validation from "./palette-validation.json";
@@ -31,6 +38,7 @@ const SETS = {
   regime: REGIME_CLASSES.map((entry) => entry.color),
   categorical: CHART_CATEGORICAL,
   party: CHART_PARTY,
+  region: Object.values(CONTINENT_COLORS),
   publisher: Object.values(PUBLISHER_COLORS),
   branch: Object.values(BRANCH_COLORS),
   system: Object.values(ELECTORAL_SYSTEM_COLORS),
@@ -55,7 +63,7 @@ for (const theme of ["light", "dark"] as const) {
   test(`${theme}: every mark color, or the edge the kit gives a pale one, stands 3:1 off the page and off a card`, () => {
     // As charts.css works the edge out: the same hue, moved inside these two lightnesses.
     const [low, high] = ["--chart-edge-low", "--chart-edge-high"].map((name) => Number(tokens.get(name)));
-    for (const reference of [...SETS.regime, ...SETS.categorical, ...SETS.party, ...SETS.publisher, ...SETS.branch, ...SETS.system, CHART_NEUTRAL, CHART_CONTEXT, CHART_SELECTED]) {
+    for (const reference of [...SETS.regime, ...SETS.categorical, ...SETS.party, ...SETS.region, ...SETS.publisher, ...SETS.branch, ...SETS.system, CHART_NEUTRAL, CHART_CONTEXT, CHART_SELECTED]) {
       assert.ok(inGamut(color(reference)), `${reference} is outside sRGB`);
       const seen = needsEdge(reference) ? withLightness(color(reference), low, high) : color(reference);
       for (const surface of surfaces) {
@@ -71,7 +79,7 @@ for (const theme of ["light", "dark"] as const) {
     const tip = color("var(--surface-tip)");
     const dark = themeColors("dark").color;
     const inTip = (reference: string) => withLightness(dark(reference), lowest, 1);
-    for (const reference of [...SETS.regime, ...SETS.categorical, ...SETS.party, ...SETS.publisher, ...SETS.branch, ...SETS.system, CHART_NEUTRAL, CHART_CONTEXT, CHART_SELECTED]) {
+    for (const reference of [...SETS.regime, ...SETS.categorical, ...SETS.party, ...SETS.region, ...SETS.publisher, ...SETS.branch, ...SETS.system, CHART_NEUTRAL, CHART_CONTEXT, CHART_SELECTED]) {
       const ratio = contrast(inTip(reference), tip);
       assert.ok(ratio >= 3, `${reference} has ${ratio.toFixed(2)}:1`);
     }
@@ -113,14 +121,32 @@ for (const theme of ["light", "dark"] as const) {
     }
   });
 
-  test(`${theme}: ramps change lightness steadily in one direction and clear the page`, () => {
+  test(`${theme}: ramps change lightness steadily in one direction and every point along them clears 3:1 off the page`, () => {
     const ramps = [CHART_SEQUENTIAL, CHART_DIVERGING.slice(0, 3), CHART_DIVERGING.slice(2)];
     for (const ramp of ramps) {
       const steps = neighboursOf(ramp.map((reference) => oklab(color(reference))[0])).map(([a, b]) => b - a);
       assert.ok(steps.every((step) => Math.abs(step) >= 0.06 && Math.sign(step) === Math.sign(steps[0])));
     }
-    for (const reference of [CHART_SEQUENTIAL[0], CHART_DIVERGING[1], CHART_DIVERGING[3]]) {
-      assert.ok(contrast(color(reference), surfaces[0]) >= 2, reference);
+    for (const reference of [...CHART_SEQUENTIAL, ...CHART_DIVERGING]) {
+      assert.ok(inGamut(color(reference)), `${reference} is outside sRGB`);
+      for (const surface of surfaces) {
+        const ratio = contrast(color(reference), surface);
+        assert.ok(ratio >= 3, `${reference} has ${ratio.toFixed(2)}:1`);
+      }
+    }
+    // Check interpolated midpoints between every adjacent stop so the whole continuous ramp holds 3:1.
+    for (const ramp of [CHART_SEQUENTIAL, CHART_DIVERGING]) {
+      for (const [aRef, bRef] of neighboursOf(ramp)) {
+        const a = color(aRef);
+        const b = color(bRef);
+        for (const t of [0.25, 0.5, 0.75]) {
+          const mix = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t] as const;
+          for (const surface of surfaces) {
+            const ratio = contrast(mix, surface);
+            assert.ok(ratio >= 3, `${aRef}..${bRef} @ ${t} has ${ratio.toFixed(2)}:1`);
+          }
+        }
+      }
     }
   });
 
@@ -225,4 +251,43 @@ test("the UN and its development programme are two publishers, however they sign
   assert.equal(publisherColor("United Nations Development Programme"), publisherColor("UNDP"));
   assert.notEqual(publisherColor("UNDP"), publisherColor("United Nations"));
   assert.equal(publisherColor("UNESCO UIS"), CHART_CONTEXT);
+});
+
+test("rampColor maps sequential linear, log, and diverging values smoothly in OKLab", () => {
+  assert.equal(sequentialColor(0), CHART_SEQUENTIAL[0]);
+  assert.equal(sequentialColor(1), CHART_SEQUENTIAL[4]);
+  assert.match(sequentialColor(0.37), /^color-mix\(in oklab, var\(--seq-2\) \d+%, var\(--seq-3\)\)$/);
+  assert.equal(rampColor(1_000, { ramp: "sequential", domain: [1_000, 1_000_000_000], powers: true }), CHART_SEQUENTIAL[0]);
+  assert.equal(rampColor(1_000_000, { ramp: "sequential", domain: [1_000, 1_000_000_000], powers: true }), CHART_SEQUENTIAL[2]);
+  assert.equal(rampColor(1_000_000_000, { ramp: "sequential", domain: [1_000, 1_000_000_000], powers: true }), CHART_SEQUENTIAL[4]);
+  assert.equal(continentColor("Africa"), CONTINENT_COLORS.Africa);
+  assert.equal(continentColor(null), CHART_CONTEXT);
+});
+
+test("diverging ramp leaves neutral quickly, separates -0.3 and +0.3, and peaks near p90", () => {
+  const domain: readonly [number, number] = [-14, 40];
+  // Realistic growth/inflation spread whose p90 distance from 0 is ~8.
+  const sample = [-14, -6.6, -2, -0.3, 0, 0.3, 1, 2.5, 3.4, 5, 8, 10, 40];
+  const reach = divergingReach(sample, domain, 0);
+  assert.ok(reach >= 7 && reach <= 11, `expected p90 reach near 8-10, got ${reach}`);
+
+  assert.equal(divergingColor(0, domain, 0, reach), CHART_DIVERGING[2]);
+  // -0.3 and +0.3 take opposite arms and are clearly distinct.
+  const negSmall = divergingColor(-0.3, domain, 0, reach);
+  const posSmall = divergingColor(0.3, domain, 0, reach);
+  assert.match(negSmall, /var\(--below-1\)/);
+  assert.match(posSmall, /var\(--above-1\)/);
+  assert.notEqual(negSmall, posSmall);
+  // 1 is already clear violet/orange (near or at mid-step); 3.4 deepens toward outer step.
+  assert.match(divergingColor(1, domain, 0, reach), /var\(--above-1\)/);
+  assert.match(divergingColor(3.4, domain, 0, reach), /var\(--above-1\).*var\(--above-2\)/);
+  // 10 and both ends reach the strongest outer color.
+  assert.equal(divergingColor(10, domain, 0, reach), CHART_DIVERGING[4]);
+  assert.equal(divergingColor(40, domain, 0, reach), CHART_DIVERGING[4]);
+  assert.equal(divergingColor(-14, domain, 0, reach), CHART_DIVERGING[0]);
+
+  // Axis-true legend gradient carries the neutral reference at 0 along [-14, 40].
+  const grad = divergingGradient(domain, { center: 0, reach });
+  assert.match(grad, /^linear-gradient\(in oklab to right,/);
+  assert.match(grad, /var\(--reference\) 25\.9%/);
 });

@@ -41,8 +41,8 @@
  * with the new files' helper keys.
  */
 
-import { config as dotenvConfig } from "dotenv";
-dotenvConfig({ path: ".env.local", override: true });
+import { loadLocalEnv } from "./lib/script-utils";
+loadLocalEnv();
 
 import { promises as fs } from "node:fs";
 import path from "node:path";

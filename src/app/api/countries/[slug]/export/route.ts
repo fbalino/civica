@@ -94,19 +94,22 @@ export async function GET(
         });
       }
 
-      const [factRows, sourceRows] = await Promise.all([
-        getCountryFacts(jurisdiction.id),
-        getAllSources(),
-      ]);
-      const factKeys = [...new Set(factRows.map((row) => row.factKey))].sort();
-      const frozen =
+      const [sourceRows, liveFactRows, frozen] =
         selection.mode === "vintage"
-          ? await getFrozenFactsForJurisdiction(
-              jurisdiction.id,
-              [],
-              selection.asOf,
-            )
-          : null;
+          ? await Promise.all([
+              getAllSources(),
+              Promise.resolve(null),
+              getFrozenFactsForJurisdiction(
+                jurisdiction.id,
+                [],
+                selection.asOf,
+              ),
+            ])
+          : await Promise.all([
+              getAllSources(),
+              getCountryFacts(jurisdiction.id),
+              Promise.resolve(null),
+            ]);
       if (frozen && !frozen.exists)
         return NextResponse.json(
           {
@@ -122,6 +125,9 @@ export async function GET(
             },
           },
         );
+      const factKeys = liveFactRows
+        ? [...new Set(liveFactRows.map((row) => row.factKey))].sort()
+        : [];
       const resolutions =
         frozen?.resolutions ??
         (await getCanonicalFactsForJurisdiction(jurisdiction.id, factKeys));

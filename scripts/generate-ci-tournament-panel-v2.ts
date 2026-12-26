@@ -1,4 +1,4 @@
-import { config } from "dotenv";
+import { loadLocalEnv } from "./lib/script-utils";
 import { createHash } from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { neon } from "@neondatabase/serverless";
@@ -6,7 +6,7 @@ import { CI_PRODUCTION_SOURCE_URLS, parseFreedomHouse } from "../src/lib/ci/prod
 import { buildIso3ByCountryNameRows, fetchBuffer } from "../src/lib/ci/source-utils";
 import { CI_RESEARCH_PANEL_RELEASE_ID, CI_TOURNAMENT_PANEL_RELEASE_ID, researchPanelHash } from "../src/lib/ci/research-panel";
 
-config({ path: ".env.local" });
+loadLocalEnv();
 if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is required");
 const sql = neon(process.env.DATABASE_URL);
 const write = process.argv.includes("--write");

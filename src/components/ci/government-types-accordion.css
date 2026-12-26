@@ -441,11 +441,6 @@
     font-size: var(--text-18);
   }
 
-  .civica-govtypes .empty-state .empty-hint {
-    font-size: var(--text-12);
-    color: var(--ink-2);
-  }
-
   .civica-govtypes .empty-state a {
     color: var(--ink-1);
     text-decoration: none;

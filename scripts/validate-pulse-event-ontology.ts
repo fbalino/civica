@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
+import { requireFragments as checkFragments } from "./lib/script-utils";
+
 import {
   ONTOLOGY_EFFECT_DIRECTIONS,
   ONTOLOGY_SEVERITY_DESCRIPTORS,
@@ -14,22 +16,8 @@ import { PULSE_DIMENSIONS } from "../src/lib/pulse/v2/types";
 
 const ROOT = process.cwd();
 
-function read(relativePath: string): string {
-  return readFileSync(path.join(ROOT, relativePath), "utf8");
-}
-
-function requireFragments(
-  relativePath: string,
-  fragments: readonly string[],
-): void {
-  const source = read(relativePath);
-  for (const fragment of fragments) {
-    assert.ok(
-      source.includes(fragment),
-      `${relativePath} is missing ontology fragment: ${fragment}`,
-    );
-  }
-}
+const requireFragments = (relativePath: string, fragments: readonly string[]) =>
+  checkFragments(relativePath, fragments, { root: ROOT });
 
 assert.equal(PULSE_EVENT_ONTOLOGY.id, "pulse-event-ontology/v3.0");
 assert.equal(PULSE_EVENT_ONTOLOGY.status, "adopted_research_codebook");
@@ -105,7 +93,7 @@ requireFragments(
   ],
 );
 
-const publicMethodology = read("content/methodology-pulse.md");
+const publicMethodology = readFileSync(path.join(ROOT, "content/methodology-pulse.md"), "utf8");
 assert.doesNotMatch(
   publicMethodology,
   /classifies every event into exactly one category/i,

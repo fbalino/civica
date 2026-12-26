@@ -72,7 +72,7 @@ const SHOWN: Record<EvidenceMeasureId, Omit<EvidenceMeasure, "id">> = {
     covers: "Two ratings from 1 to 7, one for political rights and one for civil liberties.",
     scale: { low: 2, high: 14, fromHigh: true, ticks: [14, 8, 2], lowMeans: "freest", highMeans: "least free", format: { digits: 0 } },
     interval: null,
-    caution: "Civica added the two ratings; Freedom House prints them apart.",
+    caution: "Civica added the two ratings, which Freedom House publishes separately.",
     reversed: "Lower is freer",
     calculation: "freedom-house-ratings-sum/v1",
   },
@@ -117,7 +117,7 @@ export function evidenceValue(
 export function evidenceAbsence({ publisher }: Pick<EvidenceMeasure, "publisher">, year: number, code: string | null | undefined): string {
   return code === "source_no_observation_for_jurisdiction_period"
     ? `${publisher} publishes no figure for ${year}`
-    : `Civica holds no figure for ${year}`;
+    : `Civica has no figure for ${year}`;
 }
 
 const COUNTS = ["no", "one", "two", "three", "four", "five", "six"];

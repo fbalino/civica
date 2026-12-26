@@ -5,8 +5,8 @@
  * by a preceding dry run:
  *   npm run repair:pulse-incidents -- --apply --expected-plan-key=<key>
  */
-import { config } from "dotenv";
-config({ path: ".env.local", override: true });
+import { loadLocalEnv } from "./lib/script-utils";
+loadLocalEnv();
 
 import { writeFileSync } from "node:fs";
 import { neon, type NeonQueryFunction } from "@neondatabase/serverless";

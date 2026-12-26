@@ -12,6 +12,17 @@ export const getFactbookSections = cache(async (jurisdictionId: string) =>
     .orderBy(asc(countryFactbookSections.displayOrder)),
 );
 
+/** The Factbook's Government section from the shared per-render sections read. */
+export const getFactbookGovernmentSection = cache(
+  async (jurisdictionId: string): Promise<unknown> => {
+    const sections = await getFactbookSections(jurisdictionId);
+    return (
+      sections.find(({ sectionName }) => sectionName === "government")
+        ?.sectionData ?? null
+    );
+  },
+);
+
 export async function getCountryFacts(
   jurisdictionId: string,
   category?: string,

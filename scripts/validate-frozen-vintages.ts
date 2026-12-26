@@ -230,8 +230,8 @@ async function loadLiveAudit(): Promise<{
   index: FrozenVintageLiveRow | undefined;
   triggers: FrozenVintageLiveRow | undefined;
 }> {
-  const { config } = await import("dotenv");
-  config({ path: ".env.local", quiet: true });
+  const { loadLocalEnv } = await import("./lib/script-utils");
+  loadLocalEnv();
   if (!process.env.DATABASE_URL) {
     throw new Error("DATABASE_URL is required with --live");
   }

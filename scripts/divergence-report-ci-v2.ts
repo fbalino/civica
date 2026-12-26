@@ -14,8 +14,8 @@
  *   tsx scripts/divergence-report-ci-v2.ts 2023-Q4
  */
 
-import { config } from "dotenv";
-config({ path: ".env.local", override: true });
+import { loadLocalEnv } from "./lib/script-utils";
+loadLocalEnv();
 import { neon } from "@neondatabase/serverless";
 
 const sql = neon(process.env.DATABASE_URL!);

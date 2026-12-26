@@ -148,7 +148,7 @@ export function MapExplorer({ label, places, layers, totalLabel, defaultView = "
               ) : null}
             </>
           ) : interactive ? (
-            <p>Select a country on the map, or find it by name, to read it here.</p>
+            <p>Select a country on the map, or find it by name, to see its details.</p>
           ) : null}
         </div>
       </div>

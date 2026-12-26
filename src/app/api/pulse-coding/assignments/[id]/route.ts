@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
+import { guardAdminMutationRequest } from "@/lib/api/admin-mutation-request-guard";
 import { getPulseCodingSession } from "@/lib/pulse/v2/coding-session";
 import {
   lockPulseCodingSubmission,
@@ -25,6 +26,8 @@ export async function POST(
   { params }: { params: Promise<{ id: string }> },
 ) {
   return withPrivateSafeJsonErrors("api/pulse-coding/assignments/[id]", async () => {
+    const mutationGuard = guardAdminMutationRequest(request);
+    if (!mutationGuard.ok) return mutationGuard.response;
     const session = await getPulseCodingSession();
     if (!session || session.kind !== "participant")
       return apiProblem("UNAUTHORIZED");

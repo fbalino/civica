@@ -1,6 +1,6 @@
-import { config } from "dotenv";
-import { readdirSync, readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { fail as scriptFail, loadLocalEnv, walkFiles } from "./lib/script-utils";
+import { readFileSync } from "node:fs";
+import { relative, resolve } from "node:path";
 import { neon } from "@neondatabase/serverless";
 import ts from "typescript";
 import {
@@ -10,7 +10,7 @@ import {
   RESEARCH_EVIDENCE_RETENTION_VERSION,
 } from "../src/lib/research/evidence-retention";
 
-config({ path: ".env.local" });
+loadLocalEnv();
 const root = process.cwd();
 const migration =
   readFileSync(
@@ -88,21 +88,14 @@ const apply = readFileSync(
 );
 
 function fail(message: string): never {
-  throw new Error(`DAT-016 retention validation failed: ${message}`);
+  scriptFail("DAT-016 retention validation failed", message);
 }
 
-function sourceFiles(directory: string): string[] {
-  return readdirSync(resolve(root, directory), { withFileTypes: true }).flatMap(
-    (entry) => {
-      const relative = `${directory}/${entry.name}`;
-      if (entry.isDirectory()) return sourceFiles(relative);
-      return /\.(?:ts|tsx|js|mjs)$/.test(entry.name) &&
-        !entry.name.endsWith(".test.ts")
-        ? [relative]
-        : [];
-    },
-  );
-}
+const sourceFiles = (directory: string): string[] =>
+  walkFiles(resolve(root, directory), {
+    extensions: [".ts", ".tsx", ".js", ".mjs"],
+    exclude: (name) => name.endsWith(".test.ts"),
+  }).map((file) => relative(root, file).replace(/\\/g, "/"));
 
 function containsDestructiveDatabaseWrite(path: string): boolean {
   const sourceText = readFileSync(resolve(root, path), "utf8");

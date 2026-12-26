@@ -1,7 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { NextRequest } from "next/server";
 import {
-  checkRequestRateLimit,
+  checkRequestRateLimitPair,
   rateLimitResponse,
 } from "@/lib/api/rate-limit-request";
 import { getRequestRateLimitPolicy } from "@/lib/api/rate-limit-runtime-policy";
@@ -76,20 +76,31 @@ function unavailableResponse(): Response {
 }
 
 async function handleChat(req: NextRequest) {
-  // 1) Shared limits run BEFORE parsing or any model call. The response helper
-  //    distinguishes an exhausted budget (429) from protection outage (503).
-  const burst = await checkRequestRateLimit(req, CHAT_BURST_POLICY);
+  // 1) Shared limits run together in one atomic statement BEFORE parsing or
+  //    any model call. If burst refuses, sustained is not incremented.
+  const { first: burst, second: sustained } = await checkRequestRateLimitPair(
+    req,
+    CHAT_BURST_POLICY,
+    CHAT_SUSTAINED_POLICY,
+  );
   if (burst.status !== "allowed") {
     return rateLimitResponse(burst, CHAT_BURST_POLICY, {
       limitedMessage: "Too many requests. Please wait a moment and try again.",
     });
   }
-
-  const sustained = await checkRequestRateLimit(req, CHAT_SUSTAINED_POLICY);
-  if (sustained.status !== "allowed") {
-    return rateLimitResponse(sustained, CHAT_SUSTAINED_POLICY, {
-      limitedMessage: "Hourly chat limit reached. Please try again later.",
-    });
+  if (!sustained || sustained.status !== "allowed") {
+    return rateLimitResponse(
+      sustained ?? {
+        status: "store_unavailable",
+        allowed: false,
+        remaining: 0,
+        retryAfterMs: null,
+      },
+      CHAT_SUSTAINED_POLICY,
+      {
+        limitedMessage: "Hourly chat limit reached. Please try again later.",
+      },
+    );
   }
 
   // 2) Byte-limit and structurally validate the body before any model work.

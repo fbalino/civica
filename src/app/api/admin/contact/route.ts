@@ -41,8 +41,8 @@ export async function GET(req: NextRequest) {
         shapeAdminContactFeed({ submissions: rows, limit, offset }),
         { headers: { "Cache-Control": "no-store" } },
       );
-    } catch (error) {
-      console.error("[admin/contact] feed unavailable", error);
+    } catch {
+      console.error("[admin/contact] feed_unavailable");
       return NextResponse.json(
         {
           error: "Admin feed is temporarily unavailable.",

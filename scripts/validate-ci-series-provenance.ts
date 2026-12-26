@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-import { config } from "dotenv";
+import { loadLocalEnv } from "./lib/script-utils";
 
 import audit from "../data/releases/ci-series-provenance-audit-2026-07-v1/manifest.v1.json";
 import { GOVERNANCE_EVIDENCE_SERIES } from "../src/lib/ci/governance-evidence";
@@ -34,7 +34,7 @@ for (const [path, tokens] of Object.entries(requiredTokens)) {
 }
 
 async function validateLive() {
-  config({ path: ".env.local" });
+  loadLocalEnv();
   const { neon } = await import("@neondatabase/serverless");
   assert.ok(process.env.DATABASE_URL, "DATABASE_URL is required for --live");
   const sql = neon(process.env.DATABASE_URL);

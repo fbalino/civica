@@ -4,8 +4,10 @@
  * measures or adds a value.
  */
 import type { CoverageMatrixProps } from "@/components/charts/world/CoverageMatrix";
+import type { ChartRamp } from "@/lib/charts/palette";
 import { formatChartValue, type ValueFormat } from "@/lib/charts/format";
 import { joinWords } from "@/lib/charts/words";
+import { lowerFirst } from "@/lib/text/case";
 import type { ConditionsPublicCalculation, ConditionsPublicComponent, ConditionsPublicRelease } from "./public-release";
 
 export interface ConditionsMeasure {
@@ -21,6 +23,10 @@ export interface ConditionsMeasure {
   scale?: readonly [low: number, high: number];
   /** Values above this are named under the chart and not drawn. */
   drawTo?: number;
+  /** Color ramp role: diverging around zero for growth and inflation, sequential otherwise. */
+  ramp: ChartRamp;
+  /** Center value when `ramp === "diverging"`. */
+  center?: number;
   /** The finding, from the middle value and the two ends. */
   finding: (middle: string, low: string, high: string) => string;
 }
@@ -30,45 +36,52 @@ export const CONDITIONS_MEASURES: readonly ConditionsMeasure[] = [
     id: "gdp_growth",
     label: "GDP growth",
     axis: "Change in GDP in a year, %",
-    about: "How much more, or less, the economy produced than the year before, after taking out price rises.",
+    about: "Annual percentage change in economic output after adjusting for inflation.",
     format: { digits: 1, unit: "%" },
     drawTo: 20,
-    finding: (middle) => `Half of the economies grew by ${middle} or more in a year`,
+    ramp: "diverging",
+    center: 0,
+    finding: (middle) => `Median GDP growth is ${middle}`,
   },
   {
     id: "inflation",
     label: "Inflation",
     axis: "Change in consumer prices in a year, %",
-    about: "How much more, or less, households paid for the same things than the year before.",
+    about: "Annual percentage change in consumer prices.",
     format: { digits: 1, unit: "%" },
     drawTo: 40,
-    finding: (middle) => `In half of the countries prices rose by ${middle} or less`,
+    ramp: "diverging",
+    center: 0,
+    finding: (middle) => `Median inflation is ${middle}`,
   },
   {
     id: "unemployment",
     label: "Unemployment",
     axis: "People without work who are looking for it, % of the labor force",
-    about: "The International Labour Organization models these rates, so that countries can be compared.",
+    about: "Modeled by the International Labour Organization so countries can be compared.",
     format: { digits: 1, unit: "%" },
-    finding: (middle) => `In half of the countries ${middle} of the labor force or less is out of work`,
+    ramp: "sequential",
+    finding: (middle) => `Median unemployment is ${middle}`,
   },
   {
     id: "hdi",
     label: "Human Development Index",
     axis: "Human Development Index, 0 to 1",
-    about: "The United Nations Development Programme combines life expectancy, schooling, and income per person. Higher means more of them.",
+    about: "The United Nations Development Programme combines life expectancy, schooling, and income per person. Higher values mean more of them.",
     format: { digits: 3 },
     scale: [0, 1],
-    finding: (_, low, high) => `Human development runs from ${low} to ${high}`,
+    ramp: "sequential",
+    finding: (_, low, high) => `Human development ranges from ${low} to ${high}`,
   },
   {
     id: "global_peace_index",
     label: "Global Peace Index",
     axis: "Global Peace Index, 1 to 5",
-    about: "The Institute for Economics & Peace scores conflict, safety, and militarization. Lower means more peaceful.",
+    about: "The Institute for Economics & Peace scores conflict, safety, and militarization. Lower values mean more peaceful.",
     format: { digits: 3 },
     scale: [1, 5],
-    finding: (_, low, high) => `The peace index runs from ${low} to ${high}, and lower is more peaceful`,
+    ramp: "sequential",
+    finding: (_, low, high) => `The Global Peace Index ranges from ${low} to ${high}`,
   },
 ];
 
@@ -145,11 +158,13 @@ export function measureFinding(measure: ConditionsMeasure, figures: readonly Mea
   if (figures.length === 0) return `${measure.label}: no figures in this release`;
   const sorted = [...figures].sort((a, b) => a.value - b.value);
   const print = (value: number) => formatChartValue(value, measure.format);
-  const middle = sorted[Math.ceil(sorted.length / 2) - 1].value;
+  // The same middle the chart draws: between the two middle figures when their number is even.
+  const half = (sorted.length - 1) / 2;
+  const middle = (sorted[Math.floor(half)].value + sorted[Math.ceil(half)].value) / 2;
   const end = (at: MeasuredReleaseCountry) => `${print(at.value)} in ${at.name}`;
   const finding = measure.finding(print(middle), end(sorted[0]), end(sorted[sorted.length - 1]));
   if (figures.length >= states * SPEAKS_FOR_ALL) return finding;
-  return `Among the ${figures.length} of ${states} states with a figure, ${finding.charAt(0).toLowerCase()}${finding.slice(1)}`;
+  return `Among the ${figures.length} of ${states} states with a figure, ${lowerFirst(finding)}`;
 }
 
 /** The stored note of an edition, without the pipeline's shorthand. The checksum keeps enough to find the file. */

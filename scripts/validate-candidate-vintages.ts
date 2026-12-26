@@ -1,10 +1,10 @@
 import { readFileSync } from "node:fs";
-import { config } from "dotenv";
+import { loadLocalEnv } from "./lib/script-utils";
 import { neon } from "@neondatabase/serverless";
 
 import { replayCandidateRelease, type FrozenCandidateObservation } from "../src/lib/factbook/reconcile/candidate-vintage";
 
-config({ path: ".env.local", quiet: true });
+loadLocalEnv();
 const COMPLETE = "Civica Atlas Reconciled v0.3-beta — vintage 2026-Q2";
 const LEGACY = "Civica Atlas Reconciled v0.2-beta — vintage 2026-Q1";
 

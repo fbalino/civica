@@ -186,3 +186,68 @@ export function queryBudgetContractErrors(
   }
   return errors;
 }
+
+export interface PageQueryBudget {
+  /** Maximum total SQL queries for one render of the loader set. */
+  maxQueries: number;
+  /** Per-table upper bounds that prevent duplicate reads from creeping back. */
+  maxPerTable?: Readonly<Record<string, number>>;
+}
+
+/**
+ * Per-render SQL query budgets enforced offline with a stub database in
+ * `src/lib/platform/page-query-budget.test.ts`.
+ */
+export const PAGE_QUERY_BUDGETS: Readonly<Record<string, PageQueryBudget>> = {
+  compareTwoCountries: {
+    maxQueries: 36,
+    maxPerTable: {
+      elections: 1,
+      election_results: 1,
+      legislature_parties: 1,
+    },
+  },
+  compareThreeCountries: {
+    maxQueries: 44,
+    maxPerTable: {
+      elections: 1,
+      election_results: 1,
+      legislature_parties: 1,
+    },
+  },
+  countryConstitutionTab: {
+    maxQueries: 13,
+    maxPerTable: {
+      country_factbook_sections: 1,
+      government_bodies: 1,
+      jurisdictions: 2,
+    },
+  },
+  countryTerritoryHeader: {
+    maxQueries: 7,
+    maxPerTable: {
+      country_factbook_sections: 1,
+      government_bodies: 1,
+      legislature_parties: 0,
+      elections: 0,
+    },
+  },
+  countryFactbookTab: {
+    maxQueries: 24,
+    maxPerTable: {
+      country_factbook_sections: 1,
+      government_bodies: 1,
+      jurisdictions: 2,
+    },
+  },
+  leaderTermCount: {
+    maxQueries: 1,
+    maxPerTable: {
+      terms: 1,
+      offices: 0,
+    },
+  },
+  atlasLayerData: {
+    maxQueries: 3,
+  },
+} as const;

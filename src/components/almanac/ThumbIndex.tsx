@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent } from "react";
 
 import { useInteractive } from "@/components/charts/interactive";
+import { safeHashId } from "@/lib/ui/hash";
 import "./thumb-index.css";
 
 export interface ThumbTheme {
@@ -257,7 +258,7 @@ export function ThumbIndex({ label, subjects, unit, markLabel, matches = [], onR
   };
   const onKeyDown = (event: KeyboardEvent) => {
     if (event.key === "Escape") return close();
-    const id = decodeURIComponent((event.target as HTMLAnchorElement).hash?.slice(1) ?? "");
+    const id = safeHashId((event.target as HTMLAnchorElement).hash ?? "");
     const subject = subjects.findIndex((each) => each.id === id || each.themes.some((inner) => inner.id === id));
     if (subject < 0) return;
     const onSubject = subjects[subject].id === id;
@@ -280,7 +281,7 @@ export function ThumbIndex({ label, subjects, unit, markLabel, matches = [], onR
     if (event.metaKey || event.ctrlKey || event.shiftKey) return;
     event.preventDefault();
     // A press on the keyboard comes as a click without a pointer.
-    visit(decodeURIComponent(link.hash.slice(1)), event.detail === 0);
+    visit(safeHashId(link.hash), event.detail === 0);
   };
 
   const lengthOf = ({ count, label: name, short = name }: ThumbSubject) => (unit || count === 0 ? count : short.length + NAME_ENDS);
@@ -298,7 +299,7 @@ export function ThumbIndex({ label, subjects, unit, markLabel, matches = [], onR
       onKeyDown={onKeyDown}
       onFocus={(event) => {
         if (!event.target.matches(":focus-visible")) return;
-        const id = decodeURIComponent((event.target as HTMLAnchorElement).hash?.slice(1) ?? "");
+        const id = safeHashId((event.target as HTMLAnchorElement).hash ?? "");
         show(Math.max(0, subjects.findIndex((each) => each.id === id || each.themes.some((inner) => inner.id === id))));
       }}
       onBlur={(event) => {

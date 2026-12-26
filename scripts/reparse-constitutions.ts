@@ -44,8 +44,8 @@
  * Neon HTTP payload limits: one constitutions row is updated at a time, and the
  * excerpt insertion is already byte-aware-chunked inside `replaceTopicExcerpts`.
  */
-import { config } from "dotenv";
-config({ path: ".env.local" });
+import { loadLocalEnv } from "./lib/script-utils";
+loadLocalEnv();
 
 import { eq } from "drizzle-orm";
 

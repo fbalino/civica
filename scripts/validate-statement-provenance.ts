@@ -1,9 +1,9 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import { config } from "dotenv";
+import { loadLocalEnv } from "./lib/script-utils";
 import { neon } from "@neondatabase/serverless";
 
-config({ path: ".env.local" });
+loadLocalEnv();
 
 const migrationPath = "drizzle/authoritative/0001_aspiring_bloodaxe.sql";
 const migration = readFileSync(migrationPath, "utf8");

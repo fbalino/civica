@@ -30,12 +30,12 @@ export const revalidate = 0;
 export const metadata: Metadata = {
   title: "Search constitutional text",
   description:
-    "Search passage-level constitutional text across Civica Atlas, with stable links, source attribution, and language context.",
+    "Search the text of national constitutions and link to any passage.",
   robots: { index: false, follow: true },
   openGraph: withOg({
     title: "Search constitutional text · Civica Atlas",
     description:
-      "Search national constitutions passage by passage with source attribution.",
+      "Search national constitutions passage by passage.",
     url: "https://civicaatlas.org/constitution/search",
   }),
 };
@@ -134,7 +134,7 @@ export default async function ConstitutionSearchPage({
       <PageHeader
         breadcrumbs={[{ label: "Constitutions", href: "/constitution" }, { label: "Search" }]}
         title="Search constitutions"
-        description="Find the passages that hold your words, in any national constitution on file, and open each one in its place in the text."
+        description="Search every national constitution here, then open any passage in its full text."
       />
       <EditorialPage width="full">
         <ConstitutionSearchForm

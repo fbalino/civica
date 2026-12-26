@@ -1,12 +1,14 @@
 import { readFileSync } from "node:fs";
-import { config } from "dotenv";
+
+import { fail as scriptFail } from "./lib/script-utils";
+import { loadLocalEnv } from "./lib/script-utils";
 import { neon } from "@neondatabase/serverless";
 
 import { SOURCE_INPUT_SPECS } from "../src/lib/data/source-input-manifest";
 import { sourceRights } from "../src/lib/rights/manifest";
 import { CURRENT_PULSE_RUNTIME_METHOD } from "../src/lib/pulse/v2/runtime-contract";
 
-config({ path: ".env.local" });
+loadLocalEnv();
 
 const requiredFragments: Record<string, string[]> = {
   "src/lib/db/schema.ts": [
@@ -60,9 +62,8 @@ const requiredFragments: Record<string, string[]> = {
   ],
 };
 
-function fail(message: string): never {
-  throw new Error(`PUL-005 evidence-identity validation failed: ${message}`);
-}
+const fail = (message: string): never =>
+  scriptFail("PUL-005 evidence-identity validation failed", message);
 
 for (const [path, fragments] of Object.entries(requiredFragments)) {
   const source = readFileSync(path, "utf8");

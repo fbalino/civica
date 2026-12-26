@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Copy, Check, Download } from "lucide-react";
 import {
   formatAPA,
@@ -83,6 +83,10 @@ export function CiteAccordion({
 }: CiteAccordionProps) {
   const [active, setActive] = useState<Format>("apa");
   const [copied, setCopied] = useState(false);
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => {
+    if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+  }, []);
 
   // Pages are served from a cache that can be days old, so the date in the
   // HTML is only a stand-in. Opening the accordion sets the real access date,
@@ -137,7 +141,11 @@ export function CiteAccordion({
     try {
       await navigator.clipboard.writeText(text);
       setCopied(true);
-      setTimeout(() => setCopied(false), 1400);
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = setTimeout(() => {
+        copyTimerRef.current = null;
+        setCopied(false);
+      }, 1400);
     } catch {
       /* ignore */
     }
@@ -159,6 +167,10 @@ export function CiteAccordion({
           options={(Object.keys(FORMAT_LABEL) as Format[]).map((value) => ({ value, label: FORMAT_LABEL[value] }))}
           onChange={(format) => {
             setActive(format);
+            if (copyTimerRef.current) {
+              clearTimeout(copyTimerRef.current);
+              copyTimerRef.current = null;
+            }
             setCopied(false);
           }}
         />

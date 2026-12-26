@@ -36,11 +36,10 @@ export function CompareConditions({
   if (!release) {
     return releaseUnavailable ? (
       <Notice tone="warning">
-        Conditions comparison is temporarily unavailable. A data outage does
-        not mean that no versioned release exists.
+        Conditions figures are temporarily unavailable.
       </Notice>
     ) : (
-      <EmptyState title="No versioned Conditions release is currently available for comparison." />
+      <EmptyState title="No Conditions figures are available yet" />
     );
   }
 
@@ -48,7 +47,7 @@ export function CompareConditions({
     release.calculations.filter(({ jurisdictionId }) => jurisdictionId === id).flatMap((calculation) => calculation.components),
   );
   if (components.every((list) => list.length === 0)) {
-    return <EmptyState title="The Conditions release has no figure for the selected countries." />;
+    return <EmptyState title="No Conditions figures for these countries" />;
   }
   return (
     <>
@@ -90,10 +89,10 @@ export function CompareConditions({
         columns={compareColumns(countries, "Measure")}
       />
       <Note>
-        Reference years can differ across countries or conditions; Civica does
-        not normalize, rank, or combine them here.{" "}
+        Years can differ between countries and measures. Civica does not rescale,
+        rank or combine these figures.{" "}
         {components.some((list) => list.some((component) => component.componentId === "hdi" && component.nativeValue !== null && isFiled(component))) ? <>{EARLIER_HDI_EDITION} </> : null}
-        All figures are from{" "}
+        All come from{" "}
         <IntentLink href={conditionsReleasePath(release.release.releaseId)}>one release</IntentLink>{" "}
         with its own <Link href="/civica-conditions/methodology">codebook</Link>.
       </Note>

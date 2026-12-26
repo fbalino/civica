@@ -48,7 +48,7 @@ test("a party in two chambers is one dot, sized by its share of the lower one", 
 
 test("old and unplaced parties are left out with their reason, never given a dot", () => {
   const text = positions([party("Aland", "Greens", { placed: [-1, 0.2, 2018] }), party("Aland", "Old Guard", { placed: [2, 0.4, 1998] }), party("Aland", "Newcomers")]);
-  assert.match(text, /Old Guard Aland 1998 No, last coded in 1998/);
+  assert.match(text, /Old Guard Aland 1998 No, last rated in 1998/);
   // A party without a record is in the table of seats, where it says so.
   assert.doesNotMatch(text, /Newcomers/);
 });
@@ -62,11 +62,11 @@ test("the picture opens on the parliament the placed parties fill most", () => {
 test("a share says that Civica worked it out, and no position gets a word of Civica's own", () => {
   const text = words(renderToStaticMarkup(createElement(PartyExplorer, { model: modelOf([party("Aland", "Greens", { placed: [-1.5, 0.2, 2018] }), party("Aland", "Newcomers", { seatsSource: null })]) })));
   assert.match(text, /Share of the chamber Civica calculation/);
-  assert.match(text, /−1\.50 coded 2018/);
+  assert.match(text, /−1\.50 rated 2018/);
   assert.match(text, /Newcomers Aland , House 10 no source 10\.0% Not placed/);
-  assert.match(text, /Newcomers .*?Not placed \. .*?Not placed .*?Not recorded Not recorded/);
+  assert.match(text, /Newcomers .*?Not placed \. .*?Not placed .*?Unknown Unknown/);
   assert.doesNotMatch(text, /far-left|centre|far-right/i);
-  assert.match(text, /the role is not on record, which does not mean opposition/);
+  assert.match(text, /“Unknown” in the others does not mean that a party is in opposition/);
 });
 
 test("the chart and the table agree on every party", () => {
@@ -78,15 +78,34 @@ test("the chart and the table agree on every party", () => {
     party("Aland", "Others"),
   ];
   const table = words(renderToStaticMarkup(createElement(PartyExplorer, { model: modelOf(rows) })));
-  assert.match(table, /Social Democrats \(SD\) Aland , House 10 10\.0% Not shown shares one coded record with another party Not shown/);
-  assert.match(table, /Old Guard Aland , House 10 10\.0% Not shown last coded in 1998 Not shown/);
+  assert.match(table, /Social Democrats \(SD\) Aland , House 10 10\.0% Not shown shares one rating with another party Not shown/);
+  assert.match(table, /Old Guard Aland , House 10 10\.0% Not shown last rated in 1998 Not shown/);
   assert.match(table, /Others Aland , House, not one party 10 10\.0% Not one party Not one party/);
   assert.doesNotMatch(table, /2\.83|2\.00/);
   assert.match(table, /Showing 5 of 5 rows: 4 parties and 1 row of independents or others/);
   assert.match(positions(rows), /Greens Aland −1\.50 0\.20 2018 Yes/);
 });
 
+test("a tiny negative economic position never prints minus zero, and the region filter uses the five canonical regions", () => {
+  const rows = [
+    party("Chile", "Center", { country: { name: "Chile", slug: "chile", iso2: "CL", region: "South America" }, placed: [-0.004, 0.1, 2020] }),
+    party("Canada", "North", { country: { name: "Canada", slug: "canada", iso2: "CA", region: "North America" }, placed: [0.5, 0.1, 2020] }),
+  ];
+  const html = renderToStaticMarkup(createElement(PartyExplorer, { model: modelOf(rows) }));
+  const text = words(html);
+  assert.doesNotMatch(text, /−0\.00/);
+  assert.match(text, /\b0\.00 rated 2020/);
+  assert.match(html, /<option[^>]*value="Americas"[^>]*>Americas<\/option>/);
+  assert.doesNotMatch(html, /<option[^>]*value="South America"/);
+  assert.doesNotMatch(html, /<option[^>]*value="North America"/);
+});
+
+test("parties rated alike on the economy are not set furthest left and right of each other", () => {
+  const { drawn } = partyPositions(partiesWithRecord([party("Aland", "Greens", { placed: [1, 0.2, 2018] }), party("Aland", "Blues", { placed: [1, 0.7, 2019] })]).positions);
+  assert.equal(countryFinding("Aland", drawn), "Aland: all 2 rated parties stand at 1.00 on the economy. Blues has the highest anti-pluralism, 0.70.");
+});
+
 test("the sentence over the picture names both ends of the chosen country", () => {
   const { drawn } = partyPositions(partiesWithRecord([party("Aland", "Greens", { placed: [-1.5, 0.2, 2018] }), party("Aland", "Blues", { placed: [2, 0.7, 2019] })]).positions);
-  assert.equal(countryFinding("Aland", drawn), "Aland: of 2 placed parties, Greens stands furthest left on the economy, at −1.50, and Blues furthest right, at 2.00. Blues has the highest anti-pluralism, 0.70.");
+  assert.equal(countryFinding("Aland", drawn), "Aland: of 2 rated parties, Greens stands furthest left on the economy, at −1.50, and Blues furthest right, at 2.00. Blues has the highest anti-pluralism, 0.70.");
 });

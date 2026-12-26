@@ -29,8 +29,8 @@
  *   set -a; source <(grep -E '^DATABASE_URL=' .env.local); set +a
  */
 
-import { config } from "dotenv";
-config({ path: ".env.local", override: true });
+import { loadLocalEnv } from "./lib/script-utils";
+loadLocalEnv();
 
 import { neon } from "@neondatabase/serverless";
 import { extractArticleText } from "../src/lib/pulse/v2/article-extract";

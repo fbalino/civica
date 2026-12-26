@@ -42,8 +42,8 @@ for (const viewport of [DESKTOP, MOBILE]) {
       await years.check({ force: true });
       await expect(longitudinal).toContainText("Rule of law");
       await expect(longitudinal).toContainText("World Bank WGI");
-      await longitudinal.locator("summary", { hasText: "Definitions, years held, and downloads" }).click();
-      await expect(longitudinal).toContainText("Publisher vintage");
+      await longitudinal.locator("summary", { hasText: "Definitions, years and downloads" }).click();
+      await expect(longitudinal).toContainText("Edition");
       await expect(
         longitudinal.locator('a[href*="indicator=rl.est"][href*="source=worldbank_wgi"]'),
         // JSON and CSV for each country.

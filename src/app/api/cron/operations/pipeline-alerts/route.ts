@@ -29,13 +29,12 @@ async function handler() {
     ).map((definition) => ({ id: definition.id, schedule: definition.schedule! })),
     now,
   );
-  const ignoredPipelineIds = new Set([MONITOR_PIPELINE_ID]);
-  // Vercel intentionally enforces the $0 paid-transport lock per
-  // plan/pulse-subscription-runtime-resolution-v1.md; classification runs on
-  // the owner's subscription runtime when PULSE_CLASSIFY_TRANSPORT is unset.
-  if ((process.env.PULSE_CLASSIFY_TRANSPORT ?? "").trim() !== "subscription-cli") {
-    ignoredPipelineIds.add("pulse.v2.classify");
-  }
+  const ignoredPipelineIds = new Set<string>([
+    MONITOR_PIPELINE_ID,
+    ...CRON_JOB_DEFINITIONS.filter((definition) => definition.schedule === null).map(
+      (definition) => definition.id,
+    ),
+  ]);
   const alerts = pipelineAlerts({
     now,
     expectedSlots,

@@ -36,8 +36,9 @@ export function countryFinding(country: string, parties: Drawn): string {
   const byEconomy = [...parties].sort((a, b) => a.position.x - b.position.x);
   const [left, right] = [byEconomy[0], byEconomy[byEconomy.length - 1]];
   const most = parties.reduce((highest, party) => (party.position.y > highest.position.y ? party : highest));
-  if (parties.length === 1) return `${country}: one party is placed, ${left.name}, at ${number(left.position.x)} on the economy and ${number(left.position.y)} on anti-pluralism.`;
-  return `${country}: of ${parties.length} placed parties, ${left.name} stands furthest left on the economy, at ${number(left.position.x)}, and ${right.name} furthest right, at ${number(right.position.x)}. ${most.name} has the highest anti-pluralism, ${number(most.position.y)}.`;
+  if (parties.length === 1) return `${country}: experts rated one party, ${left.name}, at ${number(left.position.x)} on the economy and ${number(left.position.y)} on anti-pluralism.`;
+  if (left.position.x === right.position.x) return `${country}: all ${parties.length} rated parties stand at ${number(left.position.x)} on the economy. ${most.name} has the highest anti-pluralism, ${number(most.position.y)}.`;
+  return `${country}: of ${parties.length} rated parties, ${left.name} stands furthest left on the economy, at ${number(left.position.x)}, and ${right.name} furthest right, at ${number(right.position.x)}. ${most.name} has the highest anti-pluralism, ${number(most.position.y)}.`;
 }
 
 /** Where V-Party's experts placed the parties that hold seats now, a country at a time. */
@@ -53,16 +54,15 @@ export function PartyPositions({ parties }: { parties: readonly BrowserParty[] }
       title={spread(drawn)}
       description={
         <>
-          V-Party asks country experts about every party at each election. Across is economic policy, from left to right. Up is
-          anti-pluralism: how little a party accepts opponents, minorities, and the limits on its power. The year each party was placed stands
-          beside its name.
+          The horizontal axis shows economic policy, from left to right. The vertical axis shows anti-pluralism, which measures how little
+          a party accepts opponents, minorities and limits on its power. The year beside each name is when V-Party&rsquo;s experts rated it.
         </>
       }
       source={
         <>
           Source: <a href="https://www.v-dem.net/data/v-party-dataset/">V-Party, V-Dem Institute</a>, CC BY-SA.{" "}
-          {source ? <SourceDot source={source.id} retrievedAt={source.retrievedAt} /> : null} Its last year is 2019. The positions cannot be
-          downloaded here until Civica has verified the reuse terms: see the <a href="/licensing#rights-manifest">source-rights policy</a>.
+          {source ? <SourceDot source={source.id} retrievedAt={source.retrievedAt} /> : null} V-Party&rsquo;s data ends in 2019 and cannot be downloaded here
+          until Civica has verified the reuse terms: see the <a href="/licensing#rights-manifest">source-rights policy</a>.
         </>
       }
       notes={<p>A party that sits in two chambers is one dot, with its share of the lower one.</p>}

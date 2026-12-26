@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 import {
   checkDurableRateLimit,
+  checkDurableRateLimitPair,
   type DurableRateLimitOptions,
   type DurableRateLimitResult,
 } from "./rate-limit";
@@ -45,6 +46,51 @@ export async function checkRequestRateLimit(
       allowed: false,
       remaining: 0,
       retryAfterMs: null,
+    };
+  }
+}
+
+/**
+ * Check two ordered policies for one request in a single database round-trip.
+ * When `firstPolicy` refuses, `secondPolicy` is not incremented (`second: null`).
+ */
+export async function checkRequestRateLimitPair(
+  request: Request,
+  firstPolicy: RequestRateLimitPolicy,
+  secondPolicy: RequestRateLimitPolicy,
+  dependencies: {
+    subject?: (request: Request, scope: string) => Promise<string>;
+    checkPair?: (
+      first: DurableRateLimitOptions,
+      second: DurableRateLimitOptions,
+    ) => Promise<{
+      first: DurableRateLimitResult;
+      second: DurableRateLimitResult | null;
+    }>;
+  } = {},
+): Promise<{
+  first: DurableRateLimitResult;
+  second: DurableRateLimitResult | null;
+}> {
+  try {
+    const deriveSubject = dependencies.subject ?? getRateLimitSubject;
+    const [firstSubjectHash, secondSubjectHash] = await Promise.all([
+      deriveSubject(request, firstPolicy.scope),
+      deriveSubject(request, secondPolicy.scope),
+    ]);
+    return await (dependencies.checkPair ?? checkDurableRateLimitPair)(
+      { ...firstPolicy, subjectHash: firstSubjectHash },
+      { ...secondPolicy, subjectHash: secondSubjectHash },
+    );
+  } catch {
+    return {
+      first: {
+        status: "store_unavailable",
+        allowed: false,
+        remaining: 0,
+        retryAfterMs: null,
+      },
+      second: null,
     };
   }
 }

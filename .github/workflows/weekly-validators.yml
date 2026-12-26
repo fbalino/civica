@@ -30,7 +30,11 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      # onnxruntime-node otherwise downloads a 236 MB GPU library that Civica
+      # never loads; the CPU library ships inside the npm package.
       - name: Install locked dependencies
+        env:
+          ONNXRUNTIME_NODE_INSTALL: skip
         run: npm ci
       - name: Run the offline checks no gate runs
         run: npm run audit:validators

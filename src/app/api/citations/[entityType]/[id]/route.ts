@@ -44,11 +44,7 @@ export async function GET(
 
     const parsed = zEntityCitation.safeParse(citation);
     if (!parsed.success) {
-      console.error(
-        "[/api/citations] resolver produced an invalid citation shape",
-        entityType,
-        parsed.error.flatten(),
-      );
+      console.error("[/api/citations] invalid_citation_shape");
       return apiProblem("DATA_UNAVAILABLE", {
         headers: { "X-Robots-Tag": "noindex" },
       });
@@ -60,8 +56,8 @@ export async function GET(
         "X-Robots-Tag": "noindex",
       },
     });
-  } catch (error) {
-    console.error("[/api/citations]", error);
+  } catch {
+    console.error("[/api/citations] unhandled_route_failure");
     return apiProblem("DATA_UNAVAILABLE", {
       headers: { "X-Robots-Tag": "noindex" },
     });

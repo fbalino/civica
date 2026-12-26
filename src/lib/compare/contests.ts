@@ -7,7 +7,7 @@ export const CONTESTS: readonly { kind: ContestKind; label: string }[] = [
   { kind: "presidency", label: "President" },
   { kind: "lower", label: "Lower or single chamber" },
   { kind: "upper", label: "Upper chamber" },
-  { kind: "other", label: "Other votes" },
+  { kind: "other", label: "Other elections" },
 ];
 
 /** A chamber as stored, to tell which one a legislative vote filled. */

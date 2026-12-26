@@ -56,8 +56,8 @@ function DocumentFacts({ constitution: { constituteProjectId, year, yearUpdated 
           <StatPair label="Texts dated" value={`${year} to ${yearUpdated}`} note="A collection of laws, put together by Constitute" />
         ) : (
           <>
-            <StatPair label="Enacted" value={year} absence="Not on record" />
-            <StatPair label="Last amendment in this text" value={amended} absence={year === null ? "Not on record" : "None recorded"} />
+            <StatPair label="Enacted" value={year} absence="Unknown" />
+            <StatPair label="Last amendment in this text" value={amended} absence={year === null ? "Unknown" : "None recorded"} />
           </>
         )}
         {articleCount > 0 ? <StatPair label={onlyArticles ? "Articles" : "Numbered provisions"} value={formatPublicNumber(articleCount)} note={onlyArticles ? "Counted by Civica from the headings" : "Articles, sections, and the like, counted by Civica"} /> : null}
