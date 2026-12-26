@@ -55,6 +55,10 @@
     border-top: 0;
   }
 
+  .country-section > .plate {
+    margin-top: var(--s-8);
+  }
+
   /* Several of these in a row read as a short list. */
   .country-section[data-absent] {
     display: grid;

@@ -111,10 +111,16 @@
   background: var(--surface-raised);
 }
 
-.plate__frame > img {
+.plate__frame > img,
+.plate__frame > picture > img {
   display: block;
   width: 100%;
   height: auto;
+}
+
+/* A real photograph stands wide, in its own shape. */
+.plate[data-photograph] {
+  max-width: var(--photograph);
 }
 
 /* An upright picture takes the height of a wide one, not twice it. */
