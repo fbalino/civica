@@ -109,6 +109,17 @@ test("a measure tells countries apart only when no two of their intervals meet",
   assert.deepEqual(measuresApart([{ estimates: [interval(0, 1), { id: "y", label: "y", value: 5 }] }]), { apart: 0, of: 0 });
 });
 
+test("the finding counts the measures with an interval and says so, because one of the five has none", () => {
+  const places = [arvenia, brask];
+  const measure = (a: [number, number], b?: [number, number]) => ({ estimates: places.map(({ slug, name }, i) => { const [low, high] = [a, b ?? a][i]; return { id: slug, label: name, value: low, ...(b ? { interval: { low, high } } : null) }; }) });
+  const finding = (...measures: ReturnType<typeof measure>[]) => evidenceFinding(places, measures as unknown as Parameters<typeof evidenceFinding>[1]);
+  const [apart, meeting, without] = [measure([0, 1], [2, 3]), measure([0, 2], [1, 3]), measure([5, 5])];
+  assert.equal(finding(apart, apart, without), "2 of the 2 measures with an interval tell Arvenia and Brask apart");
+  assert.equal(finding(apart, meeting, without), "1 of the 2 measures with an interval tells Arvenia and Brask apart");
+  assert.equal(finding(meeting, meeting, without), "None of the 2 measures with an interval tells Arvenia and Brask apart");
+  assert.equal(finding(meeting, without), "The one measure with an interval does not tell Arvenia and Brask apart");
+});
+
 test("a country a publisher leaves out keeps its row and the reason", () => {
   const row = { sourceId: "vdem", indicatorId: "v2x_libdem", value: 0.8, uncertaintyLower: 0.7, uncertaintyUpper: 0.9, missingReason: null, lastSyncAt: null };
   const evidence = [

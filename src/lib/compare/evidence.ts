@@ -89,7 +89,7 @@ export function evidenceFinding(compared: readonly ComparedPlace[], measures: re
   const countries = compared.filter(({ slug }) => measures[0]?.estimates.some(({ id }) => id === slug));
   if (of === 0) return "Five measures, each on its publisher’s own scale";
   const who = countries.length === 2 ? `${countries[0].name} and ${countries[1].name}` : `all ${countries.length === 3 ? "three" : countries.length}`;
-  return apart === 0
-    ? `No measure tells ${who} apart: the published intervals overlap`
-    : `${apart} of ${of} measures tell${apart === 1 ? "s" : ""} ${who} apart`;
+  // Freedom House publishes no interval, so the count is never of all five.
+  if (of === 1) return `The one measure with an interval ${apart === 1 ? "tells" : "does not tell"} ${who} apart`;
+  return `${apart === 0 ? "None" : apart} of the ${of} measures with an interval tell${apart > 1 ? "" : "s"} ${who} apart`;
 }
