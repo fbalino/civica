@@ -108,29 +108,107 @@ function interpolateStops(stops: readonly string[], position: number): string {
   return `color-mix(in oklab, ${stops[index]} ${weight}%, ${stops[index + 1]})`;
 }
 
-/** Maps a normalized axis position in [0, 1] smoothly along the sequential ramp in OKLCH. */
+/** Maps a normalized axis position in [0, 1] smoothly along the sequential ramp in OKLCH/OKLab. */
 export function sequentialColor(position: number): string {
   return interpolateStops(CHART_SEQUENTIAL, position);
 }
 
 /**
- * Maps a value around a meaningful middle (usually zero) smoothly along the
- * diverging ramp in OKLCH. Neither side is good or bad; values at the middle
- * take the neutral reference token, and each arm scales to its own reach so an
- * asymmetric range like inflation still shows both sides clearly.
+ * Computes the distance from `center` where a two-hue diverging ramp reaches
+ * its strongest color: the 90th percentile of `|value - center|` across the
+ * drawn values (clamped to `domain`), with a small floor so flat datasets never
+ * collapse. Falls back to 35% of the wider arm when no values are passed.
  */
-export function divergingColor(value: number, domain: readonly [number, number], center = 0): string {
-  if (!Number.isFinite(value)) return CHART_DIVERGING[2];
+export function divergingReach(
+  values: readonly number[] | undefined,
+  domain: readonly [number, number],
+  center = 0,
+): number {
   const [low, high] = domain[0] <= domain[1] ? domain : [domain[1], domain[0]];
   const span = Math.max(high - low, 1e-9);
-  const delta = value - center;
-  if (Math.abs(delta) <= span * 0.005) return CHART_DIVERGING[2];
-  if (delta < 0) {
-    const reach = Math.max(center - low, span * 0.25);
-    return interpolateStops([CHART_DIVERGING[2], CHART_DIVERGING[1], CHART_DIVERGING[0]], Math.min(1, Math.abs(delta) / reach));
+  const floor = span * 0.08;
+  if (!values || values.length === 0) {
+    return Math.max(Math.max(center - low, high - center) * 0.35, floor);
   }
-  const reach = Math.max(high - center, span * 0.25);
-  return interpolateStops([CHART_DIVERGING[2], CHART_DIVERGING[3], CHART_DIVERGING[4]], Math.min(1, delta / reach));
+  const distances = values
+    .filter((v) => Number.isFinite(v))
+    .map((v) => Math.abs(Math.max(low, Math.min(high, v)) - center))
+    .sort((a, b) => a - b);
+  if (distances.length === 0) return Math.max(span * 0.35, floor);
+  const p90 = distances[Math.min(distances.length - 1, Math.floor((distances.length - 1) * 0.9))];
+  return Math.max(p90, floor);
+}
+
+/**
+ * Square-root position along one diverging arm: leaves neutral quickly (clear
+ * hue past ~0.5, full mid-step around 1/8 of `reach`, strongest color at
+ * `reach` = p90 of distance from zero).
+ */
+const DIVERGING_MID = 0.35;
+
+function mixArm(mid: string, outer: string, t: number): string {
+  if (t <= 0.005) return CHART_DIVERGING[2];
+  if (t < DIVERGING_MID) {
+    const frac = t / DIVERGING_MID;
+    if (frac >= 0.995) return mid;
+    return `color-mix(in oklab, ${CHART_DIVERGING[2]} ${Math.round((1 - frac) * 100)}%, ${mid})`;
+  }
+  const frac = Math.min(1, (t - DIVERGING_MID) / (1 - DIVERGING_MID));
+  if (frac <= 0.005) return mid;
+  if (frac >= 0.995) return outer;
+  return `color-mix(in oklab, ${mid} ${Math.round((1 - frac) * 100)}%, ${outer})`;
+}
+
+/**
+ * Maps a value around a meaningful middle (usually zero) smoothly along the
+ * diverging ramp. Uses a square-root curve scaled to `reach` (the 90th
+ * percentile of distance from zero), so values right near zero stay quiet,
+ * countries just below and above zero are clearly distinct, and the strongest
+ * hue is reached near the 90th percentile rather than at extreme outliers.
+ */
+export function divergingColor(
+  value: number,
+  domain: readonly [number, number],
+  center = 0,
+  reach?: number,
+): string {
+  if (!Number.isFinite(value)) return CHART_DIVERGING[2];
+  const delta = value - center;
+  if (delta === 0) return CHART_DIVERGING[2];
+  const scale = reach ?? divergingReach(undefined, domain, center);
+  const t = Math.sqrt(Math.min(1, Math.abs(delta) / Math.max(scale, 1e-9)));
+  return delta < 0
+    ? mixArm(CHART_DIVERGING[1], CHART_DIVERGING[0], t)
+    : mixArm(CHART_DIVERGING[3], CHART_DIVERGING[4], t);
+}
+
+/**
+ * Builds an axis-true CSS gradient for a diverging legend strip using the exact
+ * same square-root mapping as the dots, sampled along `[low, high]` with an
+ * explicit stop at `center`.
+ */
+export function divergingGradient(
+  domain: readonly [number, number],
+  { center = 0, reach }: { center?: number; reach?: number } = {},
+): string {
+  const [low, high] = domain[0] <= domain[1] ? domain : [domain[1], domain[0]];
+  const span = Math.max(high - low, 1e-9);
+  const scale = reach ?? divergingReach(undefined, domain, center);
+  const points = new Set<number>();
+  const STEPS = 16;
+  for (let i = 0; i <= STEPS; i += 1) points.add(low + (span * i) / STEPS);
+  if (center > low && center < high) {
+    points.add(center);
+    // Extra samples right beside zero so the square-root rise renders crisply.
+    for (const offset of [-0.5, 0.5, -1, 1]) {
+      const candidate = center + offset;
+      if (candidate > low && candidate < high) points.add(candidate);
+    }
+  }
+  const stops = [...points]
+    .sort((a, b) => a - b)
+    .map((v) => `${divergingColor(v, domain, center, scale)} ${Math.round(((v - low) / span) * 1000) / 10}%`);
+  return `linear-gradient(in oklab to right, ${stops.join(", ")})`;
 }
 
 /**
@@ -140,10 +218,10 @@ export function divergingColor(value: number, domain: readonly [number, number],
  */
 export function rampColor(
   value: number,
-  options: { ramp: ChartRamp; domain: readonly [number, number]; powers?: boolean; center?: number },
+  options: { ramp: ChartRamp; domain: readonly [number, number]; powers?: boolean; center?: number; reach?: number },
 ): string {
-  const { ramp, domain, powers = false, center = 0 } = options;
-  if (ramp === "diverging") return divergingColor(value, domain, center);
+  const { ramp, domain, powers = false, center = 0, reach } = options;
+  if (ramp === "diverging") return divergingColor(value, domain, center, reach);
   const [low, high] = domain[0] <= domain[1] ? domain : [domain[1], domain[0]];
   if (powers) {
     if (value <= 0 || low <= 0 || high <= low) return CHART_SEQUENTIAL[0];

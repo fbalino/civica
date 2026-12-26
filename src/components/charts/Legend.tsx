@@ -6,8 +6,12 @@ import { LAYOUTS, layoutsAttribute, type Layout } from "@/lib/charts/labels";
 export interface LegendItem {
   label: ReactNode;
   color?: string;
-  /** A smooth OKLCH gradient strip built from the ramp tokens. */
+  /** A smooth gradient strip built from the ramp tokens. */
   ramp?: readonly string[];
+  /** Custom CSS gradient for an axis-true diverging strip. Overrides `ramp.join`. */
+  rampGradient?: string;
+  /** Percentage along the ramp strip (0 to 100) where zero sits, for a small reference mark. */
+  rampZero?: number;
   /** Label printed to the left of a ramp strip (the low end). */
   rampFrom?: ReactNode;
   /**
@@ -46,16 +50,20 @@ export function Legend({ items, title, controls }: { items: readonly LegendItem[
       {title ? <span className="chart-legend__title">{title}</span> : null}
       {used.length > 0 ? (
         <ul>
-          {items.map(({ label, color, ramp, rampFrom, shape = "box", value, layouts = LAYOUTS }, i) => layouts.length === 0 ? null : (
+          {items.map(({ label, color, ramp, rampGradient, rampZero, rampFrom, shape = "box", value, layouts = LAYOUTS }, i) => layouts.length === 0 ? null : (
             <li key={i} data-layouts={layoutsAttribute(layouts)}>
-              {ramp && ramp.length > 0 ? (
+              {(ramp && ramp.length > 0) || rampGradient ? (
                 <>
                   {rampFrom ? <span className="chart-legend__name">{rampFrom}</span> : null}
                   <span
                     className="chart-ramp"
                     aria-hidden="true"
-                    style={{ "--chart-ramp": `linear-gradient(in oklab to right, ${ramp.join(", ")})` } as CSSProperties}
-                  />
+                    style={{ "--chart-ramp": rampGradient ?? `linear-gradient(in oklab to right, ${(ramp ?? []).join(", ")})` } as CSSProperties}
+                  >
+                    {rampZero !== undefined && rampZero > 0 && rampZero < 100 ? (
+                      <span className="chart-ramp__zero" style={{ left: `${rampZero}%` }} />
+                    ) : null}
+                  </span>
                 </>
               ) : (
                 <ChartKey shape={shape} color={color} />

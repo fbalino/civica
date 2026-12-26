@@ -11,6 +11,8 @@ import {
   CHART_TEXT,
   CONTINENT_ORDER,
   continentColor,
+  divergingGradient,
+  divergingReach,
   formatChartValue,
   LAYOUT_WIDTH,
   joinWords,
@@ -146,11 +148,12 @@ export function Beeswarm({
     ramp ?? (center !== undefined || (format?.signed && lowest[0].value < 0 && highest[0].value > 0) ? "diverging" : "sequential");
   const rampCenter = center ?? 0;
   const rampDomain = scale.domain;
+  const rampReach = activeRamp === "diverging" ? divergingReach(sorted.map(({ value }) => value), rampDomain, rampCenter) : undefined;
 
   const dotColor = (item: CountryValue): string => {
     if (item.key === selected) return CHART_SELECTED;
     if (activeColorBy === "group") return continentColor(item.group);
-    return rampColor(Math.min(item.value, drawTo), { ramp: activeRamp, domain: rampDomain, powers, center: rampCenter });
+    return rampColor(Math.min(item.value, drawTo), { ramp: activeRamp, domain: rampDomain, powers, center: rampCenter, reach: rampReach });
   };
 
   // Present groups in canonical continent order, followed by any other named groups.
@@ -161,8 +164,14 @@ export function Beeswarm({
       ]
     : [];
 
-  const lowDataLabel = print(lowest[0].value);
+  const lowData = lowest[0].value;
+  const highData = beyond.length > 0 ? drawTo : highest[0].value;
+  const lowDataLabel = print(lowData);
   const highDataLabel = beyond.length > 0 ? `${print(drawTo)}+` : print(highest[0].value);
+  const rampSpan = highData - lowData;
+  const rampZero = activeRamp === "diverging" && rampSpan > 0 && rampCenter > lowData && rampCenter < highData
+    ? round2(((rampCenter - lowData) / rampSpan) * 100)
+    : undefined;
 
   const legendItems: LegendItem[] = [
     ...(chosen ? [{ label: chosen.name, color: CHART_SELECTED, shape: "dot" as const }] : []),
@@ -170,11 +179,18 @@ export function Beeswarm({
     ...(activeColorBy === "group"
       ? presentGroups.map((name) => ({ label: name, color: continentColor(name), shape: "dot" as const }))
       : [
-          {
-            rampFrom: lowDataLabel,
-            label: highDataLabel,
-            ramp: activeRamp === "diverging" ? CHART_DIVERGING : CHART_SEQUENTIAL,
-          },
+          activeRamp === "diverging"
+            ? {
+                rampFrom: lowDataLabel,
+                label: highDataLabel,
+                rampGradient: divergingGradient([lowData, highData], { center: rampCenter, reach: rampReach }),
+                rampZero,
+              }
+            : {
+                rampFrom: lowDataLabel,
+                label: highDataLabel,
+                ramp: CHART_SEQUENTIAL,
+              },
         ]),
     ...(beyond.length > 0 ? [{ label: `Above ${print(drawTo)}`, color: activeRamp === "diverging" ? CHART_DIVERGING[4] : CHART_SEQUENTIAL[4], shape: "ring" as const }] : []),
   ];

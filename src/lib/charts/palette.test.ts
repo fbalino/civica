@@ -17,6 +17,8 @@ import {
   CONTINENT_COLORS,
   continentColor,
   divergingColor,
+  divergingGradient,
+  divergingReach,
   ELECTORAL_SYSTEM_COLORS,
   needsEdge,
   partySlotsBeside,
@@ -251,16 +253,41 @@ test("the UN and its development programme are two publishers, however they sign
   assert.equal(publisherColor("UNESCO UIS"), CHART_CONTEXT);
 });
 
-test("rampColor maps sequential linear, log, and diverging values smoothly in OKLCH", () => {
+test("rampColor maps sequential linear, log, and diverging values smoothly in OKLab", () => {
   assert.equal(sequentialColor(0), CHART_SEQUENTIAL[0]);
   assert.equal(sequentialColor(1), CHART_SEQUENTIAL[4]);
   assert.match(sequentialColor(0.37), /^color-mix\(in oklab, var\(--seq-2\) \d+%, var\(--seq-3\)\)$/);
   assert.equal(rampColor(1_000, { ramp: "sequential", domain: [1_000, 1_000_000_000], powers: true }), CHART_SEQUENTIAL[0]);
   assert.equal(rampColor(1_000_000, { ramp: "sequential", domain: [1_000, 1_000_000_000], powers: true }), CHART_SEQUENTIAL[2]);
   assert.equal(rampColor(1_000_000_000, { ramp: "sequential", domain: [1_000, 1_000_000_000], powers: true }), CHART_SEQUENTIAL[4]);
-  assert.equal(divergingColor(0, [-10, 40], 0), CHART_DIVERGING[2]);
-  assert.match(divergingColor(-5, [-10, 40], 0), /^color-mix\(in oklab, var\(--/);
-  assert.equal(divergingColor(40, [-10, 40], 0), CHART_DIVERGING[4]);
   assert.equal(continentColor("Africa"), CONTINENT_COLORS.Africa);
   assert.equal(continentColor(null), CHART_CONTEXT);
+});
+
+test("diverging ramp leaves neutral quickly, separates -0.3 and +0.3, and peaks near p90", () => {
+  const domain: readonly [number, number] = [-14, 40];
+  // Realistic growth/inflation spread whose p90 distance from 0 is ~8.
+  const sample = [-14, -6.6, -2, -0.3, 0, 0.3, 1, 2.5, 3.4, 5, 8, 10, 40];
+  const reach = divergingReach(sample, domain, 0);
+  assert.ok(reach >= 7 && reach <= 11, `expected p90 reach near 8-10, got ${reach}`);
+
+  assert.equal(divergingColor(0, domain, 0, reach), CHART_DIVERGING[2]);
+  // -0.3 and +0.3 take opposite arms and are clearly distinct.
+  const negSmall = divergingColor(-0.3, domain, 0, reach);
+  const posSmall = divergingColor(0.3, domain, 0, reach);
+  assert.match(negSmall, /var\(--below-1\)/);
+  assert.match(posSmall, /var\(--above-1\)/);
+  assert.notEqual(negSmall, posSmall);
+  // 1 is already clear violet/orange (near or at mid-step); 3.4 deepens toward outer step.
+  assert.match(divergingColor(1, domain, 0, reach), /var\(--above-1\)/);
+  assert.match(divergingColor(3.4, domain, 0, reach), /var\(--above-1\).*var\(--above-2\)/);
+  // 10 and both ends reach the strongest outer color.
+  assert.equal(divergingColor(10, domain, 0, reach), CHART_DIVERGING[4]);
+  assert.equal(divergingColor(40, domain, 0, reach), CHART_DIVERGING[4]);
+  assert.equal(divergingColor(-14, domain, 0, reach), CHART_DIVERGING[0]);
+
+  // Axis-true legend gradient carries the neutral reference at 0 along [-14, 40].
+  const grad = divergingGradient(domain, { center: 0, reach });
+  assert.match(grad, /^linear-gradient\(in oklab to right,/);
+  assert.match(grad, /var\(--reference\) 25\.9%/);
 });

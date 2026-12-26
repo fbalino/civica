@@ -238,6 +238,7 @@
   }
 
   .chart-ramp {
+    position: relative;
     display: inline-block;
     flex: none;
     align-self: center;
@@ -245,6 +246,14 @@
     height: var(--chart-ramp-height);
     background: var(--chart-ramp);
     forced-color-adjust: none;
+  }
+
+  .chart-ramp__zero {
+    position: absolute;
+    inset-block: calc(-1 * var(--s-half));
+    width: var(--chart-tick-mark);
+    background: var(--ink-1);
+    transform: translateX(-50%);
   }
 
   .chart-legend__title,

@@ -8,6 +8,7 @@ import {
   CHART_SELECTED,
   CHART_SEQUENTIAL,
   CHART_TEXT,
+  divergingReach,
   formatChartValue,
   joinWords,
   LAYOUT_WIDTH,
@@ -168,6 +169,7 @@ function StripPlot({ strip, selected, population }: { strip: Strip; selected: st
   const middle = y(TICKS.top + TICKS.height / 2);
   const diverging = crossesZero(strip);
   const rampDomain: readonly [number, number] = [start, end];
+  const rampReach = diverging ? divergingReach(sorted.map(({ value }) => value), rampDomain, 0) : undefined;
   // Hundreds of these stand on one page, so a tick carries only what is its own: distribution.css has its height and width.
   const tick = ({ key, value }: CountryValue, i: number) => (
     <rect
@@ -177,7 +179,7 @@ function StripPlot({ strip, selected, population }: { strip: Strip; selected: st
       data-enter="fade"
       style={{
         "--at": key === selected ? 1 : round2(Math.abs(x(value) - middleAt) / 100),
-        ...(key === selected ? null : { "--chart-mark": rampColor(Math.min(value, drawTo), { ramp: diverging ? "diverging" : "sequential", domain: rampDomain, center: 0 }) }),
+        ...(key === selected ? null : { "--chart-mark": rampColor(Math.min(value, drawTo), { ramp: diverging ? "diverging" : "sequential", domain: rampDomain, center: 0, reach: rampReach }) }),
       } as CSSProperties}
     />
   );
