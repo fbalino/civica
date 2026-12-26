@@ -12,6 +12,7 @@ import { FigureSection } from "@/components/editorial/FigureSection";
 import { Note, Notice } from "@/components/editorial/Notice";
 import { SegmentedControl } from "@/components/editorial/SegmentedControl";
 import { SourceDot } from "@/components/SourceDot";
+import { InfoNote } from "@/components/sources/InfoNote";
 import { formatChartValue } from "@/lib/charts/format";
 import { sourceLabel } from "@/lib/data/sources";
 import {
@@ -30,6 +31,7 @@ import {
   governanceChangePath,
   type GovernanceChangeSeries,
 } from "@/lib/governance-change/series";
+import { summarize } from "@/components/charts/distribution/summary";
 import { changeStory, middleMove } from "@/lib/governance-change/story";
 import { readThroughWords } from "@/lib/indicators/history-catalog";
 import { RELEASE_NOT_RECORDED } from "@/lib/indicators/release-label";
@@ -135,8 +137,8 @@ function WindowForm({
       </Filters>
       <noscript>
         <p className="editorial-meta">
-          Choosing other years or a direction needs JavaScript. This page shows
-          the default window; choosing a measure works without it.
+          You need JavaScript to choose other years or a direction. You can
+          switch measures without it.
         </p>
       </noscript>
     </>
@@ -168,6 +170,8 @@ function WindowResult({
   const upstreamVintage = archive.upstreamReleases.join(", ") || null;
   const story = changeStory(result, view, archive.isInverted);
   const typical = middleMove(result.rows);
+  // The same number the dot picture draws its line at.
+  const middle = summarize(result.rows.map((row) => ({ key: row.jurisdictionSlug, name: row.jurisdictionName, value: row.rawDelta })))?.median ?? null;
   const format = { digits: scale.digits };
   const [low, high] = scale.range;
   const publisher = sourceLabel(series.sourceId);
@@ -184,7 +188,7 @@ function WindowResult({
   const coverage = (
     <span>
       {result.comparableJurisdictions} of {result.eligibleJurisdictions}{" "}
-      sovereign-state records have a figure for both years.
+      sovereign countries have a figure for both years.
     </span>
   );
 
@@ -196,17 +200,17 @@ function WindowResult({
           headingLevel={2}
           title={story.title}
           description={
-            <>
-              <p>
-                {series.shortLabel}, {publisher}, {result.startYear} and{" "}
-                {result.endYear}. A rise or a fall is a move along the
-                publisher&rsquo;s scale and nothing more.
-              </p>
-              <p>
-                The thin line shows the change measured from the years next
-                to these two. It is not a statistical confidence interval.
-              </p>
-            </>
+            <p>
+              {series.shortLabel}, {publisher}, {result.startYear} to{" "}
+              {result.endYear}. A rise or a fall is a move on the
+              publisher&rsquo;s scale.
+            </p>
+          }
+          about={
+            <p>
+              The thin line shows the range of changes obtained by moving either year by one, which indicates how sensitive the
+              result is to the choice of years. It is not a confidence interval.
+            </p>
           }
           items={story.items}
           dates={[String(result.startYear), String(result.endYear)]}
@@ -220,22 +224,22 @@ function WindowResult({
         />
       ) : null}
 
-      {story && view === "all" && typical !== null ? (
+      {story && view === "all" && typical !== null && middle !== null ? (
         <Beeswarm
           beside
           headingLevel={2}
-          title={`Half of the countries moved by ${formatChartValue(typical, format)} or less`}
+          title={`The median change is ${formatChartValue(middle, { ...format, signed: true })}`}
           description={
             <p>
-              Every change between {result.startYear} and {result.endYear}, one
-              dot for each country. {coverage}
+              One dot for each country&rsquo;s change from {result.startYear} to{" "}
+              {result.endYear}.
             </p>
           }
           measure={`Change in ${series.shortLabel.toLowerCase()}, points of the publisher’s scale`}
-          band={{ from: -typical, to: typical, label: `Changes of ${formatChartValue(typical, format)} or less, either way` }}
+          band={{ from: -typical, to: typical, label: `Half of the changes are ${formatChartValue(typical, format)} or less, up or down` }}
           values={result.rows.map((row) => ({ key: row.jurisdictionSlug, name: row.jurisdictionName, value: row.rawDelta }))}
           format={{ ...format, signed: true }}
-          table={{ href: "#every-change", label: "Every change is in the table below" }}
+          table={{ href: "#every-change", label: "See every change in the table" }}
           population={{ count: result.eligibleJurisdictions, name: "states in the series" }}
           source={source}
         />
@@ -253,32 +257,29 @@ function WindowResult({
                 : "Every country with both years"
             : "Countries with both years, in alphabetical order"
         }
-        notes={
-          <>
-            <p>{coverage}</p>
-            <p>
-              A country
-              without a figure for both years is left out. It is never counted as zero or
-              as no change.
-            </p>
-            <p>{scale.note}</p>
-          </>
-        }
+        notes={<p>{coverage}</p>}
         source={
-          <>
-            {source}. {series.definition}{" "}
-            {upstreamVintage && upstreamVintage !== RELEASE_NOT_RECORDED ? `Release: ${upstreamVintage}.` : "The release it came from is not recorded."}
-          </>
+          <div className="source-line-bar">
+            <span>{source}</span>
+            <InfoNote label="About this measure">
+              <p>{series.definition}</p>
+              <p>{scale.note}</p>
+              <p>
+                A country without a figure for both years is left out, not
+                counted as zero.{" "}
+                {upstreamVintage && upstreamVintage !== RELEASE_NOT_RECORDED ? `Release: ${upstreamVintage}.` : "The release is not recorded."}
+              </p>
+            </InfoNote>
+          </div>
         }
       >
         {result.status === "no_ranking" ? (
           <Notice tone="warning">
-            Civica does not put the countries in the order of their change here:{" "}
-            {result.comparableJurisdictions} of {result.eligibleJurisdictions} have
-            a figure for both years. An order needs at least{" "}
-            {GOVERNANCE_CHANGE_MIN_COMPARABLE} countries, and at least{" "}
-            {Math.round(GOVERNANCE_CHANGE_MIN_COVERAGE * 100)}% of those that
-            have any figure on this measure.
+            Too few countries have both years to rank them:{" "}
+            {result.comparableJurisdictions} of {result.eligibleJurisdictions}.
+            Civica ranks them only when at least {GOVERNANCE_CHANGE_MIN_COMPARABLE}{" "}
+            countries, and {Math.round(GOVERNANCE_CHANGE_MIN_COVERAGE * 100)}% of
+            those with any figure, have both.
           </Notice>
         ) : null}
         <DataTable

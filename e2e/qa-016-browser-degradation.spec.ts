@@ -27,7 +27,7 @@ test.describe("QA-016 — supported browsers and graceful degradation", () => {
 
     await page.goto("/accessibility", { waitUntil: "domcontentloaded" });
     await expect(
-      page.getByRole("heading", { name: "Reader journeys and graceful fallback" }),
+      page.getByRole("heading", { name: "When something fails to load" }),
     ).toBeVisible();
 
     await page.goto("/blog/governing-the-very-small", {

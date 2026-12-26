@@ -29,55 +29,101 @@ export function Country3DView({ bounds, countryName }: Country3DViewProps) {
   const mapRef = useRef<MapboxMap | null>(null);
   const [pitched, setPitched] = useState(true);
   const [globe, setGlobe] = useState(false);
+  const [unavailable, setUnavailable] = useState(false);
 
   useEffect(() => {
     if (!MAPBOX_TOKEN) return;
     let cancelled = false;
     let observer: MutationObserver | null = null;
+    let hasLoaded = false;
+
+    const markUnavailable = () => {
+      if (cancelled) return;
+      try {
+        mapRef.current?.remove();
+      } catch {
+        /* already torn down */
+      }
+      mapRef.current = null;
+      setUnavailable(true);
+    };
 
     (async () => {
-      const mapboxgl = (await import("mapbox-gl")).default;
-      if (cancelled || !containerRef.current) return;
-      mapboxgl.accessToken = MAPBOX_TOKEN;
+      try {
+        const mapboxgl = (await import("mapbox-gl")).default;
+        if (cancelled || !containerRef.current) return;
+        mapboxgl.accessToken = MAPBOX_TOKEN;
 
-      const map = new mapboxgl.Map({
-        container: containerRef.current,
-        style: "mapbox://styles/mapbox/standard",
-        bounds: bounds.bbox,
-        fitBoundsOptions: { padding: 40, pitch: 55 },
-      });
-      mapRef.current = map;
-      map.addControl(
-        new mapboxgl.NavigationControl({ visualizePitch: true }),
-        "top-right",
-      );
+        const map = new mapboxgl.Map({
+          container: containerRef.current,
+          style: "mapbox://styles/mapbox/standard",
+          bounds: bounds.bbox,
+          fitBoundsOptions: { padding: 40, pitch: 55 },
+        });
+        mapRef.current = map;
+        map.addControl(
+          new mapboxgl.NavigationControl({ visualizePitch: true }),
+          "top-right",
+        );
 
-      const applyLight = () => {
-        try {
-          map.setConfigProperty(
-            "basemap",
-            "lightPreset",
-            isDark() ? "night" : "day",
-          );
-        } catch {
-          /* config not ready */
-        }
-      };
-      map.on("style.load", applyLight);
-      map.on("error", () => {});
-
-      observer = new MutationObserver((muts) => {
-        for (const m of muts) {
-          if (m.attributeName === "data-theme") {
-            applyLight();
-            break;
+        const applyLight = () => {
+          try {
+            map.setConfigProperty(
+              "basemap",
+              "lightPreset",
+              isDark() ? "night" : "day",
+            );
+          } catch {
+            /* config not ready */
           }
-        }
-      });
-      observer.observe(document.documentElement, {
-        attributes: true,
-        attributeFilter: ["data-theme"],
-      });
+        };
+        map.on("style.load", applyLight);
+        map.on("load", () => {
+          if (cancelled) return;
+          hasLoaded = true;
+          setUnavailable(false);
+        });
+        map.on("idle", () => {
+          if (!cancelled) hasLoaded = true;
+        });
+        map.on(
+          "error",
+          (ev: {
+            error?: { name?: string; message?: string; status?: number };
+            tile?: unknown;
+          }) => {
+            if (cancelled) return;
+            const err = ev?.error;
+            const message = typeof err?.message === "string" ? err.message : "";
+            if (
+              err?.name === "AbortError" ||
+              err?.status === 499 ||
+              message.includes("AbortError")
+            ) {
+              return;
+            }
+            if (hasLoaded && ev?.tile !== undefined) {
+              return;
+            }
+            markUnavailable();
+          },
+        );
+
+        observer = new MutationObserver((muts) => {
+          for (const m of muts) {
+            if (m.attributeName === "data-theme") {
+              applyLight();
+              break;
+            }
+          }
+        });
+        observer.observe(document.documentElement, {
+          attributes: true,
+          attributeFilter: ["data-theme"],
+        });
+      } catch {
+        markUnavailable();
+      }
     })();
 
     return () => {
@@ -118,29 +164,43 @@ export function Country3DView({ bounds, countryName }: Country3DViewProps) {
   return (
     <div className="country-3d-wrap">
       <div
-        ref={containerRef}
-        className="country-map-canvas"
-        role="application"
-        aria-label={`3D map of ${countryName}`}
-      />
-      <div className="country-3d-controls">
-        <button
-          type="button"
-          className="country-map-mini-btn"
-          aria-pressed={pitched}
-          onClick={toggleTilt}
-        >
-          Tilt 3D
-        </button>
-        <button
-          type="button"
-          className="country-map-mini-btn"
-          aria-pressed={globe}
-          onClick={toggleGlobe}
-        >
-          Globe
-        </button>
+        className={`country-map-stage country-map-canvas${unavailable ? " country-map-canvas--unavailable" : ""}`}
+      >
+        <div
+          ref={containerRef}
+          className="country-map-viewport"
+          role="application"
+          aria-label={`3D map of ${countryName}`}
+        />
+        {unavailable ? (
+          <div className="country-map-unavailable-overlay" role="status">
+            <p className="country-map-unavailable">
+              3D view is unavailable right now. Country facts and sources remain
+              available.
+            </p>
+          </div>
+        ) : null}
       </div>
+      {unavailable ? null : (
+        <div className="country-3d-controls">
+          <button
+            type="button"
+            className="country-map-mini-btn"
+            aria-pressed={pitched}
+            onClick={toggleTilt}
+          >
+            Tilt 3D
+          </button>
+          <button
+            type="button"
+            className="country-map-mini-btn"
+            aria-pressed={globe}
+            onClick={toggleGlobe}
+          >
+            Globe
+          </button>
+        </div>
+      )}
     </div>
   );
 }

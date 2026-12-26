@@ -18,6 +18,7 @@ import {
 import { FactbookBillAskButton } from "./FactbookBillAskButton";
 import { rethrowDatabaseFailure } from "@/lib/platform/cached-render";
 import { Notice } from "@/components/editorial/Notice";
+import { InfoNote } from "@/components/sources/InfoNote";
 
 /**
  * The latest bills on record for the six countries whose parliaments Civica
@@ -196,16 +197,22 @@ export async function FactbookBills({
         <>
           <p>
             The {result.rows.length} bills with the latest recorded action
-            {totalCount != null && totalCount > result.rows.length ? `, of ${formatPublicNumber(totalCount)} on record` : ""}. Civica files every
-            parliament&rsquo;s own status under the same five stages.
+            {totalCount != null && totalCount > result.rows.length ? `, of ${formatPublicNumber(totalCount)} on record` : ""}.
           </p>
           {result.rows.some((b) => b.summary && summaryIsOf(b)) ? <p>The sentence under a title was written by an AI model from the title alone. The official text decides.</p> : null}
-          <p>
-            The <a href="/methodology/source-coverage#bills">source coverage report</a> says how complete this record is, and which other parliaments Civica follows.
-          </p>
         </>
       }
-      source={source}
+      source={
+        <div className="source-line-bar">
+          {source}
+          <InfoNote label="About these bills">
+            <p>Civica maps each parliament&rsquo;s native legislative terminology onto a common five-stage progression so status can be read consistently across legislatures.</p>
+            <p>
+              See the <a href="/methodology/source-coverage#bills">source coverage report</a> for field completeness and the full list of tracked parliaments.
+            </p>
+          </InfoNote>
+        </div>
+      }
     >
       <div>
         {result.rows.slice(0, OPEN).map(row)}

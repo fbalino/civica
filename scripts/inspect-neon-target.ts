@@ -1,14 +1,14 @@
 import { writeFile } from "node:fs/promises";
 
 import { neon } from "@neondatabase/serverless";
-import { config } from "dotenv";
+import { loadLocalEnv } from "./lib/script-utils";
 
 import {
   inspectNeonTarget,
   neonTargetExpectationsFromArguments,
 } from "../src/lib/qa/neon-target";
 
-config({ path: ".env.local", override: false, quiet: true });
+loadLocalEnv();
 
 function argument(prefix: string): string | undefined {
   return process.argv

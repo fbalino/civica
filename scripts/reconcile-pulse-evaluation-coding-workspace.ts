@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { and, eq } from "drizzle-orm";
-import { config } from "dotenv";
+import { loadLocalEnv } from "./lib/script-utils";
 import { db } from "../src/lib/db";
 import {
   pulseCodingAssignments,
@@ -29,7 +29,7 @@ import {
   loadPrivateEvidence,
 } from "./seed-pulse-evaluation-coding-studies";
 
-config({ path: ".env.local" });
+loadLocalEnv();
 
 const APPLY = process.argv.includes("--apply");
 

@@ -9,11 +9,6 @@ import {
 } from "../src/lib/ci/current-release";
 
 const requiredResearchConsumers = [
-  "src/app/api/v1/index/[country_slug]/route.ts",
-  "src/app/api/v1/index/[country_slug]/history/route.ts",
-  "src/app/api/v1/index/by-government-type/route.ts",
-  "src/app/api/v1/index/compare/route.ts",
-  "src/app/api/v1/index/rankings/route.ts",
   "src/lib/ci/calculate-v2.ts",
   "src/lib/ci/ingest.ts",
   "src/lib/content/site-state.ts",
@@ -23,13 +18,14 @@ const requiredResearchConsumers = [
   "src/lib/pulse/v2/decouple.ts",
 ];
 
-const releaseContractConsumers = new Map([
-  ["src/app/api/v1/index/[country_slug]/route.ts", "v1-index-country-query/v1"],
-  ["src/app/api/v1/index/[country_slug]/history/route.ts", "v1-index-history-query/v1"],
-  ["src/app/api/v1/index/by-government-type/route.ts", "v1-index-group-query/v1"],
-  ["src/app/api/v1/index/compare/route.ts", "v1-index-compare-query/v1"],
-  ["src/app/api/v1/index/rankings/route.ts", "v1-index-rankings-query/v1"],
-]);
+const retiredIndexRoutes = [
+  "src/app/api/v1/index/[country_slug]/route.ts",
+  "src/app/api/v1/index/[country_slug]/history/route.ts",
+  "src/app/api/v1/index/by-government-type/route.ts",
+  "src/app/api/v1/index/compare/route.ts",
+  "src/app/api/v1/index/methodology/route.ts",
+  "src/app/api/v1/index/rankings/route.ts",
+];
 
 assert.equal(manifest.releaseId, CURRENT_CI_RELEASE_ID);
 assert.equal(manifest.quarter, CURRENT_CI_QUARTER);
@@ -40,26 +36,22 @@ assert.equal(manifest.composites.rows, 190);
 assert.match(manifest.dimensions.sha256, /^[a-f0-9]{64}$/);
 assert.match(manifest.composites.sha256, /^[a-f0-9]{64}$/);
 
+for (const path of retiredIndexRoutes) {
+  const source = readFileSync(path, "utf8");
+  assert.match(
+    source,
+    /handleRetiredIndexGet/,
+    `${path} must delegate to the shared retired Index handler`,
+  );
+  assert.doesNotMatch(
+    source,
+    /\bresolveCiRelease\b/,
+    `${path} may not fall back to the in-memory release registry`,
+  );
+}
+
 for (const path of requiredResearchConsumers) {
   const source = readFileSync(path, "utf8");
-  const queryContract = releaseContractConsumers.get(path);
-  if (queryContract) {
-    assert.match(
-      source,
-      /await loadPublishedCiRelease\(query\.data\.release\)/,
-      `${path} must validate the exact published header and pointer before reading`,
-    );
-    assert.doesNotMatch(
-      source,
-      /\bresolveCiRelease\b/,
-      `${path} may not fall back to the in-memory release registry`,
-    );
-    assert.ok(
-      source.includes(`parseQueryContract(request, "${queryContract}"`),
-      `${path} must use its closed release query contract`,
-    );
-    continue;
-  }
   assert.match(
     source,
     /CURRENT_CI_(?:METHODOLOGY_VERSION|RELEASE_ID)/,

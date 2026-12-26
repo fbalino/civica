@@ -4,7 +4,7 @@ export const AI_USE_DISCLOSURE_VERSION = "civica-ai-use-disclosure/v1" as const;
 
 export const AI_USE_DISCLOSURE = Object.freeze({
   schemaVersion: AI_USE_DISCLOSURE_VERSION,
-  effectiveOn: "2026-07-11",
+  effectiveOn: "2026-12-26",
   responsibleHuman: "Fernando Baliño",
   standing:
     "Models and agents assist production and research preparation. They are not authors, independent peer reviewers, or a substitute for qualified human validation.",
@@ -12,7 +12,7 @@ export const AI_USE_DISCLOSURE = Object.freeze({
     {
       id: "code_and_planning",
       label: "Code, planning, and documentation assistance",
-      systems: ["OpenAI Codex", "Anthropic Claude/Claude Code", "Fable 5 design-decision agent"],
+      systems: ["OpenAI Codex", "Anthropic Claude/Claude Code", "Google Gemini", "Fable 5 design-decision agent"],
       role: "Draft code and prose, inspect repositories, run tests, prepare plans, research candidates, and suggest implementation or design decisions.",
       controls: "Changes remain in version control and must pass the applicable automated, build, data, claims, and browser gates. Fernando accepts or rejects the final work.",
       limitation: "Historical sessions do not all retain an exact model/version transcript. The project does not infer missing session metadata.",
@@ -20,7 +20,7 @@ export const AI_USE_DISCLOSURE = Object.freeze({
     {
       id: "agent_audits",
       label: "Agent audits and critique",
-      systems: ["Blind Audit multi-agent workflow", "Codex and Claude bounded audit workers", "Fable 5 for consequential design choices"],
+      systems: ["Blind Audit multi-agent workflow", "Codex, Claude and Gemini bounded audit workers", "Fable 5 for consequential design choices"],
       role: "Find defects, challenge assumptions, compare alternatives, and test instructions before external review.",
       controls: "Findings become versioned tasks, decisions, tests, or explicit rejections. Agreement among agents has no special evidentiary status.",
       limitation: "Agent critique is internal quality assurance. It is never described as peer review, independent review, or academic validation.",
@@ -28,9 +28,15 @@ export const AI_USE_DISCLOSURE = Object.freeze({
     {
       id: "pulse_production",
       label: "Pulse production classification",
-      systems: ["DeepSeek V4 Flash", "Zhipu GLM 4.7", "Anthropic Claude Haiku 4.5", "Anthropic Claude Sonnet 4.6"],
-      role: "Three cross-vendor voters propose event categories; Haiku supplies a separate adversarial verification signal; Sonnet attributes primary and affected jurisdictions. Haiku may also draft a non-decisive review summary.",
-      controls: "Schema validation, quorum rules, separate decision axes, evidence references, unresolved failure states, versioned runtime metadata, and public experimental labels constrain output.",
+      systems: [
+        "OpenAI GPT-5.6 Terra",
+        "Anthropic Claude Sonnet 5",
+        "Moonshot Kimi K3",
+        "xAI Grok 4.5",
+        "Anthropic Claude Haiku 4.5 (optional review summaries)",
+      ],
+      role: "Four cross-vendor subscription-CLI voters propose event categories; Claude Sonnet 5 supplies a separate adversarial verification signal and attributes primary and affected jurisdictions; Claude Haiku 4.5 may draft a non-decisive review summary. Earlier retained rows from paid-API ensembles (including DeepSeek V4 Flash, Zhipu GLM 4.7, and Claude Haiku 4.5) remain explicitly versioned.",
+      controls: "Schema validation, quorum rules, separate decision axes, evidence references, unresolved failure states, versioned runtime metadata, mandatory human review for subscription-CLI classifications, and public experimental labels constrain output.",
       limitation: "Model agreement does not establish truth. Pulse has not completed method-matched prospective evaluation or independent human validation and remains experimental.",
     },
     {
@@ -60,7 +66,7 @@ export const AI_USE_DISCLOSURE = Object.freeze({
     {
       id: "editorial_prose",
       label: "Editorial and methodological prose",
-      systems: ["OpenAI Codex", "Anthropic Claude/Claude Code"],
+      systems: ["OpenAI Codex", "Anthropic Claude/Claude Code", "Google Gemini"],
       role: "Draft, rewrite, and audit portions of The Record and of product, methodology, policy, and operational prose.",
       controls: "Fernando is the named responsible author and approves publication; claims, terminology, numeric templates, source links, and version contracts receive their applicable checks.",
       limitation: "The historical corpus does not have complete sentence-level model attribution. Authorship records responsibility and does not claim every sentence was drafted without tools.",
@@ -69,7 +75,7 @@ export const AI_USE_DISCLOSURE = Object.freeze({
       id: "editorial_illustrations",
       label: "Editorial illustrations",
       systems: ["Codex-driven AI image-generation tooling; exact model/version recorded only where an asset manifest exists"],
-      role: "Create country, territory, and editorial engravings used as non-documentary illustration.",
+      role: "Create editorial plates used as non-documentary illustration on landing and essay pages (country pages instead use data-drawn bands and Wikimedia Commons parliament photographs).",
       controls: "Reader captions link to the imagery policy; technical checks cover defined asset properties; new or replaced assets retain generation records; errors have a correction route.",
       limitation: "The launch corpus lacks complete prompt, reference-image, and model-version records, and complete independent visual review has not occurred.",
     },

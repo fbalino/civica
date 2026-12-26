@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
-import { config } from "dotenv";
+import { loadLocalEnv } from "./lib/script-utils";
 import { readFileSync } from "node:fs";
 import { neon } from "@neondatabase/serverless";
 import { K1_UNCERTAINTY_INPUT_RELEASE_ID } from "../src/lib/ci/research-panel";
-config({ path: ".env.local" });
+loadLocalEnv();
 if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL required");
 const sql = neon(process.env.DATABASE_URL);
 async function main() {

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 
-import { BarCell, Beeswarm } from "@/components/charts/distribution";
+import { BarCell, Beeswarm, type BeeswarmColorBy } from "@/components/charts/distribution";
 import { DataValueState } from "@/components/DataValueState";
 import { CountryFlag } from "@/components/CountryFlag";
 import { CountrySearchCombobox } from "@/components/CountrySearchCombobox";
@@ -13,6 +13,7 @@ import { DataTable, type Column } from "@/components/editorial/DataTable";
 import { Filters } from "@/components/editorial/Field";
 import { SegmentedControl } from "@/components/editorial/SegmentedControl";
 import { SourceDot, SourceDotLegend } from "@/components/SourceDot";
+import { continentColor, linearScale, logScale, rampColor } from "@/lib/charts";
 import type { RankingCountryRow } from "@/lib/db/queries-rankings";
 import {
   inWords,
@@ -31,24 +32,27 @@ import type { Sort } from "@/lib/ui/table-order";
 /** Every dot references one shared legend of the table's few disclosures. */
 const SOURCE_SCOPE = "rankings";
 
+type Continents = Readonly<Record<string, string | null>>;
+
 /** The page as the cache holds it, and as it stays without scripts. */
-export function DefaultRankings({ rows }: { rows: RankingCountryRow[] }) {
-  return <Rankings rows={rows} initial={null} />;
+export function DefaultRankings({ rows, continents = {} }: { rows: RankingCountryRow[]; continents?: Continents }) {
+  return <Rankings rows={rows} continents={continents} initial={null} />;
 }
 
 /** The measure named by the address. Render it under `<Suspense>`. */
-export function RankingsMatrix({ rows }: { rows: RankingCountryRow[] }) {
-  return <Rankings rows={rows} initial={useSearchParams().get("by")} />;
+export function RankingsMatrix({ rows, continents = {} }: { rows: RankingCountryRow[]; continents?: Continents }) {
+  return <Rankings rows={rows} continents={continents} initial={useSearchParams().get("by")} />;
 }
 
 /**
  * One measure at a time: where every country falls on it, then the table in
  * its order. The choice, a heading, and the bars always speak of one measure.
  */
-function Rankings({ rows, initial }: { rows: RankingCountryRow[]; initial: string | null }) {
+function Rankings({ rows, continents, initial }: { rows: RankingCountryRow[]; continents: Continents; initial: string | null }) {
   const [measure, setMeasure] = useState(() => rankingMeasure(initial));
   const [sort, setSort] = useState<Sort>({ by: measure.id, direction: "descending" });
   const [here, setHere] = useState<{ slug: string; name: string } | null>(null);
+  const [colorBy, setColorBy] = useState<BeeswarmColorBy>("value");
 
   function order(next: Sort) {
     setSort(next);
@@ -67,19 +71,54 @@ function Rankings({ rows, initial }: { rows: RankingCountryRow[]; initial: strin
           onChange={(by) => order({ by, direction: "descending" })}
         />
       </Filters>
-      <Distribution rows={rows} measure={measure} here={here} onChoose={setHere} />
-      <MeasureTable rows={rows} measure={measure} sort={sort} onSort={order} here={here?.slug} />
+      <Distribution
+        rows={rows}
+        continents={continents}
+        measure={measure}
+        here={here}
+        onChoose={setHere}
+        colorBy={colorBy}
+        onColorByChange={setColorBy}
+      />
+      <MeasureTable
+        rows={rows}
+        continents={continents}
+        measure={measure}
+        sort={sort}
+        onSort={order}
+        here={here?.slug}
+        colorBy={colorBy}
+      />
     </>
   );
 }
 
-function Distribution({ rows, measure, here, onChoose }: {
+/** Same axis domain as Beeswarm, so table bars and dots always share one color mapping. */
+function measureRampDomain(values: readonly { value: number }[], measure: RankingMeasure): readonly [number, number] {
+  if (measure.full === 100) return [0, 100];
+  const sized = measure.powers ? values.filter(({ value }) => value > 0) : values;
+  const nums = (sized.length > 0 ? sized : values).map(({ value }) => value);
+  if (nums.length === 0) return [0, 1];
+  const low = Math.min(...nums);
+  const high = Math.max(...nums);
+  const reach: [number, number] = low === high ? [low - 1, high + 1] : [low, high];
+  const scale = measure.powers ? logScale({ domain: reach }) : linearScale({ domain: reach, nice: true });
+  return scale.domain;
+}
+
+function Distribution({ rows, continents, measure, here, onChoose, colorBy, onColorByChange }: {
   rows: RankingCountryRow[];
+  continents: Continents;
   measure: RankingMeasure;
   here: { slug: string; name: string } | null;
   onChoose: (country: { slug: string; name: string } | null) => void;
+  colorBy: BeeswarmColorBy;
+  onColorByChange: (next: BeeswarmColorBy) => void;
 }) {
-  const countries = useMemo(() => measured(rows, measure.id), [rows, measure]);
+  const countries = useMemo(
+    () => measured(rows, measure.id).map((country) => ({ ...country, group: continents[country.key] ?? null })),
+    [rows, measure, continents],
+  );
   const sources = useMemo(() => measureSources(rows, measure.id), [rows, measure]);
   const options = useMemo(() => countries.map(({ key, name }) => ({ slug: key, name, iso2: rows.find((row) => row.slug === key)?.iso2 ?? null })), [countries, rows]);
   const place = here ? placeOf(countries, here.slug) : null;
@@ -140,6 +179,9 @@ function Distribution({ rows, measure, here, onChoose }: {
         powers={measure.powers}
         domain={measure.full === 100 ? [0, 100] : undefined}
         selected={here?.slug}
+        colorBy={colorBy}
+        onColorByChange={onColorByChange}
+        groupLabel="Continent"
         table={{ href: "#every-country", label: "Every figure is in the table below" }}
         population={{ count: rows.length, name: "sovereign states" }}
       />
@@ -163,15 +205,20 @@ function Sources({ sources }: { sources: readonly MeasureSource[] }) {
   );
 }
 
-function MeasureTable({ rows, measure: chosen, sort, onSort, here }: {
+function MeasureTable({ rows, continents, measure: chosen, sort, onSort, here, colorBy }: {
   rows: RankingCountryRow[];
+  continents: Continents;
   measure: RankingMeasure;
   sort: Sort;
   onSort: (next: Sort) => void;
   here?: string;
+  colorBy: BeeswarmColorBy;
 }) {
   const columns = useMemo((): Column<RankingCountryRow>[] => {
-    const largest = Math.max(...measured(rows, chosen.id).map(({ value }) => value));
+    const activeValues = measured(rows, chosen.id);
+    const largest = Math.max(...activeValues.map(({ value }) => value));
+    const rampDomain = measureRampDomain(activeValues, chosen);
+    const hasContinents = Object.values(continents).some(Boolean);
     return [
       {
         id: "country",
@@ -210,18 +257,23 @@ function MeasureTable({ rows, measure: chosen, sort, onSort, here }: {
                 <SourceDot source={cell.source} retrievedAt={cell.retrievedAt} legendScope={SOURCE_SCOPE} />
               </>
             );
-            return isChosen ? <BarCell value={cell.value} max={measure.full ?? largest}>{figure}</BarCell> : figure;
+            if (!isChosen) return figure;
+            const barColor =
+              colorBy === "group" && hasContinents
+                ? continentColor(continents[row.slug])
+                : rampColor(cell.value, { ramp: "sequential", domain: rampDomain, powers: measure.powers });
+            return <BarCell value={cell.value} max={measure.full ?? largest} color={barColor}>{figure}</BarCell>;
           },
         };
       }),
     ];
-  }, [rows, chosen]);
+  }, [rows, continents, chosen, colorBy]);
 
   return (
     <section className="rankings-order" id="every-country">
       <SourceDotLegend scope={SOURCE_SCOPE} dots={rows.flatMap((row) => Object.values(row.metrics))} />
       <DataTable
-        caption={`${rows.length} jurisdictions. Press a heading to order by it.`}
+        caption={`${rows.length} sovereign states. Press a column heading to sort.`}
         columns={columns}
         rows={rows}
         rowKey={(row) => row.slug}

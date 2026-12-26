@@ -394,7 +394,7 @@ test("the party chart names the country's parties with their year and lists the 
   // −1 of −4 to 4, and 0.2 of 0 to 1 counted from the top.
   assert.match(html, /<circle class="chart-dot" cx="37\.5%" cy="80%"[^>]*data-mark="a"/);
   assert.match(html, /<circle class="chart-dot" cx="75%" cy="10%"[^>]*data-mark="b"/);
-  assert.match(html, /Party old: last coded in 1977/);
+  assert.match(html, /Party old: last rated in 1977/);
   assert.match(html, /4 of 6 parties are left out/);
   assert.equal(tableRows(html).length, 6);
   assert.match(html, /role="combobox"[^>]*aria-label="Find a country in the chart"/);
@@ -514,6 +514,18 @@ test("a scale in powers of ten places equal ratios at equal distances and says s
   assert.doesNotMatch(drawing(withZero), /data-mark="x"/);
 });
 
+test("Beeswarm keeps scale and coverage caveats visible and tucks dot-height and median notes behind InfoNote", () => {
+  const html = render(h(Beeswarm, { ...text, measure: "People", powers: true, values: amounts, population: { count: 4, name: "states" } }));
+  const notesMatch = html.match(/<div class="chart-figure__notes">([\s\S]*?)<\/div>/);
+  assert.ok(notesMatch, "expected visible notes block");
+  assert.match(notesMatch[1], /3 of 4 states have a value, 1 has none\./);
+  assert.match(notesMatch[1], /Each step along the axis is ten times the one before\./);
+  assert.doesNotMatch(notesMatch[1], /Height only keeps the dots apart\./);
+  const infoMatch = html.match(/<div class="info-note__body">([\s\S]*?)<\/div>/);
+  assert.ok(infoMatch, "expected InfoNote body");
+  assert.match(infoMatch[1], /Height only keeps the dots apart\. Civica calculated the median\./);
+});
+
 test("a value beyond the axis stands open at its end, is named, and counts for the median", () => {
   const html = render(h(Beeswarm, { ...text, measure: "Prices", drawTo: 50, format: { unit: "%" }, values: [{ key: "a", name: "Arvenia", value: 1 }, { key: "b", name: "Brask", value: 3 }, { key: "t", name: "Tamm", value: 220 }], population: { count: 3, name: "states" } }));
   assert.match(html, /Open dot at the end of the axis, above 50%: Tamm 220%\./);
@@ -567,4 +579,53 @@ test("a divided bar prints every part and refuses parts that leave some out", ()
   for (const { label, value } of parts) assert.match(html, new RegExp(`${label}[^]*?<b>${value}</b>`));
   assert.match(html, /<th scope="row">Several<\/th><td data-numeric="">4<\/td><td data-numeric="">22\.2%/);
   assert.throws(() => render(h(DividedBar, { ...text, measure: "Facts", rowName: "Behind it", parts: parts.slice(0, 2), whole: 18 })), /add up to 17, not 18/);
+});
+
+test("a swarm colors dots along the sequential or diverging ramp by default, and by continent when switched", () => {
+  const grouped = [
+    { key: "uy", name: "Uruguay", value: -5, group: "South America" },
+    { key: "de", name: "Germany", value: 0, group: "Europe" },
+    { key: "jp", name: "Japan", value: 12, group: "Asia" },
+  ];
+  const seqHtml = render(h(Beeswarm, { ...text, measure: "Score", values: grouped, population: { count: 3, name: "states" } }));
+  assert.match(seqHtml, /var\(--seq-/);
+  assert.match(seqHtml, /class="chart-ramp"/);
+  assert.match(seqHtml, /linear-gradient\(in oklab to right/);
+
+  const divHtml = render(h(Beeswarm, { ...text, measure: "Change, %", format: { digits: 1, unit: "%" }, ramp: "diverging", center: 0, values: grouped, population: { count: 3, name: "states" } }));
+  assert.match(divHtml, /var\(--below-/);
+  assert.match(divHtml, /var\(--reference\)/);
+  assert.match(divHtml, /var\(--above-/);
+  assert.match(divHtml, /12\.0%/);
+
+  const groupHtml = render(h(Beeswarm, { ...text, measure: "Score", values: grouped, colorBy: "group", onColorByChange: () => {}, population: { count: 3, name: "states" } }));
+  assert.match(groupHtml, /--chart-mark:var\(--region-asia\)/);
+  assert.match(groupHtml, /--chart-mark:var\(--region-europe\)/);
+  assert.match(groupHtml, /--chart-mark:var\(--region-samerica\)/);
+  assert.match(groupHtml, /By continent/);
+});
+
+test("strip distributions color other countries along the ramp while keeping the selected country distinct", () => {
+  const html = render(
+    h(StripDistribution, {
+      ...text,
+      selected: { key: "uy", name: "Uruguay" },
+      population: { count: 3, name: "states" },
+      strips: [
+        {
+          id: "score",
+          label: "Example index",
+          domain: [0, 100],
+          values: [
+            { key: "lo", name: "Low", value: 10 },
+            { key: "uy", name: "Uruguay", value: 55 },
+            { key: "hi", name: "High", value: 95 },
+          ],
+        },
+      ],
+    }),
+  );
+  assert.match(html, /var\(--seq-1\)/);
+  assert.match(html, /var\(--seq-5\)/);
+  assert.match(html, /data-selected=""/);
 });

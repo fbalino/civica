@@ -1,5 +1,5 @@
-import { config } from "dotenv";
-config({ path: ".env.local" });
+import { loadLocalEnv } from "./lib/script-utils";
+loadLocalEnv();
 
 import {
   computeCabinetPlan,

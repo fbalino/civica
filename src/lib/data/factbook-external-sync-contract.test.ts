@@ -3,6 +3,11 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import path from "node:path";
 
+import {
+  createFactbookSyncHandler,
+  type FactbookSyncSummaryLike,
+} from "@/lib/api/cron-factbook-factory";
+
 const adapters = [
   ["classifications", "sync-classifications.ts"],
   ["wdi", "sync-wdi.ts"],
@@ -45,6 +50,47 @@ function read(relativePath: string): string {
   return readFileSync(path.join(process.cwd(), relativePath), "utf8");
 }
 
+test("createFactbookSyncHandler forwards dryRun and fails closed on errors or empty writes", async () => {
+  const observedDryRun: boolean[] = [];
+  const baseSummary: FactbookSyncSummaryLike = {
+    finishedAt: "2026-12-26T00:00:00.000Z",
+    durationMs: 1_200,
+    jurisdictionsInScope: 10,
+    totalWritten: 5,
+    countersByFactKey: { population_total: 5 },
+    errors: [],
+  };
+
+  const okHandler = createFactbookSyncHandler("factbook.test", async (_db, opts) => {
+    observedDryRun.push(opts.dryRun);
+    return baseSummary;
+  });
+
+  const dryRes = await okHandler(new Request("https://civicaatlas.org/api/cron/factbook/sync-test?dryRun=1"));
+  assert.equal(dryRes.status, 200);
+  const liveRes = await okHandler(new Request("https://civicaatlas.org/api/cron/factbook/sync-test"));
+  assert.equal(liveRes.status, 200);
+  assert.deepEqual(observedDryRun, [true, false]);
+
+  const errorHandler = createFactbookSyncHandler("factbook.test", async () => ({
+    ...baseSummary,
+    errors: ["upstream_error"],
+  }));
+  await assert.rejects(
+    () => errorHandler(new Request("https://civicaatlas.org/api/cron/factbook/sync-test")),
+    /factbook\.test/,
+  );
+
+  const emptyHandler = createFactbookSyncHandler("factbook.test", async () => ({
+    ...baseSummary,
+    totalWritten: 0,
+  }));
+  await assert.rejects(
+    () => emptyHandler(new Request("https://civicaatlas.org/api/cron/factbook/sync-test")),
+    /factbook\.test/,
+  );
+});
+
 test("all external factbook cron adapters expose dry-run and fail-closed outcomes", () => {
   const etlRunnerSource = read("src/lib/factbook/reconcile/etl-runner.ts");
   assert.match(
@@ -58,22 +104,47 @@ test("all external factbook cron adapters expose dry-run and fail-closed outcome
     "etl-runner.ts does not delegate recordSubfeed to recordRequiredSubfeedOutcome",
   );
 
+  const factorySource = read("src/lib/api/cron-factbook-factory.ts");
+  assert.match(
+    factorySource,
+    /searchParams\.get\("dryRun"\) === "1"/,
+    "cron-factbook-factory.ts does not parse dryRun",
+  );
+  assert.match(
+    factorySource,
+    /assertExternalSyncSucceeded\(/,
+    "cron-factbook-factory.ts does not enforce fail-closed external sync outcomes",
+  );
+
   for (const [routeId, implementation] of adapters) {
     const route = read(`src/app/api/cron/factbook/sync-${routeId}/route.ts`);
-    assert.match(
-      route,
-      /searchParams\.get\("dryRun"\) === "1"/,
-      `${routeId} has no cron dry-run`,
-    );
-    const routeOutcomeAssertion =
-      routeId === "classifications"
-        ? /assertRequiredClassificationOutputs\(/
-        : /assertExternalSyncSucceeded\(/;
-    assert.match(
-      route,
-      routeOutcomeAssertion,
-      `${routeId} can still return ok on an error or empty result`,
-    );
+    if (routeId === "classifications") {
+      assert.match(
+        route,
+        /searchParams\.get\("dryRun"\) === "1"/,
+        `${routeId} has no cron dry-run`,
+      );
+      assert.match(
+        route,
+        /assertRequiredClassificationOutputs\(/,
+        `${routeId} can still return ok on an error or empty result`,
+      );
+    } else {
+      const usesSharedFactory =
+        /import\s*\{[^}]*\bcreateFactbookSyncHandler\b[^}]*\}\s*from\s*["']@\/lib\/api\/cron-factbook-factory["']/.test(
+          route,
+        ) &&
+        new RegExp(
+          `createFactbookSyncHandler\\(\\s*["']factbook\\.${routeId.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}["']`,
+        ).test(route);
+      const hasInlineContract =
+        /searchParams\.get\("dryRun"\) === "1"/.test(route) &&
+        /assertExternalSyncSucceeded\(/.test(route);
+      assert.ok(
+        usesSharedFactory || hasInlineContract,
+        `${routeId} must either delegate to createFactbookSyncHandler("factbook.${routeId}", ...) or enforce dryRun and assertExternalSyncSucceeded inline`,
+      );
+    }
 
     const source = read(`src/lib/factbook/reconcile/${implementation}`);
     const usesSharedAggregateGate = source.includes(

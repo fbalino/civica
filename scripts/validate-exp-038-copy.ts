@@ -24,9 +24,8 @@ const expectations: Expectation[] = [
   {
     path: "content/about.md",
     present: [
-      "The project publishes its methods and records source disagreement where the data supports it. Some values remain unreconciled, and the project has not completed independent review.",
-      "Civica separates source ingestion, reconciliation, and reader presentation. Each layer has its own provenance and failure checks.",
-      "Supported observations retain source and retrieval metadata; statement-level coverage remains incomplete.",
+      "Civica publishes its methods and, where it holds figures from more than one publisher, shows where they differ. Some values remain unreconciled, and the project has not completed independent review.",
+      "Not every fact goes through these rules yet, and not every statement on the site can yet be traced to its source.",
       "Civica is independently maintained by Fernando Baliño, who has final editorial responsibility.",
     ],
     absent: ["Civica is a small project led by Fernando Baliño."],
@@ -35,7 +34,7 @@ const expectations: Expectation[] = [
     path: "src/app/(reader)/methodology/page.tsx",
     present: [
       "New to Civica’s data methods? Start with the plain-English overview.",
-      "How Civica selects among source observations, records disputes, separates forecasts from measurements, and preserves scoped alternatives.",
+      "How Civica chooses among publishers, records disputes, keeps forecasts apart from measurements and preserves figures that cover a different scope.",
       "what happens when a group has fewer than eight cases.",
     ],
   },
@@ -54,8 +53,8 @@ const expectations: Expectation[] = [
   {
     path: "src/app/(reader)/country/[slug]/constitution/page.tsx",
     present: [
-      "Civica indexes constitution texts supplied by the Constitute Project.",
-      "government, institutions, and governance evidence remain available elsewhere in the country profile.",
+      "Civica shows the texts supplied by the Constitute Project, and this one is not among them, although the country may well have a constitution.",
+      "See its government and institutions",
     ],
   },
   {

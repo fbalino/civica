@@ -1,9 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { MethodologyLayout } from "@/components/editorial/MethodologyLayout";
+import { Disclosure } from "@/components/editorial/Disclosure";
 import type { ReaderSidebarItem } from "@/components/editorial/ReaderSidebar";
 import { CiteAccordion } from "@/components/cite/CiteAccordion";
 import { MarkdownContent } from "@/components/content/MarkdownContent";
+import { SourceSteps } from "@/components/sources/SourceSteps";
+import { DataTable } from "@/components/editorial/DataTable";
+import { STEPS_IN_BRIEF } from "@/lib/factbook/reconcile/reader-language";
+import { APPROACH_EXAMPLE } from "@/lib/factbook/reconcile/approach-example";
+import { formatPublicNumber } from "@/lib/i18n/presentation";
 import { getSiteStats, type SiteStats } from "@/lib/content/site-stats";
 import {
   tier1Publishers,
@@ -11,7 +17,7 @@ import {
   pulse,
   civicaIndex,
   adoptedResolutionCount,
-  deprecation,
+  reconciliation,
 } from "@/lib/content/site-state";
 import { PROVENANCE_COVERAGE_SUMMARY } from "@/lib/claims/provenance-coverage";
 import { rethrowDatabaseFailure } from "@/lib/platform/cached-render";
@@ -23,21 +29,21 @@ export const revalidate = 2592000;
 export const metadata: Metadata = {
   title: "How We Approach Data — Sources & Reconciliation",
   description:
-    "A plain-English walkthrough of how Civica handles country data, why multi-source reconciliation matters, and what you'll see on reader pages as a result.",
+    "Why Civica compares several publishers, how it chooses one figure, and what that looks like on a country page.",
   alternates: {
     canonical: "https://civicaatlas.org/methodology/approach",
   },
 };
 
 const SIDEBAR_ITEMS: ReaderSidebarItem[] = [
-  { id: "problem", label: "The problem" },
-  { id: "multi-source", label: "Multi-source reconciliation" },
-  { id: "disagree", label: "When sources disagree" },
-  { id: "reader-pages", label: "What you see" },
-  { id: "beta", label: "BETA meaning" },
-  { id: "rolling-out", label: "Still rolling out" },
-  { id: "dig-deeper", label: "Dig deeper" },
-  { id: "contact", label: "Get in touch" },
+  { id: "problem", label: "Several sources" },
+  { id: "multi-source", label: "Where figures come from" },
+  { id: "disagree", label: "Choosing a figure" },
+  { id: "reader-pages", label: "On a country page" },
+  { id: "beta", label: "Beta" },
+  { id: "rolling-out", label: "Still missing" },
+  { id: "dig-deeper", label: "Read further" },
+  { id: "contact", label: "Report a mistake" },
   { id: "cite", label: "Cite this page" },
 ];
 
@@ -89,8 +95,18 @@ export default async function ApproachPage() {
     civicaIndex,
     pulse,
     adoptedResolutionCount,
-    deprecation,
+    reconciliation,
   };
+
+  const prose = (slice: { from?: string; to?: string }) => (
+    <MarkdownContent
+      file="content/data-approach.md"
+      stats={stats as unknown as Record<string, unknown> | null}
+      state={state as unknown as Record<string, unknown>}
+      ctx={ctx}
+      slice={slice}
+    />
+  );
 
   return (
     <MethodologyLayout
@@ -99,25 +115,37 @@ export default async function ApproachPage() {
         breadcrumbs: [{ label: "Methodology", href: "/methodology" }, { label: "Our approach" }],
         description: (
           <>
-            A plain-English walkthrough of how Civica handles country data, why the approach matters, and what
-            you&apos;ll see on reader pages as a result. For the academic specifications, see the{" "}
-            <Link href="/methodology">methodology hub</Link>.
+            Why Civica compares several publishers, how it chooses one figure, and what that looks like on a
+            country page. The full specifications are listed on the <Link href="/methodology">methodology page</Link>.
           </>
         ),
       }}
       items={SIDEBAR_ITEMS}
     >
-      {/* Markdown body — prose source of truth lives in
-            content/data-approach.md. Wrapped in `.editorial-section`
-            so descendant <h2>/<p>/<ul>/etc. inherit the editorial
-            typography from src/app/styles/shells.css automatically. */}
+      {/* The prose lives in content/data-approach.md. The worked example's
+          records and six steps sit between "How one figure is chosen" and
+          what the steps leave to a person. */}
         <section className="editorial-section">
-          <MarkdownContent
-            file="content/data-approach.md"
-            stats={stats as unknown as Record<string, unknown> | null}
-            state={state as unknown as Record<string, unknown>}
-            ctx={ctx}
+          {prose({ to: "disagree-rules" })}
+          <DataTable
+            caption="Records of Argentina’s population"
+            narrow="stack"
+            rows={APPROACH_EXAMPLE.records}
+            rowKey={({ sourceId }) => sourceId}
+            columns={[
+              { id: "publisher", label: "Publisher", cell: ({ publisher }) => publisher },
+              { id: "value", label: "People", numeric: true, cell: ({ value }) => formatPublicNumber(value) },
+              { id: "year", label: "Year as printed", cell: ({ printed }) => printed },
+            ]}
           />
+          <SourceSteps
+            steps={STEPS_IN_BRIEF.map((step) => ({ ...step, here: `Here: ${APPROACH_EXAMPLE.steps[step.code]}` }))}
+          />
+          {prose({ from: "disagree-rules", to: "compact-coverage" })}
+          <Disclosure summary="Source details on small summaries">
+            {prose({ from: "compact-coverage", to: "beta" })}
+          </Disclosure>
+          {prose({ from: "beta" })}
         </section>
 
         <section

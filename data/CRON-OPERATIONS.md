@@ -44,9 +44,18 @@ Vercel's normal scheduled request is an authenticated `GET` with no query
 parameters. It needs no extra header because the registered UTC schedule slot
 is its durable identity.
 
-Every `POST`, and every `GET` with query parameters such as `?dryRun=1`, is a
-manual request and must also carry an `Idempotency-Key` header. The key must be
+Every `POST`, every `GET` with query parameters such as `?dryRun=1`, and
+every request to a manual-only cron route (`pulse.v2.cluster`,
+`pulse.v2.classify`) is a manual request and must also carry an
+`Idempotency-Key` header. The key must be
 1–120 characters from `A-Z`, `a-z`, `0-9`, `.`, `_`, `:`, or `-`.
+
+`pulse.v2.cluster` and `pulse.v2.classify` are intentionally omitted from
+`vercel.json` and registered under `MANUAL_CRON_PRODUCTION_ADAPTERS`:
+`pulse.v2.cluster` requires the local ONNX embedding runtime unavailable on
+Vercel, and `pulse.v2.classify` runs on the owner's subscription-CLI runtime.
+Their HTTP routes remain deployed for operator-triggered manual runs with an
+`Idempotency-Key` and are excluded from scheduled freshness alerts.
 
 Example manual dry run:
 
@@ -367,9 +376,10 @@ redirects.
 
 Generic handler exceptions, invalid configuration, authentication or endpoint
 errors, schema/mapping failures, empty/anomalous results, monitoring jobs, and
-`pulse.v2.classify` are not retried automatically. `pulse.v2.cluster` is also
-excluded because its intentionally degraded Vercel path lacks the local ONNX
-runtime. The 800-second Wikidata and officeholder routes remain operator-run so
+manual-only Pulse stages (`pulse.v2.classify`, `pulse.v2.cluster`) are not
+retried automatically (nor scheduled on Vercel, because `pulse.v2.cluster`
+lacks the local ONNX runtime there and `pulse.v2.classify` is locked to the
+owner's subscription-CLI runtime). The 800-second Wikidata and officeholder routes remain operator-run so
 they cannot consume the health monitor's own finalization window; all dispatched
 recoveries have a 650-second transport deadline. A missed slot has no execution
 row and remains a distinct alert requiring investigation; recovery never

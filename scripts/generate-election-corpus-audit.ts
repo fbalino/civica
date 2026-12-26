@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 import { neon } from "@neondatabase/serverless";
-import { config } from "dotenv";
+import { loadLocalEnv } from "./lib/script-utils";
 
 import {
   auditElectionCorpus,
@@ -19,7 +19,7 @@ import {
   type ElectionIntegrityResult,
 } from "../src/lib/elections/corpus-audit-integrity";
 
-config({ path: ".env.local", quiet: true });
+loadLocalEnv();
 
 const OUTPUT = resolve(
   process.cwd(),

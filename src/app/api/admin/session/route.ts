@@ -107,8 +107,8 @@ export async function POST(request: NextRequest) {
         route: "/api/admin/session",
         actorSource: "password_login",
       });
-    } catch (error) {
-      console.error("[admin/session] login audit failed", error);
+    } catch {
+      console.error("[admin/session] login_audit_failed");
       return apiProblem("DATA_UNAVAILABLE");
     }
 

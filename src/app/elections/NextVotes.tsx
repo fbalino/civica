@@ -1,15 +1,16 @@
 import { FigureSection } from "@/components/editorial/FigureSection";
 import { NameGroups, type NameGroup } from "@/components/editorial/NameGroups";
-import { InfoTip } from "@/components/editorial/Tooltip";
+import { InfoNote } from "@/components/sources/InfoNote";
 import { SourceDot } from "@/components/SourceDot";
 import { ElectionCalendar, type Contest } from "@/components/charts/world";
+import { passedVotesSummary } from "@/lib/elections/date-status";
 import type { ElectionsPageModel, UpcomingElection } from "@/lib/elections/page-model";
 import { Disclosure } from "@/components/editorial/Disclosure";
 import { insideSentence } from "@/lib/text/votes";
 import { plural } from "@/lib/text/plural";
 import { comparePublicLabels, formatPublicDate } from "@/lib/i18n/presentation";
 
-export const ESTIMATE_NOTE = "Civica adds the length of the term to the last election. No source has confirmed a date.";
+const ESTIMATE_NOTE = "Civica estimates the year by adding the length of the term to the last election.";
 
 /** The calendar shows this many months from the present one, which fills its rows at every width. Later dates are in its table. */
 const MONTHS_SHOWN = 24;
@@ -51,24 +52,28 @@ export function VoteCalendar({ model, today }: { model: ElectionsPageModel; toda
       arrival="on-load"
       title={
         next
-          ? `The next vote on record is in ${countries[next.country].name}, ${next.date.length === 10 ? "on" : "in"} ${next.when}: ${insideSentence(next.votes)}`
-          : "No vote ahead has a date on record"
+          ? `The next election with a date is in ${countries[next.country].name}, ${next.date.length === 10 ? "on" : "in"} ${next.when}: ${insideSentence(next.votes)}`
+          : "No upcoming election has a date yet"
       }
       description={
         <>
-          A source gives the day or the month of {plural(ahead.length, "vote")} ahead
-          {later > 0 ? `; ${later === 1 ? "one, further out, is" : `${later}, further out, are`} only in the table` : ""}. None is an official
-          timetable, so check with the electoral authority before you rely on a date. Indirect means that a parliament or a college votes, and
-          not the voters.
+          Sources give a day or a month for {plural(ahead.length, "upcoming election")}
+          {later > 0 ? `; ${later} more than two years away ${later === 1 ? "is" : "are"} only in the table` : ""}.
         </>
       }
+      about={
+        <p>
+          An indirect election is one in which a parliament or an electoral college votes in place of the public. These dates are not official timetables, so check with the electoral authority before relying on one.
+        </p>
+      }
+      aboutLabel="About these dates"
       source={
         <>
           Sources: <a href="https://github.com/factbook/factbook.json">CIA World Factbook</a>, public domain, and{" "}
           <a href="https://www.wikidata.org/">Wikidata</a>, CC0. {used.map((source) => <SourceDot key={source.source} {...source} />)}
         </>
       }
-      notes={datePassed.length > 0 ? <PassedDates countries={countries} datePassed={datePassed} /> : undefined}
+      notes={datePassed.length > 0 ? <PassedDates countries={countries} datePassed={datePassed} today={today} /> : undefined}
       contests={contests}
       outside="table"
       from={thisMonth}
@@ -78,9 +83,9 @@ export function VoteCalendar({ model, today }: { model: ElectionsPageModel; toda
   );
 }
 
-function PassedDates({ countries, datePassed }: Pick<ElectionsPageModel, "countries" | "datePassed">) {
+function PassedDates({ countries, datePassed, today }: Pick<ElectionsPageModel, "countries" | "datePassed"> & { today: string }) {
   return (
-    <Disclosure look="line" summary={`${plural(datePassed.length, "date")} went by without a result on record`}>
+    <Disclosure look="line" summary={passedVotesSummary(datePassed, today)}>
       <ul className="passed-dates">
         {datePassed.map(({ id, country, votes, when }) => (
           <li key={id}>
@@ -92,7 +97,7 @@ function PassedDates({ countries, datePassed }: Pick<ElectionsPageModel, "countr
   );
 }
 
-/** Votes of which only the year is known: what the Factbook expects, and what Civica counts from the length of a term. */
+/** Elections of which only the year is known: what the Factbook expects, and what Civica counts from the length of a term. */
 export function TermsEnding({ model }: { model: ElectionsPageModel }) {
   const { countries } = model;
   const yearOnly = model.upcoming.filter((row) => isStates(row) && !hasPlace(row));
@@ -107,33 +112,39 @@ export function TermsEnding({ model }: { model: ElectionsPageModel }) {
   const byYear = (rows: readonly UpcomingElection[], label: (year: string) => string): NameGroup[] =>
     [...Map.groupBy(rows, ({ date }) => date.slice(0, 4))]
       .sort(([a], [b]) => a.localeCompare(b))
-      .map(([year, votes]) => ({ id: label(year), label: label(year), count: plural(votes.length, "vote"), names: listed(votes) }));
+      .map(([year, votes]) => ({ id: label(year), label: label(year), count: plural(votes.length, "election"), names: listed(votes) }));
   const places = new Set(yearOnly.map(({ country }) => country)).size;
   return (
     <FigureSection
       id="terms"
       headingLevel={2}
-      title={`${plural(places, "country has", "countries have")} a vote ahead of which only the year is known`}
+      title={`${plural(places, "country has", "countries have")} an election with only a year, not a date`}
       notes={
-        <>
-          <p>The CIA World Factbook expects {plural(expected.length, "vote")} in a year and gives no month.</p>
-          <p>
-            For {plural(counted.length, "vote")} nobody gives a date, and Civica counts the year. {ESTIMATE_NOTE}{" "}
-            <InfoTip label="About this estimate" content="Where two chambers have different terms, the year is the lower chamber’s. Early elections and delays are not foreseen." />
-          </p>
-        </>
+        <p>
+          The CIA World Factbook gives only the year for {plural(expected.length, "election")}. No source gives a date for {plural(counted.length, "election")}, which Civica estimates from the length of the term.
+        </p>
       }
       source={
-        <>
-          Expected years: <a href="https://github.com/factbook/factbook.json">CIA World Factbook</a>, public domain. Last election and length of term:{" "}
-          <a href="https://data.ipu.org/">IPU Parline</a>, CC BY-NC-SA 4.0{counted.some(({ branch }) => branch === "executive") ? <>, and for presidents <a href="https://www.wikidata.org/">Wikidata</a>, CC0, and the CIA World Factbook</> : null}. An estimated year is a Civica calculation.
-        </>
+        <div className="source-line-bar">
+          <span>
+            <a href="https://github.com/factbook/factbook.json">CIA World Factbook</a>,{" "}
+            <a href="https://data.ipu.org/">IPU Parline</a>
+            {counted.some(({ branch }) => branch === "executive") ? <>, <a href="https://www.wikidata.org/">Wikidata</a></> : null}
+          </span>
+          <InfoNote label="About this estimate">
+            <p>{ESTIMATE_NOTE} Where two chambers have different terms, the year is the lower chamber’s. Early elections and delays are not predicted. An estimated year is a Civica calculation.</p>
+            <p>
+              Expected years: CIA World Factbook, public domain. Last election and length of term: IPU Parline, CC BY-NC-SA 4.0
+              {counted.some(({ branch }) => branch === "executive") ? ", and for presidents Wikidata, CC0, and the CIA World Factbook" : ""}.
+            </p>
+          </InfoNote>
+        </div>
       }
     >
       {over.length > 0 ? (
         <NameGroups
           bars={false}
-          groups={[{ id: "over", label: "Term over", count: `${plural(over.length, "country", "countries")}, no newer vote on record`, names: listed(over) }]}
+          groups={[{ id: "over", label: "Term has ended", count: `${plural(over.length, "country", "countries")} with no newer election in Civica’s data`, names: listed(over) }]}
         />
       ) : null}
       {expected.length > 0 ? (

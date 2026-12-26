@@ -606,16 +606,3 @@ export function getGovernmentTaxonomyGroupingLabel(
   }
   return classification.rawLabel ?? "Unclassified";
 }
-
-export function getGovernmentTaxonomyGroupingKey(
-  classification: GovernmentClassification,
-  lens: GovernmentTaxonomyLens,
-): string {
-  if (lens === "regime") {
-    return classification.regimeType ?? "unclassified";
-  }
-  if (lens === "structural") {
-    return classification.structuralFamily ?? "other";
-  }
-  return slugifyDisplayLabel(classification.rawLabel ?? "unclassified");
-}

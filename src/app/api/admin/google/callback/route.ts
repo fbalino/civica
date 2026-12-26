@@ -124,8 +124,8 @@ export async function GET(request: NextRequest) {
         route: "/api/admin/google/callback",
         actorSource: "google_login",
       });
-    } catch (error) {
-      console.error("[admin/google/callback] login audit failed", error);
+    } catch {
+      console.error("[admin/google/callback] login_audit_failed");
       const res = apiProblem("DATA_UNAVAILABLE");
       for (const [name, value] of clearOAuthCookieHeaders()) {
         res.headers.append(name, value);

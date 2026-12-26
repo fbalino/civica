@@ -74,8 +74,8 @@ export async function GET(request: Request) {
       },
       { headers: { "Cache-Control": cacheControlFor("public-live") } },
     );
-  } catch (err) {
-    console.error("[/api/constitution/excerpts]", err);
+  } catch {
+    console.error("[/api/constitution/excerpts] unhandled_route_failure");
     return Response.json(
       {
         error: "data_unavailable",

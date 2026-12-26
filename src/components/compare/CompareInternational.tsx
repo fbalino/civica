@@ -1,4 +1,4 @@
-import { absenceFromRoster, countryMemberships } from "@/lib/organizations/roster";
+import { absenceFromRoster } from "@/lib/organizations/roster";
 import { EmptyState } from "@/components/editorial/Notice";
 import { DataTable } from "@/components/editorial/DataTable";
 import { Disclosure } from "@/components/editorial/Disclosure";
@@ -8,7 +8,7 @@ import { compareColumns } from "./CompareColumnHeader";
 
 const ABSENCE_LABEL: Record<ReturnType<typeof absenceFromRoster>, string> = {
   not_a_member: "Not a member",
-  not_recorded: "Not recorded",
+  not_recorded: "Unknown",
 };
 
 interface Membership {
@@ -112,30 +112,10 @@ export function CompareInternational({
       vintage: m.upstreamVintage,
     });
   }
-  // The checked rosters are newer and fuller than the stored rows: they carry
-  // corrections and the whole UN list, so they win where both speak.
-  for (const country of countries) {
-    for (const entry of countryMemberships(country.iso3)) {
-      const { organization, organizationSlug, member, source } = entry;
-      orgRow(
-        organizationSlug,
-        organization.name,
-        organization.type,
-      ).byCountry.set(country.id, {
-        status: member.status,
-        role: member.role,
-        joinYear: member.joinYear,
-        endYear: member.endYear,
-        disputed: false,
-        sourceUrl: source.url,
-        vintage: source.vintage,
-      });
-    }
-  }
 
   if (orgIndex.size === 0) {
     return (
-      <EmptyState title="International membership data not available for the selected countries." />
+      <EmptyState title="No membership data for these countries" />
     );
   }
 
@@ -178,12 +158,12 @@ export function CompareInternational({
         </Disclosure>
       ) : null}
       {unsettled.length > 0 ? (
-        <Disclosure summary="Not enough on record to compare" meta={`${unsettled.length}`} open={parting.length + shared.length === 0}>
+        <Disclosure summary="Incomplete member lists" meta={`${unsettled.length}`} open={parting.length + shared.length === 0}>
           <p className="compare-shared">
-            The list of members that Civica holds is not complete for these. Where it says not recorded, the
-            country may well be a member.
+            Civica&rsquo;s member lists for these are incomplete. &ldquo;Unknown&rdquo; does not mean that the country is not a
+            member.
           </p>
-          {table(unsettled, "Organizations whose list of members is not complete here")}
+          {table(unsettled, "Organizations with incomplete member lists")}
         </Disclosure>
       ) : null}
     </>

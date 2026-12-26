@@ -202,10 +202,32 @@ test("every scheduled route binding executes authenticated GET and POST deliveri
         },
       };
 
-      const getResponse = await runWithCronJobFixture(fixture, () =>
-        route.GET!(request(definition.route, "GET", `Bearer ${TEST_SECRET}`)),
-      );
-      assert.equal(getResponse.status, 200, `${definition.id} GET success`);
+      if (definition.schedule === null) {
+        const bareGet = await runWithCronJobFixture(fixture, () =>
+          route.GET!(request(definition.route, "GET", `Bearer ${TEST_SECRET}`)),
+        );
+        assert.equal(
+          bareGet.status,
+          400,
+          `${definition.id} manual-only route must reject bare GET without Idempotency-Key`,
+        );
+        const keyedGet = await runWithCronJobFixture(fixture, () =>
+          route.GET!(
+            request(
+              definition.route,
+              "GET",
+              `Bearer ${TEST_SECRET}`,
+              `${definition.id}-get`,
+            ),
+          ),
+        );
+        assert.equal(keyedGet.status, 200, `${definition.id} keyed GET success`);
+      } else {
+        const getResponse = await runWithCronJobFixture(fixture, () =>
+          route.GET!(request(definition.route, "GET", `Bearer ${TEST_SECRET}`)),
+        );
+        assert.equal(getResponse.status, 200, `${definition.id} GET success`);
+      }
       const postResponse = await runWithCronJobFixture(fixture, () =>
         route.POST!(
           request(
@@ -266,7 +288,14 @@ test("secret-bearing thrown errors never reach any active cron response", async 
       };
 
       const response = await runWithCronJobFixture(fixture, () =>
-        route.GET!(request(definition.route, "GET", `Bearer ${TEST_SECRET}`)),
+        route.GET!(
+          request(
+            definition.route,
+            "GET",
+            `Bearer ${TEST_SECRET}`,
+            definition.schedule === null ? `${definition.id}-err` : undefined,
+          ),
+        ),
       );
       const body = await response.text();
 

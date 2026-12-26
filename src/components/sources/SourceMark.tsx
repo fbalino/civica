@@ -1,7 +1,7 @@
 import type { SourceNote } from "@/lib/provenance/source-notes";
 import "./sources.css";
 
-const spoken = (note: SourceNote) => (note.kind === "publisher" ? `Source ${note.mark}: ${note.name}` : `Note ${note.mark}: worked out by Civica`);
+const spoken = (note: SourceNote) => (note.kind === "publisher" ? `Source ${note.mark}: ${note.name}` : `Note ${note.mark}: Civica calculation`);
 
 /**
  * The small numbers and letters after a value or a sentence: which publisher

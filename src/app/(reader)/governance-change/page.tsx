@@ -8,9 +8,9 @@ import { DEFAULT_GOVERNANCE_CHANGE_SERIES } from "@/lib/governance-change/series
 export const revalidate = 2592000;
 
 export const metadata: Metadata = {
-  title: "Governance Change Explorer",
+  title: "Governance change",
   description:
-    "Compare declared source-native governance indicator changes across exact time windows, with endpoint sensitivity and honest no-ranking states.",
+    "How countries’ governance figures changed between two years, on each publisher’s own scale.",
   alternates: {
     canonical: "https://civicaatlas.org/governance-change",
   },

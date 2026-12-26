@@ -158,9 +158,7 @@ export default function PcaAppendixPage() {
         breadcrumbs: [{ label: "Civica Index", href: "/civica-index" }, { label: "Methodology", href: "/civica-index/methodology" }, { label: "PCA appendix" }],
         description: (
           <>
-            This page preserves the limited 2023 cross-section that informed the archived Beta weights. It documents the
-            arithmetic and its boundaries; it does not validate a general governance factor or establish a longitudinal
-            weighting model.
+            The limited 2023 calculation behind the weights of the archived Civica Index, kept so that it can be checked.
           </>
         ),
       }}
@@ -174,6 +172,12 @@ export default function PcaAppendixPage() {
       {/* ────────────────────────────────────────────────────── */}
         {/* Section 1 — Headline finding (TSX: prose + adopted-weights
             table reading from civicaIndex.dimensions) */}
+        <p>
+          Principal component analysis asks how much of the variation in several indicators can be captured by a single
+          underlying combination of them. Civica ran it on one set of countries in one year to choose the weights of the
+          Index. The result supports that arithmetic and nothing wider: it does not show that one factor of good
+          government exists, or that the weights would hold in other years or for other countries.
+        </p>
         <section id="summary" className="editorial-section">
           <h2>
             Section 1 · Headline finding

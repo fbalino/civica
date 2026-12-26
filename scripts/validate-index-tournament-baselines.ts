@@ -1,8 +1,8 @@
-import { config } from "dotenv";
+import { loadLocalEnv } from "./lib/script-utils";
 import { readFileSync } from "node:fs";
 import { buildBaselineManifest } from "./generate-index-tournament-baselines";
 
-config({ path: ".env.local" });
+loadLocalEnv();
 async function main() {
   const live = process.argv.includes("--live");
   const checked = JSON.parse(readFileSync("data/releases/ci-index-baselines-v3/manifest.v3.json", "utf8"));

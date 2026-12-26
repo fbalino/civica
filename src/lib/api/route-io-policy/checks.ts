@@ -354,15 +354,15 @@ export function handlerReturnsApprovedErrorBoundary(
     true,
     ts.ScriptKind.TS,
   );
-  const approvedBoundaryNames = [
-    "withSafeJsonErrors",
-    "withPrivateSafeJsonErrors",
+  const approvedBoundaries = [
+    { name: "withSafeJsonErrors", module: "@/lib/api/problem-response" },
+    { name: "withPrivateSafeJsonErrors", module: "@/lib/api/problem-response" },
+    { name: "withCountryApiRoute", module: "@/lib/api/country-route" },
   ] as const;
-  const importedBoundary = approvedBoundaryNames.find(
-    (name) =>
-      hasNamedImport(source, name, "@/lib/api/problem-response") &&
-      !hasLocalDeclaration(source, name),
-  );
+  const importedBoundary = approvedBoundaries.find(
+    ({ name, module }) =>
+      hasNamedImport(source, name, module) && !hasLocalDeclaration(source, name),
+  )?.name;
   if (!importedBoundary) {
     return false;
   }
@@ -584,6 +584,115 @@ export function inspectBoundedBodyParserInvocation(
   return findings;
 }
 
+export interface SchemaParserWrapperSource {
+  module: string;
+  exportName: string;
+  sourceText: string;
+  fileName?: string;
+}
+
+function exportedFunctionImplementation(
+  source: ts.SourceFile,
+  name: string,
+): ts.FunctionDeclaration | undefined {
+  return source.statements.find(
+    (statement): statement is ts.FunctionDeclaration =>
+      ts.isFunctionDeclaration(statement) &&
+      statement.name?.text === name &&
+      Boolean(statement.body) &&
+      !!statement.modifiers?.some(
+        (modifier) => modifier.kind === ts.SyntaxKind.ExportKeyword,
+      ),
+  );
+}
+
+function collectReachableFunctionCalls(
+  source: ts.SourceFile,
+  entry: ts.FunctionDeclaration,
+): ts.CallExpression[] {
+  if (!entry.body) return [];
+  const callables = localCallables(source);
+  const visited = new Set<LocalCallable>([entry]);
+  const calls: ts.CallExpression[] = [];
+
+  const visitCallable = (callable: LocalCallable) => {
+    if (visited.has(callable)) return;
+    visited.add(callable);
+    if (callable.body) visit(callable.body);
+  };
+  const visit = (node: ts.Node): void => {
+    if (ts.isCallExpression(node)) {
+      calls.push(node);
+      if (ts.isIdentifier(node.expression)) {
+        const local = callables.get(node.expression.text);
+        if (local) visitCallable(local);
+      } else {
+        visit(node.expression);
+      }
+      for (const argument of node.arguments) {
+        if (ts.isArrowFunction(argument) || ts.isFunctionExpression(argument)) {
+          visit(argument.body);
+        } else if (ts.isIdentifier(argument)) {
+          const local = callables.get(argument.text);
+          if (local) visitCallable(local);
+        } else {
+          visit(argument);
+        }
+      }
+      return;
+    }
+    if (
+      ts.isFunctionDeclaration(node) ||
+      ts.isFunctionExpression(node) ||
+      ts.isArrowFunction(node)
+    ) {
+      return;
+    }
+    ts.forEachChild(node, visit);
+  };
+
+  visit(entry.body);
+  return calls;
+}
+
+function inspectWrapperSchemaParserInvocation(
+  wrapper: SchemaParserWrapperSource,
+  parser: "parseQueryContract" | "parsePathContract",
+  schemaId: string,
+): string[] {
+  const source = ts.createSourceFile(
+    wrapper.fileName ?? `${wrapper.exportName}.ts`,
+    wrapper.sourceText,
+    ts.ScriptTarget.Latest,
+    true,
+    ts.ScriptKind.TS,
+  );
+  if (!importedWithoutShadow(source, parser, "@/lib/api/request-contract")) {
+    return [
+      `${wrapper.exportName} does not import ${parser} from @/lib/api/request-contract`,
+    ];
+  }
+  const impl = exportedFunctionImplementation(source, wrapper.exportName);
+  if (!impl) {
+    return [`exported wrapper ${wrapper.exportName} implementation is missing`];
+  }
+  const calls = collectReachableFunctionCalls(source, impl);
+  const parserCalls = calls.filter(
+    (call) =>
+      ts.isIdentifier(call.expression) && call.expression.text === parser,
+  );
+  if (parserCalls.length !== 1) {
+    return [
+      `${wrapper.exportName}: expected one reachable ${parser} call, found ${parserCalls.length}`,
+    ];
+  }
+  const schemaArgument = parserCalls[0].arguments[1];
+  const value = schemaArgument && unwrapExpression(schemaArgument);
+  return value && ts.isStringLiteralLike(value) && value.text === schemaId
+    ? []
+    : [`${wrapper.exportName}: ${parser} does not use the literal schema id ${schemaId}`];
+}
+
 /** Exact AST proof for a query/path parser and its declared schema ID. */
 export function inspectSchemaParserInvocation(
   sourceText: string,
@@ -591,6 +700,7 @@ export function inspectSchemaParserInvocation(
   parser: "parseQueryContract" | "parsePathContract",
   schemaId: string,
   fileName = "route.ts",
+  wrappers: readonly SchemaParserWrapperSource[] = [],
 ): string[] {
   const source = ts.createSourceFile(
     fileName,
@@ -599,25 +709,65 @@ export function inspectSchemaParserInvocation(
     true,
     ts.ScriptKind.TS,
   );
-  if (!importedWithoutShadow(source, parser, "@/lib/api/request-contract")) {
-    return [`${parser} is not a canonical unshadowed import`];
-  }
   const calls = collectReachableHandlerCalls(source, method);
   if (!calls) return ["exported handler is missing"];
-  const parserCalls = calls.filter(
-    (call) =>
-      ts.isIdentifier(call.expression) && call.expression.text === parser,
+
+  const hasDirectImport = importedWithoutShadow(
+    source,
+    parser,
+    "@/lib/api/request-contract",
   );
-  if (parserCalls.length !== 1) {
-    return [
-      `expected one reachable ${parser} call, found ${parserCalls.length}`,
-    ];
+  const directParserCalls = hasDirectImport
+    ? calls.filter(
+        (call) =>
+          ts.isIdentifier(call.expression) && call.expression.text === parser,
+      )
+    : [];
+
+  if (directParserCalls.length > 0) {
+    if (directParserCalls.length !== 1) {
+      return [
+        `expected one reachable ${parser} call, found ${directParserCalls.length}`,
+      ];
+    }
+    const schemaArgument = directParserCalls[0].arguments[1];
+    const value = schemaArgument && unwrapExpression(schemaArgument);
+    return value && ts.isStringLiteralLike(value) && value.text === schemaId
+      ? []
+      : [`${parser} does not use the literal schema id ${schemaId}`];
   }
-  const schemaArgument = parserCalls[0].arguments[1];
-  const value = schemaArgument && unwrapExpression(schemaArgument);
-  return value && ts.isStringLiteralLike(value) && value.text === schemaId
-    ? []
-    : [`${parser} does not use the literal schema id ${schemaId}`];
+
+  const invokedWrappers = wrappers.filter(
+    (wrapper) =>
+      importedWithoutShadow(source, wrapper.exportName, wrapper.module) &&
+      calls.some(
+        (call) =>
+          ts.isIdentifier(call.expression) &&
+          call.expression.text === wrapper.exportName,
+      ),
+  );
+  if (invokedWrappers.length > 0) {
+    const wrapperErrors: string[] = [];
+    let satisfied = 0;
+    for (const wrapper of invokedWrappers) {
+      const errors = inspectWrapperSchemaParserInvocation(
+        wrapper,
+        parser,
+        schemaId,
+      );
+      if (errors.length === 0) satisfied += 1;
+      else wrapperErrors.push(...errors);
+    }
+    if (satisfied === 1 && wrapperErrors.length === 0) return [];
+    return wrapperErrors.length > 0
+      ? wrapperErrors
+      : [`expected one wrapper invoking ${parser}(${schemaId}), found ${satisfied}`];
+  }
+
+  if (!hasDirectImport) {
+    return [`${parser} is not a canonical unshadowed import`];
+  }
+  return [`expected one reachable ${parser} call, found 0`];
 }
 
 /** Exact AST proof for a reachable imported Zod safeParse boundary. */

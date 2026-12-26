@@ -5,6 +5,7 @@ import type { QualifiedElection } from "@/lib/db/queries-elections";
 
 import {
   buildElectionsPageModel,
+  countriesWithCompiledResults,
   electionCoverageByCountry,
 } from "./page-model";
 import { howPresidentIsChosen } from "@/lib/country/factbook-elections";
@@ -84,6 +85,15 @@ test("country coverage counts only rows the audit made public", () => {
     ).length,
   );
   assert.equal(coverage["no-such-country"], undefined);
+});
+
+test("countriesWithCompiledResults lists exactly the slugs with compiled results", () => {
+  const coverage = electionCoverageByCountry(TODAY);
+  const expected = Object.entries(coverage)
+    .filter(([, entry]) => entry.compiledResults > 0)
+    .map(([slug]) => slug)
+    .sort();
+  assert.deepEqual(countriesWithCompiledResults(), expected);
 });
 
 test("a date on which every member was appointed is marked by the rule of the country page, and what the Factbook leaves open has its sentence", () => {

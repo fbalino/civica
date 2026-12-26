@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 
 import {
   CONDITIONS_PRODUCTION_COMMAND,
+  MANUAL_CRON_PRODUCTION_ADAPTERS,
   MANUAL_PRODUCTION_ADAPTERS,
   SCHEDULED_PRODUCTION_ADAPTERS,
 } from "../src/lib/data/production-adapter-registry";
@@ -15,6 +16,7 @@ const packageJson = JSON.parse(read("package.json")) as {
 
 for (const pipeline of [
   ...SCHEDULED_PRODUCTION_ADAPTERS,
+  ...MANUAL_CRON_PRODUCTION_ADAPTERS,
   ...MANUAL_PRODUCTION_ADAPTERS,
 ]) {
   for (const sourceId of pipeline.sources) {

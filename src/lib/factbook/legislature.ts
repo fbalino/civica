@@ -24,12 +24,9 @@ export interface LegislatureData {
 export async function getLegislatureForJurisdiction(
   jurisdictionId: string,
 ): Promise<LegislatureData | null> {
-  const [bodies, compositions] = await Promise.all([
-    getLegislativeBodies(jurisdictionId),
-    getChamberCompositions(jurisdictionId),
-  ]);
-
+  const bodies = await getLegislativeBodies(jurisdictionId);
   if (bodies.length === 0) return null;
+  const compositions = await getChamberCompositions(jurisdictionId);
 
   const lowerBody = bodies.find((b) => b.chamberType === "lower") ?? bodies[0];
   const upperBody = bodies.find((b) => b.chamberType === "upper") ?? null;

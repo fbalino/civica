@@ -7,9 +7,6 @@
     "legislature.seat-shares"
   ],
   "derivedFieldReaders": [
-    "src/app/api/v1/index/[country_slug]/route.ts",
-    "src/app/api/v1/index/compare/route.ts",
-    "src/app/api/v1/index/rankings/route.ts",
     "src/components/ci/CIPulseScoreDisplay.tsx",
     "src/components/compare/CompareCivicaIndex.tsx",
     "src/components/conditions/CivicaConditionsPanel.tsx",

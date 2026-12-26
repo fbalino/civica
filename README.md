@@ -5,8 +5,8 @@
   will be overwritten on the next regeneration. Edit the template,
   then run:
       npm run regenerate:readme
-  Template SHA-256: f6c2fe7ffe7843b532884c872e9c5cee41cb2830a52ce1989b0d39d2d2d39652
-  Generated body SHA-256: 94434495499491e48c6bd93cea4ed69427b5a2246aa2929e78fa533d66c78818
+  Template SHA-256: 2587675ad52cf29c02af86ac69a52b200cd56a78dd04ff9c6c8a0bdda182aa8e
+  Generated body SHA-256: ed5b100b8a95b052d099edaa33b976de55cf75985598ff5e9717912902131bf0
   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 -->
 # Civica Atlas
@@ -53,11 +53,11 @@ Most public country-data sites republish a single upstream source (usually CIA F
 
 Civica's pipeline is built on opposite premises:
 
-- **Multi-source reconciliation.** Currently multiple active source orchestrators (CIA Factbook archive; the eleven Tier-1 publishers — World Bank WDI, IMF WEO, UN Data, WHO GHO, UNESCO UIS, UNDP HDI, OECD.Stat, FAO FAOSTAT, ILO ILOSTAT, Eurostat, WTO Stats; V-Dem; Wikidata; and six national statistics offices already syncing — US Census Bureau, ONS-UK, INSEE-FR, Statistics Canada, IBGE-BR, Stats SA) writing into a canonical `country_facts` table. Many reconciled facts across many declared fact-keys. v1 target is 11 Tier-1 publishers (live, IEA scrapped due to license incompatibility) plus 30–40 national statistics offices (first wave: 6 in progress; Destatis-DE deferred to v1.1; NBS-Nigeria permanently deferred).
+- **Multi-source reconciliation.** Currently multiple active source orchestrators (CIA Factbook archive; the eleven Tier-1 publishers — World Bank WDI, IMF WEO, UN Data, WHO GHO, UNESCO UIS, UNDP HDI, OECD.Stat, FAO FAOSTAT, ILO ILOSTAT, Eurostat, WTO Stats; V-Dem; Wikidata; and six national statistics offices already syncing — US Census Bureau, ONS-UK, INSEE-FR, Statistics Canada, IBGE-BR, Stats SA) writing into a canonical `country_facts` table. Many reconciled facts across many declared fact-keys. v1 target is 11 Tier-1 publishers (live, IEA scrapped due to license incompatibility) plus 30–40 national statistics offices (first wave: 6 in progress; Destatis-DE not included yet; NBS-Nigeria not included yet).
 
 - <!-- PUBLIC_CLAIM: readme.per-value-provenance --> **Per-fact provenance where implemented.** Resolver-backed values open a source card showing the selected source, available alternatives, observation dates, and license metadata. Civica does not yet claim universal per-value coverage.
 
-- **Forecast vs measurement.** The resolver distinguishes measured rows from projected rows (IMF WEO ships forecasts to 2030; ILO publishes nowcasts beyond the current year). Canonical picks come from measured rows when both exist. See [`forecast-vs-measurement-v1.md`](./docs/methodology-decisions.md#forecast-vs-measurement).
+- **Forecast vs measurement.** The resolver distinguishes measured rows from projected rows (IMF WEO ships forecasts several years ahead; ILO publishes nowcasts beyond the current year). Canonical picks come from measured rows when both exist. See [the reconciliation methodology](./content/methodology-reconciliation.md).
 
 - **Multi-canonical with scope predicate.** When several publishers are designated canonical for different documented scopes (for example, Eurostat, IMF, and OECD coverage of European public debt), the system preserves the scoped observations rather than forcing one into "alternate."
 
@@ -76,11 +76,11 @@ This is a pre-launch project. Honest snapshot:
 | Multi-sourced fact-keys (two or more sources, at least one country) | Multiple                                                                                                                                                           |
 | Fact-keys with five or more sources                                 | Several (publisher list unavailable while the database is offline) |
 | Adopted methodology resolution docs                                 | 30+                                                                                         |
-| NSO (national statistics office) syncs                              | First wave: 6 in progress (US Census Bureau, ONS-UK, INSEE-FR, Statistics Canada, IBGE-BR, Stats SA); Destatis-DE deferred to v1.1 (Genesis-Online API requires manual account creation with regulatory review, outside Civica's unattended-cron architecture. Eurostat republishes Destatis figures in the meantime.); NBS-Nigeria permanently deferred (primary data is PDF/Excel; ingestion cost not justified for v1.) |
+| NSO (national statistics office) syncs                              | First wave: 6 in progress (US Census Bureau, ONS-UK, INSEE-FR, Statistics Canada, IBGE-BR, Stats SA); Destatis-DE not included yet (Genesis-Online API requires manual account creation with regulatory review, outside Civica's unattended-cron architecture. Eurostat republishes Destatis figures in the meantime.); NBS-Nigeria not included yet (the NBS terms of use forbid redistribution without a written agreement, and it offers no public API.) |
 | External methodology review                                         | Not yet — planned post-v1                                                                                         |
 | Public launch                                                       | Pre-launch; URLs are live but no inbound traffic yet                                                                      |
 
-The reconciliation v1 milestone (full Tier-1 + first NSO wave + methodology page rewrite) is in active execution. The Index candidate tournament is complete: the source-native Governance Evidence Dashboard is the selected public product, and the v2-Beta composite is preserved as research. A future composite would require a new candidate, preregistered validation, retained uncertainty, calibration evidence, and external review.
+The Index candidate tournament is complete: the source-native Governance Evidence Dashboard is the selected public product, and the v2-Beta composite is preserved as research. A future composite would require a new candidate, preregistered validation, retained uncertainty, calibration evidence, and external review.
 
 For live source and fact-layer totals, see `/country/methodology/reconciliation` — those values are read directly from the database rather than maintained as inline prose. Page values may briefly differ from this generated README as new vintages land.
 
@@ -224,7 +224,7 @@ stale-copy fixtures live in the focused unit tests, which `npm test` runs.
 `npm run build` includes these validators in its own parallel gate run, next to
 the migration, provenance, rights, and platform gates, before `next build`.
 
-Vercel production builds run this whole chain through `npm run build`; pull-request previews (not bare branch pushes) run only the Vercel-environment checks plus `next build`, because GitHub `verify` already runs the rest (see "Page Caching & Build Pipeline" in [AGENTS.md](./AGENTS.md)).
+Vercel production builds run this whole chain through `npm run build`; pull-request previews (not bare branch pushes) run only the Vercel-environment checks plus `next build`, because GitHub `verify` already runs the rest (see [the build and CI notes](./docs/agent-context/checks.md)).
 
 Command guide: [docs/commands.md](./docs/commands.md).
 

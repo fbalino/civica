@@ -31,8 +31,8 @@ test("GDP names its measure and reads compactly, and a stored figure says it has
       }),
     ),
   );
-  assert.deepEqual(rows.get("GDP (PPP)"), ["$5.2T No source record", "No value recorded"]);
-  assert.deepEqual(rows.get("Continent"), ["Europe Civica grouping", "No value recorded"]);
+  assert.deepEqual(rows.get("GDP (PPP)"), ["$5.2T No source", "No data"]);
+  assert.deepEqual(rows.get("Continent"), ["Europe Civica grouping", "No data"]);
   // A figure nobody has is not a row of gaps.
   assert.equal(rows.has("Population"), false);
 });
@@ -74,7 +74,7 @@ test("two outlines are compared, a place without one is named, and the ratio is 
   const greenland = { place: { ...place("greenland", "Greenland", ""), iso3: null }, jurisdiction: { ...nothing, areaSqKm: 2_166_086 }, facts: {} };
   const three = draw(japan, greenland, uruguay);
   assert.equal(three.match(/<svg class="chart-areas__outline"/g)?.length, 2);
-  assert.match(three, /The map used here has no outline of it<\/span><span class="chart-areas__name">Greenland</);
+  assert.match(three, /This map has no outline for it<\/span><span class="chart-areas__name">Greenland</);
   // One shape alone compares nothing: the page says why there is no figure.
   const without = draw(japan, { ...uruguay, jurisdiction: nothing });
   assert.doesNotMatch(without, /times the size/);
@@ -133,7 +133,7 @@ test("the form of government keeps the CIA as its source, and an unnamed officeh
   assert.deepEqual(rows.get("Form of government"), ["Federal parliamentary republic"]);
   assert.match(markup, /Source: CIA World Factbook/);
   assert.deepEqual(rows.get("Head of state"), ["Ana Example since March 1, 2024"]);
-  assert.deepEqual(rows.get("Head of government"), ["No value recorded"]);
+  assert.deepEqual(rows.get("Head of government"), ["No data"]);
   // Civica's reconstructed class is not shown.
   assert.doesNotMatch(markup, /Taxonomy|Regime type/);
 });

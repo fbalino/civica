@@ -39,10 +39,11 @@ import {
   zEntityCitation,
   type EntityType,
 } from "../src/lib/citations/stable-identity";
+import { fail as scriptFail } from "./lib/script-utils";
 import { RESEARCH_EVIDENCE_RETENTION_VERSION } from "../src/lib/research/evidence-retention";
 
 function fail(message: string): never {
-  throw new Error(`ATL-019 stable-identifier validation failed: ${message}`);
+  scriptFail("ATL-019 stable-identifier validation failed", message);
 }
 
 // ── Minimal runtime shape for a Drizzle column (mirrors the cast pattern
@@ -160,8 +161,8 @@ function validateStatic(): void {
 }
 
 async function validateLive(): Promise<void> {
-  const { config } = await import("dotenv");
-  config({ path: ".env.local", override: true });
+  const { loadLocalEnv } = await import("./lib/script-utils");
+  loadLocalEnv();
   if (!process.env.DATABASE_URL) fail("DATABASE_URL is required for --live");
 
   const { db } = await import("../src/lib/db");

@@ -66,7 +66,11 @@ test.describe("on a phone", () => {
     const note = page.locator("#source-vdem");
     await expect(note).toBeHidden();
     await page.locator('.source-mark a[href="#source-vdem"]').first().tap();
+    const sheet = page.locator("dialog.sheet[open]");
+    await expect(sheet).toBeVisible();
+    await sheet.getByRole("link", { name: "See all sources" }).tap();
     await expect(note).toBeInViewport();
+    await expect(note.getByRole("button", { name: "Back to where you were" })).toBeVisible();
   });
 
   test("nothing stays folded without a control when the window becomes wide", async ({ page }) => {

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
-import { config as dotenvConfig } from "dotenv";
+import { loadLocalEnv, requireFragments as checkFragments } from "./lib/script-utils";
 import { neon } from "@neondatabase/serverless";
 
 import {
@@ -16,19 +16,8 @@ import { CURRENT_PULSE_RUNTIME_METHOD } from "../src/lib/pulse/v2/runtime-contra
 const ROOT = process.cwd();
 const live = process.argv.includes("--live");
 
-function read(relativePath: string): string {
-  return readFileSync(path.join(ROOT, relativePath), "utf8");
-}
-
-function requireFragments(relativePath: string, fragments: readonly string[]) {
-  const source = read(relativePath);
-  for (const fragment of fragments) {
-    assert.ok(
-      source.includes(fragment),
-      `${relativePath} is missing PUL-004 fragment: ${fragment}`,
-    );
-  }
-}
+const requireFragments = (relativePath: string, fragments: readonly string[]) =>
+  checkFragments(relativePath, fragments, { root: ROOT });
 
 async function main() {
 for (const stage of PULSE_PIPELINE_STAGES) {
@@ -61,7 +50,7 @@ requireFragments("drizzle/authoritative/0013_real_bromley.sql", [
   'ALTER COLUMN "classification_run_id" SET NOT NULL',
   'ALTER COLUMN "computation_run_id" SET NOT NULL',
 ]);
-const migration = read("drizzle/authoritative/0013_real_bromley.sql");
+const migration = readFileSync(path.join(ROOT, "drizzle/authoritative/0013_real_bromley.sql"), "utf8");
 assert.doesNotMatch(
   migration,
   /UPDATE[\s\S]{0,300}(?:pulse-v2\.1-beta|v2\.0|deepseek-v4-flash|claude-haiku)/i,
@@ -109,7 +98,7 @@ requireFragments("plan/research/pulse-version-lineage-v1.md", [
 ]);
 
 if (live) {
-  dotenvConfig({ path: path.join(ROOT, ".env.local") });
+  loadLocalEnv(path.join(ROOT, ".env.local"));
   assert.ok(process.env.DATABASE_URL, "DATABASE_URL is required for --live");
   const sql = neon(process.env.DATABASE_URL!);
   const [coverage] = await sql`

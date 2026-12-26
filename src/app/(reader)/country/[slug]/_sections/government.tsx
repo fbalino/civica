@@ -104,27 +104,29 @@ export function governmentSection({ name, slug, government, reading, remarks, is
         <GovernmentMap
           beside
           title={governmentFinding(reading)}
-          description={
-            <>
-              <p>A line is a power the CIA World Factbook states. Where its sentence says more than a line can, the box quotes it.</p>
-              <p>Color names a branch of government. A line takes the color of the body that acts.</p>
-            </>
-          }
+          description={<p>Formal lines of election, appointment, and approval connect the branches as reported by the CIA World Factbook.</p>}
           bodies={reading.bodies}
           powers={reading.powers}
           source={<SourceLine notes={cite("cia", "wikidata")} />}
           notes={
+            reading.quotes.length > 0 || remarks.length > 0 ? (
+              <>
+                {reading.quotes.length > 0 ? <p>In the Factbook’s own words: {reading.quotes.map((quote) => `“${quote}.”`).join(" ")}</p> : null}
+                {remarks.length > 0 ? <p>The Factbook, archived in January 2026, adds: {remarks.join(" ")}</p> : null}
+              </>
+            ) : undefined
+          }
+          about={
             <>
-              {reading.quotes.length > 0 ? <p>What no line can show, in the Factbook’s own words: {reading.quotes.map((quote) => `“${quote}.”`).join(" ")}</p> : null}
-              {remarks.length > 0 ? <p>The Factbook, archived in January 2026, adds: {remarks.join(" ")}</p> : null}
-              <p><a href="#government--executive-branch">Its full text on the executive</a> is in the Almanac.</p>
+              <p>Each connector represents a formal power stated in the CIA World Factbook; where the text qualifies a relationship beyond what a diagram can encode, the relevant passage is quoted inside the box. Colors identify constitutional branches (electorate, executive, legislative, judicial), and each line takes the color of the acting body.</p>
+              <p>This diagram reflects formal constitutional authority rather than informal political practice. Read the <a href="#government--executive-branch">full executive-branch text</a> in the Almanac.</p>
             </>
           }
         />
       ) : inWords.length > 0 ? (
         <FigureSection
           title="How it is governed"
-          notes={<p>{isOwnState ? "The source states too few powers to draw a map of them. These are its own words." : "In the words of the CIA World Factbook."}</p>}
+          notes={<p>{isOwnState ? "Too few formal powers are stated to draw a map. Shown in the Factbook’s own words." : "In the words of the CIA World Factbook."}</p>}
           source={source()}
         >
           <DefinitionRows rows={inWords} />
@@ -136,17 +138,29 @@ export function governmentSection({ name, slug, government, reading, remarks, is
       {people.length + others.length > 0 ? (
         <FigureSection
           id={leaders ? undefined : "leaders"}
-          title={people.length === 0 ? "Other posts on record" : people.length === 1 ? "Also in the government" : "The cabinet"}
+          title={people.length === 0 ? "Other posts on record" : people.length === 1 ? "Also in the government" : "Cabinet"}
           notes={
             <p>
-              {people.length === 0 ? (rosterDate ? `As listed on ${rosterDate}.` : null) : isRoster ? `${people.length} ${people.length === 1 ? "person" : "people"}, besides the two highest posts${rosterDate ? `, as listed on ${rosterDate}` : ""}.` : `${people.length === 1 ? "The one member" : `The ${people.length} members`} Wikidata has on record, besides the two highest posts. No full list is held.`}
+              {people.length === 0 ? (rosterDate ? `As listed on ${rosterDate}.` : null) : isRoster ? `${people.length} ${people.length === 1 ? "person" : "people"}${rosterDate ? `, as listed on ${rosterDate}` : ""}.` : `${people.length} ${people.length === 1 ? "member" : "members"} on record in Wikidata. No full list is held.`}
               {isRosterOld ? " The list is more than a year old, so recent changes may be missing." : null}
               {rosterBefore ? ` ${rosterBefore}` : null}
-              {isRoster ? " The roster gives no appointment dates." : null}
               {isUnsourced ? " Some posts are older Civica records without a cited source." : null}
             </p>
           }
-          source={<SourceLine notes={cite(isRoster ? "roster" : "wikidata")} />}
+          source={
+            <SourceLine
+              notes={cite(isRoster ? "roster" : "wikidata")}
+              about={
+                people.length > 0 ? (
+                  <p>
+                    This roster excludes the head of state and head of government shown above.
+                    {isRoster ? " The CIA World Leaders directory records current officeholders and titles, but it does not publish individual appointment dates." : " Wikidata coverage varies by country and does not represent a complete official cabinet list."}
+                  </p>
+                ) : undefined
+              }
+              aboutLabel="About this list"
+            />
+          }
         >
           {people.length > 0 ? <NameList people={people.slice(0, FIRST_NAMES)} /> : null}
           <div>

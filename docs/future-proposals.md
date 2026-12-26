@@ -1,5 +1,7 @@
 # Civica Pulse — Future Proposals (post-v2.0)
 
+> **Ideas only.** Nothing here is planned or current. See `plan/current-handoff.md` for current work.
+
 **Status:** parking lot for items deliberately deferred
 **Last updated:** 2026-04-30 (v2.0 launch)
 **Re-evaluate:** after at least one quarter of v2.0 production data

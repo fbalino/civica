@@ -3,7 +3,7 @@ import { formatPublicDate } from "@/lib/i18n/presentation";
 /** "March 1, 2025", "March 2025" or "2025": as much of a date as is known. */
 export function writtenDate(date: string): string {
   if (date.length === 4) return date;
-  if (date.length === 7) return formatPublicDate(`${date}-01`, { year: "numeric", month: "long" });
+  if (date.length === 7) return formatPublicDate(`${date}-01`, "month");
   return formatPublicDate(date, "long");
 }
 

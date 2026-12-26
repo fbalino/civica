@@ -38,7 +38,7 @@ export interface PartyScatterProps extends FigureText {
  * Everything is worked out and formatted here, on the server; only the plane,
  * whose country readers can change, runs in the browser.
  */
-export function PartyScatter({ parties, x: xAxis, y: yAxis, initialCountry, earliestYear = EARLIEST_CODED_YEAR, findingOf, notes, ...text }: PartyScatterProps) {
+export function PartyScatter({ parties, x: xAxis, y: yAxis, initialCountry, earliestYear = EARLIEST_CODED_YEAR, findingOf, notes, about, ...text }: PartyScatterProps) {
   const { drawn, excluded } = partyPositions(parties, { earliest: earliestYear, scales: { x: xAxis.domain, y: yAxis.domain } });
   const drawnIn = Map.groupBy(drawn, ({ country }) => country.key);
   const countries = [...new Map(parties.map(({ country: { key, name } }) => [key, name]))]
@@ -77,12 +77,15 @@ export function PartyScatter({ parties, x: xAxis, y: yAxis, initialCountry, earl
       ownStage
       notes={figureNotes(
         notes,
-        sized && "The area of a dot is the party’s share of the seats on record; its position is from the year beside its name.",
         excluded.length > 0 &&
-          `${excluded.length} of ${drawn.length + excluded.length} parties ${excluded.length === 1 ? "is" : "are"} left out: positions coded before ${earliestYear}, records shared by several parties, positions outside the published scale, and parties with no coded position. The table gives the reason for each.`,
+          `${excluded.length} of ${drawn.length + excluded.length} parties ${excluded.length === 1 ? "is" : "are"} left out: parties last rated before ${earliestYear}, rows that cover several parties, positions outside the published scale, and parties with no rating. The table gives the reason for each.`,
+      )}
+      about={figureNotes(
+        about,
+        sized && "The area of a dot is the party’s share of the seats; the year beside its name is when it was rated.",
       )}
       table={{
-        columns: [{ label: "Party" }, { label: "Country" }, { label: xAxis.label, numeric: true }, { label: yAxis.label, numeric: true }, { label: "Coded for", numeric: true }, { label: "In the chart" }],
+        columns: [{ label: "Party" }, { label: "Country" }, { label: xAxis.label, numeric: true }, { label: yAxis.label, numeric: true }, { label: "Rated in", numeric: true }, { label: "In the chart" }],
         rows: [
           ...alphabetical.map(({ id, name, country }) => ({ id, cells: [name, country.name, ...(byId.get(id) as PlacedParty).values, "Yes"] })),
           ...excluded.map((entry) => ({

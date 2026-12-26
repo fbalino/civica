@@ -14,6 +14,6 @@ for (const phrase of [
   "not independent peer review",
   "Fernando Baliño remains responsible",
 ]) assert.ok(about.includes(phrase), `About disclosure missing: ${phrase}`);
-for (const model of ["DeepSeek V4 Flash", "GLM 4.7", "Claude Haiku 4.5", "Claude Sonnet 4.6", "GPT-5.3 Codex Spark"])
+for (const model of ["GPT-5.6 Terra", "Claude Sonnet 5", "Kimi K3", "Grok 4.5", "Claude Haiku 4.5", "Claude Sonnet 4.6", "GPT-5.3 Codex Spark"])
   assert.ok(about.includes(model), `About disclosure missing material model: ${model}`);
 console.log(`PASS — public About disclosure and ${AI_USE_DISCLOSURE.uses.length} machine-readable roles distinguish assistance, production use, limits, and human responsibility.`);

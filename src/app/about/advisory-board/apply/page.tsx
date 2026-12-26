@@ -6,14 +6,14 @@ import "@/app/styles/routes/forms.css";
 export const metadata: Metadata = {
   title: "Apply to the Advisory Board",
   description:
-    "Civica Atlas accepts private expressions of interest in the five areas named by the charter: governance measurement, political event data, research-data curation, data-heavy accessibility, and source rights. Fernando Baliño reads each application. Submission does not confer membership, a review role, or endorsement.",
+    "Submit a private expression of interest for the Civica Atlas advisory board across its five charter areas. Submission does not confer membership or endorsement.",
   alternates: {
     canonical: "https://civicaatlas.org/about/advisory-board/apply",
   },
   openGraph: withOg({
     title: "Apply to the Advisory Board · Civica Atlas",
     description:
-      "Civica Atlas accepts private expressions of interest in the five areas named by the charter: governance measurement, political event data, research-data curation, data-heavy accessibility, and source rights. Fernando Baliño reads each application. Submission does not confer membership, a review role, or endorsement.",
+      "Submit a private expression of interest for the Civica Atlas advisory board across its five charter areas. Submission does not confer membership or endorsement.",
     url: "https://civicaatlas.org/about/advisory-board/apply",
   }),
 };

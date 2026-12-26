@@ -1,11 +1,11 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { config } from "dotenv";
+import { loadLocalEnv } from "./lib/script-utils";
 import { neon } from "@neondatabase/serverless";
 import { MIGRATION_ARTIFACTS } from "../src/lib/db/migration-registry";
 import { buildMigrationPlan } from "../src/lib/db/migration-planner";
 
-config({ path: ".env.local" });
+loadLocalEnv();
 
 async function main() {
   const args = new Map(process.argv.slice(2).map((arg) => { const [key, ...rest] = arg.replace(/^--/, "").split("="); return [key, rest.join("=") || "true"]; }));

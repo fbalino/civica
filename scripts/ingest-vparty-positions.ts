@@ -57,8 +57,8 @@
  *   npx tsx scripts/ingest-vparty-positions.ts --apply    # write party_positions
  *   (npm run ingest:vparty  → the --apply form)
  */
-import { config } from "dotenv";
-config({ path: ".env.local", override: true });
+import { loadLocalEnv } from "./lib/script-utils";
+loadLocalEnv();
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";

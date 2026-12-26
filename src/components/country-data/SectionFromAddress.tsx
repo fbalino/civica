@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { safeHashId } from "@/lib/ui/hash";
 
 /**
  * Takes an older address to what it named. `?section=` goes to that section:
@@ -18,7 +19,7 @@ export function SectionFromAddress({ ids, moved }: {
   const router = useRouter();
   useEffect(() => {
     const asked = new URLSearchParams(window.location.search).get("section");
-    const section = decodeURIComponent(window.location.hash.slice(1)) || asked;
+    const section = safeHashId(window.location.hash) || asked;
     if (section && Object.hasOwn(moved, section)) {
       router.replace(moved[section]);
       return;

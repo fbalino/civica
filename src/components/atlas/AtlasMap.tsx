@@ -12,7 +12,7 @@ import { MISSING_CLASSES_NOTE } from "@/lib/country/regime-definitions";
 import { createSourceNotes } from "@/lib/provenance/source-notes";
 
 const UN_MEMBER = "UN member state";
-const NOT_ON_RECORD = "Not on record";
+const NOT_ON_RECORD = "No data";
 const recorded = (value: string | null) => (value && value !== "—" ? value : NOT_ON_RECORD);
 
 /** The reading of one country beside the map. Its own page names the source of each fact. */
@@ -89,13 +89,17 @@ export function AtlasMap({ countries, layerData: { values, sources } }: { countr
         compareAt="/compare?c="
         layers={[first, ...others]}
         notes={
-          <>
-          <RegimeMeanings />
           <p>
-            The map shows sovereign states only. Territories and areas of disputed status are in the{" "}
-            <Link href="/country">full reference catalog</Link>, each with its status. {ATLAS_LAYER_MISSINGNESS.regime} {MISSING_CLASSES_NOTE} {ATLAS_LAYER_MISSINGNESS.income} Government, capital, and
-            population are as on each country&rsquo;s own page, which names their sources.
+            The map shows sovereign states only. Territories and disputed areas are in the{" "}
+            <Link href="/country">country list</Link>, each with its status. {ATLAS_LAYER_MISSINGNESS.regime} {ATLAS_LAYER_MISSINGNESS.income}
           </p>
+        }
+        about={
+          <>
+            <RegimeMeanings />
+            <p>
+              {MISSING_CLASSES_NOTE} Government, capital and population come from each country&rsquo;s page, which names their sources.
+            </p>
           </>
         }
         source={<><a href="/downloads/civica-atlas-2026-07-11.json.gz">Download the atlas data (JSON, compressed)</a>.</>}

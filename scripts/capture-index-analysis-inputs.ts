@@ -1,4 +1,4 @@
-import { config } from "dotenv";
+import { loadLocalEnv } from "./lib/script-utils";
 import { neon } from "@neondatabase/serverless";
 
 import {
@@ -16,7 +16,7 @@ import {
 } from "../src/lib/ci/research-panel";
 
 async function main() {
-  config({ path: ".env.local" });
+  loadLocalEnv();
   if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL required to capture Index analysis inputs");
   if (!process.env.CIVICA_RESEARCH_INPUT_DIR) {
     throw new Error("CIVICA_RESEARCH_INPUT_DIR is required to capture Index analysis inputs");

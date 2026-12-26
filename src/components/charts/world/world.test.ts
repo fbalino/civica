@@ -38,7 +38,7 @@ const values = { URY: "Liberal Democracy", BRA: "Electoral Democracy", TUV: null
 test("the key counts every state once, and leaves out what is not counted", () => {
   const html = world(values);
   const key = text(html.slice(html.indexOf('class="world__key"')));
-  assert.match(key, /Liberal democracy 1 Electoral democracy 1 Electoral autocracy 0 Closed autocracy 0 No class on record 1 Sovereign states 3 Territories and other land/);
+  assert.match(key, /Liberal democracy 1 Electoral democracy 1 Electoral autocracy 0 Closed autocracy 0 No class 1 Sovereign states 3 Territories and other land/);
   assert.match(text(html), /Taiwan is drawn but not counted/);
 });
 
@@ -49,7 +49,7 @@ test("a country with no value is hatched, never given a class color", () => {
 });
 
 test("a value that is not one of the publisher's classes counts as no data", () => {
-  assert.match(tableOf(world({ ...values, URY: "Flawed democracy" })), /Uruguay No class on record/);
+  assert.match(tableOf(world({ ...values, URY: "Flawed democracy" })), /Uruguay No class/);
 });
 
 test("land outside the scope is drawn, but cannot be picked and carries no pattern", () => {
@@ -63,7 +63,7 @@ test("the table gives every country its value in every layer", () => {
   const table = tableOf(world(values));
   assert.match(table, /Country Regime, V-Dem Income, World Bank/);
   assert.match(table, /Brazil Electoral democracy Upper middle income/);
-  assert.match(table, /Tuvalu No class on record Not classified/);
+  assert.match(table, /Tuvalu No class Not classified/);
 });
 
 test("each layer brings its own finding, and the map opens with the one of the layer it shows", () => {
@@ -82,10 +82,13 @@ test("the table files a name without its article", () => {
   assert.match(tableOf(html), /The Bahamas .*Tuvalu/);
 });
 
-test("the source line names the publisher of every layer the table holds, and who counted", () => {
+test("the source line names the publisher of every layer the table holds, and who counted sits behind InfoNote", () => {
   const html = world(values);
   const source = text(html.slice(html.indexOf("<figcaption"), html.indexOf("</figcaption>")));
-  assert.match(source, /Regime, V-Dem\. Source: V-Dem\. Income, World Bank\. Source: World Bank\. Civica counted the sovereign states in each class\./);
+  assert.match(source, /Regime, V-Dem\. Source: V-Dem\. Income, World Bank\. Source: World Bank\./);
+  const info = html.match(/<div class="info-note__body">([\s\S]*?)<\/div>/);
+  assert.ok(info, "expected InfoNote body");
+  assert.match(text(info[1]), /Civica counted the sovereign states in each class\./);
 });
 
 test("names are in alphabetical order for a reader, not for a computer", () => {
@@ -113,14 +116,14 @@ test("a complete roster says who is not a member", () => {
   const html = membership({ coverage: "complete", members: [{ iso3: "URY", note: "Joined 1945" }] });
   assert.match(tableOf(html), /Brazil Not a member/);
   assert.match(tableOf(html), /Uruguay Member\. Joined 1945/);
-  assert.doesNotMatch(html, /Not recorded|Part of the roster/);
+  assert.doesNotMatch(html, /Unknown|The list is partial/);
 });
 
 test("a partial roster never calls a country a non-member", () => {
   const html = membership({ coverage: "partial", members: [{ iso3: "URY" }], publishedCount: 193 });
   assert.doesNotMatch(text(html), /not a member/i);
-  assert.match(text(html), /Part of the roster: 1 of 193 members are on record here\. A hatched country may be a member too\./);
-  assert.match(tableOf(html), /Brazil Not recorded/);
+  assert.match(text(html), /The list is partial: 1 of 193 members\. A hatched country may be a member too\./);
+  assert.match(tableOf(html), /Brazil Unknown/);
   assert.match(html, /<use href="\/world\.svg#BRA" data-place="BRA"[^>]*style="fill:url\(#hatch/);
 });
 
@@ -129,8 +132,8 @@ test("a roster that counts observers never calls them members", () => {
     title: "Members", source: "S.", countries, scopeLabel: "Sovereign states", noun: "members and observers",
     roster: { coverage: "partial", members: [{ iso3: "URY", note: "Observer" }], publishedCount: 88 },
   }));
-  assert.match(text(html), /1 of 88 members and observers are on record here/);
-  assert.match(tableOf(html), /Uruguay Member or observer on record\. Observer/);
+  assert.match(text(html), /The list is partial: 1 of 88 members and observers/);
+  assert.match(tableOf(html), /Uruguay Listed member or observer\. Observer/);
 });
 
 test("a member that is not on the map is not lost silently", () => {
@@ -209,7 +212,7 @@ test("the calendar has a cell for each month from the first one to the last, als
   assert.deepEqual(monthsBetween("2027", "2028").length, 12);
   const html = calendar([contest("Aland", "2028-01-01")]);
   assert.equal(html.match(/<li class="world-month"/g)?.length, 24);
-  assert.match(text(cellOf(html, "July", 2027)), /None on record/);
+  assert.match(text(cellOf(html, "July", 2027)), /None known/);
   // Every January says that a year begins, and so does the first cell.
   assert.equal(html.match(/<li class="world-month" data-first=""/g)?.length, 2);
 });
@@ -227,8 +230,8 @@ test("a day is written with a round mark, a month has a long one and no day, a y
 test("a crowded month is seen by its number and its bar: one piece for each vote, all pieces of one size", () => {
   const html = calendar([...["A", "B", "C", "D"].map((id) => contest(id, "2028-03", { branch: "legislative" })), contest("H", "2028-03-15", { branch: "executive" }), contest("I", "2028-03-05"), contest("J", "2028-04")]);
   const [march, april] = [cellOf(html, "March", 2028), cellOf(html, "April", 2028)];
-  assert.match(text(march), /March Mar 2028 6 votes/);
-  assert.match(text(april), /April Apr 2028 1 vote(?!s)/);
+  assert.match(text(march), /March Mar 2028 6 elections/);
+  assert.match(text(april), /April Apr 2028 1 election(?!s)/);
   assert.equal(pieces(march), 6);
   assert.equal(pieces(april), 1);
   const widths = [...(march + april).matchAll(/<rect class="chart-bar[^>]* width="([\d.]+)%"/g)].map(([, width]) => Number(width));
@@ -251,7 +254,7 @@ test("a contest outside the calendar is listed with its date, not dropped", () =
 
 test("a date another source gives has its own mark, under the vote and in its own month", () => {
   const html = calendar([contest("Aland", "2028-05-07", { elsewhere: [{ date: "2028-06-04", source: "A second publisher" }] }), contest("Borduria", "2028-08-01", { elsewhere: [{ date: "2028-08-02", source: "A second publisher" }] })]);
-  assert.match(text(html), /Sources disagree on 2 dates Aland, legislative: drawn at May 7, 2028 \(Tentative source date\)\. A second publisher: June 4, 2028\./);
+  assert.match(text(html), /Sources disagree on 2 dates Aland, legislative: May 7, 2028 \(Tentative source date\)\. A second publisher: June 4, 2028\./);
   const [may, june, august] = [cellOf(html, "May", 2028), cellOf(html, "June", 2028), cellOf(html, "August", 2028)];
   assert.match(may, /data-shape="tick".*?A second publisher: June 4, 2028/);
   assert.match(text(june), /4 Aland A second publisher, for the vote on May 7, 2028/);
@@ -276,7 +279,7 @@ test("a contest with a branch takes its color, and a past one stays pale", () =>
   const html = calendar([contest("Aland", "2028-05-07", { branch: "legislative" }), contest("Borduria", "2028-06-07", { branch: "executive", contest: "Presidential" })]);
   assert.match(cellOf(html, "May", 2028), /<rect[^>]*fill="var\(--branch-leg\)".*data-shape="dot" style="--chart-mark:var\(--branch-leg\)"/);
   assert.match(cellOf(html, "June", 2028), /<rect[^>]*fill="var\(--branch-exec\)".*data-shape="dot" style="--chart-mark:var\(--branch-exec\)"/);
-  assert.match(text(html), /Day on record Presidential Legislative/);
+  assert.match(text(html), /Day Presidential Legislative/);
 });
 
 test("a tentative date is an open mark, a past one is pale, and the key says both", () => {
@@ -288,7 +291,7 @@ test("a tentative date is an open mark, a past one is pale, and the key says bot
   assert.match(cellOf(html, "May", 2027), /data-past="".*data-shape="dot" style="--chart-mark:var\(--mark-soft\)"/);
   assert.match(cellOf(html, "May", 2028), /data-shape="ring" style="--chart-mark:var\(--mark\)"/);
   assert.match(cellOf(html, "June", 2028), /data-shape="frame"/);
-  assert.match(text(html), /Day on record Day on record, tentative Month on record, tentative Past when read/);
+  assert.match(text(html), /Day Day, tentative Month only, tentative Already past/);
   // The day the records were read stands in its own month.
   assert.match(text(cellOf(html, "January", 2028)), /Read on January 1, 2028/);
   assert.equal(html.match(/Read on January 1, 2028/g)?.length, 1);

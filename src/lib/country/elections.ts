@@ -1,7 +1,7 @@
 import { joinWords } from "@/lib/charts/words";
 import { lowerFirst } from "@/lib/text/case";
 import { insideSentence } from "@/lib/text/votes";
-import { splitByElectionDate } from "@/lib/elections/date-status";
+import { passedVoteRemark, splitByElectionDate } from "@/lib/elections/date-status";
 import { borrowedTurnouts } from "@/lib/elections/turnout";
 import type { QualifiedElection } from "@/lib/db/queries-elections";
 import { datedWords } from "./dates";
@@ -389,9 +389,8 @@ const REMARK: Readonly<Record<ElectionLine["state"], string | null>> = {
 export const remarkOn = ({ state, source, also, date, about }: ElectionLine): string | null =>
   state === "held" && source === FACTBOOK
     ? "dated by the CIA World Factbook"
-    : // Of a year alone nobody can say that the day has passed.
-      state === "passed" && date.length === 4 && about === null
-      ? "due in that year, no result on record yet"
+    : state === "passed"
+      ? passedVoteRemark({ date, about })
       : also ? `on record, while the Factbook gives ${datedWords(also)}` : REMARK[state];
 
 /**

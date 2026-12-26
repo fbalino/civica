@@ -1,7 +1,7 @@
 import Link from "next/link";
 
-import { Beeswarm } from "@/components/charts/distribution";
 import { CoverageMatrix } from "@/components/charts/world";
+import { ConditionsMeasures } from "./ConditionsMeasures";
 import { DataValueState } from "@/components/DataValueState";
 import { DataTable, type Column } from "@/components/editorial/DataTable";
 import { DefinitionRows } from "@/components/editorial/DefinitionRows";
@@ -11,6 +11,7 @@ import { EmptyState } from "@/components/editorial/Notice";
 import { PageSection } from "@/components/editorial/PageSection";
 import { PageHeader } from "@/components/PageHeader";
 import { SectionNav } from "@/components/SectionNav";
+import { InfoNote } from "@/components/sources/InfoNote";
 import { formatChartValue } from "@/lib/charts/format";
 import type { ConditionsDimension } from "@/lib/conditions/contract";
 import type {
@@ -20,16 +21,13 @@ import type {
 } from "@/lib/conditions/public-release";
 import {
   CONDITIONS_MEASURES,
-  EARLIER_HDI_EDITION,
   editionInWords,
   heldFigures,
-  measureFinding,
   releaseCountries,
   releaseGaps,
   seriesCode,
   sharedYear,
   yearInWords,
-  yearsHeld,
   type ReleaseCountry,
 } from "@/lib/conditions/reader";
 import { conditionsFigure } from "@/lib/conditions/unit-labels";
@@ -181,12 +179,13 @@ export function ConditionsReleaseExplorer({
       <PageHeader
         breadcrumbs={[{ label: "Civica Conditions" }]}
         titleId="conditions-title"
-        title="Living conditions, measured apart"
+        title="Living conditions"
         description={
           <>
-            Growth, prices, work, human development, and peace, each in its
-            publisher&rsquo;s own units. They say nothing about how a country is
-            governed, and Civica never adds them up into one ranking.
+            Economic growth, inflation, unemployment, human development, and
+            peace, each reported in its publisher&rsquo;s own units. These
+            measures are separate from governance and are never combined into
+            one score.
           </>
         }
       />
@@ -205,47 +204,13 @@ function Release({ release, continents }: { release: ConditionsPublicRelease; co
   const countries = releaseCountries(release);
   const scored = countries.filter(({ calculations }) => calculations.human_development || calculations.peace_security);
   const economies = countries.filter(({ calculations }) => calculations.economic_stability);
-  const population = { count: countries.length, name: "states in this release" };
 
   return (
     <>
       <SectionNav items={SECTIONS} />
       <div className="page conditions-page">
         <PageSection id="measures" title="Measures">
-          {CONDITIONS_MEASURES.map((measure) => {
-            const figures = heldFigures(countries, measure.id);
-            const publisher = publisherOf(countries, measure.id);
-            return (
-              <Beeswarm
-                key={measure.id}
-                id={measure.id.replaceAll("_", "-")}
-                beside
-                title={measureFinding(measure, figures, countries.length)}
-                description={
-                  <>
-                    <p>{measure.about}</p>
-                    {figures.length > 0 ? <p>{yearsHeld(figures)}</p> : null}
-                    {measure.id === "hdi" && figures.some(({ filed }) => filed) ? <p>{EARLIER_HDI_EDITION}</p> : null}
-                  </>
-                }
-                source={
-                  publisher ? (
-                    <>
-                      Source: <PublisherLink component={publisher} />.
-                    </>
-                  ) : (
-                    "Not in this release."
-                  )
-                }
-                measure={measure.axis}
-                format={measure.format}
-                domain={measure.scale}
-                drawTo={measure.drawTo}
-                values={figures}
-                population={population}
-              />
-            );
-          })}
+          <ConditionsMeasures countries={countries} continents={continents} />
         </PageSection>
 
         <PageSection id="coverage" title="What is missing">
@@ -255,8 +220,12 @@ function Release({ release, continents }: { release: ConditionsPublicRelease; co
             description={
               <p>
                 Each number is how many countries of a continent have no figure
-                in this release. Zero means that none is missing. Continents are
-                Civica&rsquo;s grouping.
+                in this release.
+              </p>
+            }
+            about={
+              <p>
+                Zero means that none is missing. Continents are Civica&rsquo;s grouping.
               </p>
             }
             source="Counted by Civica from the figures in this release."
@@ -268,14 +237,16 @@ function Release({ release, continents }: { release: ConditionsPublicRelease; co
 
         <PageSection id="countries" title="Countries">
           <FigureSection
-            title="Growth, prices, and work"
-            notes={
+            title={
               <>
-                <p>
-                  No composite published. Civica will not add these three into
-                  one figure for economic stability until that figure has been
-                  tested against many years.
-                </p>
+                Growth, prices, and work{" "}
+                <InfoNote label="Why there is no composite">
+                  <p>
+                    No composite published. Civica will not add these three into
+                    one figure for economic stability until that figure has been
+                    tested against many years.
+                  </p>
+                </InfoNote>
               </>
             }
           >
@@ -300,8 +271,14 @@ function Release({ release, continents }: { release: ConditionsPublicRelease; co
             />
           </FigureSection>
           <FigureSection
-            title="Human development and peace"
-            notes={<CivicaCalculationFormulas calculations={release.calculations} />}
+            title={
+              <>
+                Human development and peace{" "}
+                <InfoNote label="How Civica calculates these figures">
+                  <CivicaCalculationFormulas calculations={release.calculations} />
+                </InfoNote>
+              </>
+            }
           >
             <DataTable
               caption={`Human development and peace, ${scored.length} countries`}

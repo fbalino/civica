@@ -466,26 +466,12 @@ export const API_ROUTES: RouteContract[] = [
     filePath: "src/app/api/v1/index/[country_slug]/route.ts",
     versioned: true,
     summary:
-      "DEPRECATED — preserved research endpoint for the former public composite. The source-native Governance Evidence Dashboard is the selected public product.",
-    params: [
-      {
-        name: ":country_slug",
-        in: "path",
-        type: "string",
-        description: 'Country slug, e.g. "france" or "united-states".',
-      },
-      {
-        name: "release",
-        in: "query",
-        type: "string",
-        description:
-          'Exact closed release id. Defaults to "ci-beta-r5-2024-Q4".',
-      },
-    ],
+      "DEPRECATED / RETIRED (HTTP 410 after 2026-07-31) — former public composite country endpoint. The source-native Governance Evidence Dashboard is the selected public product.",
+    params: [],
     cors: true,
     corsHeaders: CORS_HEADERS,
     rateLimit: v1RateLimit,
-    errorStatuses: [404, 429, 500, 503],
+    errorStatuses: [410, 429, 500, 503],
     deprecation: indexDispositionDeprecation(),
     exampleId: "indexCountry",
   },
@@ -497,26 +483,12 @@ export const API_ROUTES: RouteContract[] = [
     filePath: "src/app/api/v1/index/[country_slug]/history/route.ts",
     versioned: true,
     summary:
-      "DEPRECATED — preserved quarterly composite research history; not a selected public measurement product.",
-    params: [
-      {
-        name: ":country_slug",
-        in: "path",
-        type: "string",
-        description: 'Country slug, e.g. "france".',
-      },
-      {
-        name: "release",
-        in: "query",
-        type: "string",
-        description:
-          'Exact closed release id. Defaults to "ci-beta-r5-2024-Q4".',
-      },
-    ],
+      "DEPRECATED / RETIRED (HTTP 410 after 2026-07-31) — former quarterly composite research history endpoint; not a selected public measurement product.",
+    params: [],
     cors: true,
     corsHeaders: CORS_HEADERS,
     rateLimit: v1RateLimit,
-    errorStatuses: [404, 429, 500, 503],
+    errorStatuses: [410, 429, 500, 503],
     deprecation: indexDispositionDeprecation(),
     exampleId: "indexHistory",
   },
@@ -528,34 +500,12 @@ export const API_ROUTES: RouteContract[] = [
     filePath: "src/app/api/v1/index/by-government-type/route.ts",
     versioned: true,
     summary:
-      "DEPRECATED — preserved composite-by-government-type research analysis; source-native comparison is the selected public product.",
-    params: [
-      {
-        name: "quarter",
-        in: "query",
-        type: "string",
-        description:
-          "Optional assertion that must equal the selected release quarter.",
-      },
-      {
-        name: "release",
-        in: "query",
-        type: "string",
-        description:
-          'Exact closed release id. Defaults to "ci-beta-r5-2024-Q4".',
-      },
-      {
-        name: "taxonomy",
-        in: "query",
-        type: "string",
-        description:
-          "Grouping lens. Defaults to raw (CIA prose text). structural | regime are deprecated (sunset below) — group with /api/v1/peer-groupings' filterParam values instead.",
-      },
-    ],
+      "DEPRECATED / RETIRED (HTTP 410 after 2026-07-31) — former composite-by-government-type endpoint; source-native comparison is the selected public product.",
+    params: [],
     cors: true,
     corsHeaders: CORS_HEADERS,
     rateLimit: v1RateLimit,
-    errorStatuses: [429, 500, 503],
+    errorStatuses: [410, 429, 500, 503],
     // Field-level deprecation only applies when ?taxonomy=structural|regime
     // is requested — see zIndexByGovernmentTypeResponse's meta union.
     deprecation: indexDispositionDeprecation(),
@@ -569,34 +519,12 @@ export const API_ROUTES: RouteContract[] = [
     filePath: "src/app/api/v1/index/compare/route.ts",
     versioned: true,
     summary:
-      "DEPRECATED — preserved composite comparison endpoint. Use the source-native Governance Evidence Dashboard.",
-    params: [
-      {
-        name: "slug",
-        in: "query",
-        type: "string[]",
-        description:
-          'Repeatable country slug, e.g. "?slug=france&slug=germany". Required.',
-      },
-      {
-        name: "quarter",
-        in: "query",
-        type: "string",
-        description:
-          "Optional assertion that must equal the selected release quarter.",
-      },
-      {
-        name: "release",
-        in: "query",
-        type: "string",
-        description:
-          'Exact closed release id. Defaults to "ci-beta-r5-2024-Q4".',
-      },
-    ],
+      "DEPRECATED / RETIRED (HTTP 410 after 2026-07-31) — former composite comparison endpoint. Use the source-native Governance Evidence Dashboard.",
+    params: [],
     cors: true,
     corsHeaders: CORS_HEADERS,
     rateLimit: v1RateLimit,
-    errorStatuses: [400, 429, 500, 503],
+    errorStatuses: [410, 429, 500, 503],
     deprecation: indexDispositionDeprecation(),
     exampleId: "indexCompare",
   },
@@ -608,27 +536,12 @@ export const API_ROUTES: RouteContract[] = [
     filePath: "src/app/api/v1/index/methodology/route.ts",
     versioned: true,
     summary:
-      "DEPRECATED — preserved composite methodology record. The current disposition and research evidence are published on the methodology page.",
-    params: [
-      {
-        name: "release",
-        in: "query",
-        type: "string",
-        description:
-          'Exact closed release id. Defaults to "ci-beta-r5-2024-Q4". This is the canonical selector.',
-      },
-      {
-        name: "version",
-        in: "query",
-        type: "string",
-        description:
-          'Compatibility alias for an unambiguous methodology version, e.g. "beta-r4". Use release when corrections share a methodology and period.',
-      },
-    ],
+      "DEPRECATED / RETIRED (HTTP 410 after 2026-07-31) — former composite methodology endpoint. The current disposition and research evidence are published on the methodology page.",
+    params: [],
     cors: true,
     corsHeaders: CORS_HEADERS,
     rateLimit: v1RateLimit,
-    errorStatuses: [400, 404, 429, 500, 503],
+    errorStatuses: [410, 429, 500, 503],
     deprecation: indexDispositionDeprecation(),
     exampleId: "indexMethodology",
   },
@@ -640,66 +553,12 @@ export const API_ROUTES: RouteContract[] = [
     filePath: "src/app/api/v1/index/rankings/route.ts",
     versioned: true,
     summary:
-      "DEPRECATED — preserved composite ranking endpoint. The retired scalar Pulse sort value returns 410; Pulse is available only as named per-dimension experimental deltas.",
-    params: [
-      {
-        name: "quarter",
-        in: "query",
-        type: "string",
-        description:
-          "Optional assertion that must equal the selected release quarter.",
-      },
-      {
-        name: "release",
-        in: "query",
-        type: "string",
-        description:
-          'Exact closed release id. Defaults to "ci-beta-r5-2024-Q4".',
-      },
-      {
-        name: "sort",
-        in: "query",
-        type: "string",
-        description:
-          'Omit or use "ci" for the preserved Index ranking. The retired "cp" value (case-insensitive) returns 410 with a link to the per-country dimensional successor; any other value returns 400.',
-      },
-      {
-        name: "continent",
-        in: "query",
-        type: "string",
-        description: 'Filter by continent (e.g. "Europe").',
-      },
-      {
-        name: "taxonomy",
-        in: "query",
-        type: "string",
-        description:
-          "Filter lens. Accepts: raw | region | income | vdem | cgv | monarchy (plus the deprecated structural | regime).",
-      },
-      {
-        name: "government_type",
-        in: "query",
-        type: "string",
-        description:
-          "Lens value — see /api/v1/countries's parameter of the same name.",
-      },
-      {
-        name: "limit",
-        in: "query",
-        type: "integer",
-        description: "Pagination page size. Defaults to 50, caps at 250.",
-      },
-      {
-        name: "offset",
-        in: "query",
-        type: "integer",
-        description: "Pagination offset.",
-      },
-    ],
+      "DEPRECATED / RETIRED (HTTP 410 after 2026-07-31) — former composite ranking endpoint. Use the source-native Governance Evidence Dashboard.",
+    params: [],
     cors: true,
     corsHeaders: CORS_HEADERS,
     rateLimit: v1RateLimit,
-    errorStatuses: [400, 410, 429, 500, 503],
+    errorStatuses: [410, 429, 500, 503],
     deprecation: indexDispositionDeprecation(),
     exampleId: "indexRankings",
   },

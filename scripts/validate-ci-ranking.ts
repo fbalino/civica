@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { config } from "dotenv";
+import { loadLocalEnv } from "./lib/script-utils";
 import { neon } from "@neondatabase/serverless";
 import { CURRENT_CI_METHODOLOGY_VERSION } from "../src/lib/ci/current-release";
 import { CURRENT_CI_RANK_POLICY } from "../src/lib/ci/rank-policy";
@@ -24,7 +24,7 @@ assert.doesNotMatch(statusPage, /Tied rank|getCIRankings/);
 assert.doesNotMatch(publicRankings, /civica_index|Civica Index/);
 
 async function validateLive(): Promise<void> {
-  config({ path: ".env.local" });
+  loadLocalEnv();
   if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is required for --live");
   const sql = neon(process.env.DATABASE_URL);
   const rows = await sql`

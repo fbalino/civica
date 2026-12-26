@@ -2,7 +2,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { gzipSync } from "node:zlib";
 import { execFileSync } from "node:child_process";
-import { config } from "dotenv";
+import { loadLocalEnv } from "./lib/script-utils";
 import {
   ATLAS_EXPORT_RELEASE_ID,
   buildAtlasReleaseBom,
@@ -11,7 +11,7 @@ import {
   serializeAtlasExport,
 } from "../src/lib/exports/atlas-release";
 
-config({ path: ".env.local", override: true });
+loadLocalEnv();
 
 async function main() {
   const release = buildAtlasExport(await loadAtlasExportInput());

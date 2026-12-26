@@ -25,6 +25,7 @@ import {
   scheduleRoutePerformanceObservation,
   scheduleRoutePerformancePrune,
 } from "@/lib/platform/route-performance-telemetry";
+import { pruneExpiredRateLimits } from "@/lib/api/rate-limit";
 import {
   finishPipelineRun,
   startPipelineRun,
@@ -270,7 +271,10 @@ function withInternalCronContext(
   return new Request(request, { headers });
 }
 
-function readIdempotencyScope(request: Request):
+function readIdempotencyScope(
+  request: Request,
+  hasSchedule: boolean,
+):
   | {
       ok: true;
       triggerKind: "scheduled" | "manual";
@@ -316,7 +320,7 @@ function readIdempotencyScope(request: Request):
     };
   }
   const hasQuery = new URL(request.url).searchParams.size > 0;
-  const requiresKey = method === "POST" || hasQuery;
+  const requiresKey = method === "POST" || hasQuery || !hasSchedule;
 
   if (requiresKey && !header) {
     return {
@@ -438,7 +442,10 @@ export function withCronJob(
           ).response;
         }
 
-        const scope = readIdempotencyScope(request);
+        const scope = readIdempotencyScope(
+          request,
+          definition.schedule !== null,
+        );
         if (!scope.ok) return scope.response;
 
         const now = dependencies.now?.() ?? new Date();
@@ -759,6 +766,9 @@ export function withCronJob(
       if (!definition.retired && process.env.NODE_ENV === "production") {
         void pruneErrorMonitoringEvents().catch(() => {
           console.error("[error-monitoring] prune_failed");
+        });
+        void pruneExpiredRateLimits().catch(() => {
+          console.error("[rate-limit] prune_failed");
         });
       }
     }

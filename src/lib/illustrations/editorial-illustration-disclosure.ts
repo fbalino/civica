@@ -357,18 +357,13 @@ export function checkLicensingImagerySection(
 }
 
 /**
- * Extracts the blank-line-delimited paragraph (markdown-style) containing
- * `needle`, or null if `needle` isn't found. Used to scope the About-page
- * pointer check to just its own sentence rather than the whole page.
+ * The shortest paragraph (blank-line-delimited) that contains `needle`, or null
+ * when none does. Several paragraphs of About may link to the imagery policy;
+ * the pointer is the short one, and it alone is checked.
  */
 export function extractParagraphContaining(source: string, needle: string): string | null {
-  const index = source.indexOf(needle);
-  if (index === -1) return null;
-  const start = source.lastIndexOf("\n\n", index);
-  const end = source.indexOf("\n\n", index);
-  const paraStart = start === -1 ? 0 : start + 2;
-  const paraEnd = end === -1 ? source.length : end;
-  return source.slice(paraStart, paraEnd).trim();
+  const paragraphs = source.split("\n\n").filter((paragraph) => paragraph.includes(needle));
+  return paragraphs.sort((a, b) => a.length - b.length)[0]?.trim() ?? null;
 }
 
 const ABOUT_POINTER_MAX_LENGTH = 400;

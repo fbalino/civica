@@ -59,7 +59,7 @@ export function chamberFinding(chamber: Chamber): string {
   if (second?.kind === "party" && second.seats === held) return `${largest.name} and ${second.name} hold as many seats`;
   if (measured) return held >= needed ? `${largest.name} ${has(largest.name)} a majority` : `${largest.name} ${leads(largest.name)}, ${formatChartValue(needed - held)} short of a majority`;
   const unnamed = blocs.find(({ kind }) => kind === "unattributed")?.seats ?? 0;
-  return `Parties are on record for ${formatChartValue(total - unnamed)} of ${formatChartValue(total)} seats`;
+  return `Parties are known for ${formatChartValue(total - unnamed)} of ${formatChartValue(total)} seats`;
 }
 
 /** What the finding leaves out: how much was voted on, what is not on record since, and which seats are vacant. */

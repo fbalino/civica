@@ -35995,7 +35995,7 @@
       "rowGrain": "One raw source item linked to one Pulse v2 event cluster.",
       "releaseScope": "research_beta",
       "sourceOrDerivation": "Deterministic/heuristic cluster membership and corroboration metadata.",
-      "cadence": "During daily clustering and corroboration.",
+      "cadence": "When clustering and corroboration are run.",
       "vintageSemantics": "Inherits raw item publication/ingestion time and event pipeline version.",
       "rights": "Inherits the linked raw item's publisher terms.",
       "deprecation": {
@@ -36020,7 +36020,7 @@
             "uniqueGroups": []
           },
           "sourceOrDerivation": "Civica processing metadata. Substantive row origin: Deterministic/heuristic cluster membership and corroboration metadata.",
-          "cadence": "During daily clustering and corroboration.",
+          "cadence": "When clustering and corroboration are run.",
           "vintageSemantics": "Civica row-creation time; not an observation or publisher vintage.",
           "rights": "Inherits the linked raw item's publisher terms.",
           "deprecation": {
@@ -36047,7 +36047,7 @@
             "uniqueGroups": []
           },
           "sourceOrDerivation": "Relational identifier referencing pulse_events_v2.id; substantive provenance follows this table's source contract.",
-          "cadence": "During daily clustering and corroboration.",
+          "cadence": "When clustering and corroboration are run.",
           "vintageSemantics": "Inherits raw item publication/ingestion time and event pipeline version.",
           "rights": "Inherits the linked raw item's publisher terms.",
           "deprecation": {
@@ -36072,7 +36072,7 @@
             "uniqueGroups": []
           },
           "sourceOrDerivation": "Civica-generated database identifier.",
-          "cadence": "During daily clustering and corroboration.",
+          "cadence": "When clustering and corroboration are run.",
           "vintageSemantics": "Inherits raw item publication/ingestion time and event pipeline version.",
           "rights": "Inherits the linked raw item's publisher terms.",
           "deprecation": {
@@ -36101,7 +36101,7 @@
             ]
           },
           "sourceOrDerivation": "Relational identifier referencing raw_events.id; substantive provenance follows this table's source contract.",
-          "cadence": "During daily clustering and corroboration.",
+          "cadence": "When clustering and corroboration are run.",
           "vintageSemantics": "Inherits raw item publication/ingestion time and event pipeline version.",
           "rights": "Inherits the linked raw item's publisher terms.",
           "deprecation": {
@@ -36128,7 +36128,7 @@
             "uniqueGroups": []
           },
           "sourceOrDerivation": "Relational identifier referencing sources.id; substantive provenance follows this table's source contract.",
-          "cadence": "During daily clustering and corroboration.",
+          "cadence": "When clustering and corroboration are run.",
           "vintageSemantics": "Inherits raw item publication/ingestion time and event pipeline version.",
           "rights": "Inherits the linked raw item's publisher terms.",
           "deprecation": {
@@ -36153,7 +36153,7 @@
             "uniqueGroups": []
           },
           "sourceOrDerivation": "Captured source-lineage metadata. Deterministic/heuristic cluster membership and corroboration metadata.",
-          "cadence": "During daily clustering and corroboration.",
+          "cadence": "When clustering and corroboration are run.",
           "vintageSemantics": "Inherits raw item publication/ingestion time and event pipeline version.",
           "rights": "Inherits the linked raw item's publisher terms.",
           "deprecation": {
@@ -36178,7 +36178,7 @@
             "uniqueGroups": []
           },
           "sourceOrDerivation": "Captured source-lineage metadata. Deterministic/heuristic cluster membership and corroboration metadata.",
-          "cadence": "During daily clustering and corroboration.",
+          "cadence": "When clustering and corroboration are run.",
           "vintageSemantics": "Inherits raw item publication/ingestion time and event pipeline version.",
           "rights": "Inherits the linked raw item's publisher terms.",
           "deprecation": {
@@ -36203,7 +36203,7 @@
             "uniqueGroups": []
           },
           "sourceOrDerivation": "Captured source-lineage metadata. Deterministic/heuristic cluster membership and corroboration metadata.",
-          "cadence": "During daily clustering and corroboration.",
+          "cadence": "When clustering and corroboration are run.",
           "vintageSemantics": "Inherits raw item publication/ingestion time and event pipeline version.",
           "rights": "Inherits the linked raw item's publisher terms.",
           "deprecation": {

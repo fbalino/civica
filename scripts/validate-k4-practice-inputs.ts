@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
-import { config } from "dotenv";
+import { loadLocalEnv } from "./lib/script-utils";
 import { readFileSync } from "node:fs";
 import { neon } from "@neondatabase/serverless";
 import { K4_PRACTICE_INPUT_CONTRACT, K4_PRACTICE_INDICATORS, K4_PRACTICE_TEMPORAL_BREAKS } from "../src/lib/ci/k4-practice-inputs";
 import { K4_PRACTICE_PANEL_RELEASE_ID, researchPanelHash } from "../src/lib/ci/research-panel";
 
-config({ path: ".env.local" });
+loadLocalEnv();
 const live = process.argv.includes("--live");
 const dir = `data/releases/${K4_PRACTICE_PANEL_RELEASE_ID}`;
 const manifest = JSON.parse(readFileSync(`${dir}/manifest.v1.json`, "utf8"));

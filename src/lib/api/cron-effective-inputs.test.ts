@@ -6,6 +6,7 @@ import {
   resolveCiaCabinetShard,
 } from "@/app/api/cron/factbook/sync-cia-cabinets/route";
 import { resolveSnapshotVintageIdentity } from "@/app/api/cron/factbook/snapshot-vintage/route";
+import { handleSnapshotVintageCron } from "@/lib/factbook/reconcile/snapshot-vintage-cron";
 import type {
   CabinetSyncOptions,
   CiaCabinetSyncSummary,
@@ -326,4 +327,19 @@ test("manual vintage retries require and retain an explicit label and cut across
     ).ok,
     false,
   );
+});
+
+test("manual snapshot-vintage cron request without cutAt returns 400 instead of throwing 500", async () => {
+  const manualRequest = new Request(
+    "https://civicaatlas.org/api/cron/factbook/snapshot-vintage?dryRun=1",
+    {
+      method: "GET",
+      headers: { "Idempotency-Key": "manual-dry-run-no-cutat" },
+    },
+  );
+  const response = await handleSnapshotVintageCron(manualRequest);
+  assert.equal(response.status, 400);
+  const body = (await response.json()) as { ok?: boolean; error?: string };
+  assert.equal(body.ok, false);
+  assert.match(body.error ?? "", /vintageLabel and cutAt/);
 });

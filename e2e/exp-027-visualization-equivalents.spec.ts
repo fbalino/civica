@@ -54,14 +54,14 @@ test.describe("EXP-027 — research visualization equivalents", () => {
     needsRecords();
     await page.goto("/organizations/nato", { waitUntil: "networkidle" });
     // The names lead on a partial list, and the map is folded under them.
-    await expect(page.getByRole("heading", { level: 2, name: /^\d+ of 32 members are on record here/ })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 2, name: /^\d+ of 32 members are listed here/ })).toBeVisible();
     await page.locator("summary", { hasText: "The same list on a map" }).press("Enter");
-    const figure = page.getByRole("figure", { name: "The members on record" });
+    const figure = page.getByRole("figure", { name: "Listed members" });
     await expect(figure).toContainText("A hatched country may be a member too.");
     await expect(figure.getByRole("link", { name: "source-rights policy" })).toHaveAttribute("href", "/licensing#rights-manifest");
     await figure.locator("summary", { hasText: "Show this chart as a table" }).press("Enter");
-    await expect(figure.getByRole("row", { name: /^Canada Member on record/ })).toBeVisible();
-    await expect(figure.getByRole("row", { name: /^Brazil Not recorded/ })).toBeVisible();
+    await expect(figure.getByRole("row", { name: /^Canada Listed member/ })).toBeVisible();
+    await expect(figure.getByRole("row", { name: /^Brazil Unknown/ })).toBeVisible();
     expect(errors.hardFailures(), errors.hardFailures().join("\n")).toEqual([]);
   });
 
@@ -72,7 +72,7 @@ test.describe("EXP-027 — research visualization equivalents", () => {
     await expect(figure).toContainText("cannot be downloaded here");
     await expect(figure.getByRole("link", { name: "source-rights policy" })).toHaveAttribute("href", "/licensing#rights-manifest");
     await figure.locator("summary", { hasText: "Show this chart as a table" }).press("Enter");
-    await expect(figure.getByRole("table")).toContainText(/No, last coded in \d{4}/);
+    await expect(figure.getByRole("table")).toContainText(/No, last rated in \d{4}/);
     expect(errors.hardFailures(), errors.hardFailures().join("\n")).toEqual([]);
   });
 
@@ -93,7 +93,10 @@ test.describe("EXP-027 — research visualization equivalents", () => {
     await expect(legislature.locator("figcaption")).toContainText(/IPU Parline/);
     // The Senate's seats by party have no publisher on record, so nobody is credited and none is shown.
     await expect(legislature).toContainText("names no publisher for this chamber’s seats by party");
-    await expect(legislature.getByRole("link", { name: "terms" })).toHaveAttribute("href", "/licensing#rights-manifest");
+    await legislature.getByRole("button", { name: "About this chart" }).click();
+    const aboutLegislature = page.getByRole("dialog", { name: "About this chart" });
+    await expect(aboutLegislature.getByRole("link", { name: "terms" })).toHaveAttribute("href", "/licensing#rights-manifest");
+    await page.keyboard.press("Escape");
     await legislature.locator("summary", { hasText: "Show this chart as a table" }).press("Enter");
     await expect(legislature.getByRole("table")).toBeVisible();
 
@@ -119,9 +122,9 @@ test.describe("EXP-027 — research visualization equivalents", () => {
     const longitudinal = page.locator("#longitudinal");
     await waitForReactHydration(longitudinal.getByRole("radio", { name: "50 years" }));
     await longitudinal.scrollIntoViewIfNeeded();
-    await expect(longitudinal).toContainText("A line stops where a year has no published value");
+    await expect(longitudinal).toContainText("a line breaks where a year has no value");
 
-    const downloads = longitudinal.locator("summary", { hasText: "Definitions, years held, and downloads" });
+    const downloads = longitudinal.locator("summary", { hasText: "Definitions, years and downloads" });
     await downloads.focus();
     await page.keyboard.press("Enter");
     await expect(

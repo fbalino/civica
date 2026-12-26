@@ -6,7 +6,7 @@ import type { AtlasLayerSource } from "./types";
  * FY2026". One this does not know is printed as it is stored.
  */
 export function atlasLayerEdition({ upstreamVintageLabel }: Pick<AtlasLayerSource, "upstreamVintageLabel">): string {
-  if (!upstreamVintageLabel) return "Edition not on record";
+  if (!upstreamVintageLabel) return "Edition unknown";
   const vdem = /^V-Dem v(\d+)(?: \(via QoG CS Jan(\d{2})\))?$/.exec(upstreamVintageLabel);
   if (vdem) return `Version ${vdem[1]}${vdem[2] ? `, from the Quality of Government dataset of January 20${vdem[2]}` : ""}`;
   const bank = /^WB Country Classifications FY(\d{4})$/.exec(upstreamVintageLabel);

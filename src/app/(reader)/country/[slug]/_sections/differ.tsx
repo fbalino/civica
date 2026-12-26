@@ -30,9 +30,8 @@ export function differSection({ name, panels }: { name: string; panels: readonly
       more={<Link href="/country/methodology/reconciliation#how-civica-chooses">How Civica chooses</Link>}
       dek={
         <p>
-Several publishers measure {panels.length === 1 ? "one figure" : `${panels.length} of the figures`} on this page.{" "}
-          {apart.length === 0 ? "None of them differs for the same year." : `${apart.length === 1 ? "One differs" : `${apart.length} differ`} for the same year.`}{" "}
-          Open a row to see every record on one scale, and why one is shown.
+          Multiple publishers report {panels.length === 1 ? "one figure" : `${panels.length} of the figures`} on this page, and{" "}
+          {apart.length === 0 ? "none diverges for the same reference year." : `${apart.length === 1 ? "one diverges" : `${apart.length} diverge`} for the same reference year.`}
         </p>
       }
     >

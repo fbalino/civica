@@ -1,4 +1,5 @@
 import { SourceDot } from "@/components/SourceDot";
+import { InfoNote } from "@/components/sources/InfoNote";
 import { StatPair, StatPairs } from "@/components/country/StatPair";
 import { getTopicLabel } from "@/lib/constitute/topics";
 import { buildConstitutionOutline, type RenderableSection, type SectionKind } from "@/lib/constitution/article-nav";
@@ -56,24 +57,32 @@ function DocumentFacts({ constitution: { constituteProjectId, year, yearUpdated 
           <StatPair label="Texts dated" value={`${year} to ${yearUpdated}`} note="A collection of laws, put together by Constitute" />
         ) : (
           <>
-            <StatPair label="Enacted" value={year} absence="Not on record" />
-            <StatPair label="Last amendment in this text" value={amended} absence={year === null ? "Not on record" : "None recorded"} />
+            <StatPair label="Enacted" value={year} absence="Unknown" />
+            <StatPair label="Last amendment in this text" value={amended} absence={year === null ? "Unknown" : "None recorded"} />
           </>
         )}
-        {articleCount > 0 ? <StatPair label={onlyArticles ? "Articles" : "Numbered provisions"} value={formatPublicNumber(articleCount)} note={onlyArticles ? "Counted by Civica from the headings" : "Articles, sections, and the like, counted by Civica"} /> : null}
-        <StatPair label="Length" value={`${formatPublicNumber(words)} words`} note="Counted by Civica in this text" />
+        {articleCount > 0 ? <StatPair label={onlyArticles ? "Articles" : "Numbered provisions"} value={formatPublicNumber(articleCount)} /> : null}
+        <StatPair label="Length" value={`${formatPublicNumber(words)} words`} />
       </StatPairs>
-      <p className="constitution-facts__source">
-        English text from the{" "}
-        <a
-          href={constituteProjectId ? `https://www.constituteproject.org/constitution/${encodeURIComponent(constituteProjectId)}` : "https://www.constituteproject.org/"}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Constitute Project
-        </a>{" "}
-        (Elkins, Ginsburg &amp; Melton), CC BY-NC 3.0. <SourceDot source="constitute_project" retrievedAt={sourceRetrievedAt} />
-      </p>
+      <div className="constitution-facts__source source-line-bar">
+        <span>
+          English text from the{" "}
+          <a
+            href={constituteProjectId ? `https://www.constituteproject.org/constitution/${encodeURIComponent(constituteProjectId)}` : "https://www.constituteproject.org/"}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Constitute Project
+          </a>{" "}
+          (Elkins, Ginsburg &amp; Melton), CC BY-NC 3.0. <SourceDot source="constitute_project" retrievedAt={sourceRetrievedAt} />
+        </span>
+        <InfoNote label="About these counts">
+          <p>
+            {articleCount > 0 ? (onlyArticles ? "Articles are counted by Civica from the headings. " : "Numbered provisions (articles, sections, and the like) are counted by Civica. ") : null}
+            Word length is counted by Civica in this text.
+          </p>
+        </InfoNote>
+      </div>
     </div>
   );
 }

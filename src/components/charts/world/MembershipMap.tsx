@@ -2,7 +2,7 @@ import { CHART_AMOUNT } from "@/lib/charts/palette";
 import { ChartFigure, type FigureText } from "../ChartFigure";
 import type { WorldView } from "./layout";
 import { MapExplorer } from "./MapExplorer";
-import { BOUNDARIES, MapNotes } from "./MapNotes";
+import { MapCaveats, MapDrawingNote } from "./MapNotes";
 import { byName, countryCell, type MapCountry } from "./WorldMap";
 
 export interface RosterMember {
@@ -31,15 +31,15 @@ export interface MembershipMapProps extends Omit<FigureText, "description"> {
 }
 
 const WORDING = {
-  members: { complete: { member: "Member", absent: "Not a member" }, partial: { member: "Member on record", absent: "Not recorded" } },
+  members: { complete: { member: "Member", absent: "Not a member" }, partial: { member: "Listed member", absent: "Unknown" } },
   "members and observers": {
     complete: { member: "Member or observer", absent: "Neither" },
-    partial: { member: "Member or observer on record", absent: "Not recorded" },
+    partial: { member: "Listed member or observer", absent: "Unknown" },
   },
 } as const;
 
 /** Who belongs to an organization, as far as the roster on record can say. */
-export function MembershipMap({ description, source, notes, countries, scopeLabel, roster, noun = "members", defaultView, ...text }: MembershipMapProps) {
+export function MembershipMap({ description, source, notes, about, countries, scopeLabel, roster, noun = "members", defaultView, ...text }: MembershipMapProps) {
   const words = WORDING[noun][roster.coverage];
   const partial = roster.coverage === "partial";
   const members = new Map(roster.members.map((member) => [member.iso3, member]));
@@ -56,16 +56,22 @@ export function MembershipMap({ description, source, notes, countries, scopeLabe
           {partial ? (
             <p className="world-coverage">
               {roster.publishedCount === undefined
-                ? `Part of the roster: ${roster.members.length} ${noun} are on record here.`
-                : `Part of the roster: ${roster.members.length} of ${roster.publishedCount} ${noun} are on record here.`}{" "}
+                ? `The list is partial: ${roster.members.length} ${noun}.`
+                : `The list is partial: ${roster.members.length} of ${roster.publishedCount} ${noun}.`}{" "}
               A hatched country may be a member too.
             </p>
           ) : null}
           {description}
         </>
       }
-      source={<>{source} {BOUNDARIES}</>}
-      notes={<><MapNotes countries={countries} strays={strays} />{notes}</>}
+      source={source}
+      notes={countries.some(({ uncounted }) => uncounted) || strays > 0 || notes ? <><MapCaveats countries={countries} strays={strays} />{notes}</> : undefined}
+      about={
+        <>
+          {about}
+          <MapDrawingNote />
+        </>
+      }
       table={{
         columns: [{ label: "Country" }, { label: "Membership" }],
         rows: sorted.map((country) => {

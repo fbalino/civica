@@ -9,8 +9,7 @@
  * pages it wrote.
  *
  * Put `[full-build]` in the head commit message to force the complete chain on
- * a preview. The canonical description is the "Page Caching & Build
- * Pipeline" section of AGENTS.md.
+ * a preview. The canonical description is in docs/agent-context/checks.md.
  */
 import { spawnSync } from "node:child_process";
 import { pathToFileURL } from "node:url";

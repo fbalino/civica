@@ -12,8 +12,8 @@
  *   npm run pulse:v2:cluster -- --limit 100
  *   npm run pulse:v2:cluster -- --dry-run
  */
-import { config } from "dotenv";
-config({ path: ".env.local", override: true });
+import { loadLocalEnv } from "./lib/script-utils";
+loadLocalEnv();
 
 import { neon } from "@neondatabase/serverless";
 import { drizzle } from "drizzle-orm/neon-http";

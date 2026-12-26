@@ -1,6 +1,7 @@
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import ts from "typescript";
+
+import { walkFiles } from "./lib/script-utils";
 
 const files = {
   transport: "src/lib/db/serverless.ts",
@@ -18,13 +19,8 @@ for (const [name, path] of Object.entries(files)) {
   if (!existsSync(path)) errors.push(`missing ${name}: ${path}`);
 }
 
-function sourceFiles(root: string): string[] {
-  return readdirSync(root, { withFileTypes: true }).flatMap((entry) => {
-    const path = join(root, entry.name);
-    if (entry.isDirectory()) return sourceFiles(path);
-    return /\.(?:ts|tsx)$/.test(entry.name) ? [path] : [];
-  });
-}
+const sourceFiles = (root: string): string[] =>
+  walkFiles(root, { extensions: [".ts", ".tsx"] });
 
 function hasDirectNeonCall(source: string): boolean {
   // Tokenization ignores comments, strings, and regex literals. That keeps a

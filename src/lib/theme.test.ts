@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import vm from "node:vm";
-import { readResolvedTheme, THEME_SCRIPT } from "@/lib/theme";
+import { readResolvedTheme, THEME_SCRIPT, writeStoredTheme } from "@/lib/theme";
 
 function browser(stored: string | null | "blocked", systemDark: boolean) {
   const attributes = new Map<string, string>();
@@ -52,3 +52,27 @@ for (const [stored, systemDark, expected] of CASES) {
     }
   });
 }
+
+test("saving a theme when localStorage rejects writes keeps the choice for this visit", () => {
+  const env = {
+    localStorage: {
+      getItem() {
+        throw new Error("storage is disabled");
+      },
+      setItem() {
+        throw new Error("storage is disabled");
+      },
+    },
+    matchMedia: () => ({ matches: false }),
+  };
+  Object.assign(globalThis, { window: env });
+  try {
+    assert.equal(readResolvedTheme(), "light");
+    assert.doesNotThrow(() => writeStoredTheme("dark"));
+    assert.equal(readResolvedTheme(), "dark");
+    assert.doesNotThrow(() => writeStoredTheme("system"));
+    assert.equal(readResolvedTheme(), "light");
+  } finally {
+    Reflect.deleteProperty(globalThis, "window");
+  }
+});

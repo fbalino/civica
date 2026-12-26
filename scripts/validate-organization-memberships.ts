@@ -1,6 +1,6 @@
-import { config } from "dotenv";
+import { loadLocalEnv } from "./lib/script-utils";
 
-config({ path: ".env.local" });
+loadLocalEnv();
 
 import { readFileSync } from "node:fs";
 import { neon } from "@neondatabase/serverless";

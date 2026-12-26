@@ -1,11 +1,12 @@
 import { BrandMark } from "@/components/BrandMark";
+import { HeaderReveal } from "@/components/HeaderReveal";
 import { HeaderSearch } from "@/components/HeaderSearch";
 import { IntentLink } from "@/components/IntentLink";
 import { MobileNav } from "@/components/MobileNav";
 import { NavLinks } from "@/components/NavLinks";
 import { ThemeToggle } from "@/components/ThemeToggle";
 
-/** The bar on every page. It scrolls away; a page's own section strip stays. */
+/** The bar on every page. It leaves on the way down and comes back on the way up; a page's own section strip stays. */
 export function SiteHeader() {
   return (
     <header id="site-header" className="site-header">
@@ -21,6 +22,7 @@ export function SiteHeader() {
           <MobileNav />
         </div>
       </div>
+      <HeaderReveal />
     </header>
   );
 }

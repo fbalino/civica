@@ -117,6 +117,7 @@
 @media (max-width: 767px) {
   :root {
     --margin: var(--s-5);
+    --bar: 3rem; /* The header and a strip together stay near 100px */
     --text-28: 1.5rem;
     --text-40: 2rem;
     --text-56: 2.75rem;
@@ -241,22 +242,33 @@
   --system-ranked: oklch(0.64 0.12 85);
   --system-other: oklch(0.32 0.01 260);
 
-  /* How much, least to most. The two tints are for cells that print their
-     number and have a line around them; alone they are too faint to see. */
-  --seq-tint-1: oklch(0.93 0.028 228);
-  --seq-tint-2: oklch(0.86 0.06 229);
-  --seq-1: oklch(0.74 0.095 230);
-  --seq-2: oklch(0.64 0.115 234);
-  --seq-3: oklch(0.54 0.115 238);
-  --seq-4: oklch(0.44 0.1 243);
-  --seq-5: oklch(0.33 0.075 248);
+  /* Continents, when a distribution chart colors countries by region. All six
+     clear 3:1 on their own so every dot keeps the same diameter. */
+  --region-africa: oklch(0.5 0.145 252);
+  --region-asia: oklch(0.57 0.15 44);
+  --region-europe: oklch(0.6 0.102 188);
+  --region-namerica: oklch(0.52 0.155 296);
+  --region-oceania: oklch(0.54 0.125 148);
+  --region-samerica: oklch(0.52 0.165 352);
 
-  /* Below and above a named value. Neither side is the good one. */
-  --below-2: oklch(0.46 0.095 62);
-  --below-1: oklch(0.67 0.09 68);
-  --reference: oklch(0.84 0.004 260);
-  --above-1: oklch(0.66 0.09 292);
-  --above-2: oklch(0.45 0.12 292);
+  /* How much, least to most: green-teal through blue to deep violet. Every
+     point along the ramp clears 3:1 against the page. The two tints are for
+     cells that print their number and have a line around them. */
+  --seq-tint-1: oklch(0.93 0.025 170);
+  --seq-tint-2: oklch(0.85 0.055 170);
+  --seq-1: oklch(0.61 0.104 168);
+  --seq-2: oklch(0.54 0.086 204);
+  --seq-3: oklch(0.47 0.098 238);
+  --seq-4: oklch(0.39 0.118 268);
+  --seq-5: oklch(0.31 0.118 294);
+
+  /* Below and above a named value (clear orange <-> neutral slate <-> vivid
+     violet). Neither side is the good one, and every point clears 3:1. */
+  --below-2: oklch(0.47 0.132 46);
+  --below-1: oklch(0.555 0.138 52);
+  --reference: oklch(0.635 0.008 260);
+  --above-1: oklch(0.555 0.14 288);
+  --above-2: oklch(0.46 0.155 286);
 }
 
 /* @theme-independent The band behind a country's name is a dark ground in both
@@ -352,19 +364,26 @@
     --system-ranked: oklch(0.76 0.12 60);
     --system-other: oklch(0.88 0.01 260);
 
-    --seq-tint-1: oklch(0.28 0.03 240);
-    --seq-tint-2: oklch(0.36 0.06 240);
-    --seq-1: oklch(0.45 0.09 242);
-    --seq-2: oklch(0.54 0.11 239);
-    --seq-3: oklch(0.66 0.115 234);
-    --seq-4: oklch(0.78 0.09 231);
-    --seq-5: oklch(0.9 0.05 228);
+    --region-africa: oklch(0.62 0.145 250);
+    --region-asia: oklch(0.69 0.145 48);
+    --region-europe: oklch(0.69 0.115 194);
+    --region-namerica: oklch(0.64 0.15 296);
+    --region-oceania: oklch(0.68 0.13 148);
+    --region-samerica: oklch(0.64 0.16 352);
 
-    --below-2: oklch(0.76 0.105 72);
-    --below-1: oklch(0.56 0.085 66);
-    --reference: oklch(0.38 0.006 260);
-    --above-1: oklch(0.56 0.1 292);
-    --above-2: oklch(0.76 0.09 292);
+    --seq-tint-1: oklch(0.28 0.03 280);
+    --seq-tint-2: oklch(0.36 0.06 280);
+    --seq-1: oklch(0.56 0.145 292);
+    --seq-2: oklch(0.64 0.14 262);
+    --seq-3: oklch(0.72 0.125 232);
+    --seq-4: oklch(0.8 0.12 198);
+    --seq-5: oklch(0.87 0.115 168);
+
+    --below-2: oklch(0.79 0.125 58);
+    --below-1: oklch(0.68 0.14 52);
+    --reference: oklch(0.55 0.008 260);
+    --above-1: oklch(0.67 0.145 288);
+    --above-2: oklch(0.78 0.12 290);
 
     /* An alias is resolved where it is declared. Said again here, so that a dark
        part of a light page (data-theme on it) gets the dark colors too. */

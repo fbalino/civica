@@ -3,7 +3,7 @@
   "controller": "codex",
   "project": {
     "name": "Civica Academic Publication Readiness",
-    "root": "/Users/fernandobalino/Projects/civica",
+    "root": ".",
     "goal": "Make Civica Atlas the trusted provenance-first comparative reference to how every country is governed, while validating or redesigning the Civica Index and rebuilding Pulse as an academically defensible experimental event system before human review and outreach.",
     "status": "active",
     "phase": "phase_0_truthful_beta",

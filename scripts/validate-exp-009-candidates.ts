@@ -1,7 +1,8 @@
-import { createHash } from "node:crypto";
 import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
+
+import { sha256Hex } from "./lib/script-utils";
 
 type Range = [number, number];
 
@@ -60,7 +61,7 @@ function inRange(value: number, range: Range) {
 }
 
 async function sha256(file: string) {
-  return createHash("sha256").update(await readFile(file)).digest("hex");
+  return sha256Hex(await readFile(file));
 }
 
 function hsv(rByte: number, gByte: number, bByte: number) {

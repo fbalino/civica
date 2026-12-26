@@ -16,10 +16,11 @@ export function useLandedSection(ids: ReadonlyArray<string>): string {
   const [current, setCurrent] = useState(ids[0] ?? "");
 
   useEffect(() => {
+    let frame = 0;
     const update = () => {
-      const landing = parseFloat(
-        getComputedStyle(document.documentElement).scrollPaddingTop,
-      );
+      const landing =
+        parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) ||
+        0;
       const reached = ids.filter((id) => {
         const section = document.getElementById(id);
         return (
@@ -28,16 +29,26 @@ export function useLandedSection(ids: ReadonlyArray<string>): string {
         );
       });
       const root = document.documentElement;
-      const atEnd = window.scrollY > 0 && window.scrollY + window.innerHeight >= root.scrollHeight - 1;
+      const atEnd =
+        window.scrollY > 0 &&
+        window.scrollY + window.innerHeight >= root.scrollHeight - 1;
       setCurrent((atEnd ? ids : reached).at(-1) ?? ids[0] ?? "");
+    };
+    const schedule = () => {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        update();
+      });
     };
 
     update();
-    window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update, { passive: true });
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule, { passive: true });
     return () => {
-      window.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
+      if (frame) cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
     };
   }, [ids]);
 

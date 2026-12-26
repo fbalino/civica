@@ -14,7 +14,8 @@ import { Tag } from "@/components/editorial/Tag";
 import { plain } from "@/lib/almanac/find";
 import { writtenDate } from "@/lib/country/dates";
 import type { EntryNameForm, LeaderEntry, LeaderEntryOffice } from "@/lib/leaders/directory";
-import { comparePublicLabels, formatPublicDate, formatPublicNumber } from "@/lib/i18n/presentation";
+import { formatPublicDate, formatPublicNumber } from "@/lib/i18n/presentation";
+import { REGIONS, regionOf } from "@/lib/jurisdictions/regions";
 
 /** Every dot references one shared legend of the page's few retrievals. */
 const SOURCE_SCOPE = "leaders";
@@ -56,7 +57,7 @@ function Offices({ offices }: { offices: readonly LeaderEntryOffice[] }) {
   );
 }
 
-const BY_FACTBOOK = "dated by the CIA World Factbook";
+const BY_FACTBOOK = "date from the CIA World Factbook";
 
 /** One date, or each office's own where they differ or one is missing. */
 function Since({ since, offices }: { since: string; offices: readonly LeaderEntryOffice[] }) {
@@ -67,7 +68,7 @@ function Since({ since, offices }: { since: string; offices: readonly LeaderEntr
       {offices.some(({ startDate, byFactbook }) => startDate === since && byFactbook) ? <span className="data-table__meta">{BY_FACTBOOK}</span> : null}
       {others.map(({ type, startDate, byFactbook }) => (
         <span key={type} className="data-table__meta">
-          {startDate ? `${ROLE[type]} since ${writtenDate(startDate)}${byFactbook ? `, ${BY_FACTBOOK}` : ""}` : `Start as ${ROLE[type].toLowerCase()} not on record`}
+          {startDate ? `${ROLE[type]} since ${writtenDate(startDate)}${byFactbook ? `, ${BY_FACTBOOK}` : ""}` : `Start date as ${ROLE[type].toLowerCase()} unknown`}
         </span>
       ))}
     </>
@@ -102,7 +103,7 @@ const columnsFor = (oneReading: boolean): Column<LeaderListEntry>[] => [
   { id: "since", label: "In office since", sortValue: ({ since }) => since ?? null, cell: ({ since, offices }) => (since ? <Since since={since} offices={offices} /> : null) },
   {
     id: "record",
-    label: "Record",
+    label: "Source",
     sortValue: ({ sourceRetrievedAt }) => sourceRetrievedAt,
     cell: ({ sourceId, sourceUrl, sourceRetrievedAt, personId }) => (
       <>
@@ -124,29 +125,28 @@ const ROLES = [
   { value: "head_of_government", label: "Heads of government" },
 ];
 
-/** Everybody on record, once for each country they lead, to search in any alphabet, narrow, and sort. */
+/** Every leader, once for each country they lead, to search in any alphabet, narrow, and sort. */
 export function WorldLeadersDirectoryClient({ entries }: { entries: readonly LeaderListEntry[] }) {
   const [query, setQuery] = useState("");
   const [role, setRole] = useState(ALL);
-  const [continent, setContinent] = useState(ALL);
+  const [region, setRegion] = useState(ALL);
   const texts = useMemo(() => new Map(entries.map((entry) => [entry.key, searchText(entry)])), [entries]);
-  const continents = useMemo(() => [...new Set(entries.flatMap((entry) => entry.continent ?? []))].sort(comparePublicLabels), [entries]);
   const columns = useMemo(() => columnsFor(new Set(entries.flatMap(({ sourceId, sourceRetrievedAt }) => (sourceId === "wikidata" ? [sourceRetrievedAt.slice(0, 10)] : []))).size === 1), [entries]);
   const shown = useMemo(() => {
     const words = plain(query.trim()).split(/\s+/);
     return entries.filter(
       (entry) =>
         (role === ALL || entry.offices.some(({ type }) => type === role)) &&
-        (continent === ALL || entry.continent === continent) &&
+        (region === ALL || regionOf(entry.continent) === region) &&
         words.every((word) => texts.get(entry.key)!.includes(word)),
     );
-  }, [entries, texts, query, role, continent]);
+  }, [entries, texts, query, role, region]);
 
   return (
     <>
       <Filters label="Filter leaders">
         <SearchField label="Search leaders, countries, or offices" placeholder="Search leaders, countries, or offices…" value={query} onChange={(event) => setQuery(event.target.value)} />
-        <Select label="Region" value={continent} options={[{ value: ALL, label: "All regions" }, ...continents.map((name) => ({ value: name, label: name }))]} onValueChange={setContinent} />
+        <Select label="Region" value={region} options={[{ value: ALL, label: "All regions" }, ...REGIONS.map((name) => ({ value: name, label: name }))]} onValueChange={setRegion} />
         <SegmentedControl ariaLabel="Role" value={role} options={ROLES} onChange={setRole} />
       </Filters>
       <p className="politics-count" role="status">
@@ -156,8 +156,7 @@ export function WorldLeadersDirectoryClient({ entries }: { entries: readonly Lea
         <>
           <SourceDotLegend scope={SOURCE_SCOPE} dots={entries.map(({ sourceId, sourceRetrievedAt }) => ({ source: sourceId, retrievedAt: sourceRetrievedAt }))} />
           <DataTable
-            key={`${query} ${role} ${continent}`}
-            caption="Heads of state and heads of government on record"
+            caption="Heads of state and heads of government"
             captionHidden
             columns={columns}
             rows={shown}
@@ -168,8 +167,8 @@ export function WorldLeadersDirectoryClient({ entries }: { entries: readonly Lea
           />
         </>
       ) : (
-        <EmptyState title="No leader on record matches.">
-          <p>Try fewer letters or all regions. A name that is missing here may be missing from the record, not from office.</p>
+        <EmptyState title="No leader matches.">
+          <p>Try fewer letters or all regions. A missing name may be a gap in the data.</p>
         </EmptyState>
       )}
     </>

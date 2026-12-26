@@ -26,11 +26,11 @@ const requiredTokens: Record<string, string[]> = {
   "src/lib/db/queries-index.ts": ["loadPublishedCiRelease", "selectCiReleaseDimensionRows", "release.releaseId"],
   "src/lib/db/queries-peer-grouping.ts": ["loadPublishedCiRelease", "cs.release_id = ${release.releaseId}"],
   "src/lib/db/queries-scores.ts": ["await loadPublishedCiRelease(CURRENT_CI_RELEASE_ID)", "CI_RELEASE.releaseId"],
-  "src/app/api/v1/index/[country_slug]/route.ts": ["await loadPublishedCiRelease(query.data.release)", "selectCiReleaseDimensionRows", "displayCiReleaseDimensionScore"],
-  "src/app/api/v1/index/compare/route.ts": ["await loadPublishedCiRelease(query.data.release)", "displayCiReleaseDimensionScore"],
-  "src/app/api/v1/index/rankings/route.ts": ["await loadPublishedCiRelease(query.data.release)", "release.quarter"],
-  "src/app/api/v1/index/by-government-type/route.ts": ["await loadPublishedCiRelease(query.data.release)", "release.releaseId"],
-  "src/app/api/v1/index/[country_slug]/history/route.ts": ["await loadPublishedCiRelease(query.data.release)", "release.releaseId"],
+  "src/app/api/v1/index/[country_slug]/route.ts": ["handleRetiredIndexGet"],
+  "src/app/api/v1/index/compare/route.ts": ["handleRetiredIndexGet"],
+  "src/app/api/v1/index/rankings/route.ts": ["handleRetiredIndexGet"],
+  "src/app/api/v1/index/by-government-type/route.ts": ["handleRetiredIndexGet"],
+  "src/app/api/v1/index/[country_slug]/history/route.ts": ["handleRetiredIndexGet"],
 };
 for (const [path, tokens] of Object.entries(requiredTokens)) {
   const source = readFileSync(path, "utf8");
@@ -80,12 +80,12 @@ assert.doesNotMatch(
 const scoreRouteIds = ["index-country", "index-history", "index-by-government-type", "index-compare", "index-rankings"];
 for (const id of scoreRouteIds) {
   const route = API_ROUTES.find((row) => row.id === id)!;
-  assert.ok(route.params.some((param) => param.in === "query" && param.name === "release"), `${id} omits exact release param`);
+  assert.ok(route.errorStatuses.includes(410), `${id} must document 410 retirement`);
   assert.ok(!route.params.some((param) => param.in === "query" && param.name === "methodology"), `${id} still accepts methodology-only selection`);
 }
 
 const countryRoute = readFileSync("src/app/api/v1/index/[country_slug]/route.ts", "utf8");
-assert.match(countryRoute, /ciDimensionScores\.methodologyVersion/);
+assert.match(countryRoute, /handleRetiredIndexGet/);
 assert.doesNotMatch(countryRoute, /searchParams\.get\("methodology"\)/);
 const queries = readFileSync("src/lib/db/queries-index.ts", "utf8");
 assert.doesNotMatch(queries, /function getLatestAvailableQuarter/);

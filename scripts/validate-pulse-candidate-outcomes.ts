@@ -1,18 +1,15 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import path from "node:path";
 import { neon } from "@neondatabase/serverless";
-import { config as dotenvConfig } from "dotenv";
+import { loadLocalEnv, requireFragments as checkFragments } from "./lib/script-utils";
 import { PULSE_CANDIDATE_OUTCOMES, PULSE_CANDIDATE_OUTCOME_VERSION } from "../src/lib/pulse/v2/candidate-outcome";
 
 const ROOT = process.cwd();
 const live = process.argv.includes("--live");
 const decisionKey = "pulse-decision/sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd";
 
-function requireFragments(relativePath: string, fragments: readonly string[]) {
-  const source = readFileSync(path.join(ROOT, relativePath), "utf8");
-  for (const fragment of fragments) assert.ok(source.includes(fragment), `${relativePath} is missing ${fragment}`);
-}
+const requireFragments = (relativePath: string, fragments: readonly string[]) =>
+  checkFragments(relativePath, fragments, { root: ROOT });
 
 async function main() {
   assert.equal(PULSE_CANDIDATE_OUTCOME_VERSION, "pulse-candidate-outcome/v1");
@@ -23,7 +20,7 @@ async function main() {
   requireFragments("plan/research/pulse-candidate-outcome-ledger-v1.md", ["pulse-candidate-outcome/v1", "Historical limit", "stable_sample_key"]);
 
   if (live) {
-    dotenvConfig({ path: path.join(ROOT, ".env.local"), override: true });
+    loadLocalEnv(path.join(ROOT, ".env.local"));
     assert.ok(process.env.DATABASE_URL, "DATABASE_URL is required for --live");
     const sql = neon(process.env.DATABASE_URL!);
     const [base] = await sql`SELECT id::text AS event_id, cluster_id::text, classification_run_id::text FROM pulse_events_v2 LIMIT 1`;

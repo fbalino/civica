@@ -1,11 +1,13 @@
 /** DAT-001 DB/network/clock-free production-adapter closure gate. */
 
-import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
+import { sha256File } from "./lib/script-utils";
+
 import {
+  MANUAL_CRON_PRODUCTION_ADAPTERS,
   MANUAL_PRODUCTION_ADAPTERS,
   SCHEDULED_PRODUCTION_ADAPTERS,
 } from "../src/lib/data/production-adapter-registry";
@@ -28,11 +30,8 @@ function read(relativePath: string): string {
   return readFileSync(path.join(ROOT, relativePath), "utf8");
 }
 
-function sha256(relativePath: string): string {
-  return createHash("sha256")
-    .update(readFileSync(path.join(ROOT, relativePath)))
-    .digest("hex");
-}
+const sha256 = (relativePath: string): string =>
+  sha256File(path.join(ROOT, relativePath));
 
 function pathExistsAtRef(ref: string, relativePath: string): boolean {
   try {
@@ -61,6 +60,10 @@ const registeredFiles = new Set(
 );
 for (const route of scheduledRoutes) registeredFiles.add(route.file);
 for (const adapter of SCHEDULED_PRODUCTION_ADAPTERS) {
+  for (const file of adapter.implementationPaths) registeredFiles.add(file);
+}
+for (const adapter of MANUAL_CRON_PRODUCTION_ADAPTERS) {
+  registeredFiles.add(`src/app${adapter.route}/route.ts`);
   for (const file of adapter.implementationPaths) registeredFiles.add(file);
 }
 

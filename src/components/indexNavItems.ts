@@ -17,7 +17,7 @@ export type IndexNavItem = {
  * for non-methodology Index sub-pages only.
  */
 export const INDEX_NAV_ITEMS: IndexNavItem[] = [
-  { href: "/governance-evidence", label: "Evidence dashboard" },
+  { href: "/governance-evidence", label: "Governance evidence" },
   { href: "/governance-change", label: "Governance change" },
   { href: "/civica-index", label: "Research status" },
   { href: "/civica-index/pulse-changelog", label: "Pulse changelog" },

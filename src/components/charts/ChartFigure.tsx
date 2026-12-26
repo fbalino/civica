@@ -4,6 +4,7 @@ import { DataValueState } from "@/components/DataValueState";
 import { Table } from "@/components/editorial/DataTable";
 import type { DataValueStatus } from "@/lib/data/value-state";
 import { Disclosure } from "@/components/editorial/Disclosure";
+import { InfoNote } from "@/components/sources/InfoNote";
 import { ChartArrival } from "./arrival";
 import { ChartReadout } from "./ChartReadout";
 import type { ChartMark } from "./ReadoutBubble";
@@ -39,8 +40,12 @@ export interface FigureText {
    * them stays the one registered for publisher attribution.
    */
   source: ReactNode;
-  /** Limits a reader must know: what is missing, left out or unnamed. */
+  /** Limits that change how a number is read (missing years, broken line, forecast, clipped axis). Kept short and visible. */
   notes?: ReactNode;
+  /** Definitions, calculations, interval explanations, and method links held one press away behind the info button. */
+  about?: ReactNode;
+  /** Accessible name and heading for the `about` info popover. Defaults to "About this chart". */
+  aboutLabel?: string;
   /**
    * When the drawing builds itself. `in-view`, the default, is the first time
    * it scrolls into sight. Use `on-load` for the figure a page opens with.
@@ -86,7 +91,7 @@ export type ChartFigureProps = FigureText & (DrawnFigure | AbsentFigure);
  * draws marks and lists them.
  */
 export function ChartFigure(props: ChartFigureProps) {
-  const { id, title, heading, headingLevel = 3, description, source, notes, arrival, beside = false, lead = false } = props;
+  const { id, title, heading, headingLevel = 3, description, source, notes, about, aboutLabel = "About this chart", arrival, beside = false, lead = false } = props;
   const base = useId();
   const titleId = `${base}title`;
   const Heading = `h${headingLevel}` as const;
@@ -113,14 +118,17 @@ export function ChartFigure(props: ChartFigureProps) {
         </>
       )}
       {notes ? <div className="chart-figure__notes">{notes}</div> : null}
-      <figcaption className="chart-figure__source">{source}</figcaption>
-      {props.absence ? null : "href" in props.table ? (
-        <div className="chart-figure__table-link">
-          <a href={props.table.href}>{props.table.label}</a>
-        </div>
-      ) : (
-        <TableEquivalent table={props.table} labelledBy={titleId} />
-      )}
+      <div className="chart-figure__foot">
+        <figcaption className="chart-figure__source">{source}</figcaption>
+        {about ? <InfoNote label={aboutLabel}>{about}</InfoNote> : null}
+        {props.absence ? null : "href" in props.table ? (
+          <div className="chart-figure__table-link">
+            <a href={props.table.href}>{props.table.label}</a>
+          </div>
+        ) : (
+          <TableEquivalent table={props.table} labelledBy={titleId} />
+        )}
+      </div>
     </figure>
   );
 }
@@ -138,7 +146,7 @@ function TableEquivalent({ table, labelledBy }: { table: ChartTable; labelledBy:
   // Only where it is set: a long table sends every attribute of every cell twice.
   const align = (column: number) => (table.columns[column]?.numeric ? { "data-numeric": "" } : null);
   return (
-    <Disclosure look="line" summary={<>Show this chart as a table</>}>
+    <Disclosure look="line" className="chart-figure__table" summary={<>Show <span className="sr-only">this chart </span>as a table</>}>
       <Table aria-labelledby={table.caption ? undefined : labelledBy}>
         {table.caption ? <caption className="sr-only">{table.caption}</caption> : null}
         <thead>

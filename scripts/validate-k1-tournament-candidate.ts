@@ -1,4 +1,4 @@
-import { config } from "dotenv";
+import { loadLocalEnv } from "./lib/script-utils";
 import { readFileSync } from "node:fs";
 import { neon } from "@neondatabase/serverless";
 import { CURRENT_CI_METHODOLOGY_VERSION, CURRENT_CI_QUARTER } from "../src/lib/ci/current-release";
@@ -6,7 +6,7 @@ import { researchPanelHash } from "../src/lib/ci/research-panel";
 import { K1_TOURNAMENT_CONTRACT, runK1TournamentCandidate, type K1PanelInput } from "../src/lib/ci/tournament-candidate-k1";
 import { buildK1TournamentManifest } from "./generate-k1-tournament-candidate";
 
-config({ path: ".env.local" });
+loadLocalEnv();
 const live = process.argv.includes("--live");
 const checked = JSON.parse(readFileSync("data/releases/k1-current-composite-tournament-v1/manifest.v1.json", "utf8"));
 const errors: string[] = [];

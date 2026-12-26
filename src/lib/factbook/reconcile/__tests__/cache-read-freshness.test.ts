@@ -123,10 +123,16 @@ test("the home page and the countries API cannot bypass the timestamp-aware read
     resolve(process.cwd(), "src/app/api/v1/countries/route.ts"),
     "utf8",
   );
+  // Both the legacy and standard list queries share JURISDICTION_LIST_SELECT,
+  // which selects factCacheRefreshedAt via cachedJurisdictionColumns.
   assert.equal(
     countriesRoute.match(
       /factCacheRefreshedAt:\s*cachedJurisdictionColumns\.factCacheRefreshedAt/g,
     )?.length,
+    1,
+  );
+  assert.equal(
+    countriesRoute.match(/\.select\(JURISDICTION_LIST_SELECT\)/g)?.length,
     2,
   );
   assert.match(
@@ -135,6 +141,6 @@ test("the home page and the countries API cannot bypass the timestamp-aware read
   );
   assert.doesNotMatch(
     countriesRoute,
-    /d\?\.(?:capital|population|gdpBillions|areaSqKm)\s*\?\?\s*country\./,
+    /d\?\.(?:capital|population|gdpBillions|areaSqKm)\s*\?\?\s*(?:country|row)\./,
   );
 });

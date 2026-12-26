@@ -46,8 +46,8 @@ const SECTIONS = [
   { id: "government", label: "Government" },
   { id: "chambers", label: "Legislature" },
   { id: "elections", label: "Elections" },
-  { id: "governance-evidence", label: "Evidence" },
-  { id: "longitudinal", label: "History" },
+  { id: "governance-evidence", label: "Governance" },
+  { id: "longitudinal", label: "Over time" },
   { id: "conditions", label: "Conditions" },
   { id: "international", label: "Organizations" },
 ];
@@ -62,8 +62,8 @@ function leftOut(requested: readonly string[], found: readonly ComparedCountry[]
   const unknown = requested.filter((slug) => found.every((country) => country.slug !== slug)).map((slug) => `“${slug.slice(0, 60)}”`);
   const extra = found.slice(COMPARE_MAX_COUNTRIES).map(({ name }) => name);
   return [
-    ...(unknown.length > 0 ? [`Civica has no country at the ${unknown.length === 1 ? "address" : "addresses"} ${joinWords(unknown)}.`] : []),
-    ...(extra.length > 0 ? [`A comparison holds up to three countries, so ${joinWords(extra)} ${extra.length === 1 ? "is" : "are"} left out.`] : []),
+    ...(unknown.length > 0 ? [`There is no country at the ${unknown.length === 1 ? "address" : "addresses"} ${joinWords(unknown)}.`] : []),
+    ...(extra.length > 0 ? [`You can compare up to three countries, so ${joinWords(extra)} ${extra.length === 1 ? "is" : "are"} not shown.`] : []),
   ];
 }
 
@@ -78,13 +78,13 @@ export async function generateMetadata({
 
   // Default (no selection) uses the canonical page-type template. When two or
   // three countries are selected, front-load their names.
-  let title = "Compare Countries — Government, Economy & Governance";
+  let title = "Compare countries: government, economy and elections";
   try {
     if (requested.length > 0) {
       const countries = (await getComparedCountries(requested)).slice(0, COMPARE_MAX_COUNTRIES);
       slugs = countries.map(({ slug }) => slug);
       if (countries.length > 0) {
-        title = `${countries.map((c) => c.name).join(" vs. ")} — Compare Countries`;
+        title = `${countries.map((c) => c.name).join(" vs. ")}: country comparison`;
       }
     }
   } catch {
@@ -99,12 +99,12 @@ export async function generateMetadata({
   return {
     title,
     description:
-      "Compare any two or three countries side by side: size and people, government, parliamentary chambers, elections, published governance evidence, and international memberships.",
+      "Compare two or three countries side by side: size and population, government, legislatures, elections, governance measures and organizations.",
     alternates: { canonical },
     openGraph: withOg({
       title: `${title} · Civica Atlas`,
       description:
-        "Compare government, chambers, elections, published evidence, and memberships for any two or three countries.",
+        "Compare government, legislatures, elections and organizations for any two or three countries.",
       url: canonical,
     }),
   };
@@ -153,7 +153,7 @@ export default async function ComparePage({
         titleId="compare-hero-title"
         title={
           countries.length === 0
-            ? "Compare countries, side by side"
+            ? "Compare countries"
             : countries.length === 1
               ? `Compare ${countries[0].name}`
               : countries.map(({ name }) => name).join(" vs. ")
@@ -161,7 +161,7 @@ export default async function ComparePage({
         description={
           comparison && forms
             ? forms
-            : "Two or three countries in the same rows, on the same scales: size and people, government, legislatures, elections, published evidence, and memberships."
+            : "Compare two or three countries: size and population, government, legislatures, elections, governance measures and organizations."
         }
       />
 
@@ -174,8 +174,8 @@ export default async function ComparePage({
 
         {countriesResult.status === "unavailable" ? (
           <Notice tone="warning">
-            The country catalog is temporarily unavailable. This does not mean
-            that Civica has no country records.
+            The list of countries is temporarily unavailable. Please try again
+            later.
           </Notice>
         ) : omitted.length > 0 ? (
           <Notice tone="warning">{omitted.join(" ")}</Notice>
@@ -212,7 +212,7 @@ async function Suggestions({ chosen }: { chosen?: ComparedCountry }) {
   return (
     <section className="compare-suggestions" aria-labelledby="compare-suggestions-title">
       <h2 id="compare-suggestions-title">
-        {chosen ? "Choose a second country, or one of these" : "Or begin with one of these"}
+        {chosen ? "Choose a second country, or one of these" : "Or start with one of these"}
       </h2>
       <ul>
         {ready.map(({ slugs, why, own }) => {
@@ -308,7 +308,7 @@ function ComparisonSections({
           {chambers ? (
             <CompareChambers countries={places.map((place, index) => ({ place, chambers: chambers[index] }))} />
           ) : (
-            <Outage>The chambers of these countries cannot be read right now.</Outage>
+            <Outage>Legislature data is temporarily unavailable.</Outage>
           )}
         </PageSection>
 
@@ -324,13 +324,13 @@ function ComparisonSections({
           />
         </PageSection>
 
-        <PageSection id="governance-evidence" title="Evidence">
+        <PageSection id="governance-evidence" title="Governance measures">
           {evidence ? (
             <CompareEvidence countries={places} evidence={evidence}>
               {evidence.flatMap((entry) =>
                 entry
                   ? [
-                      <Disclosure key={entry.country.slug} summary={`${entry.country.name}: every figure, its edition, and its terms`}>
+                      <Disclosure key={entry.country.slug} summary={`${entry.country.name}: all figures, editions and terms`}>
                         <GovernanceEvidenceTable countryName={entry.country.name} rows={entry.rows} />
                       </Disclosure>,
                     ]
@@ -338,11 +338,11 @@ function ComparisonSections({
               )}
             </CompareEvidence>
           ) : (
-            <Outage>The publishers&rsquo; figures cannot be read right now.</Outage>
+            <Outage>Governance figures are temporarily unavailable.</Outage>
           )}
         </PageSection>
 
-        <PageSection id="longitudinal" title="History">
+        <PageSection id="longitudinal" title="Over time">
           {histories ? (
             <CompareIndicatorHistory
               countries={places.map((place, index) => ({ place, series: comparedSeries(histories[index]) }))}
@@ -350,7 +350,7 @@ function ComparisonSections({
               sourceFreshness={readAt}
             />
           ) : (
-            <Outage>The figures over time cannot be read right now.</Outage>
+            <Outage>Figures over time are temporarily unavailable.</Outage>
           )}
         </PageSection>
 
@@ -368,8 +368,8 @@ function ComparisonSections({
         >
           {memberships ? null : (
             <Outage>
-              Some memberships cannot be read right now. The table shows the
-              lists that Civica checked by hand.
+              Some memberships are temporarily unavailable. The table shows only
+              the lists that Civica checked by hand.
             </Outage>
           )}
           <CompareInternational countries={places} memberships={memberships ?? []} />
@@ -382,7 +382,7 @@ function ComparisonSections({
             </IntentLink>
           ))}
           <Link href="/governance-evidence">Governance evidence for every country</Link>
-          <Link href="/rankings">Every country, one measure at a time</Link>
+          <Link href="/rankings">Rankings</Link>
         </nav>
       </div>
     </>

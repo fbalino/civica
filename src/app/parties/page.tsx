@@ -21,14 +21,14 @@ import "@/app/styles/routes/politics.css";
 export const revalidate = 2592000;
 
 export const metadata: Metadata = {
-  title: "Political Parties — Ideology & Seats Worldwide",
+  title: "Political parties: seats and positions",
   description:
-    "Browse the parties recorded in the world's legislatures: seats, seat shares, and, where V-Party has coded them, positions on economic left–right and anti-pluralism.",
+    "Parties in the world’s legislatures: seats, share of the chamber and, where V-Party rated them, positions on economic policy and anti-pluralism.",
   alternates: { canonical: "https://civicaatlas.org/parties" },
   openGraph: withOg({
-    title: "Political Parties — Ideology & Seats Worldwide · Civica Atlas",
+    title: "Political parties: seats and positions · Civica Atlas",
     description:
-      "The parties recorded in the world's legislatures: seats, seat shares, and, where V-Party has coded them, positions on economic left–right and anti-pluralism.",
+      "Parties in the world’s legislatures: seats, share of the chamber and, where V-Party rated them, positions on economic policy and anti-pluralism.",
     url: "https://civicaatlas.org/parties",
   }),
 };
@@ -50,23 +50,23 @@ export default async function PartiesPage() {
     <>
       <PageHeader
         titleId="parties-hero-title"
-        title="Parties with seats, and where experts placed them"
+        title="Political parties"
         description={
           <>
-            The parties in{" "}
+            Seats held by parties in{" "}
             {facets?.chambers
               ? `${facets.chambers} chambers of ${model?.countries.length} countries`
               : "the world's legislatures"}
-            , with their seats on record. <span className="nowrap">V-Party&rsquo;s</span> experts placed{" "}
-            {facets?.placedParties ? `${formatPublicNumber(facets.placedParties)} of them` : "some of them"} on two scales between 2010 and 2019. A
-            party may have moved since.
+            . <span className="nowrap">V-Party</span>, the V-Dem Institute&rsquo;s expert survey of political parties, rated{" "}
+            {facets?.placedParties ? `${formatPublicNumber(facets.placedParties)} of them` : "some of them"} between 2010 and 2019 on economic
+            policy and on anti-pluralism, and some may have moved since.
           </>
         }
       />
       <div className="page politics">
         {partyBrowserResult.status === "unavailable" ? (
           <Notice tone="warning">
-            <p>Party records are temporarily unavailable. This does not mean that no parties or seats are on record.</p>
+            <p>Party data is temporarily unavailable. This does not mean that there are no parties.</p>
           </Notice>
         ) : model && model.parties.length > 0 ? (
           <>
@@ -75,15 +75,15 @@ export default async function PartiesPage() {
             </section>
             <section id="seats" className="politics-section">
               <SectionHeader
-                title="Parties on record, by seats"
-                dek="Seats come from IPU Parline or Wikidata, as each row says. Where a later vote has no result on record, the chamber is named with the vote its seats date from."
+                title="Parties by seats"
+                dek="Seats come from IPU Parline, the Inter-Parliamentary Union’s database of parliaments, or from Wikidata, as each row says. Where Civica has no result for a newer election, the chamber name says which election the seats date from."
               />
               <PartyExplorer model={model} />
             </section>
           </>
         ) : (
-          <EmptyState title="No party is on record.">
-            <p>That says something about the record, not about the world&rsquo;s legislatures.</p>
+          <EmptyState title="No party data to show">
+            <p>This is a gap in Civica&rsquo;s data.</p>
           </EmptyState>
         )}
       </div>

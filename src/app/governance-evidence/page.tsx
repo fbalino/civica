@@ -6,6 +6,7 @@ import { CountryDirectory } from "@/components/country/CountryDirectory";
 import { getGovernanceEvidenceCountries } from "@/lib/db/queries-governance-evidence";
 import { readOrCredentialFreeFallback } from "@/lib/platform/cached-render";
 import { PageSection } from "@/components/editorial/PageSection";
+import { InfoNote } from "@/components/sources/InfoNote";
 import { WorldCurves } from "@/components/governance-evidence/WorldCurves";
 import { GOVERNANCE_EVIDENCE_YEAR, governanceEvidenceRights } from "@/lib/ci/governance-evidence";
 import { getGovernanceEvidenceWorld } from "@/lib/db/queries-governance-evidence-world";
@@ -21,9 +22,9 @@ import "@/app/styles/routes/governance-evidence.css";
 export const revalidate = 2592000;
 
 export const metadata: Metadata = {
-  title: "Governance Evidence Dashboard",
+  title: "Governance evidence",
   description:
-    "Compare established governance sources on their native scales, with provenance, vintage, uncertainty, and missingness preserved.",
+    "What established publishers measure about how each country is governed, each on its own scale.",
   alternates: { canonical: "https://civicaatlas.org/governance-evidence" },
 };
 
@@ -41,12 +42,23 @@ export default async function GovernanceEvidencePage() {
     <>
       <PageHeader
         titleId="governance-evidence-hero-title"
-        title="What the established sources report"
+        title={
+          <>
+            Governance evidence{" "}
+            <InfoNote label="About these measures">
+              <p>
+                Where a publisher gives one, a confidence or credible interval is the range of values its own model finds plausible.
+              </p>
+              <p>
+                The sources use some of the same raw evidence, so agreement between them is not independent confirmation.
+              </p>
+            </InfoNote>
+          </>
+        }
         description={
           <>
             {reachInWords(world, countries.length) ?? "Several publishers measure how countries are governed."}{" "}
-            Each keeps its own scale here, with the interval it publishes. Civica does not
-            average them, grade countries, or resolve their disagreement.
+            Each publisher keeps its own scale; Civica does not average the figures or grade countries.
           </>
         }
       >
@@ -68,17 +80,7 @@ export default async function GovernanceEvidencePage() {
           listed={listed}
         />
 
-        <PageSection
-          id="countries"
-          title="Countries"
-          lead={
-            <p>
-              Open a country for its own figures. The sources share constructs
-              and some of the same raw evidence, so agreement between them is
-              not independent confirmation.
-            </p>
-          }
-        >
+        <PageSection id="countries" title="Countries">
           <CountryDirectory countries={countries} hrefPrefix="/governance-evidence" />
         </PageSection>
 

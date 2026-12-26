@@ -40,8 +40,8 @@ export async function GET(
       data: shapePulseEventsData(data),
       meta: { methodology: PULSE_METHODOLOGY_META },
     });
-  } catch (e) {
-    console.error("API /v1/pulse/[country_slug]/events error:", e);
+  } catch {
+    console.error("[api/v1/pulse/[country_slug]/events] unhandled_route_failure");
     return apiError("Internal server error", 500);
   }
 }

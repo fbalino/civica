@@ -234,8 +234,9 @@ export default function ApiDocsPage() {
         breadcrumbs: [{ label: "API docs" }],
         description: (
           <>
-            The Civica API provides read-only access to government structure data for sovereign states. No authentication
-            is required.
+            The Civica API provides read-only JSON access to country profiles, elections, Conditions, archived Index
+            research, and experimental Pulse records across sovereign states and tracked jurisdictions (filterable by
+            status). No authentication is required.
           </>
         ),
       }}

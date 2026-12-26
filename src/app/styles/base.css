@@ -33,28 +33,55 @@ html {
   }
 }
 
+/* What shows at the top edge, published once. `--docked-bar-height` is what a
+   thing docked under it, or an anchor, has to clear: the header while it shows
+   (`data-header`, written by HeaderReveal.tsx) and the page's own strip. A
+   strip itself docks at `--header-inset`. */
+:root {
+  --header-inset: 0px;
+  --docked-strip-height: 0px;
+  --docked-bar-height: calc(var(--header-inset) + var(--docked-strip-height));
+}
+
+html[data-header="shown"] {
+  --header-inset: calc(var(--bar) + var(--hair));
+}
+
+/* The header takes the focus where it is: the page does not move to meet it. */
+html:has(.site-header :focus-visible) {
+  scroll-padding-top: 0;
+}
+
 /* Pages with a strip docked at the top edge: one line, always this high. */
 html:has(.section-nav, .country-directory__letters) {
-  --docked-bar-height: var(--bar);
+  --docked-strip-height: var(--bar);
 }
 
 /* A country's strip on a narrow window: a second line for its sections, or one low line without them. */
 @media (max-width: 959px) {
   html:has(.section-nav--country > .section-nav__track) {
-    --docked-bar-height: 5.5rem;
+    --docked-strip-height: 5.5rem;
   }
 }
 
 @media (max-width: 640px) {
   html:has(.section-nav--country > .section-nav__pages + .section-nav__tools) {
-    --docked-bar-height: 2.75rem;
+    --docked-strip-height: 2.75rem;
   }
 }
 
 /* On a phone the contents of a document dock the same way. */
 @media (max-width: 768px) {
   html:has(.page-header + .methodology-layout) {
-    --docked-bar-height: var(--bar);
+    --docked-strip-height: var(--bar);
+  }
+}
+
+/* On a phone the header and a country's strip would take three lines between
+   them. While the header shows, the strip keeps only whose pages these are. */
+@media (max-width: 640px) {
+  html[data-header="shown"]:has(.section-nav--country > .section-nav__track) {
+    --docked-strip-height: 2.75rem;
   }
 }
 

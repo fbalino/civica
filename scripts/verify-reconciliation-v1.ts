@@ -22,8 +22,8 @@
  *
  * Adopted via: ~/civica/plan/v1-verification-suite-resolution-v1.md
  */
-import { config } from "dotenv";
-config({ path: ".env.local", override: true });
+import { loadLocalEnv } from "./lib/script-utils";
+loadLocalEnv();
 
 import { db } from "@/lib/db";
 import {
