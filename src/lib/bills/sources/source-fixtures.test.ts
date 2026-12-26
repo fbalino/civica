@@ -4,8 +4,10 @@ import AdmZip from "adm-zip";
 import type { NeonHttpDatabase } from "drizzle-orm/neon-http";
 import type * as schema from "@/lib/db/schema";
 import type { BillIngestDraft } from "../types";
-import { runBillsSync } from "../sync";
+import { BillSourceAggregateError, runBillsSync } from "../sync";
+import { billsCronResponse } from "../cron-response";
 import { billIngestErrors } from "../upsert";
+import { runWithinPlatformLimit } from "@/lib/net/publisher-fetch";
 import { fetchUSBillsForSync } from "./us-congress";
 import { fetchUKBillsForSync } from "./uk-parliament";
 import { fetchCABillsForSync } from "./legisinfo-ca";
@@ -156,6 +158,23 @@ test(
           ],
         });
       }
+      if (url.includes("dadosabertos.camara.leg.br/api/v2/proposicoes/401"))
+        return json({
+          dados: {
+            id: 401,
+            uri: "https://dadosabertos.camara.leg.br/api/v2/proposicoes/401",
+            siglaTipo: "PL",
+            numero: 1,
+            ano: 2026,
+            ementa: "Projeto de teste",
+            dataApresentacao: "2026-07-01T10:06:26",
+            statusProposicao: {
+              dataHora: "2026-07-10T14:30:00",
+              descricaoSituacao: "Tramitando em Conjunto",
+              descricaoTramitacao: "Publicação de Proposição",
+            },
+          },
+        });
       if (url.includes("dadosabertos.camara"))
         return json({
           dados: [
@@ -586,6 +605,422 @@ test(
           outcome.status === "success" ? outcome.emptyReason : undefined,
         ),
         ["upstream_returned_no_rows", "no_bill_records_in_period"],
+      );
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+  },
+);
+
+test(
+  "US and UK adapters classify publisher HTTP, timeout, and schema failures for cron responses",
+  { concurrency: false },
+  async () => {
+    const originalFetch = globalThis.fetch;
+    const db = bodyDb();
+    const runnerSeams = {
+      jurisdictionId,
+      readSummaries: async () => [],
+      writeRows: async () => {
+        throw new Error("write must remain unreachable");
+      },
+    };
+
+    try {
+      // US 429 -> upstream_rate_limited (HTTP 429)
+      globalThis.fetch = async () => new Response("rate limited", { status: 429 });
+      const usRateLimited = await billsCronResponse("bills.us", () =>
+        runBillsSync(db, {
+          ...runnerSeams,
+          jurisdictionSlug: "united-states",
+          iso2: "US",
+          fetchDrafts: ({ jurisdictionId: id }) =>
+            fetchUSBillsForSync({ jurisdictionId: id, limit: 1 }),
+        }),
+      );
+      assert.equal(usRateLimited.status, 429);
+      const usBody = (await usRateLimited.json()) as { outcome: string; sourceFailures: Array<{ sourceId: string; code: string }> };
+      assert.equal(usBody.outcome, "upstream_rate_limited");
+      assert.deepEqual(usBody.sourceFailures, [
+        { sourceId: "congress_gov", code: "upstream_rate_limited" },
+      ]);
+
+      // UK 503 -> upstream_unavailable (HTTP 503)
+      globalThis.fetch = async () => new Response("unavailable", { status: 503 });
+      const ukUnavailable = await billsCronResponse("bills.uk", () =>
+        runBillsSync(db, {
+          ...runnerSeams,
+          jurisdictionSlug: "united-kingdom",
+          iso2: "GB",
+          fetchDrafts: ({ jurisdictionId: id }) =>
+            fetchUKBillsForSync({ jurisdictionId: id, limit: 1 }),
+        }),
+      );
+      assert.equal(ukUnavailable.status, 503);
+      const ukBody = (await ukUnavailable.json()) as { outcome: string; sourceFailures: Array<{ sourceId: string; code: string }> };
+      assert.equal(ukBody.outcome, "upstream_unavailable");
+      assert.deepEqual(ukBody.sourceFailures, [
+        { sourceId: "uk_parliament", code: "upstream_unavailable" },
+      ]);
+
+      // UK timeout -> upstream_timeout (HTTP 504)
+      globalThis.fetch = async () => {
+        throw new DOMException("aborted", "TimeoutError");
+      };
+      await assert.rejects(
+        runBillsSync(db, {
+          ...runnerSeams,
+          jurisdictionSlug: "united-kingdom",
+          iso2: "GB",
+          fetchDrafts: ({ jurisdictionId: id }) =>
+            fetchUKBillsForSync({ jurisdictionId: id, limit: 1 }),
+        }),
+        (err: unknown) =>
+          err instanceof BillSourceAggregateError &&
+          err.outcome === "upstream_timeout" &&
+          err.status === 504,
+      );
+
+      // US schema drift ({} instead of { bills: [...] }) -> source_schema_invalid (HTTP 502)
+      globalThis.fetch = async () => json({});
+      await assert.rejects(
+        runBillsSync(db, {
+          ...runnerSeams,
+          jurisdictionSlug: "united-states",
+          iso2: "US",
+          fetchDrafts: ({ jurisdictionId: id }) =>
+            fetchUSBillsForSync({ jurisdictionId: id, limit: 1 }),
+        }),
+        (err: unknown) =>
+          err instanceof BillSourceAggregateError &&
+          err.outcome === "source_sync_failed" &&
+          err.status === 502 &&
+          err.outcomes[0]?.status === "failed" &&
+          err.outcomes[0].code === "source_schema_invalid",
+      );
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+  },
+);
+
+test(
+  "undated bills never receive today's date in any of the six adapters",
+  { concurrency: false },
+  async () => {
+    const originalFetch = globalThis.fetch;
+    const originalBundestagKey = process.env.BUNDESTAG_API_KEY;
+    process.env.BUNDESTAG_API_KEY = "fixture-key";
+    const today = new Date().toISOString().slice(0, 10);
+    const db = bodyDb();
+
+    try {
+      // 1. US: one undated bill + one with only introducedDate
+      globalThis.fetch = async () =>
+        json({
+          bills: [
+            { congress: 119, type: "HR", number: 10, title: "Undated US Bill" },
+            { congress: 119, type: "HR", number: 11, title: "Introduced Only", introducedDate: "2025-03-14" },
+          ],
+        });
+      const us = await fetchUSBillsForSync({ jurisdictionId, limit: 2 });
+      const usDrafts = Array.isArray(us) ? us : us.drafts;
+      assert.equal(usDrafts.length, 1);
+      assert.equal(usDrafts[0]?.externalId, "119-hr-11");
+      assert.equal(usDrafts[0]?.lastActionDate, "2025-03-14");
+      assert.notEqual(usDrafts[0]?.lastActionDate, today);
+
+      // 2. UK: one undated bill + one with only introducedSittingDate
+      globalThis.fetch = async () =>
+        json({
+          items: [
+            { billId: 500, shortTitle: "Undated UK Bill" },
+            { billId: 501, shortTitle: "Introduced UK Bill", introducedSittingDate: "2025-04-02T00:00:00Z" },
+          ],
+        });
+      const uk = await fetchUKBillsForSync({ jurisdictionId, limit: 2 });
+      const ukDrafts = Array.isArray(uk) ? uk : uk.drafts;
+      assert.equal(ukDrafts.length, 1);
+      assert.equal(ukDrafts[0]?.externalId, "501");
+      assert.equal(ukDrafts[0]?.lastActionDate, "2025-04-02");
+      assert.notEqual(ukDrafts[0]?.lastActionDate, today);
+
+      // 3. Canada: undated bill skipped
+      globalThis.fetch = async () =>
+        json([
+          {
+            Id: 600,
+            NumberCode: "C-99",
+            LongTitleEn: "Undated Canadian Bill",
+            OriginatingChamberOrganizationId: 1,
+            ParliamentNumber: 45,
+            SessionNumber: 1,
+            IsSessionOngoing: true,
+          },
+        ]);
+      const ca = await fetchCABillsForSync({ jurisdictionId, db, limit: 1 });
+      assert.equal(ca.drafts.length, 0);
+
+      // 4. Germany: undated DIP document never gets today's date
+      globalThis.fetch = async () =>
+        json({
+          cursor: "done",
+          documents: [
+            { id: "700", titel: "Undated German Bill", vorgangstyp: "Gesetzgebung" },
+          ],
+        });
+      const de = await fetchDEBillsForSync({ jurisdictionId, db, limit: 1 });
+      assert.equal(de.drafts.length, 0);
+
+      // 5. France: undated AN dossier + undated Sénat row never get today's date
+      const undatedAnArchive = anFixtureArchive({
+        uid: "DLR5L17N99999",
+        legislature: "17",
+        "@xsi:type": "DossierLegislatif_Type",
+        titreDossier: { titre: "Dossier sans date", titreChemin: "sans_date" },
+        procedureParlementaire: { libelle: "Projet de loi" },
+      });
+      globalThis.fetch = async (input) => {
+        const url = String(input);
+        if (url.includes("assemblee-nationale")) return new Response(undatedAnArchive, { status: 200 });
+        return new Response(
+          'titre;type;date;url;etat;decision;dateDecision;datePromulgation;numeroLoi;themes\n"Sans date";"Projet";"";"https://www.senat.fr/dossier-legislatif/ppl26-99.html";"Déposée";"";"";"";"";"Institutions"',
+          { status: 200 },
+        );
+      };
+      const fr = await fetchFRBillsForSync({ jurisdictionId, db, limit: 1 });
+      assert.equal(fr.drafts.length, 0);
+
+      // 6. Brazil: Câmara detail without dates is skipped (never YYYY-01-01 or today); Senado undated skipped
+      globalThis.fetch = async (input) => {
+        const url = String(input);
+        if (url.includes("dadosabertos.camara.leg.br/api/v2/proposicoes/800")) {
+          return json({
+            dados: {
+              id: 800,
+              siglaTipo: "PL",
+              numero: 10,
+              ano: 2025,
+              ementa: "Sem datas no detalhe",
+              statusProposicao: {
+                descricaoSituacao: "Aguardando Despacho",
+              },
+            },
+          });
+        }
+        if (url.includes("dadosabertos.camara.leg.br/api/v2/proposicoes/801")) {
+          return json({
+            dados: {
+              id: 801,
+              siglaTipo: "PL",
+              numero: 11,
+              ano: 2025,
+              ementa: "Com dataApresentacao no detalhe",
+              dataApresentacao: "2025-05-19T11:20:00",
+              statusProposicao: {
+                descricaoSituacao: "Aguardando Despacho",
+                descricaoTramitacao: "Apresentação de Proposição",
+              },
+            },
+          });
+        }
+        if (url.includes("dadosabertos.camara")) {
+          return json({
+            dados: [
+              { id: 800, siglaTipo: "PL", numero: 10, ano: 2025, ementa: "Sem datas no detalhe" },
+              { id: 801, siglaTipo: "PL", numero: 11, ano: 2025, ementa: "Com dataApresentacao no detalhe" },
+            ],
+          });
+        }
+        return json({
+          ListaMateriasAtualizadas: {
+            Materias: {
+              Materia: {
+                IdentificacaoMateria: { CodigoMateria: "802", SiglaSubtipoMateria: "PL", NumeroMateria: "12", AnoMateria: "2025" },
+                DadosBasicosMateria: { EmentaMateria: "Senado sem data" },
+              },
+            },
+          },
+        });
+      };
+      const br = await fetchBRBillsForSync({ jurisdictionId, db, limit: 2 });
+      const camaraDrafts = br.drafts.filter((d) => d.sourceId === "camara_br");
+      const senadoDrafts = br.drafts.filter((d) => d.sourceId === "senado_br");
+      assert.equal(camaraDrafts.length, 1);
+      assert.equal(camaraDrafts[0]?.externalId, "cd-801");
+      assert.equal(camaraDrafts[0]?.introducedDate, "2025-05-19");
+      assert.equal(camaraDrafts[0]?.lastActionDate, "2025-05-19");
+      assert.notEqual(camaraDrafts[0]?.lastActionDate, "2025-01-01");
+      assert.notEqual(camaraDrafts[0]?.lastActionDate, today);
+      assert.equal(senadoDrafts.length, 0);
+    } finally {
+      globalThis.fetch = originalFetch;
+      if (originalBundestagKey === undefined) delete process.env.BUNDESTAG_API_KEY;
+      else process.env.BUNDESTAG_API_KEY = originalBundestagKey;
+    }
+  },
+);
+
+test(
+  "Brazil Câmara reads real dates and status from /proposicoes/{id}, bounds concurrency, and reports partial outcomes",
+  { concurrency: false },
+  async () => {
+    const originalFetch = globalThis.fetch;
+    const db = bodyDb();
+    let inFlight = 0;
+    let maxInFlight = 0;
+
+    globalThis.fetch = async (input) => {
+      const url = String(input);
+      if (url.includes("legis.senado")) {
+        return json({ ListaMateriasAtualizadas: {} });
+      }
+      const detailMatch = url.match(
+        /dadosabertos\.camara\.leg\.br\/api\/v2\/proposicoes\/(\d+)$/,
+      );
+      if (detailMatch) {
+        const id = Number(detailMatch[1]);
+        inFlight += 1;
+        maxInFlight = Math.max(maxInFlight, inFlight);
+        await new Promise((resolve) => setTimeout(resolve, 10));
+        inFlight -= 1;
+        if (id === 903) {
+          return new Response("upstream timeout", { status: 504 });
+        }
+        if (id === 905) {
+          return json({
+            dados: {
+              id,
+              siglaTipo: "PL",
+              numero: id,
+              ano: 2026,
+              ementa: "Bill without any date in detail",
+              statusProposicao: {
+                descricaoSituacao: "Aguardando Despacho",
+              },
+            },
+          });
+        }
+        return json({
+          dados: {
+            id,
+            uri: `https://dadosabertos.camara.leg.br/api/v2/proposicoes/${id}`,
+            siglaTipo: "PL",
+            numero: id,
+            ano: 2026,
+            ementa: `Proposição ${id}`,
+            dataApresentacao: "2026-02-06T10:06:26",
+            statusProposicao: {
+              dataHora: "2026-03-18T00:00:00",
+              descricaoTramitacao: "Publicação de Proposição",
+              descricaoSituacao: "Tramitando em Conjunto",
+            },
+          },
+        });
+      }
+      if (url.includes("dadosabertos.camara")) {
+        return json({
+          dados: [901, 902, 903, 904, 905, 906].map((id) => ({
+            id,
+            siglaTipo: "PL",
+            numero: id,
+            ano: 2026,
+            ementa: `Proposição ${id}`,
+          })),
+        });
+      }
+      throw new Error(`Unexpected URL: ${url}`);
+    };
+
+    try {
+      const writtenExternalIds: string[] = [];
+      const response = await billsCronResponse("bills.br", () =>
+        runBillsSync(db, {
+          jurisdictionSlug: "brazil",
+          jurisdictionId,
+          iso2: "BR",
+          fetchDrafts: ({ jurisdictionId: id }) =>
+            fetchBRBillsForSync({ jurisdictionId: id, db, limit: 6 }),
+          readSummaries: async (_db, keys) => keys.map(() => "Cached summary"),
+          writeRows: async (_db, rows) => {
+            writtenExternalIds.push(...rows.map((r) => r.externalId));
+            return {
+              inserted: rows.length,
+              updated: 0,
+              unchanged: 0,
+              wouldWrite: rows.length,
+              dryRun: false,
+              sourcesStamped: ["camara_br"],
+            };
+          },
+        }),
+      );
+
+      assert.equal(response.status, 200);
+      assert.ok(maxInFlight >= 2 && maxInFlight <= 4, `expected bounded concurrency 2..4, got ${maxInFlight}`);
+      assert.deepEqual(writtenExternalIds, ["cd-901", "cd-902", "cd-904", "cd-906"]);
+
+      const body = (await response.json()) as {
+        ok: boolean;
+        outcome?: string;
+        summary: {
+          sourceOutcomes: Array<{
+            sourceId: string;
+            status: string;
+            fetched: number;
+            mapped: number;
+            detailFailures?: number;
+          }>;
+        };
+      };
+      assert.equal(body.ok, true);
+      assert.equal(body.outcome, "partial");
+      const camaraOutcome = body.summary.sourceOutcomes.find(
+        (o) => o.sourceId === "camara_br",
+      );
+      assert.equal(camaraOutcome?.status, "partial");
+      assert.equal(camaraOutcome?.fetched, 6);
+      assert.equal(camaraOutcome?.mapped, 4);
+      assert.equal(camaraOutcome?.detailFailures, 2);
+
+      // Verify exact detail fields on a single clean fetch
+      const direct = await fetchBRBillsForSync({ jurisdictionId, db, limit: 6 });
+      const bill901 = direct.drafts.find((d) => d.externalId === "cd-901");
+      assert.equal(bill901?.introducedDate, "2026-02-06");
+      assert.equal(bill901?.lastActionDate, "2026-03-18");
+      assert.equal(bill901?.rawStatus, "Tramitando em Conjunto");
+      assert.equal(bill901?.lastActionText, "Publicação de Proposição");
+      assert.equal(bill901?.stage, 1);
+
+      // Verify platform cutoff mid-batch stops remaining detail fetches and reports partial outcome
+      let detailCallsStarted = 0;
+      const origInner = globalThis.fetch;
+      globalThis.fetch = async (input, init) => {
+        const url = String(input);
+        if (/\/proposicoes\/\d+$/.test(url)) {
+          detailCallsStarted += 1;
+          if (init?.signal?.aborted) {
+            throw init.signal.reason ?? new DOMException("aborted", "TimeoutError");
+          }
+          // Let first wave finish (~15ms), so second wave starts after the cutoff.
+          await new Promise((resolve) => setTimeout(resolve, 25));
+          return origInner(input, init);
+        }
+        return origInner(input, init);
+      };
+      // Publisher cutoff is limit - 60_000ms -> ~15ms from now: list + first wave of 4 start,
+      // remaining 2 in the 6-item batch hit the pre-fetch cutoff guard and are skipped.
+      const cutoffResult = await runWithinPlatformLimit(Date.now() + 60_015, () =>
+        fetchBRBillsForSync({ jurisdictionId, db, limit: 6 }),
+      );
+      assert.ok(detailCallsStarted <= 4, `expected cutoff to stop second wave, saw ${detailCallsStarted} detail calls`);
+      const cutoffOutcome = cutoffResult.sourceOutcomes.find(
+        (o) => o.sourceId === "camara_br",
+      );
+      assert.equal(cutoffOutcome?.status, "partial");
+      assert.ok(
+        cutoffResult.drafts.filter((d) => d.sourceId === "camara_br").length > 0 &&
+          cutoffResult.drafts.filter((d) => d.sourceId === "camara_br").length < 6,
       );
     } finally {
       globalThis.fetch = originalFetch;

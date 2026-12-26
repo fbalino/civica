@@ -977,9 +977,9 @@ export async function syncConstitutions(
 
   summary.distinctTopicKeys = seenTopicKeys.size;
 
-  // ── 4. Freshness stamp — ONLY the sanctioned path, ONLY when rows written ──
+  // ── 4. Freshness stamp — ONLY the sanctioned path, ONLY on aggregate success ──
   await markSourcesSynced(CONSTITUTE_SOURCE_ID, {
-    rowsWritten: summary.written,
+    rowsWritten: summary.failed.length === 0 ? summary.written : 0,
     dryRun,
     executor: db,
   });

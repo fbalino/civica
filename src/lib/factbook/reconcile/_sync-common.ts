@@ -84,6 +84,7 @@ export async function markExternalSourceSyncedAfterAggregateSuccess(options: {
   sourceIds: string | string[];
   rowsWritten: number;
   dryRun?: boolean;
+  at?: Date;
   executor: Parameters<typeof markSourcesSynced>[1]["executor"];
   errors: readonly string[];
   markSynced: typeof markSourcesSynced;
@@ -93,6 +94,7 @@ export async function markExternalSourceSyncedAfterAggregateSuccess(options: {
   return options.markSynced(options.sourceIds, {
     rowsWritten: options.rowsWritten,
     dryRun: options.dryRun,
+    ...(options.at !== undefined ? { at: options.at } : {}),
     executor: options.executor,
   });
 }

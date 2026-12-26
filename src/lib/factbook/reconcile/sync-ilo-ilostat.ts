@@ -67,22 +67,21 @@
  *              Q4 — year-based discriminator for ILO modelled
  *              imputation vs. modelled projection)
  */
-import type { markSourcesSynced } from "@/lib/db/source-freshness";
-import type { CountryFactHistoryWriter } from "@/lib/factbook/country-fact-history-writer";
 import { fetchPublisher } from "@/lib/net/publisher-fetch";
 import { parseCsvLine } from "@/lib/text/csv";
-import type {
-  persistProposedDisputes,
-  PersistDisputeSummary,
-} from "./dispute-persistence";
+import { type CivicaSourceRole } from "./_sync-common";
 import {
-  payloadHash,
-  type CivicaSourceRole,
-} from "./_sync-common";
-import {
+  classifyObservationValueType,
+  countersMapToRecord,
+  createStandardIndicatorCounters,
+  emitMultiCountryObservations,
   loadIso3Jurisdictions,
   runFactbookSync,
+  type NumericSyncBaseOptions,
   type NumericSyncExtra,
+  type NumericSyncJurisdiction,
+  type NumericSyncResultBase,
+  type StandardIndicatorCounters,
 } from "./etl-runner";
 
 type Db = typeof import("@/lib/db").db;
@@ -229,17 +228,9 @@ export interface IloDataRow {
   obsStatus: string | null;
 }
 
-export interface PerIloCounters {
-  factKey: string;
+export interface PerIloCounters extends StandardIndicatorCounters {
   iloCode: string;
-  observations: number;
-  jurisdictions_with_value: number;
-  written: number;
-  skipped_no_iso3: number;
-  skipped_no_jurisdiction: number;
-  rejected_envelope: number;
-  rejected_no_value: number;
-  /** Counter for projection-year rows landed (factYear > current
+  /** Counter for projection-year rows landed (factYear > current UTC
    *  calendar year). Tagged `value_type='projected'`. */
   projection_rows: number;
   /** Counter for imputation rows landed (`obs_status='I'`). Tagged
@@ -248,59 +239,30 @@ export interface PerIloCounters {
   imputation_rows: number;
 }
 
-export interface IloSyncSummary {
-  startedAt: string;
-  finishedAt: string;
-  durationMs: number;
+export interface IloSyncSummary extends NumericSyncResultBase {
   jurisdictionsInScope: number;
   /** Vintage labels keyed by database ("ILOEST" / "ILOSDG"). */
   vintageLabels: Record<string, string>;
   countersByFactKey: Record<string, PerIloCounters>;
-  totalWritten: number;
-  /** Phase F.6.1 — disputes the resolver flagged as needing review,
-   *  written to `data_disputes` after the sync completes. Null on
-   *  dry runs. */
-  disputes: PersistDisputeSummary | null;
-  errors: string[];
-  dryRun: boolean;
 }
 
-export interface IloSyncOptions {
+export interface IloSyncOptions extends NumericSyncBaseOptions {
   /** Limit to a specific fact-key (for testing). */
   factKey?: string;
   /** Limit to a specific ILO indicator code (for testing). */
   iloCode?: string;
-  /** When true, no DB writes — just exercise fetch + filter + log. */
-  dryRun?: boolean;
-  /** Optional progress callback for streaming logs. */
-  onProgress?: (line: string) => void;
   /** Deterministic fixture seams; production callers omit these. */
   fetchToc?: typeof fetchIndicatorToc;
   fetchIndicator?: typeof fetchIndicator;
   jurisdictions?: IloJurisdiction[];
-  persistDisputes?: typeof persistProposedDisputes;
-  markSynced?: typeof markSourcesSynced;
-  atlasReleaseId?: string;
-  writeFact?: CountryFactHistoryWriter;
 }
 
-export interface IloJurisdiction {
-  id: string;
-  slug: string;
-  iso3: string | null;
-}
+export type IloJurisdiction = NumericSyncJurisdiction;
 
 function freshCounters(factKey: string, iloCode: string): PerIloCounters {
   return {
-    factKey,
+    ...createStandardIndicatorCounters(factKey),
     iloCode,
-    observations: 0,
-    jurisdictions_with_value: 0,
-    written: 0,
-    skipped_no_iso3: 0,
-    skipped_no_jurisdiction: 0,
-    rejected_envelope: 0,
-    rejected_no_value: 0,
     projection_rows: 0,
     imputation_rows: 0,
   };
@@ -522,8 +484,6 @@ export async function syncIloIlostat(
         counters.set(c.factKey, freshCounters(c.factKey, c.iloCode));
       }
 
-      const currentYear = new Date().getFullYear();
-
       for (const config of targets) {
         const counter = counters.get(config.factKey)!;
         const factKeyDef = ctx.resolveFactKey(
@@ -566,33 +526,30 @@ export async function syncIloIlostat(
         }
         counter.jurisdictions_with_value = byIso3.size;
 
-        for (const [iso3, dp] of byIso3) {
-          const j = iso3ToJurisdiction.get(iso3);
-          if (!j) {
-            counter.skipped_no_jurisdiction++;
-            continue;
-          }
-
-          const transform = config.valueTransform ?? ((v: number) => v);
-          const numericValue = transform(dp.obsValue);
-
-          if (!ctx.isWithinEnvelope(factKeyDef, numericValue)) {
-            counter.rejected_envelope++;
-            continue;
-          }
-
-          const factYear = dp.time;
-          const asOf = `${factYear}-01-01`;
-          const valueType: "measured" | "projected" =
-            factYear > currentYear ? "projected" : "measured";
-          if (factYear > currentYear) {
-            counter.projection_rows++;
-          }
-          if (dp.obsStatus === "I") {
-            counter.imputation_rows++;
-          }
-
-          const upstreamPayload = {
+        await emitMultiCountryObservations(ctx, {
+          factKey: config.factKey,
+          factKeyDef,
+          observations: byIso3,
+          byCode: iso3ToJurisdiction,
+          counter,
+          getRawValue: (dp) => dp.obsValue,
+          valueTransform: config.valueTransform,
+          getFactYear: (dp) => dp.time,
+          sourceUrl: config.docUrl,
+          upstreamVintageLabel: vintageLabel,
+          getValueType: (factYear) =>
+            classifyObservationValueType(factYear, ctx.runDate),
+          onAccepted: ({ obs: dp, valueType }) => {
+            if (valueType === "projected") {
+              counter.projection_rows++;
+            }
+            if (dp.obsStatus === "I") {
+              counter.imputation_rows++;
+            }
+          },
+          getUpstreamRef: (j, _dp, factYear) =>
+            `ilo:${j.iso3}:${config.iloCode}:${factYear}`,
+          buildUpstreamPayload: ({ jurisdiction: j, obs: dp, factYear, numericValue }) => ({
             source: "ilo_ilostat",
             endpoint: `${ILO_BASE_URL}/data/indicator?id=${config.iloCode}&ref_area=${j.iso3}&sex=${config.sex}&classif1=${config.classif1}`,
             iso3: j.iso3,
@@ -607,10 +564,8 @@ export async function syncIloIlostat(
             obsStatus: dp.obsStatus,
             iloVintage: vintageLabel,
             iloDatabase: config.database,
-          };
-          const hash = payloadHash(upstreamPayload);
-
-          const referencesPayload = [
+          }),
+          buildReferences: ({ obs: dp }) => [
             {
               url: config.docUrl,
               allowlistTier: 1,
@@ -625,27 +580,10 @@ export async function syncIloIlostat(
                 classif1: dp.classif1,
               },
             },
-          ];
-
-          const wrote = await ctx.writeObservation({
-            jurisdictionId: j.id,
-            jurisdictionSlug: j.slug,
-            factKey: config.factKey,
-            factKeyDef,
-            sourceUrl: config.docUrl,
-            upstreamRef: `ilo:${j.iso3}:${config.iloCode}:${factYear}`,
-            upstreamVintageLabel: vintageLabel,
-            upstreamPayload,
-            hash,
-            referencesPayload,
-            numericValue,
-            factYear,
-            asOf,
-            valueType,
-            dryLogLine: `  [DRY] ${j.slug} ${config.factKey} = ${numericValue} (${factYear}, ${valueType}, obs=${dp.obsStatus ?? "·"})`,
-          });
-          if (wrote) counter.written++;
-        }
+          ],
+          getDryLogLine: ({ jurisdiction: j, obs: dp, factYear, numericValue, valueType }) =>
+            `  [DRY] ${j.slug} ${config.factKey} = ${numericValue} (${factYear}, ${valueType}, obs=${dp.obsStatus ?? "·"})`,
+        });
         ctx.log(
           `  wrote ${counter.written} rows ` +
             `(projections: ${counter.projection_rows}, ` +
@@ -660,10 +598,7 @@ export async function syncIloIlostat(
         );
       }
 
-      const countersByFactKey: Record<string, PerIloCounters> = {};
-      for (const c of counters.values()) {
-        countersByFactKey[c.factKey] = c;
-      }
+      const countersByFactKey = countersMapToRecord(counters);
 
       return {
         jurisdictionsInScope: allJurisdictions.length,

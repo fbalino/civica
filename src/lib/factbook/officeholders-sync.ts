@@ -39,6 +39,7 @@ import { currentParty, type PartyMembership } from "@/lib/factbook/party-members
 import { believedName, COMPARED_LANGUAGES, type PersonNames } from "@/lib/factbook/person-label";
 import { markSourcesSynced } from "@/lib/db/source-freshness";
 import { resolveAtlasReleaseId } from "@/lib/factbook/country-fact-history-writer";
+import { shouldRenewRetrievedAt } from "@/lib/factbook/retrieval-freshness";
 import {
   governmentEntityHistoryWriters,
   type GovernmentEntityHistoryContext,
@@ -637,12 +638,20 @@ async function upsertStatement(
   termId: string,
   predicate: string,
   objectValue: string,
-  stateQid: string
+  stateQid: string,
+  now: Date = new Date(),
 ) {
+  const sourceUrl = `https://www.wikidata.org/wiki/${stateQid}`;
   // Same pattern as upsertTerm — without this guard the statements table
   // accumulated 8× duplicates per officeholder across sync runs.
   const existing = await db
-    .select({ id: statements.id })
+    .select({
+      id: statements.id,
+      objectValue: statements.objectValue,
+      sourceUrl: statements.sourceUrl,
+      sourceLicense: statements.sourceLicense,
+      retrievedAt: statements.retrievedAt,
+    })
     .from(statements)
     .where(
       sql`${statements.subjectTable} = ${"terms"} AND ${statements.subjectId} = ${termId} AND ${statements.predicate} = ${predicate} AND ${statements.sourceId} = ${"wikidata"}`
@@ -650,16 +659,24 @@ async function upsertStatement(
     .limit(1);
 
   if (existing.length > 0) {
+    const row = existing[0];
+    const unchanged =
+      row.objectValue === objectValue &&
+      row.sourceUrl === sourceUrl &&
+      row.sourceLicense === "CC0";
+    if (unchanged && !shouldRenewRetrievedAt(row.retrievedAt, now)) {
+      return;
+    }
     await db
       .update(statements)
       .set({
         objectValue,
         sourceId: "wikidata",
-        sourceUrl: `https://www.wikidata.org/wiki/${stateQid}`,
+        sourceUrl,
         sourceLicense: "CC0",
-        retrievedAt: new Date(),
+        retrievedAt: now,
       })
-      .where(eq(statements.id, existing[0].id));
+      .where(eq(statements.id, row.id));
     return;
   }
 
@@ -669,9 +686,9 @@ async function upsertStatement(
     predicate,
     objectValue,
     sourceId: "wikidata",
-    sourceUrl: `https://www.wikidata.org/wiki/${stateQid}`,
+    sourceUrl,
     sourceLicense: "CC0",
-    retrievedAt: new Date(),
+    retrievedAt: now,
   });
 }
 

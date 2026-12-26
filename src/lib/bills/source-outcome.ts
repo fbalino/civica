@@ -97,7 +97,7 @@ export function finalizeBillSourceMapping(
     requireCompleteMapping?: boolean;
   } = {},
 ): BillSourceFetchOutcome {
-  if (outcome.status === "failed") return outcome;
+  if (outcome.status === "failed" || outcome.status === "partial") return outcome;
   if (!Number.isSafeInteger(mapped) || mapped < 0 || mapped > outcome.fetched) {
     return {
       sourceId: outcome.sourceId,

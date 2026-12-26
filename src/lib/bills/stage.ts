@@ -105,5 +105,35 @@ export function statusToStage(status: string | null | undefined): number {
   ) {
     return 1;
   }
+  // Portuguese (Câmara dos Deputados / Senado Federal)
+  if (
+    s.includes("transformado em norma jurídica") ||
+    s.includes("sancionad") ||
+    s.includes("promulgad")
+  ) {
+    return 4;
+  }
+  if (
+    s.includes("aprovad") ||
+    s.includes("enviada ao senado") ||
+    s.includes("remetida ao senado") ||
+    s.includes("enviado ao senado") ||
+    s.includes("remetido ao senado")
+  ) {
+    return 3;
+  }
+  if (s.includes("pronta para pauta") || s.includes("plenário")) {
+    return 2;
+  }
+  if (
+    s.includes("comissão") ||
+    s.includes("relator") ||
+    s.includes("tramitando") ||
+    s.includes("aguardando") ||
+    s.includes("publicação de proposição") ||
+    s.includes("apresentação de proposição")
+  ) {
+    return 1;
+  }
   return 0;
 }

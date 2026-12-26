@@ -44,21 +44,20 @@
  * Plan:        ~/civica/plan/reconciliation-v1-master-plan.md § R.2
  * Resolution:  ~/civica/plan/imf-weo-resolution-v1.md
  */
-import type { markSourcesSynced } from "@/lib/db/source-freshness";
-import type { CountryFactHistoryWriter } from "@/lib/factbook/country-fact-history-writer";
 import { fetchPublisher } from "@/lib/net/publisher-fetch";
-import type {
-  persistProposedDisputes,
-  PersistDisputeSummary,
-} from "./dispute-persistence";
+import type { CivicaSourceRole } from "./_sync-common";
 import {
-  payloadHash,
-  type CivicaSourceRole,
-} from "./_sync-common";
-import {
+  classifyObservationValueType,
+  countersMapToRecord,
+  createStandardIndicatorCounters,
+  emitMultiCountryObservations,
   loadIso3Jurisdictions,
   runFactbookSync,
+  type NumericSyncBaseOptions,
   type NumericSyncExtra,
+  type NumericSyncJurisdiction,
+  type NumericSyncResultBase,
+  type StandardIndicatorCounters,
 } from "./etl-runner";
 
 type Db = typeof import("@/lib/db").db;
@@ -258,76 +257,39 @@ interface ImfIndicatorResponse {
   };
 }
 
-export interface PerImfWeoCounters {
-  factKey: string;
+export interface PerImfWeoCounters extends StandardIndicatorCounters {
   weoCode: string;
-  observations: number;
-  jurisdictions_with_value: number;
-  written: number;
-  skipped_no_iso3: number;
-  skipped_no_jurisdiction: number;
-  rejected_envelope: number;
-  rejected_no_value: number;
-  /** Counter for forecast-year rows landed (year > current calendar
+  /** Counter for forecast-year rows landed (year > current UTC
    *  year). Informational; helps quantify the proportion of IMF
    *  rows that are forecasts vs actuals for the methodology page. */
   forecast_rows: number;
 }
 
-export interface ImfWeoSyncSummary {
-  startedAt: string;
-  finishedAt: string;
-  durationMs: number;
+export interface ImfWeoSyncSummary extends NumericSyncResultBase {
   jurisdictionsInScope: number;
   /** Vintage label as discovered from the live API metadata, OR the
    *  fallback constant if the metadata fetch failed. */
   vintageLabel: string;
   countersByFactKey: Record<string, PerImfWeoCounters>;
-  totalWritten: number;
-  /** Phase F.6.1 — disputes the resolver flagged as needing review,
-   *  written to `data_disputes` after the sync completes. Null on
-   *  dry runs. */
-  disputes: PersistDisputeSummary | null;
-  errors: string[];
-  dryRun: boolean;
 }
 
-export interface ImfWeoSyncOptions {
+export interface ImfWeoSyncOptions extends NumericSyncBaseOptions {
   /** Limit to a specific fact-key (for testing). */
   factKey?: string;
   /** Limit to a specific WEO indicator code (for testing). */
   weoCode?: string;
-  /** When true, no DB writes — just exercise fetch + filter + log. */
-  dryRun?: boolean;
-  /** Optional progress callback for streaming logs. */
-  onProgress?: (line: string) => void;
   /** Deterministic fixture seams; production callers omit these. */
   fetchCatalog?: typeof fetchIndicatorCatalog;
   fetchIndicator?: typeof fetchIndicator;
   jurisdictions?: ImfWeoJurisdiction[];
-  persistDisputes?: typeof persistProposedDisputes;
-  markSynced?: typeof markSourcesSynced;
-  atlasReleaseId?: string;
-  writeFact?: CountryFactHistoryWriter;
 }
 
-export interface ImfWeoJurisdiction {
-  id: string;
-  slug: string;
-  iso3: string | null;
-}
+export type ImfWeoJurisdiction = NumericSyncJurisdiction;
 
 function freshCounters(factKey: string, weoCode: string): PerImfWeoCounters {
   return {
-    factKey,
+    ...createStandardIndicatorCounters(factKey),
     weoCode,
-    observations: 0,
-    jurisdictions_with_value: 0,
-    written: 0,
-    skipped_no_iso3: 0,
-    skipped_no_jurisdiction: 0,
-    rejected_envelope: 0,
-    rejected_no_value: 0,
     forecast_rows: 0,
   };
 }
@@ -494,8 +456,6 @@ export async function syncImfWeo(
         counters.set(c.factKey, freshCounters(c.factKey, c.weoCode));
       }
 
-      const currentYear = new Date().getFullYear();
-
       for (const config of targets) {
         const counter = counters.get(config.factKey)!;
         const factKeyDef = ctx.resolveFactKey(
@@ -534,31 +494,25 @@ export async function syncImfWeo(
           `  ${latestByIso3.size} country codes with at least one non-null value`,
         );
 
-        for (const [iso3, dp] of latestByIso3) {
-          const j = iso3ToJurisdiction.get(iso3);
-          if (!j) {
-            counter.skipped_no_jurisdiction++;
-            continue;
-          }
-
-          const transform = config.valueTransform ?? ((v: number) => v);
-          const numericValue = transform(dp.value);
-
-          if (!ctx.isWithinEnvelope(factKeyDef, numericValue)) {
-            counter.rejected_envelope++;
-            continue;
-          }
-
-          const factYear = dp.year;
-          const asOf = `${factYear}-01-01`;
-          const valueType: "measured" | "projected" =
-            factYear > currentYear ? "projected" : "measured";
-
-          if (factYear > currentYear) {
-            counter.forecast_rows++;
-          }
-
-          const upstreamPayload = {
+        await emitMultiCountryObservations(ctx, {
+          factKey: config.factKey,
+          factKeyDef,
+          observations: latestByIso3,
+          byCode: iso3ToJurisdiction,
+          counter,
+          getRawValue: (dp) => dp.value,
+          valueTransform: config.valueTransform,
+          getFactYear: (dp) => dp.year,
+          getValueType: (factYear) =>
+            classifyObservationValueType(factYear, ctx.runDate),
+          onAccepted: ({ valueType }) => {
+            if (valueType === "projected") counter.forecast_rows++;
+          },
+          sourceUrl: config.docUrl,
+          upstreamVintageLabel: vintageLabel,
+          getUpstreamRef: (j, _dp, factYear) =>
+            `imf:${j.iso3}:${config.weoCode}:${factYear}`,
+          buildUpstreamPayload: ({ jurisdiction: j, obs: dp, factYear, numericValue }) => ({
             source: "imf_weo",
             endpoint: `${IMF_BASE_URL}/${config.weoCode}`,
             iso3: j.iso3,
@@ -567,37 +521,18 @@ export async function syncImfWeo(
             rawValue: dp.value,
             transformedValue: numericValue,
             weoVintage: vintageLabel,
-          };
-          const hash = payloadHash(upstreamPayload);
-
-          const referencesPayload = [
+          }),
+          buildReferences: () => [
             {
               url: config.docUrl,
               allowlistTier: 1,
               allowlistName: "International Monetary Fund (WEO / IFS)",
               civicaRole: config.civicaRole ?? "alternate",
             },
-          ];
-
-          const wrote = await ctx.writeObservation({
-            jurisdictionId: j.id,
-            jurisdictionSlug: j.slug,
-            factKey: config.factKey,
-            factKeyDef,
-            sourceUrl: config.docUrl,
-            upstreamRef: `imf:${j.iso3}:${config.weoCode}:${factYear}`,
-            upstreamVintageLabel: vintageLabel,
-            upstreamPayload,
-            hash,
-            referencesPayload,
-            numericValue,
-            factYear,
-            asOf,
-            valueType,
-            dryLogLine: `  [DRY] ${j.slug} ${config.factKey} = ${numericValue} (${factYear})`,
-          });
-          if (wrote) counter.written++;
-        }
+          ],
+          getDryLogLine: ({ jurisdiction: j, factYear, numericValue }) =>
+            `  [DRY] ${j.slug} ${config.factKey} = ${numericValue} (${factYear})`,
+        });
         ctx.log(
           `  wrote ${counter.written} rows ` +
             `(forecasts: ${counter.forecast_rows}, ` +
@@ -611,15 +546,10 @@ export async function syncImfWeo(
         );
       }
 
-      const countersByFactKey: Record<string, PerImfWeoCounters> = {};
-      for (const c of counters.values()) {
-        countersByFactKey[c.factKey] = c;
-      }
-
       return {
         jurisdictionsInScope: allJurisdictions.length,
         vintageLabel,
-        countersByFactKey,
+        countersByFactKey: countersMapToRecord(counters),
       };
     },
   });

@@ -101,3 +101,23 @@ test("classification upstream failures cannot stamp freshness", async () => {
   assert.deepEqual(stamped, []);
   assert.equal(state.writes(), 0);
 });
+
+test("local CIA monarchy and government-form derivation never stamps frozen cia_factbook freshness", async () => {
+  const state = harness();
+  const stamped: Array<{ sourceIds: unknown; rowsWritten: number }> = [];
+  const markSynced = (async (sourceIds: unknown, opts: { rowsWritten: number }) => {
+    stamped.push({ sourceIds, rowsWritten: opts.rowsWritten });
+    return ["cia_factbook"];
+  }) as never;
+
+  const summary = await syncMonarchyAndGovernmentForm(state.db, {
+    jurisdictions: [governmentJurisdiction],
+    markSynced,
+    atlasReleaseId: "atlas-test",
+    writeFact: state.writeFact,
+  });
+  assert.equal(summary.monarchyRowsWritten, 1);
+  assert.equal(summary.formDescriptionRowsWritten, 1);
+  assert.equal(summary.errors.length, 0);
+  assert.deepEqual(stamped, []);
+});

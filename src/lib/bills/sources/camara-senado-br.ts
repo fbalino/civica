@@ -37,10 +37,12 @@ import {
   finalizeBillSourceMapping,
 } from "../source-outcome";
 import { statusToStage } from "../stage";
-import { fetchPublisher } from "@/lib/net/publisher-fetch";
+import { fetchPublisher, publisherCutoffAtMs } from "@/lib/net/publisher-fetch";
 
 const CAMARA_SOURCE_ID = "camara_br";
 const SENADO_SOURCE_ID = "senado_br";
+const CAMARA_DETAIL_CONCURRENCY = 4;
+const CAMARA_DETAIL_TIMEOUT_MS = 20_000;
 
 type ChamberFetchResult<T> = {
   rows: T[];
@@ -83,9 +85,112 @@ interface CamaraRaw {
   numero?: number;
   ano?: number;
   ementa?: string;
+  dataApresentacao?: string;
+}
+interface CamaraStatusProposicao {
+  dataHora?: string | null;
+  descricaoTramitacao?: string | null;
+  descricaoSituacao?: string | null;
+  despacho?: string | null;
+  url?: string | null;
+}
+interface CamaraDetailRaw extends CamaraRaw {
+  statusProposicao?: CamaraStatusProposicao | null;
 }
 interface CamaraResponse {
   dados?: CamaraRaw[];
+}
+interface CamaraDetailResponse {
+  dados?: CamaraDetailRaw;
+}
+
+type CamaraDetailFetchResult =
+  | { ok: true; detail: CamaraDetailRaw }
+  | { ok: false; code: BillSourceFailureCode; error: string };
+
+async function fetchCamaraDetail(id: number): Promise<CamaraDetailFetchResult> {
+  if (Date.now() >= publisherCutoffAtMs()) {
+    return {
+      ok: false,
+      code: "upstream_timeout",
+      error: "publisher request cutoff reached before fetching Câmara detail",
+    };
+  }
+  const url = `https://dadosabertos.camara.leg.br/api/v2/proposicoes/${id}`;
+  try {
+    const res = await fetchPublisher(url, {
+      cache: "no-store",
+      headers: {
+        Accept: "application/json",
+      },
+      timeoutMs: CAMARA_DETAIL_TIMEOUT_MS,
+    });
+    if (!res.ok) {
+      const outcome = failedBillSourceHttpOutcome(CAMARA_SOURCE_ID, res.status);
+      return {
+        ok: false,
+        code: outcome.status === "failed" ? outcome.code : "source_http_error",
+        error:
+          outcome.status === "failed"
+            ? outcome.error
+            : `publisher returned HTTP ${res.status}`,
+      };
+    }
+    const json = (await res.json()) as CamaraDetailResponse;
+    if (!json || typeof json.dados !== "object" || json.dados === null || Array.isArray(json.dados)) {
+      return {
+        ok: false,
+        code: "source_schema_invalid",
+        error: "detail response omitted the dados object",
+      };
+    }
+    return { ok: true, detail: json.dados };
+  } catch (error) {
+    const outcome = failedBillSourceRequestOutcome(CAMARA_SOURCE_ID, error);
+    return {
+      ok: false,
+      code:
+        outcome.status === "failed" ? outcome.code : "upstream_network_error",
+      error:
+        outcome.status === "failed"
+          ? outcome.error
+          : "publisher detail request failed",
+    };
+  }
+}
+
+async function fetchCamaraDetailsBounded(
+  rows: readonly CamaraRaw[],
+): Promise<Array<{ row: CamaraRaw; detailResult: CamaraDetailFetchResult }>> {
+  const results = new Array<{
+    row: CamaraRaw;
+    detailResult: CamaraDetailFetchResult;
+  }>(rows.length);
+  let nextIndex = 0;
+
+  async function worker() {
+    while (nextIndex < rows.length) {
+      const index = nextIndex++;
+      const row = rows[index]!;
+      if (!row.id) {
+        results[index] = {
+          row,
+          detailResult: {
+            ok: false,
+            code: "source_mapping_failed",
+            error: "Câmara list record omitted required id",
+          },
+        };
+        continue;
+      }
+      const detailResult = await fetchCamaraDetail(row.id);
+      results[index] = { row, detailResult };
+    }
+  }
+
+  const workerCount = Math.min(CAMARA_DETAIL_CONCURRENCY, rows.length);
+  await Promise.all(Array.from({ length: workerCount }, () => worker()));
+  return results;
 }
 
 async function fetchCamara(
@@ -210,40 +315,64 @@ async function fetchSenado(): Promise<ChamberFetchResult<SenadoMateria>> {
 
 /* ---------- shape helpers ---------- */
 
+function isoDate(value: string | null | undefined): string | null {
+  if (!value) return null;
+  const match = value.match(/^(\d{4}-\d{2}-\d{2})/);
+  return match ? match[1] : null;
+}
+
 function camaraDraft(
-  b: CamaraRaw,
+  listRow: CamaraRaw,
+  detail: CamaraDetailRaw,
   jurisdictionId: string,
   bodyId: string | null,
 ): BillIngestDraft | null {
-  if (!b.id) return null;
+  const id = detail.id ?? listRow.id;
+  if (!id) return null;
+  const presentationDate =
+    isoDate(detail.dataApresentacao) ?? isoDate(listRow.dataApresentacao);
+  const status = detail.statusProposicao ?? null;
+  const lastAction = isoDate(status?.dataHora) ?? presentationDate;
+  // Never fabricate a date (neither today's date nor YYYY-01-01).
+  if (!lastAction) return null;
+  const siglaTipo = detail.siglaTipo ?? listRow.siglaTipo;
+  const numero = detail.numero ?? listRow.numero;
+  const ano = detail.ano ?? listRow.ano;
   const identifier =
-    b.siglaTipo && b.numero != null && b.ano != null
-      ? `${b.siglaTipo} ${b.numero}/${b.ano}`
-      : `Proposição ${b.id}`;
-  const formal = b.ementa?.trim() || identifier;
-  const today = new Date().toISOString().slice(0, 10);
+    siglaTipo && numero != null && ano != null
+      ? `${siglaTipo} ${numero}/${ano}`
+      : `Proposição ${id}`;
+  const formal =
+    detail.ementa?.trim() || listRow.ementa?.trim() || identifier;
+  const descricaoSituacao = status?.descricaoSituacao?.trim() || null;
+  const descricaoTramitacao = status?.descricaoTramitacao?.trim() || null;
+  const rawStatus = descricaoSituacao ?? descricaoTramitacao;
+  const lastActionText = descricaoTramitacao ?? descricaoSituacao;
+  const textUrl =
+    typeof status?.url === "string" && /^https?:\/\//i.test(status.url.trim())
+      ? status.url.trim().replace(/^http:\/\//i, "https://")
+      : null;
+
   return {
     jurisdictionId,
     bodyId,
     sourceId: CAMARA_SOURCE_ID,
-    externalId: `cd-${b.id}`,
+    externalId: `cd-${id}`,
     title: identifier,
     longTitle: formal !== identifier ? formal : null,
-    stage: statusToStage(null),
-    rawStatus: null,
-    introducedDate: null,
-    // Câmara list endpoint doesn't expose a "last update" field; use
-    // today as a conservative ceiling so the row sorts to the top.
-    lastActionDate: today,
-    lastActionText: null,
+    stage: statusToStage(rawStatus ?? lastActionText),
+    rawStatus,
+    introducedDate: presentationDate,
+    lastActionDate: lastAction,
+    lastActionText,
     sponsorName: null,
     sponsorParty: null,
-    url: `https://www.camara.leg.br/propostas-legislativas/${b.id}`,
-    textUrl: null,
+    url: `https://www.camara.leg.br/propostas-legislativas/${id}`,
+    textUrl,
     voteYes: null,
     voteNo: null,
     voteAbstain: null,
-    raw: b,
+    raw: { ...listRow, ...detail },
   };
 }
 
@@ -269,10 +398,9 @@ function senadoDraft(
     .filter(Boolean)
     .sort()
     .pop();
-  const lastAction =
-    (lastUpdate ?? "").slice(0, 10) ||
-    m.DadosBasicosMateria?.DataApresentacao?.slice(0, 10) ||
-    new Date().toISOString().slice(0, 10);
+  const introduced = isoDate(m.DadosBasicosMateria?.DataApresentacao);
+  const lastAction = isoDate(lastUpdate) ?? introduced;
+  if (!lastAction) return null;
 
   return {
     jurisdictionId,
@@ -283,8 +411,7 @@ function senadoDraft(
     longTitle: formal !== identifier ? formal : null,
     stage: statusToStage(null),
     rawStatus: null,
-    introducedDate:
-      m.DadosBasicosMateria?.DataApresentacao?.slice(0, 10) ?? null,
+    introducedDate: introduced,
     lastActionDate: lastAction,
     lastActionText: null,
     sponsorName: null,
@@ -322,15 +449,39 @@ export async function fetchBRBillsForSync(opts: {
   const lowerBodyId = bodyByChamber.get("lower") ?? null;
   const upperBodyId = bodyByChamber.get("upper") ?? null;
 
-  // Run both fetches in parallel — neither depends on the other.
+  // Run both list fetches in parallel — neither depends on the other.
   const [camara, senado] = await Promise.all([
     fetchCamara(limit),
     fetchSenado(),
   ]);
 
-  const camaraDrafts = camara.rows
-    .map((b) => camaraDraft(b, opts.jurisdictionId, lowerBodyId))
-    .filter((d): d is BillIngestDraft => d !== null);
+  const camaraDrafts: BillIngestDraft[] = [];
+  let camaraDetailFailures = 0;
+  let camaraFailureCode: BillSourceFailureCode = "source_mapping_failed";
+
+  if (camara.outcome.status === "success" && camara.rows.length > 0) {
+    const detailed = await fetchCamaraDetailsBounded(camara.rows);
+    for (const { row, detailResult } of detailed) {
+      if (!detailResult.ok) {
+        camaraDetailFailures += 1;
+        if (camaraFailureCode === "source_mapping_failed") {
+          camaraFailureCode = detailResult.code;
+        }
+        continue;
+      }
+      const draft = camaraDraft(
+        row,
+        detailResult.detail,
+        opts.jurisdictionId,
+        lowerBodyId,
+      );
+      if (!draft) {
+        camaraDetailFailures += 1;
+        continue;
+      }
+      camaraDrafts.push(draft);
+    }
+  }
 
   const senadoDrafts = senado.rows
     .map((m) => senadoDraft(m, opts.jurisdictionId, upperBodyId))
@@ -356,13 +507,38 @@ export async function fetchBRBillsForSync(opts: {
     seen.add(key);
     out.push(d);
   }
-  const camaraOutcome = finalizeBillSourceMapping(
-    camara.outcome,
-    out.filter((draft) => draft.sourceId === CAMARA_SOURCE_ID).length,
-    {
+  const camaraMapped = out.filter(
+    (draft) => draft.sourceId === CAMARA_SOURCE_ID,
+  ).length;
+  let camaraOutcome: BillSourceFetchOutcome;
+  if (camara.outcome.status === "failed") {
+    camaraOutcome = camara.outcome;
+  } else if (camaraMapped > 0 && camaraDetailFailures > 0) {
+    camaraOutcome = {
+      sourceId: CAMARA_SOURCE_ID,
+      status: "partial",
+      fetched: camara.rows.length,
+      mapped: camaraMapped,
+      detailFailures: camaraDetailFailures,
+      code: camaraFailureCode,
+      error: `${camaraDetailFailures} of ${camara.rows.length} Câmara bill detail(s) could not be read; skipped bills kept their stored state`,
+    };
+  } else if (
+    camara.rows.length > 0 &&
+    camaraMapped === 0 &&
+    camaraFailureCode !== "source_mapping_failed"
+  ) {
+    camaraOutcome = failedBillSourceOutcome(
+      CAMARA_SOURCE_ID,
+      camaraFailureCode,
+      `${camaraDetailFailures} of ${camara.rows.length} Câmara bill detail(s) failed`,
+      camara.rows.length,
+    );
+  } else {
+    camaraOutcome = finalizeBillSourceMapping(camara.outcome, camaraMapped, {
       zeroMappedError: `${camara.rows.length} Câmara record(s) produced zero mappable bill drafts`,
-    },
-  );
+    });
+  }
   const senadoOutcome = finalizeBillSourceMapping(
     senado.outcome,
     out.filter((draft) => draft.sourceId === SENADO_SOURCE_ID).length,

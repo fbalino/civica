@@ -202,15 +202,16 @@ export async function fetchDEBillsForSync(opts: {
     .where(eq(governmentBodies.jurisdictionId, opts.jurisdictionId));
   const bodyId = bodies.find((b) => b.chamberType === "lower")?.id ?? null;
 
-  const drafts = fetched.rows
-    .filter((d) => d.id && d.titel)
-    .map((d) => {
-      const identifier = pickIdentifier(d);
-      const formal = d.titel?.trim() || identifier;
-      const lastAction =
-        (d.aktualisiert ?? d.datum ?? "").slice(0, 10) ||
-        new Date().toISOString().slice(0, 10);
-      return {
+  const drafts = fetched.rows.flatMap((d): BillIngestDraft[] => {
+    if (!d.id || !d.titel) return [];
+    const introduced = d.datum?.match(/^(\d{4}-\d{2}-\d{2})/)?.[1] ?? null;
+    const lastAction =
+      d.aktualisiert?.match(/^(\d{4}-\d{2}-\d{2})/)?.[1] ?? introduced;
+    if (!lastAction) return [];
+    const identifier = pickIdentifier(d);
+    const formal = d.titel.trim() || identifier;
+    return [
+      {
         jurisdictionId: opts.jurisdictionId,
         bodyId,
         sourceId: SOURCE_ID,
@@ -219,7 +220,7 @@ export async function fetchDEBillsForSync(opts: {
         longTitle: formal !== identifier ? formal : null,
         stage: statusToStage(d.beratungsstand),
         rawStatus: d.beratungsstand ?? null,
-        introducedDate: d.datum ?? null,
+        introducedDate: introduced,
         lastActionDate: lastAction,
         lastActionText: d.beratungsstand ?? null,
         sponsorName: d.initiative?.[0] ?? null,
@@ -230,14 +231,15 @@ export async function fetchDEBillsForSync(opts: {
         voteNo: null,
         voteAbstain: null,
         raw: d,
-      } satisfies BillIngestDraft;
-    });
+      } satisfies BillIngestDraft,
+    ];
+  });
   return {
     drafts,
     sourceOutcomes: [
       finalizeBillSourceMapping(fetched.outcome, drafts.length, {
         requireCompleteMapping: true,
-        zeroMappedError: `${fetched.rows.length - drafts.length} DIP proceeding(s) lacked a stable id or title`,
+        zeroMappedError: `${fetched.rows.length - drafts.length} DIP proceeding(s) lacked a stable id, title, or date`,
       }),
     ],
   };

@@ -606,15 +606,34 @@ export async function getCanonicalFactsForJurisdictions(
 ): Promise<Record<string, Record<string, ResolverOutput>>> {
   if (jurisdictionIds.length === 0 || factKeys.length === 0) return {};
 
-  const dbRows = await db
-    .select()
-    .from(countryFacts)
-    .where(
-      and(
-        inArray(countryFacts.jurisdictionId, jurisdictionIds),
-        inArray(countryFacts.factKey, factKeys)
-      )
-    );
+  const [dbRows, disputeRows, jurisdictionRows] = await Promise.all([
+    db
+      .select()
+      .from(countryFacts)
+      .where(
+        and(
+          inArray(countryFacts.jurisdictionId, jurisdictionIds),
+          inArray(countryFacts.factKey, factKeys)
+        )
+      ),
+    db
+      .select({
+        jurisdictionId: dataDisputes.jurisdictionId,
+        factKey: dataDisputes.factKey,
+      })
+      .from(dataDisputes)
+      .where(
+        and(
+          inArray(dataDisputes.jurisdictionId, jurisdictionIds),
+          inArray(dataDisputes.factKey, factKeys),
+          sql`${dataDisputes.status} IN ('open', 'in_review')`
+        )
+      ),
+    db
+      .select({ id: jurisdictions.id, iso3: jurisdictions.iso3 })
+      .from(jurisdictions)
+      .where(inArray(jurisdictions.id, jurisdictionIds)),
+  ]);
 
   // Group by (jurisdictionId, factKey).
   const grouped = new Map<string, Map<string, FactRow[]>>();
@@ -632,27 +651,9 @@ export async function getCanonicalFactsForJurisdictions(
     bucket.push(r);
   }
 
-  // Disputes lookup in one query for the whole batch.
-  const disputeRows = await db
-    .select({
-      jurisdictionId: dataDisputes.jurisdictionId,
-      factKey: dataDisputes.factKey,
-    })
-    .from(dataDisputes)
-    .where(
-      and(
-        inArray(dataDisputes.jurisdictionId, jurisdictionIds),
-        inArray(dataDisputes.factKey, factKeys),
-        sql`${dataDisputes.status} IN ('open', 'in_review')`
-      )
-    );
   const disputedKeys = new Set(
     disputeRows.map((d) => `${d.jurisdictionId}|${d.factKey}`)
   );
-  const jurisdictionRows = await db
-    .select({ id: jurisdictions.id, iso3: jurisdictions.iso3 })
-    .from(jurisdictions)
-    .where(inArray(jurisdictions.id, jurisdictionIds));
   const iso3ByJurisdiction = new Map(
     jurisdictionRows.map((row) => [row.id, row.iso3]),
   );

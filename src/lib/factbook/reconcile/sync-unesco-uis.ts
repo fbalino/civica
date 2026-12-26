@@ -85,21 +85,19 @@
 import { eq } from "drizzle-orm";
 
 import { sources } from "@/lib/db/schema";
-import type { markSourcesSynced } from "@/lib/db/source-freshness";
-import type { CountryFactHistoryWriter } from "@/lib/factbook/country-fact-history-writer";
 import { fetchPublisher } from "@/lib/net/publisher-fetch";
-import type {
-  persistProposedDisputes,
-  PersistDisputeSummary,
-} from "./dispute-persistence";
+import type { CivicaSourceRole } from "./_sync-common";
 import {
-  payloadHash,
-  type CivicaSourceRole,
-} from "./_sync-common";
-import {
+  countersMapToRecord,
+  createStandardIndicatorCounters,
+  emitMultiCountryObservations,
   loadIso3Jurisdictions,
   runFactbookSync,
+  type NumericSyncBaseOptions,
   type NumericSyncExtra,
+  type NumericSyncJurisdiction,
+  type NumericSyncResultBase,
+  type StandardIndicatorCounters,
 } from "./etl-runner";
 
 type Db = typeof import("@/lib/db").db;
@@ -310,26 +308,15 @@ interface UisDataResponse {
   indicatorMetadata: unknown[];
 }
 
-export interface PerUisCounters {
-  factKey: string;
+export interface PerUisCounters extends StandardIndicatorCounters {
   uisCode: string;
-  observations: number;
   iso3_records: number;
-  jurisdictions_with_value: number;
-  written: number;
-  skipped_no_iso3: number;
-  skipped_no_jurisdiction: number;
-  rejected_envelope: number;
-  rejected_no_value: number;
   /** UIS_EST-qualifier rows. Counted for diagnostic purposes; not
    *  rejected. */
   uis_estimates: number;
 }
 
-export interface UnescoUisSyncSummary {
-  startedAt: string;
-  finishedAt: string;
-  durationMs: number;
+export interface UnescoUisSyncSummary extends NumericSyncResultBase {
   jurisdictionsInScope: number;
   /** The vintage label resolved live from `/versions/default`, or
    *  `UIS_VINTAGE_FALLBACK` if the probe failed. */
@@ -339,53 +326,27 @@ export interface UnescoUisSyncSummary {
    *  diagnostic purposes. Null if the version probe failed. */
   versionHandle: string | null;
   countersByFactKey: Record<string, PerUisCounters>;
-  totalWritten: number;
-  /** Phase F.6.1 — disputes the resolver flagged as needing review,
-   *  written to `data_disputes` after the sync completes. Null on
-   *  dry runs. */
-  disputes: PersistDisputeSummary | null;
-  errors: string[];
-  dryRun: boolean;
 }
 
-export interface UnescoUisSyncOptions {
+export interface UnescoUisSyncOptions extends NumericSyncBaseOptions {
   /** Limit to a specific fact-key (for testing). */
   factKey?: string;
   /** Limit to a specific UIS indicator code (for testing). */
   uisCode?: string;
-  /** When true, no DB writes — just exercise fetch + filter + log. */
-  dryRun?: boolean;
-  /** Optional progress callback for streaming logs. */
-  onProgress?: (line: string) => void;
   /** Deterministic fixture seams; production callers omit these. */
   fetchVersion?: typeof fetchDefaultVersion;
   fetchIndicator?: typeof fetchIndicator;
   jurisdictions?: UnescoUisJurisdiction[];
-  persistDisputes?: typeof persistProposedDisputes;
-  markSynced?: typeof markSourcesSynced;
-  atlasReleaseId?: string;
-  writeFact?: CountryFactHistoryWriter;
   updateSourceLicense?: (db: Db) => Promise<void>;
 }
 
-export interface UnescoUisJurisdiction {
-  id: string;
-  slug: string;
-  iso3: string | null;
-}
+export type UnescoUisJurisdiction = NumericSyncJurisdiction;
 
 function freshCounters(factKey: string, uisCode: string): PerUisCounters {
   return {
-    factKey,
+    ...createStandardIndicatorCounters(factKey),
     uisCode,
-    observations: 0,
     iso3_records: 0,
-    jurisdictions_with_value: 0,
-    written: 0,
-    skipped_no_iso3: 0,
-    skipped_no_jurisdiction: 0,
-    rejected_envelope: 0,
-    rejected_no_value: 0,
     uis_estimates: 0,
   };
 }
@@ -543,7 +504,7 @@ export async function syncUnescoUis(
         counters.set(c.factKey, freshCounters(c.factKey, c.uisCode));
       }
 
-      const endYear = new Date().getFullYear();
+      const endYear = ctx.currentUtcYear;
       const startYear = endYear - UIS_LOOKBACK_YEARS;
 
       for (const config of targets) {
@@ -587,25 +548,20 @@ export async function syncUnescoUis(
               : ""),
         );
 
-        for (const [iso3, dp] of latestByIso3) {
-          const j = iso3ToJurisdiction.get(iso3);
-          if (!j) {
-            counter.skipped_no_jurisdiction++;
-            continue;
-          }
-
-          const transform = config.valueTransform ?? ((v: number) => v);
-          const numericValue = transform(dp.value);
-
-          if (!ctx.isWithinEnvelope(factKeyDef, numericValue)) {
-            counter.rejected_envelope++;
-            continue;
-          }
-
-          const factYear = dp.year;
-          const asOf = Number.isFinite(factYear) ? `${factYear}-01-01` : null;
-
-          const upstreamPayload = {
+        await emitMultiCountryObservations(ctx, {
+          factKey: config.factKey,
+          factKeyDef,
+          observations: latestByIso3,
+          byCode: iso3ToJurisdiction,
+          counter,
+          getRawValue: (dp) => dp.value,
+          valueTransform: config.valueTransform,
+          getFactYear: (dp) => dp.year,
+          sourceUrl: config.docUrl,
+          upstreamVintageLabel: vintageLabel,
+          getUpstreamRef: (j, dp) =>
+            `uis:${j.iso3}:${config.uisCode}:${dp.year}`,
+          buildUpstreamPayload: ({ jurisdiction: j, obs: dp, factYear, numericValue }) => ({
             source: "unesco_uis",
             endpoint: `${UIS_BASE_URL}/data/indicators?indicator=${config.uisCode}&geoUnit=${j.iso3}`,
             iso3: j.iso3,
@@ -617,10 +573,8 @@ export async function syncUnescoUis(
             qualifier: dp.qualifier,
             uisVintage: vintageLabel,
             uisVersionHandle: versionHandle,
-          };
-          const hash = payloadHash(upstreamPayload);
-
-          const referencesPayload = [
+          }),
+          buildReferences: () => [
             {
               url: config.docUrl,
               allowlistTier: 1,
@@ -628,29 +582,12 @@ export async function syncUnescoUis(
               civicaRole: config.civicaRole ?? "canonical",
               license: UIS_LICENSE,
             },
-          ];
-
-          const wrote = await ctx.writeObservation({
-            jurisdictionId: j.id,
-            jurisdictionSlug: j.slug,
-            factKey: config.factKey,
-            factKeyDef,
-            sourceUrl: config.docUrl,
-            upstreamRef: `uis:${j.iso3}:${config.uisCode}:${dp.year}`,
-            upstreamVintageLabel: vintageLabel,
-            upstreamPayload,
-            hash,
-            referencesPayload,
-            numericValue,
-            factYear: Number.isFinite(factYear) ? factYear : null,
-            asOf,
-            dryLogLine:
-              `  [DRY] ${j.slug} ${config.factKey} = ${numericValue} (${dp.year}` +
-              (dp.qualifier ? `, ${dp.qualifier}` : "") +
-              `)`,
-          });
-          if (wrote) counter.written++;
-        }
+          ],
+          getDryLogLine: ({ jurisdiction: j, obs: dp, numericValue }) =>
+            `  [DRY] ${j.slug} ${config.factKey} = ${numericValue} (${dp.year}` +
+            (dp.qualifier ? `, ${dp.qualifier}` : "") +
+            `)`,
+        });
         ctx.log(
           `  wrote ${counter.written} rows ` +
             `(envelope rejects: ${counter.rejected_envelope}, ` +
@@ -673,16 +610,11 @@ export async function syncUnescoUis(
         }
       }
 
-      const countersByFactKey: Record<string, PerUisCounters> = {};
-      for (const c of counters.values()) {
-        countersByFactKey[c.factKey] = c;
-      }
-
       return {
         jurisdictionsInScope: allJurisdictions.length,
         vintageLabel,
         versionHandle,
-        countersByFactKey,
+        countersByFactKey: countersMapToRecord(counters),
       };
     },
   });

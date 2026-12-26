@@ -45,22 +45,20 @@
 import { createHash } from "node:crypto";
 import { gunzipSync } from "node:zlib";
 
-import type { markSourcesSynced } from "@/lib/db/source-freshness";
 import { fetchPublicHttpBytes } from "@/lib/net/public-http";
-import type { CountryFactHistoryWriter } from "@/lib/factbook/country-fact-history-writer";
 import { CIVICA_USER_AGENT } from "@/lib/net/publisher-fetch";
-import type {
-  persistProposedDisputes,
-  PersistDisputeSummary,
-} from "./dispute-persistence";
+import { type CivicaSourceRole } from "./_sync-common";
 import {
-  payloadHash,
-  type CivicaSourceRole,
-} from "./_sync-common";
-import {
+  countersMapToRecord,
+  createStandardIndicatorCounters,
+  emitMultiCountryObservations,
   loadIso3Jurisdictions,
   runFactbookSync,
+  type NumericSyncBaseOptions,
   type NumericSyncExtra,
+  type NumericSyncJurisdiction,
+  type NumericSyncResultBase,
+  type StandardIndicatorCounters,
 } from "./etl-runner";
 
 type Db = typeof import("@/lib/db").db;
@@ -494,73 +492,36 @@ export interface UnDataRow {
   value: number;
 }
 
-export interface PerUnDataCounters {
-  factKey: string;
+export interface PerUnDataCounters extends StandardIndicatorCounters {
   unVarId: number;
-  observations: number;
-  jurisdictions_with_value: number;
-  written: number;
-  skipped_no_iso3: number;
-  skipped_no_jurisdiction: number;
-  rejected_envelope: number;
-  rejected_no_value: number;
   /** Variant rows ignored (we only keep `Variant === "Medium"`). */
   skipped_non_medium: number;
 }
 
-export interface UnDataSyncSummary {
-  startedAt: string;
-  finishedAt: string;
-  durationMs: number;
+export interface UnDataSyncSummary extends NumericSyncResultBase {
   jurisdictionsInScope: number;
   vintageLabel: string;
   countersByFactKey: Record<string, PerUnDataCounters>;
-  totalWritten: number;
-  /** Phase F.6.1 — disputes the resolver flagged as needing review,
-   *  written to `data_disputes` after the sync completes. Null on
-   *  dry runs. */
-  disputes: PersistDisputeSummary | null;
-  errors: string[];
-  dryRun: boolean;
 }
 
-export interface UnDataSyncOptions {
+export interface UnDataSyncOptions extends NumericSyncBaseOptions {
   /** Limit to a specific fact-key (for testing). */
   factKey?: string;
   /** Limit to a specific UN PopDiv variableID (for testing). */
   unVarId?: number;
-  /** When true, no DB writes — just exercise fetch + filter + log. */
-  dryRun?: boolean;
-  /** Optional progress callback for streaming logs. */
-  onProgress?: (line: string) => void;
   /** Deterministic fixture seams; production callers omit these. */
   fetchBulk?: () => Promise<Uint8Array>;
   /** Legacy per-indicator fixture seam retained for existing tests. */
   fetchIndicator?: (unVarId: number, timeId: number) => Promise<UnDataRow[]>;
   jurisdictions?: UnDataJurisdiction[];
-  persistDisputes?: typeof persistProposedDisputes;
-  markSynced?: typeof markSourcesSynced;
-  atlasReleaseId?: string;
-  writeFact?: CountryFactHistoryWriter;
 }
 
-export interface UnDataJurisdiction {
-  id: string;
-  slug: string;
-  iso3: string | null;
-}
+export type UnDataJurisdiction = NumericSyncJurisdiction;
 
 function freshCounters(factKey: string, unVarId: number): PerUnDataCounters {
   return {
-    factKey,
+    ...createStandardIndicatorCounters(factKey),
     unVarId,
-    observations: 0,
-    jurisdictions_with_value: 0,
-    written: 0,
-    skipped_no_iso3: 0,
-    skipped_no_jurisdiction: 0,
-    rejected_envelope: 0,
-    rejected_no_value: 0,
     skipped_non_medium: 0,
   };
 }
@@ -923,25 +884,20 @@ export async function syncUnData(
         counter.jurisdictions_with_value = mediumByIso3.size;
         ctx.log(`  ${mediumByIso3.size} sovereign-state ISO3 codes mapped from M49`);
 
-        for (const [iso3, dp] of mediumByIso3) {
-          const j = iso3ToJurisdiction.get(iso3);
-          if (!j) {
-            counter.skipped_no_jurisdiction++;
-            continue;
-          }
-
-          const transform = config.valueTransform ?? ((v: number) => v);
-          const numericValue = transform(dp.value);
-
-          if (!ctx.isWithinEnvelope(factKeyDef, numericValue)) {
-            counter.rejected_envelope++;
-            continue;
-          }
-
-          const factYear = dp.year;
-          const asOf = `${factYear}-01-01`;
-
-          const upstreamPayload = {
+        await emitMultiCountryObservations(ctx, {
+          factKey: config.factKey,
+          factKeyDef,
+          observations: mediumByIso3,
+          byCode: iso3ToJurisdiction,
+          counter,
+          getRawValue: (dp) => dp.value,
+          valueTransform: config.valueTransform,
+          getFactYear: (dp) => dp.year,
+          sourceUrl: UN_WPP_BULK_URL,
+          upstreamVintageLabel: UN_WPP_VINTAGE,
+          getUpstreamRef: (j, _dp, factYear) =>
+            `un:${j.iso3}:${config.unVarId}:${factYear}`,
+          buildUpstreamPayload: ({ jurisdiction: j, obs: dp, factYear, numericValue }) => ({
             source: "un_data",
             endpoint: UN_WPP_BULK_URL,
             inputSha256: bulkInputSha256,
@@ -956,36 +912,18 @@ export async function syncUnData(
             rawValue: dp.value,
             transformedValue: numericValue,
             wppVintage: UN_WPP_VINTAGE,
-          };
-          const hash = payloadHash(upstreamPayload);
-
-          const referencesPayload = [
+          }),
+          buildReferences: () => [
             {
               url: config.docUrl,
               allowlistTier: 1,
               allowlistName: "UN Statistics Division",
               civicaRole: config.civicaRole ?? "alternate",
             },
-          ];
-
-          const wrote = await ctx.writeObservation({
-            jurisdictionId: j.id,
-            jurisdictionSlug: j.slug,
-            factKey: config.factKey,
-            factKeyDef,
-            sourceUrl: UN_WPP_BULK_URL,
-            upstreamRef: `un:${j.iso3}:${config.unVarId}:${factYear}`,
-            upstreamVintageLabel: UN_WPP_VINTAGE,
-            upstreamPayload,
-            hash,
-            referencesPayload,
-            numericValue,
-            factYear,
-            asOf,
-            dryLogLine: `  [DRY] ${j.slug} ${config.factKey} = ${numericValue} (${factYear})`,
-          });
-          if (wrote) counter.written++;
-        }
+          ],
+          getDryLogLine: ({ jurisdiction: j, factYear, numericValue }) =>
+            `  [DRY] ${j.slug} ${config.factKey} = ${numericValue} (${factYear})`,
+        });
         ctx.log(
           `  wrote ${counter.written} rows ` +
             `(envelope rejects: ${counter.rejected_envelope}, ` +
@@ -998,10 +936,7 @@ export async function syncUnData(
         );
       }
 
-      const countersByFactKey: Record<string, PerUnDataCounters> = {};
-      for (const c of counters.values()) {
-        countersByFactKey[c.factKey] = c;
-      }
+      const countersByFactKey = countersMapToRecord(counters);
 
       return {
         jurisdictionsInScope: allJurisdictions.length,

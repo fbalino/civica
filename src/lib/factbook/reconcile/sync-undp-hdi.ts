@@ -70,22 +70,22 @@
  * Plan:        ~/civica/plan/reconciliation-v1-master-plan.md § R.6
  * Resolution:  ~/civica/plan/undp-hdi-resolution-v1.md
  */
-import type { markSourcesSynced } from "@/lib/db/source-freshness";
-import type { CountryFactHistoryWriter } from "@/lib/factbook/country-fact-history-writer";
 import { fetchPublisher } from "@/lib/net/publisher-fetch";
 import { parseCsvLine } from "@/lib/text/csv";
-import type {
-  persistProposedDisputes,
-  PersistDisputeSummary,
-} from "./dispute-persistence";
 import {
   payloadHash,
   type CivicaSourceRole,
 } from "./_sync-common";
 import {
+  countersMapToRecord,
+  createBaseIndicatorCounters,
   loadIso3Jurisdictions,
   runFactbookSync,
+  type BaseIndicatorCounters,
+  type NumericSyncBaseOptions,
   type NumericSyncExtra,
+  type NumericSyncJurisdiction,
+  type NumericSyncResultBase,
 } from "./etl-runner";
 
 type Db = typeof import("@/lib/db").db;
@@ -249,24 +249,15 @@ export const UNDP_HDI_INDICATORS: readonly UndpHdiIndicatorConfig[] = [
   },
 ];
 
-export interface PerUndpCounters {
-  factKey: string;
+export interface PerUndpCounters extends BaseIndicatorCounters {
   undpCode: string;
   csvColumn: string;
   rowsScanned: number;
-  jurisdictions_with_value: number;
-  written: number;
   skipped_no_iso3: number;
-  skipped_no_jurisdiction: number;
   skipped_aggregate: number;
-  rejected_envelope: number;
-  rejected_no_value: number;
 }
 
-export interface UndpHdiSyncSummary {
-  startedAt: string;
-  finishedAt: string;
-  durationMs: number;
+export interface UndpHdiSyncSummary extends NumericSyncResultBase {
   jurisdictionsInScope: number;
   /** Total ISO3 rows in the CSV (excludes regional aggregates with
    *  `ZZA.*` prefix codes). Diagnostic — should be ~195 for
@@ -277,38 +268,19 @@ export interface UndpHdiSyncSummary {
    *  bumps this in lockstep with the URL constant. */
   vintageLabel: string;
   countersByFactKey: Record<string, PerUndpCounters>;
-  totalWritten: number;
-  /** Phase F.6.1 — disputes the resolver flagged as needing review,
-   *  written to `data_disputes` after the sync completes. Null on
-   *  dry runs. */
-  disputes: PersistDisputeSummary | null;
-  errors: string[];
-  dryRun: boolean;
 }
 
-export interface UndpHdiSyncOptions {
+export interface UndpHdiSyncOptions extends NumericSyncBaseOptions {
   /** Limit to a specific fact-key (for testing). */
   factKey?: string;
   /** Limit to a specific UNDP indicator code (for testing). */
   undpCode?: string;
-  /** When true, no DB writes — just exercise fetch + filter + log. */
-  dryRun?: boolean;
-  /** Optional progress callback for streaming logs. */
-  onProgress?: (line: string) => void;
   /** Deterministic fixture seams; production callers omit these. */
   fetchCsv?: typeof fetchAndParseCsv;
   jurisdictions?: UndpHdiJurisdiction[];
-  persistDisputes?: typeof persistProposedDisputes;
-  markSynced?: typeof markSourcesSynced;
-  atlasReleaseId?: string;
-  writeFact?: CountryFactHistoryWriter;
 }
 
-export interface UndpHdiJurisdiction {
-  id: string;
-  slug: string;
-  iso3: string | null;
-}
+export type UndpHdiJurisdiction = NumericSyncJurisdiction;
 
 function freshCounters(
   factKey: string,
@@ -316,17 +288,12 @@ function freshCounters(
   csvColumn: string,
 ): PerUndpCounters {
   return {
-    factKey,
+    ...createBaseIndicatorCounters(factKey),
     undpCode,
     csvColumn,
     rowsScanned: 0,
-    jurisdictions_with_value: 0,
-    written: 0,
     skipped_no_iso3: 0,
-    skipped_no_jurisdiction: 0,
     skipped_aggregate: 0,
-    rejected_envelope: 0,
-    rejected_no_value: 0,
   };
 }
 
@@ -573,16 +540,11 @@ export async function syncUndpHdi(
         );
       }
 
-      const countersByFactKey: Record<string, PerUndpCounters> = {};
-      for (const c of counters.values()) {
-        countersByFactKey[c.factKey] = c;
-      }
-
       return {
         jurisdictionsInScope: allJurisdictions.length,
         csvCountryRows: countryRows.length,
         vintageLabel: UNDP_HDR_VINTAGE,
-        countersByFactKey,
+        countersByFactKey: countersMapToRecord(counters),
       };
     },
   });

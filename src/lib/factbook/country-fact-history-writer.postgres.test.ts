@@ -186,15 +186,56 @@ test("updating an existing row records an update event with the true before valu
 
 test("a content-identical rerun writes no history event", async () => {
   const { client, database } = await factsDatabase();
-  const write = () =>
-    database.execute(
-      buildCountryFactHistoryStatement({
-        values: baseValues,
-        history: routineHistory,
-      }),
-    );
-  await write();
-  await write();
+  const initialAt = new Date("2026-07-01T00:00:00.000Z");
+  await database.execute(
+    buildCountryFactHistoryStatement({
+      values: { ...baseValues, retrievedAt: initialAt },
+      history: routineHistory,
+    }),
+  );
+  const firstRow = (
+    await client.query<{ retrieved_at: Date; updated_at: Date }>(
+      "SELECT retrieved_at, updated_at FROM country_facts WHERE id = $1",
+      [FACT_ID],
+    )
+  ).rows[0];
+
+  // Rerun 10 days later (<= 30 days): row must not be rewritten and retrieved_at must not move.
+  const tenDaysLater = new Date("2026-07-11T00:00:00.000Z");
+  await database.execute(
+    buildCountryFactHistoryStatement({
+      values: { ...baseValues, retrievedAt: tenDaysLater },
+      history: routineHistory,
+    }),
+  );
+  const afterTenDays = (
+    await client.query<{ retrieved_at: Date; updated_at: Date }>(
+      "SELECT retrieved_at, updated_at FROM country_facts WHERE id = $1",
+      [FACT_ID],
+    )
+  ).rows[0];
+  assert.equal(afterTenDays.retrieved_at.getTime(), firstRow.retrieved_at.getTime());
+  assert.equal(afterTenDays.updated_at.getTime(), firstRow.updated_at.getTime());
+
+  // Rerun 31 days later (> 30 days): retrieved_at is renewed so live coverage stays under 180 days, still with no history event.
+  const thirtyOneDaysLater = new Date("2026-08-01T00:00:00.000Z");
+  await database.execute(
+    buildCountryFactHistoryStatement({
+      values: { ...baseValues, retrievedAt: thirtyOneDaysLater },
+      history: routineHistory,
+    }),
+  );
+  const afterThirtyOneDays = (
+    await client.query<{ retrieved_at: Date }>(
+      "SELECT retrieved_at FROM country_facts WHERE id = $1",
+      [FACT_ID],
+    )
+  ).rows[0];
+  assert.equal(
+    afterThirtyOneDays.retrieved_at.getTime() - firstRow.retrieved_at.getTime(),
+    thirtyOneDaysLater.getTime() - initialAt.getTime(),
+  );
+
   const events = await readEvents(client);
   assert.equal(events.length, 1);
   await client.close();

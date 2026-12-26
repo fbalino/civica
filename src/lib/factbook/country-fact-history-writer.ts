@@ -9,6 +9,7 @@ import {
 import type { CivicaDb } from "@/lib/db";
 import { countryFacts } from "@/lib/db/schema";
 import { resultRows } from "@/lib/db/rows";
+import { RETRIEVAL_RENEWAL_DAYS } from "@/lib/factbook/retrieval-freshness";
 
 export type CountryFactInsert = typeof countryFacts.$inferInsert;
 export type CountryFactHistoryContext = Omit<
@@ -95,6 +96,11 @@ export function buildCountryFactHistoryStatement(
     : sql`,
         status = EXCLUDED.status,
         status_reason = EXCLUDED.status_reason`;
+  const reviewStatusChanged = preserveReviewStatus
+    ? sql``
+    : sql`
+        OR country_facts.status IS DISTINCT FROM EXCLUDED.status
+        OR country_facts.status_reason IS DISTINCT FROM EXCLUDED.status_reason`;
   const referencesJson =
     values.references === null ? null : JSON.stringify(values.references);
   const valueJson =
@@ -210,6 +216,34 @@ export function buildCountryFactHistoryStatement(
         growth_methodology = EXCLUDED.growth_methodology,
         updated_at = NOW()
         ${reviewStatusUpdate}
+      WHERE (
+        country_facts.fact_group IS DISTINCT FROM EXCLUDED.fact_group
+        OR country_facts.category IS DISTINCT FROM EXCLUDED.category
+        OR country_facts.source_url IS DISTINCT FROM EXCLUDED.source_url
+        OR country_facts.wikidata_qid IS DISTINCT FROM EXCLUDED.wikidata_qid
+        OR country_facts.wikidata_pid IS DISTINCT FROM EXCLUDED.wikidata_pid
+        OR country_facts.wikidata_rank IS DISTINCT FROM EXCLUDED.wikidata_rank
+        OR country_facts."references" IS DISTINCT FROM EXCLUDED."references"
+        OR country_facts.source_hash IS DISTINCT FROM EXCLUDED.source_hash
+        OR country_facts.fact_value IS DISTINCT FROM EXCLUDED.fact_value
+        OR country_facts.fact_value_numeric IS DISTINCT FROM EXCLUDED.fact_value_numeric
+        OR country_facts.fact_unit IS DISTINCT FROM EXCLUDED.fact_unit
+        OR country_facts.fact_year IS DISTINCT FROM EXCLUDED.fact_year
+        OR country_facts.value_json IS DISTINCT FROM EXCLUDED.value_json
+        OR country_facts.value_status IS DISTINCT FROM EXCLUDED.value_status
+        OR country_facts.value_status_reason IS DISTINCT FROM EXCLUDED.value_status_reason
+        OR country_facts.as_of IS DISTINCT FROM EXCLUDED.as_of
+        OR country_facts.data_vintage_year IS DISTINCT FROM EXCLUDED.data_vintage_year
+        OR country_facts.upstream_vintage_label IS DISTINCT FROM EXCLUDED.upstream_vintage_label
+        OR country_facts.methodology_version IS DISTINCT FROM EXCLUDED.methodology_version
+        OR country_facts.snapshot_id IS DISTINCT FROM EXCLUDED.snapshot_id
+        OR country_facts.source_note IS DISTINCT FROM EXCLUDED.source_note
+        OR country_facts.value_type IS DISTINCT FROM EXCLUDED.value_type
+        OR country_facts.growth_methodology IS DISTINCT FROM EXCLUDED.growth_methodology
+        ${reviewStatusChanged}
+        OR country_facts.retrieved_at IS NULL
+        OR country_facts.retrieved_at < (EXCLUDED.retrieved_at - make_interval(days => ${RETRIEVAL_RENEWAL_DAYS}::integer))
+      )
       RETURNING *
     ),
     change_payload AS (

@@ -23,6 +23,7 @@ import { isAllowedReference } from "@/lib/factbook/reconcile/source-allowlist";
 import { isNsoForJurisdiction } from "@/lib/factbook/reconcile/nso-overrides";
 import { resolveSourceLineage } from "@/lib/factbook/reconcile/source-independence";
 import { isAnnualYoy } from "@/lib/data/growth-methodology";
+import { checkFactEnvelope } from "@/lib/factbook/numeric-validation";
 import { dbRowToFactRow } from "@/lib/factbook/reconcile/fact-row";
 import type {
   AgreementStatus,
@@ -437,7 +438,13 @@ function resolveGroupB(
   // annual-YoY publisher already won on freshness, nothing changes.
   // Fact-key-scoped exactly like the per-fact threshold params.
   // Resolution: `~/civica/plan/gdp-growth-methodology-mix-resolution-v1.md`.
-  const growthYoyWinner = preferAnnualYoyForGrowth(def, active, winner);
+  const growthYoyWinner = preferAnnualYoyForGrowth(
+    def,
+    active,
+    winner,
+    disputes,
+    jurisdictionIso3,
+  );
   if (growthYoyWinner && growthYoyWinner.id !== winner.id) {
     winner = growthYoyWinner;
   }
@@ -515,45 +522,80 @@ function moreThanTwelveMonthsFresher(aMs: number, bMs: number): boolean {
  * Q3 — growth-methodology comparability adjustment.
  *
  * When resolving a growth fact-key and the freshness winner is NOT on the
- * comparable `annual_yoy` basis, look for an annual-YoY publisher in the
- * active pool. If one exists AND the current (non-YoY) winner is not more
- * than 12 months fresher than it, return that annual-YoY row so the
- * canonical pick uses the comparable basis. Returns `null` to leave the
- * winner unchanged (non-growth key, winner already YoY, no YoY publisher,
- * or the non-YoY winner is >12 months fresher).
- *
- * When several annual-YoY publishers qualify, the freshest wins (ties
- * broken by lowest source-priority number via the caller's ordering — the
- * pool is already effectively ordered, so we pick the freshest here).
+ * comparable `annual_yoy` basis, look for an eligible annual-YoY publisher
+ * in the active pool. Candidates must pass the reference-quality floor
+ * (Guard 2), are ordered by freshness then `sourcePrecedenceRank` then
+ * `sourceId` (matching `source-precedence/v1`), and are checked against
+ * the material-error guard (Guard 1) before displacing `winner`. Returns
+ * `null` to leave the winner unchanged (non-growth key, winner already YoY,
+ * no eligible YoY publisher, or the non-YoY winner is >12 calendar months
+ * fresher than every eligible YoY candidate).
  */
 function preferAnnualYoyForGrowth(
   def: FactKeyDefinition,
   active: FactRow[],
-  winner: FactRow
+  winner: FactRow,
+  disputes: ProposedDispute[],
+  jurisdictionIso3?: string | null,
 ): FactRow | null {
   if (!GROWTH_FACT_KEYS.has(def.key)) return null;
   // Winner already on the comparable basis — nothing to prefer.
   if (isAnnualYoy(winner.growthMethodology)) return null;
 
-  // Candidate annual-YoY publishers (excluding the winner itself).
-  const yoy = active.filter(
-    (r) => r.id !== winner.id && isAnnualYoy(r.growthMethodology)
-  );
+  // Candidate annual-YoY publishers (excluding the winner itself) that pass
+  // the reference-quality floor (Guard 2), sorted deterministically.
+  const yoy = active
+    .filter(
+      (r) =>
+        r.id !== winner.id &&
+        isAnnualYoy(r.growthMethodology) &&
+        passesReferenceFloor(r),
+    )
+    .sort((a, b) => {
+      const df = freshness(b) - freshness(a);
+      if (df !== 0) return df;
+      const priority =
+        sourcePrecedenceRank(a, def, jurisdictionIso3) -
+        sourcePrecedenceRank(b, def, jurisdictionIso3);
+      if (priority !== 0) return priority;
+      const bySource = a.sourceId.localeCompare(b.sourceId);
+      if (bySource !== 0) return bySource;
+      return a.id.localeCompare(b.id);
+    });
   if (yoy.length === 0) return null;
 
   // Need a genuine methodology MIX: at least one non-YoY row present.
   // The winner is non-YoY by the guard above, so the mix already holds.
+  for (const cand of yoy) {
+    // Keep the non-YoY winner once it is MORE THAN 12 months fresher than
+    // this candidate (and therefore all remaining older candidates).
+    if (moreThanTwelveMonthsFresher(freshness(winner), freshness(cand))) {
+      break;
+    }
 
-  // Freshest annual-YoY publisher.
-  const bestYoy = [...yoy].sort((a, b) => freshness(b) - freshness(a))[0];
+    // Guard 1 — material-error.
+    if (isMaterialError(winner, cand, def)) {
+      const alreadyProposed = disputes.some(
+        (d) =>
+          d.kind === "material_error" &&
+          d.factIdA === winner.id &&
+          d.factIdB === cand.id,
+      );
+      if (!alreadyProposed) {
+        disputes.push({
+          kind: "material_error",
+          factIdA: winner.id,
+          factIdB: cand.id,
+          description: `Material-error rejection: ${displayValue(cand)} from ${cand.sourceId} differs from ${displayValue(winner)} (${winner.sourceId}) beyond the per-fact threshold.`,
+        });
+      }
+      continue;
+    }
 
-  // Keep the non-YoY winner only if it is MORE THAN 12 months fresher than
-  // the best annual-YoY publisher. Otherwise prefer the annual-YoY row.
-  if (moreThanTwelveMonthsFresher(freshness(winner), freshness(bestYoy))) {
-    return null;
+    return cand;
   }
 
-  return bestYoy;
+  return null;
 }
 
 function finalize(
@@ -751,13 +793,9 @@ function isMaterialError(
 
 /** Methodology §3.6 envelope. */
 function violatesEnvelope(row: FactRow, def: FactKeyDefinition): boolean {
-  const env = def.envelope;
-  if (!env) return false;
-  const v = row.factValueNumeric;
-  if (v == null) return false;
-  if (env.min != null && v < env.min) return true;
-  if (env.max != null && v > env.max) return true;
-  return false;
+  if (!def.envelope) return false;
+  if (row.factValueNumeric == null) return false;
+  return !checkFactEnvelope(def, row.factValueNumeric).accepted;
 }
 
 /** Reference-quality floor (methodology §3.3 Guard 2 / §3.4 / §3.5). */
@@ -805,7 +843,12 @@ function passesReferenceFloor(row: FactRow): boolean {
 function lowestTierFirst(rows: FactRow[]): FactRow {
   const nonCia = rows.filter((r) => r.sourceId !== "cia_factbook");
   if (nonCia.length === 0) return rows[0];
-  return [...nonCia].sort((a, b) => freshness(b) - freshness(a))[0];
+  return [...nonCia].sort(
+    (a, b) =>
+      freshness(b) - freshness(a) ||
+      a.sourceId.localeCompare(b.sourceId) ||
+      a.id.localeCompare(b.id),
+  )[0];
 }
 
 function freshness(row: FactRow): number {
