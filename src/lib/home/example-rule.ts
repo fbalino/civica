@@ -1,5 +1,6 @@
 import type { FactSourcePanel } from "@/lib/api/contract/fact-source-panel";
-import { regionOf, REGIONS, type Region } from "@/lib/jurisdictions/regions";
+import { possessive } from "@/lib/factbook/reconcile/reader-language";
+import { capital } from "@/lib/text/case";
 
 /**
  * Widely known sovereign states across regions, checked in order when picking
@@ -77,42 +78,29 @@ export function pickDisagreementExample<T extends { slug: string }>(
   return eligible[0] ?? null;
 }
 
-export interface RegionCount {
-  region: Region;
-  count: number;
-}
-
-/** Sovereign states grouped into the five canonical world regions, largest first. */
-export function countStatesByRegion(states: readonly { continent: string | null }[]): RegionCount[] {
-  const counts = new Map<Region, number>(REGIONS.map((region) => [region, 0]));
-  for (const { continent } of states) {
-    const region = regionOf(continent);
-    if (region) counts.set(region, (counts.get(region) ?? 0) + 1);
+/**
+ * Names the country and fact inside a standalone disagreement headline so it
+ * reads clearly outside a country page:
+ *   "The two figures printed for 2025 are 3.4% apart"
+ * → "Two publishers’ figures for Italy’s population in 2025 are 3.4% apart"
+ */
+export function namedDisagreementHeadline(panel: FactSourcePanel, countryName: string): string {
+  const { finding, title } = panel.comparison;
+  const match = finding.match(/^The (\w+) figures printed for (\d{4}) are (.+)$/i);
+  if (match) {
+    const [, countWord, year, rest] = match;
+    return `${capital(countWord)} publishers’ figures for ${possessive(countryName)} ${title.toLowerCase()} in ${year} are ${rest}`;
   }
-  return REGIONS
-    .map((region) => ({ region, count: counts.get(region) ?? 0 }))
-    .filter(({ count }) => count > 0)
-    .sort((a, b) => b.count - a.count || a.region.localeCompare(b.region, "en"));
+  return finding;
 }
 
-export interface ConstitutionEraCounts {
-  modern: number;
-  postwar: number;
-  earlier: number;
-  dated: number;
-  total: number;
-}
-
-/** Indexed constitutions grouped by enactment period for the homepage overview. */
-export function groupConstitutionEras(rows: readonly { year: number | null }[]): ConstitutionEraCounts {
-  let modern = 0;
-  let postwar = 0;
-  let earlier = 0;
-  for (const { year } of rows) {
-    if (year === null) continue;
-    if (year >= 1990) modern += 1;
-    else if (year >= 1950) postwar += 1;
-    else earlier += 1;
-  }
-  return { modern, postwar, earlier, dated: modern + postwar + earlier, total: rows.length };
+/** Returns a panel copy whose finding names the country and fact for standalone display. */
+export function withNamedFinding(panel: FactSourcePanel, countryName: string): FactSourcePanel {
+  return {
+    ...panel,
+    comparison: {
+      ...panel.comparison,
+      finding: namedDisagreementHeadline(panel, countryName),
+    },
+  };
 }

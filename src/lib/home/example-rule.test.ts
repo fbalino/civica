@@ -2,12 +2,14 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import type { FactSourcePanel } from "@/lib/api/contract/fact-source-panel";
-import { countStatesByRegion, groupConstitutionEras, pickDisagreementExample, spreadPercent } from "./example-rule";
+import { namedDisagreementHeadline, pickDisagreementExample, spreadPercent, withNamedFinding } from "./example-rule";
 
-function makePanel(opts: { rows: number; differs: boolean; spreadAmount?: string }): FactSourcePanel {
+function makePanel(opts: { rows: number; differs: boolean; spreadAmount?: string; finding?: string; title?: string }): FactSourcePanel {
   return {
     rows: Array.from({ length: opts.rows }, (_, i) => ({ id: `r${i}` })),
     comparison: {
+      title: opts.title ?? "Population",
+      finding: opts.finding ?? "The two figures printed for 2025 are 3.4% apart",
       differs: opts.differs,
       spread: opts.spreadAmount ? { kind: "apart", amount: opts.spreadAmount } : { kind: "same", year: 2025 },
     },
@@ -45,25 +47,9 @@ test("spreadPercent parses percentage spreads and ignores non-percentage spreads
   assert.equal(spreadPercent(makePanel({ rows: 3, differs: false })), null);
 });
 
-test("countStatesByRegion maps continents into the five canonical regions, largest first", () => {
-  const counts = countStatesByRegion([
-    { continent: "Africa" },
-    { continent: "Africa" },
-    { continent: "North America" },
-    { continent: "South America" },
-    { continent: "Asia" },
-    { continent: null },
-  ]);
-  assert.deepEqual(counts, [
-    { region: "Africa", count: 2 },
-    { region: "Americas", count: 2 },
-    { region: "Asia", count: 1 },
-  ]);
-});
-
-test("groupConstitutionEras splits indexed constitutions into modern, postwar, and earlier", () => {
-  assert.deepEqual(
-    groupConstitutionEras([{ year: 2010 }, { year: 1990 }, { year: 1978 }, { year: 1949 }, { year: null }]),
-    { modern: 2, postwar: 1, earlier: 1, dated: 4, total: 5 },
-  );
+test("namedDisagreementHeadline states the country and fact clearly for standalone display", () => {
+  const panel = makePanel({ rows: 4, differs: true, spreadAmount: "3.4%", finding: "The two figures printed for 2025 are 3.4% apart", title: "Population" });
+  assert.equal(namedDisagreementHeadline(panel, "Italy"), "Two publishers’ figures for Italy’s population in 2025 are 3.4% apart");
+  assert.equal(namedDisagreementHeadline(panel, "United States"), "Two publishers’ figures for United States’ population in 2025 are 3.4% apart");
+  assert.equal(withNamedFinding(panel, "Italy").comparison.finding, "Two publishers’ figures for Italy’s population in 2025 are 3.4% apart");
 });
