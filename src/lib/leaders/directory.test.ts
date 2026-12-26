@@ -160,3 +160,10 @@ test("a name the CIA's list refutes is no line of the list: its holder stands in
   ]);
   assert.match(ciaNames(places["j-1"])[0].words, /The name Wikidata gives for the prime minister is not shown, because the CIA’s list of world leaders of September 25, 2025 names Leo Premier in that post\./);
 });
+
+test("the members of a presidency are listed as members, and never as three chairs at once", () => {
+  const entries = leaderDirectoryEntries(annotateLeaderDirectory(["ana", "tom", "leo"].map((id) => input(id, "head_of_state", { officeName: "Chairman of the Presidency of Ardenia" }))));
+  assert.deepEqual(entries.map(({ offices }) => offices[0].name), Array(3).fill("Member of the Presidency of Ardenia"));
+  const [alone] = leaderDirectoryEntries(annotateLeaderDirectory([input("ana", "head_of_state", { officeName: "Chairman of the Presidency of Ardenia" })]));
+  assert.equal(alone.offices[0].name, "Chairman of the Presidency of Ardenia");
+});

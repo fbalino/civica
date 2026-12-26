@@ -77,6 +77,8 @@ export interface FactbookPost {
   until: string | null;
   /** The others it names for a post they hold together: "and Co-prince Archbishop Ana Sample". */
   together?: readonly Pick<FactbookPost, "person" | "since">[];
+  /** Everybody in a presidency of several members, each from the day of joining it, and who chairs it for a turn. */
+  presidency?: { members: readonly Pick<FactbookPost, "person" | "since">[]; chair: Pick<FactbookPost, "person" | "since">; /** "8 months" */ turn: string | null };
 }
 
 /** The words a post can end with, as the Factbook prints them. */
@@ -135,7 +137,29 @@ export function postOf(government: unknown, field: "chief of state" | "head of g
   const read = titleAndName(who.replace(/^co-chiefs of state /, ""));
   if (!read || /^(?:Vice|Deputy)\b/.test(read.title) || !isName(read.name)) return null;
   const together = coHolders(read.title, text);
-  return { title: read.title, person: personInWords(read.name), since: whenIn(since), until: until ? isoDateOf(until) : null, ...(together.length > 0 ? { together } : null) };
+  const presidency = presidencyIn(read.title, text, lineOf(government, "Executive branch", "election/appointment process") ?? "");
+  return { title: read.title, person: personInWords(read.name), since: whenIn(since), until: until ? isoDateOf(until) : null, ...(together.length > 0 ? { together } : null), ...(presidency ? { presidency } : null) };
+}
+
+/**
+ * "Chairperson of the Presidency Ana SAMPLE (chairperson since 16 July 2025;
+ * presidency member since 20 November 2018 - North seat); Leo EXAMPLE
+ * (presidency member since 16 November 2022 - South seat)".
+ */
+function presidencyIn(title: string, text: string, process: string): FactbookPost["presidency"] | null {
+  if (!/^Chair\w* of the Presidency$/.test(title)) return null;
+  const clauses = [...text.matchAll(/([^();]+)\(([^)]*\bpresidency member since [^)]*)\)/g)].map(([, who, remark]) => ({
+    person: who.trim().replace(`${title} `, ""),
+    joined: whenIn(remark.split("presidency member since ")[1]),
+    chairs: remark.match(/\bchairperson since ([^;]+)/)?.[1],
+  }));
+  const chair = clauses.find(({ chairs }) => chairs !== undefined);
+  if (clauses.length < 2 || !chair || !clauses.every(({ person }) => isName(person))) return null;
+  return {
+    members: clauses.map(({ person, joined }) => ({ person: personInWords(person), since: joined })),
+    chair: { person: personInWords(chair.person), since: whenIn(chair.chairs!) },
+    turn: process.match(/\brotates every (\d+ months)\b/)?.[1] ?? null,
+  };
 }
 
 /** An honorific between the post and the name: "Co-prince Archbishop Joan-Enric VIVES i Sicilia". */

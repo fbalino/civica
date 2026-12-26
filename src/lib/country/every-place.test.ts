@@ -23,7 +23,8 @@ import { principalsOf } from "./principals";
 import { remarksOn } from "./remarks";
 import { latestLists } from "@/lib/factbook/heads-lists";
 import { headKind } from "@/lib/factbook/listed-heads";
-import { ciaNames, postsFinding, topPosts } from "./top-posts";
+import { tenureFinding } from "./data-findings";
+import { chairInWords, ciaNames, postsFinding, topPosts } from "./top-posts";
 
 /**
  * What the first page of a country may never say, checked over all 253 places
@@ -84,6 +85,25 @@ test("Andorra: both co-princes are named with their own days, and the one the so
   assert.deepEqual(state?.each?.map(({ person, post, since }) => [person, post, since]), [["Emmanuel Macron", "Co-prince", "2017-05-14"], ["Josep-Lluís Serrano Pentinat", "Co-prince", "2025"]]);
   assert.deepEqual([state?.instead?.recorded.map(({ person }) => person), state?.instead?.named.map(({ person, since }) => [person, since])], [["Josep-Lluís Serrano Pentinat"], [["Joan-Enric Vives i Sicilia", "2003-05-12"]]]);
   assert.match(ciaNames(postsOf("andorra"))[0].words, /The sources differ on one of them: Wikidata names Josep-Lluís Serrano Pentinat, and the CIA World Factbook names Joan-Enric Vives i Sicilia, since May 12, 2003\./);
+});
+
+test("Bosnia: no two people have a title only one can have, and each member of the presidency has a day of joining", () => {
+  const { head_of_state: state } = postsOf("bosnia-and-herzegovina");
+  assert.deepEqual(state?.each?.map(({ person, post, since }) => [person, post, since]), [
+    ["Željko Komšić", "Member of the Presidency of Bosnia and Herzegovina", "2018-11-20"],
+    ["Denis Bećirović", "Member of the Presidency of Bosnia and Herzegovina", "2022-11-16"],
+    ["Željka Cvijanović", "Member of the Presidency of Bosnia and Herzegovina", "2022-11-16"],
+  ]);
+  assert.equal(chairInWords(state!.chair!), "In January 2026 the CIA World Factbook named Željko Komšić as chairperson, since July 16, 2025. The chair rotates every 8 months.");
+  none("one title twice", ({ slug, government, leaders }) => {
+    const rows = leaders.map((row) => ({ partyColor: null, photoUrl: null, dateOfBirth: null, photoLicense: null, photoCredit: null, ...row }));
+    const { principals } = principalsOf({ rows, posts: postsOf(slug), government, rosterDay: null, today: TODAY });
+    // Where the sources name two people for a post, each card says who names them.
+    const titles = principals.filter(({ named }) => !named).map(({ office }) => office).filter((office) => !/^(?:Member|Co-)/i.test(office));
+    return titles.find((title, i) => titles.indexOf(title) !== i);
+  });
+  // The heading counts from the first of them to join.
+  assert.match(tenureFinding(state!.each!.map(({ person, since }) => ({ name: person, start: since! })))!, /^Željko Komšić has been in office longest, since November 2018$/);
 });
 
 test("everybody the record has in one of the two highest posts today is named, unless the page says why not", () => {

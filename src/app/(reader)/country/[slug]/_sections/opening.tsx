@@ -10,7 +10,7 @@ import { joinWords } from "@/lib/charts/words";
 import { whoControls } from "@/lib/country/chamber-answer";
 import { datedWords, writtenDate } from "@/lib/country/dates";
 import { APPOINTED, nextElections, thenInWords, unsettledInWords, votesInWords, type CountryElections, type ElectionLine } from "@/lib/country/elections";
-import { bodyInWords, contestedInWords, insteadInWords, namesIt, outdatedInWords, refutedInWords } from "@/lib/country/top-posts";
+import { bodyInWords, chairInWords, contestedInWords, insteadInWords, namesIt, outdatedInWords, refutedInWords } from "@/lib/country/top-posts";
 import { lastChange, sameDays, type Holder, type LeaderSource, type PostToday } from "@/lib/country/leaders";
 import type { SourceNote } from "@/lib/provenance/source-notes";
 import { NOTE_SOURCES, type Cite, type NoteKey, type PublisherKey } from "./notes";
@@ -72,9 +72,9 @@ function told(post: PostToday, role: string, cite: Cite): { answer: string; deta
 }
 
 /** "Co-princes, together head of state: Ana Sample since May 14, 2017 and Tom Example since 2025." */
-function heldTogether({ holder, each = [], instead }: PostToday, role: string): string {
+function heldTogether({ holder, each = [], instead, chair }: PostToday, role: string): string {
   const own = joinWords(each.map(({ person, since }) => `${person}${since ? ` since ${writtenDate(since)}` : ""}`));
-  return `${holder.post}, together ${role.toLowerCase()}: ${own}.${instead ? ` ${insteadInWords(instead)}` : ""}`;
+  return `${holder.post}, together ${role.toLowerCase()}: ${own}.${chair ? ` ${chairInWords(chair)}` : ""}${instead ? ` ${insteadInWords(instead)}` : ""}`;
 }
 
 /** "Prime Minister, Labour Party. Head of government since July 20, 2026." */
@@ -84,7 +84,7 @@ function inOffice(held: PostToday, role: string): string {
   return `${title ? `${title}. ` : ""}${role}${since ? ` since ${writtenDate(since)}` : ""}.${body ? ` ${bodyInWords(body)}` : ""}${refuted ? ` ${refutedInWords(refuted)}` : ""}${contested ? ` ${contestedInWords(held, role.toLowerCase())}` : ""}`;
 }
 
-const sourcesOf = ({ source, datedBy, other, instead, body, contested, refuted }: PostToday): LeaderSource[] => [...new Set([source, datedBy, ...(other ? [other.source] : []), ...(instead || contested ? (["cia"] as const) : []), ...(body ? (["wikidata"] as const) : []), ...(refuted ? (["wikidata", "roster"] as const) : [])])];
+const sourcesOf = ({ source, datedBy, other, instead, body, contested, refuted, chair }: PostToday): LeaderSource[] => [...new Set([source, datedBy, ...(other ? [other.source] : []), ...(instead || contested || chair ? (["cia"] as const) : []), ...(body ? (["wikidata"] as const) : []), ...(refuted ? (["wikidata", "roster"] as const) : [])])];
 
 /** Which of the two highest posts changed hands last. That is all the record says: a ceremonial president counts as much as a premier. */
 function lastAtTheTop({ head, state, lapsed }: OpeningInput, cite: Cite): Answer {

@@ -37,9 +37,11 @@ export const officeTitle = (office: string, type: string): string => (POST_TITLE
 
 /** "Members of the Presidency", "Co-prince of Andorra": what co-holders are called alike. The record gives both co-princes the title of one of them. */
 const CO_TITLE = /^(?:\p{L}+ )?(co-\p{L}+\b.*)$/iu;
+/** The record gives every member of a presidency the title of its chair, which only one of them has at a time. */
+const PRESIDENCY = /^Chair(?:man|woman|person) of the (?=Presidency\b)/i;
 export const sharedTitle = (office: string): string => {
   const own = office.match(CO_TITLE)?.[1];
-  return own ? own.charAt(0).toUpperCase() + own.slice(1) : office;
+  return own ? own.charAt(0).toUpperCase() + own.slice(1) : office.replace(PRESIDENCY, "Member of the ");
 };
 
 /**
@@ -163,6 +165,8 @@ export interface PostToday {
   each?: readonly Holder[];
   /** Whom the Factbook names among the holders of such a post, and whom the record names in their place. */
   instead?: { named: readonly Holder[]; recorded: readonly Holder[] };
+  /** Who chaired a presidency of several members when the Factbook was archived, and for how long a turn lasts. */
+  chair?: { person: string; since: string | null; turn: string | null };
   /** On a president: another one a source still has as head of government, from before this one took office. A country has one president, so that record is out of date. */
   outdated?: { holder: Holder; source: LeaderSource };
   /** The CIA's list of world leaders, where it names one of the two people or the only one. */
@@ -177,11 +181,11 @@ export interface PostToday {
 
 const inOrder = (names: readonly string[]) => (names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`);
 
-/** People recorded in one post from the same day hold it together: the three members of a presidency. */
+/** People recorded in one post from the same day hold it together: the two captains of San Marino. */
 function together(records: readonly Holder[]): Holder | undefined {
   const [first] = records;
   const with_ = records.filter(({ post, since }) => since !== null && post === first.post && since === first.since);
-  return with_.length > 1 ? { ...first, person: inOrder(with_.map(({ person }) => person)), post: first.post.replace(/^Chair(?:man|person) of the /, "Members of the "), party: null } : first;
+  return with_.length > 1 ? { ...first, person: inOrder(with_.map(({ person }) => person)), party: null } : first;
 }
 
 const CO_POST = /\bco-/i;
@@ -191,13 +195,22 @@ const inWord = (post: string) => {
   return own.charAt(0).toUpperCase() + own.slice(1).toLowerCase();
 };
 
-/** A post several people hold from different days, as Andorra's two co-princes do: all of them, and whom the Factbook names in place of one. */
+/**
+ * A post several people hold, each from a day of their own: Andorra's two
+ * co-princes, or the members of a presidency. All of them, and whom the
+ * Factbook names in place of one. The record dates a member by the present
+ * term, and the Factbook by the day of joining, which is the one in the post.
+ */
 function coHeld(records: readonly Holder[], factbook: FactbookPost | null): PostToday | null {
-  if (records.length < 2 || !records.every(({ post }) => CO_POST.test(post))) return null;
-  const printed = factbook && CO_POST.test(factbook.title) ? [factbook, ...(factbook.together ?? [])].map(({ person, since }): Holder => ({ person, since, post: factbook.title, party: null })) : [];
+  const isPresidency = records.every(({ post }) => PRESIDENCY.test(post));
+  if (records.length < 2 || !(isPresidency || records.every(({ post }) => CO_POST.test(post)))) return null;
+  const { presidency } = factbook ?? {};
+  const people = isPresidency ? presidency?.members : factbook && CO_POST.test(factbook.title) ? [factbook, ...(factbook.together ?? [])] : [];
+  const printed = (people ?? []).map(({ person, since }): Holder => ({ person, since, post: factbook!.title, party: null }));
   const each = records
     .map((stored): Holder => {
       const same = printed.find((other) => samePerson(stored, other));
+      if (isPresidency) return { ...stored, post: sharedTitle(stored.post), since: same?.since ?? startAsKnown(stored.since) };
       const record = { ...stored, since: startAsKnown(stored.since, same?.since) };
       return { ...record, post: inWord(record.post), since: same?.since && record.since && same.since.startsWith(record.since) ? same.since : record.since };
     })
@@ -205,14 +218,16 @@ function coHeld(records: readonly Holder[], factbook: FactbookPost | null): Post
   const named = printed.filter((other) => !each.some((record) => samePerson(record, other)));
   const recorded = each.filter((record) => !printed.some((other) => samePerson(record, other)));
   const dated = each.some(({ since }) => since !== null && printed.some((other) => other.since === since));
+  const chair = isPresidency && presidency ? { ...presidency.chair, turn: presidency.turn, person: each.find((record) => samePerson(record, { ...presidency.chair, since: null }))?.person ?? presidency.chair.person } : null;
   return {
-    holder: { person: inOrder(each.map(({ person }) => person)), post: `${each[0].post}s`, party: null, since: null },
+    holder: { person: inOrder(each.map(({ person }) => person)), post: isPresidency ? each[0].post.replace(/^Member /, "Members ") : `${each[0].post}s`, party: null, since: null },
     source: "wikidata",
     datedBy: dated ? "cia" : "wikidata",
     other: null,
     before: null,
     each,
     ...(named.length > 0 ? { instead: { named, recorded } } : null),
+    ...(chair ? { chair } : null),
   };
 }
 

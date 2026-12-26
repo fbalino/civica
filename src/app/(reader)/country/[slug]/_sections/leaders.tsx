@@ -9,7 +9,7 @@ import { TenureTimeline } from "./figures";
 import { tenureFinding } from "@/lib/country/data-findings";
 import { writtenDate } from "@/lib/country/dates";
 import type { Principal } from "@/lib/country/principals";
-import { ciaNames, contestedInWords, POST_WORDS, postsFinding, type TopPost, type TopPosts } from "@/lib/country/top-posts";
+import { chairInWords, ciaNames, contestedInWords, POST_WORDS, postsFinding, type TopPost, type TopPosts } from "@/lib/country/top-posts";
 import { formatPublicDate } from "@/lib/i18n/presentation";
 import type { PersonMedia } from "@/lib/factbook/leader-branches";
 import type { Cite, PublisherKey } from "./notes";
@@ -32,10 +32,11 @@ export function leadersFigure({ slug, principals, posts, readOn }: {
 }, cite: Cite): ReactNode {
   if (principals.length === 0) return null;
   const held = Object.values(posts).filter((post) => post !== null);
-  const sources = new Set<PublisherKey>(held.flatMap(({ source, datedBy, other, body, contested, instead, refuted }) => [source, datedBy, ...(other ? [other.source] : []), ...(body ? (["wikidata"] as const) : []), ...(refuted ? (["wikidata", "roster"] as const) : []), ...(contested || instead ? (["cia"] as const) : [])]));
+  const sources = new Set<PublisherKey>(held.flatMap(({ source, datedBy, other, body, contested, instead, refuted, chair }) => [source, datedBy, ...(other ? [other.source] : []), ...(body ? (["wikidata"] as const) : []), ...(refuted ? (["wikidata", "roster"] as const) : []), ...(contested || instead || chair ? (["cia"] as const) : [])]));
   const byCia = cite(...(["cia", "roster"] as const).filter((key) => sources.has(key)));
   const named = ciaNames(posts);
   const contested = (Object.keys(posts) as TopPost[]).flatMap((type) => (posts[type] && contestedInWords(posts[type], POST_WORDS[type])) ?? []);
+  const chairs = held.flatMap(({ chair }) => (chair ? [chairInWords(chair)] : []));
   const differ = named.filter(({ type }) => !posts[type]?.body && !posts[type]?.refuted);
   const dated = principals.flatMap(({ name, since }) => (since ? [{ name, start: since }] : []));
   // Two people for one post are no pair to compare: each is in office by one source alone.
@@ -43,7 +44,7 @@ export function leadersFigure({ slug, principals, posts, readOn }: {
   const title = (isTimed && differ.length === 0 ? tenureFinding(dated) : null) ?? postsFinding(posts) ?? principals[0].office;
   const about = (
     <>
-      {named.length + contested.length > 0 ? <p>{[...new Set([...named.map(({ words }) => words), ...contested])].join(" ")}<SourceMark notes={byCia} /></p> : null}
+      {named.length + contested.length + chairs.length > 0 ? <p>{[...new Set([...named.map(({ words }) => words), ...contested, ...chairs])].join(" ")}<SourceMark notes={byCia} /></p> : null}
       <p>Portraits are from Wikimedia Commons, only where one is free to use. <IntentLink href="/leaders">Every country’s leaders, by time in office</IntentLink></p>
       <p><a href={`/api/countries/${encodeURIComponent(slug)}/leaders`} download>Everybody on record, current and former, as JSON</a></p>
     </>
@@ -57,7 +58,7 @@ export function leadersFigure({ slug, principals, posts, readOn }: {
         id="leaders"
         beside
         title={title}
-        description={<>{about}<p>Each bar runs from the day the present term began to the day the record was read.</p></>}
+        description={<>{about}<p>Each bar runs from the first day in the post to the day the record was read.</p></>}
         people={principals.map((person) => ({
           id: person.name,
           name: person.name,

@@ -31,6 +31,8 @@ test("people recorded in one post from one day hold it together", () => {
   const post = postToday(members, "head_of_state", null, EDITION);
   assert.deepEqual([post?.holder.person, post?.holder.party], ["Ana Sample, Tom Example and Leo Third", null]);
   assert.match(post?.holder.post ?? "", /^Members of the Presidency/);
+  // Only one of them chairs it at a time, so none is called the chair.
+  assert.deepEqual(post?.each?.map(({ post: title }) => title), Array(3).fill("Member of the Presidency of Ardenia"));
 });
 
 test("a post the source gives for a period is nobody's once the period is over", () => {

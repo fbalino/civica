@@ -72,6 +72,10 @@ export function insteadInWords({ named, recorded }: NonNullable<PostToday["inste
   return recorded.length === 0 ? `Of the holders ${factbook} too.` : `The sources differ on ${recorded.length === 1 ? "one of them" : "some of them"}: Wikidata names ${joinWords(recorded.map(({ person }) => person))}, and ${factbook}.`;
 }
 
+/** "In January 2026 the CIA World Factbook named Ana Sample as chairperson, since July 16, 2025. The chair rotates every 8 months." */
+export const chairInWords = ({ person, since, turn }: NonNullable<PostToday["chair"]>): string =>
+  `In January 2026 the CIA World Factbook named ${person} as chairperson${since ? `, since ${writtenDate(since)}` : ""}.${turn ? ` The chair rotates every ${turn}.` : ""}`;
+
 const STILL_HAS: Readonly<Record<LeaderSource, string>> = { wikidata: "Wikidata still has", cia: "The CIA World Factbook, archived in January 2026, has", roster: "The CIA’s list of world leaders has" };
 
 /** "Wikidata still has Tom Example, President since April 6, 2016, as head of government." */
