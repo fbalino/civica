@@ -11,7 +11,7 @@ import { chamberFinding, seatChambers } from "@/lib/compare/chambers";
 import { NO_PUBLISHER } from "@/lib/legislatures/composition";
 import { chamberAnswer, whoControls } from "./chamber-answer";
 import type { LegislatureChamber } from "@/lib/legislatures/chamber-view";
-import { chambersOfLegislature } from "./chambers";
+import { chambersOfLegislature, forEitherChamber, NO_PARTY_SEATS } from "./chambers";
 
 /** The Factbook's Government section of every place, public domain. */
 const PLACES: Record<string, { government: Record<string, unknown> | null }> = JSON.parse(gunzipSync(readFileSync(new URL("./__fixtures__/places-2026-12-25.json.gz", import.meta.url))).toString("utf8"));
@@ -185,6 +185,16 @@ test("China: seats by party that nobody signs are shown nowhere, with one senten
   assert.equal(readChamber(compared).problem, NO_PUBLISHER);
   const beside = whoControls(chambersOfLegislature({ lower: congress, upper: upper(body("Council", 10, { A: 6 })) }));
   assert.deepEqual([beside.answer?.headline, beside.why], ["A has a majority in the Council", "National People's Congress: the record names no publisher for this chamber’s seats by party, so Civica does not show them."]);
+});
+
+test("a reason that holds for both chambers speaks of both, and never of this one", () => {
+  const unsigned = (name: string): LegislatureChamber => ({ ...body(name, 90, {}), parties: [], source: null, withheldReason: NO_PUBLISHER });
+  const { why } = whoControls(chambersOfLegislature({ lower: unsigned("National Assembly"), upper: upper(unsigned("National Council of Provinces")) }));
+  assert.equal(why, "The record names no publisher for the seats by party in either chamber, so Civica does not show them.");
+  const noParties = readChamber({ id: "a", name: "Assembly", total: 9, parties: [] }).problem!;
+  for (const reason of [NO_PUBLISHER, NO_PARTY_SEATS, noParties]) assert.match(forEitherChamber(reason), /either chamber/);
+  // One chamber alone keeps its words, and so does a reason of its own beside another.
+  assert.equal(whoControls(chambersOfLegislature({ lower: unsigned("National Assembly"), upper: null })).why, NO_PUBLISHER);
 });
 
 test("Saudi Arabia: nobody wins a council whose members are appointed", () => {

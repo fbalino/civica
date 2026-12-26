@@ -2,6 +2,7 @@ import type { Chamber, ChamberReading, ChamberVote } from "@/components/charts/p
 import { readChamber } from "@/components/charts/power/chamber";
 import { joinWords } from "@/lib/charts";
 import { absoluteMajorityThreshold } from "@/lib/legislatures/majority";
+import { forEitherChamber } from "./chambers";
 import { writtenDate } from "./dates";
 
 /** Who controls the legislature, in the words of a page's opening. */
@@ -238,7 +239,7 @@ export function whoControls(chambers: readonly Chamber[]): Control {
     return `${chamber.name}: ${won ? `${wonInWords(won)}. ${sinceThen([won])}` : problems.get(chamber)!.replace(/^The /, "the ").replace(/^This /, "this ")}`;
   };
   const reasons = [...new Set(hidden.map((chamber) => problems.get(chamber)))];
-  const why = hidden.length === 0 ? null : shown.length === 0 && reasons.length === 1 ? reasons[0]! : hidden.map(told).join(" ");
+  const why = hidden.length === 0 ? null : shown.length === 0 && reasons.length === 1 ? (hidden.length > 1 ? forEitherChamber(reasons[0]!) : reasons[0]!) : hidden.map(told).join(" ");
   if (today.length === 0) return { answer: wonAnswer(results.map(({ won }) => won), hidden.length > 0), shown, why, remarks: null, won: [] };
   const answer = chamberAnswer(today);
   const outside = today.flatMap((chamber) => {

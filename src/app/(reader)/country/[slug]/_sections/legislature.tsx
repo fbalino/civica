@@ -11,7 +11,7 @@ import { SourceMark } from "@/components/sources/SourceMark";
 import { SourceLine } from "@/components/sources/SourceNotes";
 import { joinWords } from "@/lib/charts";
 import { leads, whoControls, type ChamberAnswer } from "@/lib/country/chamber-answer";
-import type { SizeGap } from "@/lib/country/chambers";
+import { forEitherChamber, type SizeGap } from "@/lib/country/chambers";
 import { entryOvertaken, type ElectionLine } from "@/lib/country/elections";
 import type { FactbookChamber } from "@/lib/country/factbook-government";
 import type { LegislatureKeyFacts } from "@/lib/db/queries-legislature";
@@ -106,7 +106,7 @@ export function legislatureSection({ name, slug, hasBills, chambers, governing, 
     // An arc of empty seats says no more than its number.
     const reasonOf = (chamber: Chamber) => readChamber(chamber).problem ?? "The record names no party among its members.";
     const alike = new Set(chambers.map(reasonOf)).size === 1;
-    const reasons = alike ? chambers.slice(0, 1).map(reasonOf) : chambers.map((chamber) => `${chamber.name}: ${reasonOf(chamber).replace(/^The /, "the ")}`);
+    const reasons = alike ? chambers.slice(0, 1).map(reasonOf).map(chambers.length > 1 ? forEitherChamber : String) : chambers.map((chamber) => `${chamber.name}: ${reasonOf(chamber).replace(/^The /, "the ")}`);
     const rows = factbook.length > 0 ? factbook.map((chamber) => ({ term: chamber.name, value: chamberInWords(chamber), note: [chamber.term ? `Term: ${chamber.term}` : null, chamber.women ? `Women${overtaken.has(chamber.slot) ? `, in an entry that ends in ${overtaken.get(chamber.slot)}` : ""}: ${chamber.women}` : null].filter(Boolean).join(". ") || undefined })) : chambers.map((chamber) => ({ term: chamber.name, value: seatsOf(chamber.total) }));
     return (
       <CountrySection id="legislature" title="Legislature" more={chambers.length > 0 ? more : undefined} dek={<>{chambers.length === 0 ? <p>{partyList ? "The Factbook gives these figures." : `Civica holds no seats by party for ${name}. These are the Factbook’s figures.`}</p> : reasons.map((reason) => <p key={reason}>{reason}</p>)}{listed}{differ}</>}>

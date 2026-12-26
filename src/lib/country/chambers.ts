@@ -39,6 +39,10 @@ const sameParty = (a: Named, b: Named) => stem(a.name) === stem(b.name) || (a.sh
 /** Said of a chamber whose seats are recorded, and for which no count by party and no result is. */
 export const NO_PARTY_SEATS = "Civica holds no seats by party for this chamber.";
 
+/** "…for the seats by party in either chamber": a reason worded for one chamber, said once where it holds for both. */
+export const forEitherChamber = (reason: string): string =>
+  reason.replace("this chamber’s seats by party", "the seats by party in either chamber").replace(/\b(for|of) this chamber\b/, "$1 either chamber").replace("among its members", "among the members of either chamber");
+
 /**
  * The chambers as the charts take them, the lower house first. A party has one
  * id in both chambers, so it keeps its color between them. A color is passed
