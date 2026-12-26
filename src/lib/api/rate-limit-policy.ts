@@ -155,6 +155,7 @@ export const RATE_LIMIT_POLICIES: readonly RateLimitPolicyDefinition[] = [
   durable("public-api-v1", 60, 60_000, "api-v1"),
   durable("constitution-search", 30, 60_000, "constitution-search"),
   durable("public-dynamic-export", 30, 60_000, "public-dynamic-export"),
+  durable("health-probe", 120, 60_000, "health-probe"),
   durable("chat-burst", 15, 60_000, "chat-burst"),
   durable("chat-sustained", 100, 60 * 60_000, "chat-sustained"),
   durable("contact-form", 5, 10 * 60_000, "contact-form"),
@@ -181,7 +182,6 @@ export const RATE_LIMIT_POLICIES: readonly RateLimitPolicyDefinition[] = [
   platformWaf("static-release-download", 600, 60_000, "vercel-global-ip"),
   platformWaf("retired-embed", 600, 60_000, "vercel-global-ip"),
   platformWaf("pulse-sign-out", 600, 60_000, "vercel-global-ip"),
-  platformWaf("health-status", 600, 60_000, "vercel-global-ip"),
 ];
 
 export interface DurableDbDisposition {
@@ -367,8 +367,8 @@ const CONFIRMED_ADMIN_LOGIN = durableDb(
 const CONFIRMED_CHAT = durableDb(
   ["chat-burst", "chat-sustained"],
   "source-confirmed",
-  "Both paid-chat budgets use the shared fail-closed HMAC/Neon boundary before parsing or model work.",
-  "checkRequestRateLimit(",
+  "Both paid-chat budgets run in one atomic HMAC/Neon statement before parsing or model work.",
+  "checkRequestRateLimitPair(",
 );
 const CONFIRMED_ADVISORY = durableDb(
   ["advisory-application-form"],
@@ -671,9 +671,11 @@ export const RATE_LIMIT_ROUTE_POLICIES: readonly RateLimitRoutePolicyMapping[] =
     route(
       "api/health/route.ts",
       ["GET"],
-      platform(
-        "health-status",
-        "The verified all-path WAF bounds a public health probe without putting the database-backed application limiter in front of the database availability check.",
+      durableDb(
+        ["health-probe"],
+        "source-confirmed",
+        "Generous 120/min durable limiter blocks floods while falling through on limiter-store outage so monitors still see database unavailability.",
+        "checkRequestRateLimit(",
       ),
     ),
     route(

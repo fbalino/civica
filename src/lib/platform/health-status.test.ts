@@ -3,6 +3,7 @@ import test from "node:test";
 
 import {
   checkHealthStatus,
+  createCoalescedHealthChecker,
   healthHttpStatus,
   statusPageDecision,
   type HealthStatusDependencies,
@@ -218,4 +219,54 @@ test("manual-only pulse.v2.cluster and pulse.v2.classify failures do not degrade
     "degraded",
   );
   assert.deepEqual(statusPageDecision(degraded, 2).components, ["atlas_data"]);
+});
+
+test("coalesced public health checker shares in-flight and short-TTL results but surfaces outages promptly", async () => {
+  let clock = 1_000;
+  let calls = 0;
+  let dbUp = true;
+  const checker = createCoalescedHealthChecker({
+    healthyTtlMs: 15_000,
+    unhealthyTtlMs: 5_000,
+    now: () => clock,
+  });
+  const probe = () => {
+    calls++;
+    return checkHealthStatus(
+      healthyDependencies({
+        checkDatabase: dbUp
+          ? async () => {}
+          : async () => {
+              throw new Error("db down");
+            },
+      }),
+    );
+  };
+
+  // Concurrent requests share one in-flight probe.
+  const [a, b] = await Promise.all([checker.check(probe), checker.check(probe)]);
+  assert.equal(calls, 1);
+  assert.equal(a.overall, "operational");
+  assert.equal(b.overall, "operational");
+
+  // Repeat request inside TTL reuses cached result.
+  clock += 10_000;
+  const cached = await checker.check(probe);
+  assert.equal(calls, 1);
+  assert.equal(cached.overall, "operational");
+
+  // After TTL expires, a real outage is observed immediately.
+  dbUp = false;
+  clock += 6_000;
+  const outage = await checker.check(probe);
+  assert.equal(calls, 2);
+  assert.equal(outage.overall, "unavailable");
+  assert.equal(healthHttpStatus(outage), 503);
+
+  // Recovery is observed after the shorter unhealthy TTL.
+  dbUp = true;
+  clock += 6_000;
+  const recovered = await checker.check(probe);
+  assert.equal(calls, 3);
+  assert.equal(recovered.overall, "operational");
 });

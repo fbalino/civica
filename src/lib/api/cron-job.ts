@@ -25,6 +25,7 @@ import {
   scheduleRoutePerformanceObservation,
   scheduleRoutePerformancePrune,
 } from "@/lib/platform/route-performance-telemetry";
+import { pruneExpiredRateLimits } from "@/lib/api/rate-limit";
 import {
   finishPipelineRun,
   startPipelineRun,
@@ -765,6 +766,9 @@ export function withCronJob(
       if (!definition.retired && process.env.NODE_ENV === "production") {
         void pruneErrorMonitoringEvents().catch(() => {
           console.error("[error-monitoring] prune_failed");
+        });
+        void pruneExpiredRateLimits().catch(() => {
+          console.error("[rate-limit] prune_failed");
         });
       }
     }

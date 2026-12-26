@@ -129,8 +129,8 @@ test("the real registry has no planned, partial, or unverified route method", ()
   assert.equal(summary.planned, 0);
   assert.equal(summary.partial, 0);
   assert.equal(summary["external-required"], 0);
-  assert.equal(summary["external-verified"], 6);
-  assert.equal(summary["source-confirmed"], 170);
+  assert.equal(summary["external-verified"], 5);
+  assert.equal(summary["source-confirmed"], 171);
 });
 
 test("real platform policies match the checked all-path Vercel rule", () => {
@@ -138,7 +138,7 @@ test("real platform policies match the checked all-path Vercel rule", () => {
     (policy): policy is PlatformWafPolicyDefinition =>
       policy.kind === "platform-waf",
   );
-  assert.equal(policies.length, 4);
+  assert.equal(policies.length, 3);
   for (const policy of policies) {
     assert.equal(policy.limit, 600);
     assert.equal(policy.windowMs, 60_000);

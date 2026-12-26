@@ -5,6 +5,7 @@ export const DURABLE_RATE_LIMIT_POLICY_IDS = [
   "public-api-v1",
   "constitution-search",
   "public-dynamic-export",
+  "health-probe",
   "chat-burst",
   "chat-sustained",
   "contact-form",
@@ -36,6 +37,11 @@ const RUNTIME_RATE_LIMIT_POLICIES = {
   "public-dynamic-export": {
     scope: "public-dynamic-export",
     limit: 30,
+    windowMs: 60_000,
+  },
+  "health-probe": {
+    scope: "health-probe",
+    limit: 120,
     windowMs: 60_000,
   },
   "chat-burst": { scope: "chat-burst", limit: 15, windowMs: 60_000 },
