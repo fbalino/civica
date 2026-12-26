@@ -108,7 +108,7 @@ export default async function CountryConstitutionTab({
               <Button arrow href="/constitution">
                 Open the Constitution Explorer
               </Button>
-              <Button variant="secondary" href={`/country/${slug}/civica-data`}>
+              <Button variant="secondary" href={`/country/${slug}#power`}>
                 See its government and institutions
               </Button>
             </div>

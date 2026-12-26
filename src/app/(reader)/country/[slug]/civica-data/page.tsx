@@ -104,7 +104,7 @@ type SectionId =
 type SectionPlan = { id: SectionId; label: string; short?: string };
 
 const SECTION_PLAN: SectionPlan[] = [
-  { id: "rankings", label: "Among all states", short: "States" },
+  { id: "rankings", label: "On published scales", short: "Scales" },
   { id: "conditions", label: "Conditions" },
   { id: "bills", label: "Bills" },
   { id: "organizations", label: "Organizations" },
