@@ -7,6 +7,7 @@ import {
   type ConditionsPublicCalculation,
   type ConditionsReleaseSlice,
 } from "@/lib/conditions/public-release";
+import { isFiled, yearInWords } from "@/lib/conditions/reader";
 import { conditionsFigure } from "@/lib/conditions/unit-labels";
 import { parseDataValueStatus } from "@/lib/data/value-state";
 import { Tag } from "@/components/editorial/Tag";
@@ -118,7 +119,7 @@ function CountryConditionCard({
               <span>
                 {component.referenceYear === null
                   ? ""
-                  : `${component.referenceYear} · `}
+                  : `${yearInWords(component)} · `}
                 {component.sourceName ?? component.sourceId}
               </span>
             </li>
@@ -132,7 +133,9 @@ function CountryConditionCard({
       <p className="conditions-country-meta">
         {calculation.referenceYear === null
           ? "No common reference year"
-          : `Reference year ${calculation.referenceYear}`}
+          : calculation.components.some(isFiled)
+            ? `The release files this under ${calculation.referenceYear} and does not name the edition`
+            : `Reference year ${calculation.referenceYear}`}
         {source ? ` · ${source}` : ""}
       </p>
     </article>

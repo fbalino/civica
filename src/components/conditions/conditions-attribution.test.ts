@@ -163,6 +163,15 @@ test("country Conditions positions carry the Civica-calculation marker and formu
   assert.match(markup, />0\.920<\/span> on a 0 to 1 scale/);
 });
 
+test("a figure the release only filed under a year is never given that year as its own", () => {
+  const copied = { ...release, calculations: release.calculations.map((each) => ({ ...each, components: each.components.map((own) => ({ ...own, upstreamRelease: own.componentId === "hdi" ? "undp_hdi release represented by 2023-Q4" : own.upstreamRelease })) })) };
+  const markup = unescape(renderToStaticMarkup(createElement(CivicaConditionsPanel, { jurisdictionId: JAPAN, release: copied }))).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+  assert.match(markup, /on a 0 to 1 scale filed under 2023 · UNDP/);
+  assert.match(markup, /The release files this under 2023 and does not name the edition · UNDP/);
+  // Only that figure. The others keep the year their publisher gives.
+  assert.equal(markup.match(/Reference year 2023/g)?.length, 2);
+});
+
 test("the comparison panel shows publisher components and no Civica position", () => {
   const markup = renderPanel(false);
   assert.equal(markup.includes("/ 100"), false);
