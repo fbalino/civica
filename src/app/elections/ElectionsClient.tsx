@@ -12,7 +12,7 @@ import { Checkbox, Filters, Select } from "@/components/editorial/Field";
 import { EmptyState, Notice, Note } from "@/components/editorial/Notice";
 import { SectionHeader } from "@/components/editorial/SectionHeader";
 import { SegmentedControl } from "@/components/editorial/SegmentedControl";
-import type { CountryElectionCoverage, ElectionsPageModel, PastElection } from "@/lib/elections/page-model";
+import type { ElectionsPageModel, PastElection } from "@/lib/elections/page-model";
 import { formatPublicNumber } from "@/lib/i18n/presentation";
 import { regionOf, REGIONS } from "@/lib/jurisdictions/regions";
 import { capital } from "@/lib/text/case";
@@ -41,8 +41,6 @@ function tally(rows: readonly PastElection[], noun: string): string {
 }
 const hasSeats = ({ contests = [] }: PastElection) => contests.some(({ results }) => results?.length);
 
-const NO_COVERAGE: CountryElectionCoverage = { historicalRecords: 0, sourceDatedFuture: 0, datePassed: 0, hasProjection: false, compiledResults: 0 };
-
 /**
  * The reader's own way into the record: one country, or the past votes by
  * year. What needs no choice, the calendar and the notes, is drawn on the
@@ -50,17 +48,18 @@ const NO_COVERAGE: CountryElectionCoverage = { historicalRecords: 0, sourceDated
  */
 export default function ElectionsClient({
   elections,
-  countryCoverage,
+  countriesWithCompiledResults,
   next,
   record,
 }: {
   /** Null when the election records could not be read. */
   elections: ElectionsPageModel | null;
-  /** Checked coverage by country slug; a missing slug has no records. */
-  countryCoverage: Record<string, CountryElectionCoverage>;
+  /** Slugs that have at least one qualified election row with compiled results. */
+  countriesWithCompiledResults: readonly string[];
   next?: ReactNode;
   record?: ReactNode;
 }) {
+  const compiledResults = useMemo(() => new Set(countriesWithCompiledResults), [countriesWithCompiledResults]);
   const [country, setCountry] = useState<CountrySearchOption | null>(null);
   const search = useRef<HTMLInputElement>(null);
   const close = () => {
@@ -97,7 +96,7 @@ export default function ElectionsClient({
             <p className="sr-only" role="status">
               {country ? `Elections in ${country.name} are shown above the calendar.` : null}
             </p>
-            {country ? <CountryVotes country={country} coverage={countryCoverage[country.slug] ?? NO_COVERAGE} elections={elections} onClear={close} /> : null}
+            {country ? <CountryVotes country={country} hasCompiledResults={compiledResults.has(country.slug)} elections={elections} onClear={close} /> : null}
             {next}
             <PastVotes elections={elections} />
           </>
@@ -113,7 +112,7 @@ export default function ElectionsClient({
 }
 
 /** Everything on record for the country a reader asked for. */
-function CountryVotes({ country, coverage, elections, onClear }: { country: CountrySearchOption; coverage: CountryElectionCoverage; elections: ElectionsPageModel; onClear: () => void }) {
+function CountryVotes({ country, hasCompiledResults, elections, onClear }: { country: CountrySearchOption; hasCompiledResults: boolean; elections: ElectionsPageModel; onClear: () => void }) {
   const { countries, sources, upcoming, datePassed, termOver, unsettled, past } = elections;
   const mine = <Row extends { country: number }>(rows: readonly Row[]) => rows.filter((row) => countries[row.country].slug === country.slug);
   const votes = mine(past);
@@ -139,7 +138,7 @@ function CountryVotes({ country, coverage, elections, onClear }: { country: Coun
       ) : (
         <>
           <Note>
-            {votes.some(isVote) ? `${plural(votes.filter(isVote).length, "past vote")} on record, ${coverage.compiledResults > 0 ? "with" : "without"} seats by party` : "No past vote on record"}
+            {votes.some(isVote) ? `${plural(votes.filter(isVote).length, "past vote")} on record, ${hasCompiledResults ? "with" : "without"} seats by party` : "No past vote on record"}
             {next.length === 0 ? ". No date or estimate for the next one." : "."}
             {open ? ` ${open.text}` : null}
           </Note>
