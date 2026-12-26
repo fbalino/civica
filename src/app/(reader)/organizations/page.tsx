@@ -8,14 +8,14 @@ import { withOg } from "@/lib/og";
 import "@/app/styles/routes/politics.css";
 
 const description =
-  "International organizations with their members, from the UN to regional and trade bodies, and what each is to any one country: a member, not a member, or not recorded.";
+  "International organizations, from the UN to regional and trade bodies, and their members. Choose a country to see which ones it belongs to.";
 
 export const metadata: Metadata = {
-  title: "International Organizations and Their Members",
+  title: "International organizations",
   description,
   alternates: { canonical: "https://civicaatlas.org/organizations" },
   openGraph: withOg({
-    title: "International Organizations and Their Members · Civica Atlas",
+    title: "International organizations · Civica Atlas",
     description,
     url: "https://civicaatlas.org/organizations",
   }),
@@ -31,8 +31,8 @@ export default function OrganizationsPage() {
         title="International organizations"
         description={
           <>
-            {lines.length} organizations and who belongs to them. For {complete}, Civica lists every member; for the others only the ones it has
-            checked, and it says which.
+            {lines.length} organizations and their members. For {complete}, the member list is complete; for the others, it has only the
+            members Civica has checked.
           </>
         }
       />
@@ -40,9 +40,8 @@ export default function OrganizationsPage() {
         <OrganizationDirectory lines={lines} />
         <div className="politics-notes prose-measure">
           <p>
-            Member numbers are each organization&rsquo;s own total, or Civica&rsquo;s count where the whole list is here. The source of every list
-            stands on the organization&rsquo;s page. Former members are on record only for {joinWords(former)}; no other list marks a country
-            that has left.
+            Member totals are each organization&rsquo;s own, or Civica&rsquo;s count where the list is complete. Each organization&rsquo;s page
+            names its source. Former members are shown only for {joinWords(former)}.
           </p>
         </div>
       </div>

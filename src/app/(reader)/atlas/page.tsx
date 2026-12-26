@@ -39,13 +39,13 @@ export default async function AtlasMapPage() {
     <div className="atlas-page">
       <PageHeader
         title="World map"
-        description="Every sovereign state by the class a publisher gives it. Choose the publisher, a part of the world, and a country."
+        description="Every sovereign state by V-Dem regime class or World Bank income group."
       />
       <div className="page">
         {countries.length === 0 ? (
           <Notice tone="warning">
-            No country records are available for the map right now. This is a gap
-            in Civica&apos;s data, not a claim that no countries exist.
+            No country records are available for the map right now. This does not
+            mean that there are no countries.
           </Notice>
         ) : (
           <AtlasMap countries={countries} layerData={layerData} />

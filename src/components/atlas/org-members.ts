@@ -31,7 +31,7 @@ export function listedMember(member: OrgMember): ListedMember {
   return { name, slug, region, ...(note ? { note } : {}) };
 }
 
-export const NO_REGION = "Region not on record";
+export const NO_REGION = "Region unknown";
 
 /** Current members by region, the largest region first. */
 export function membersByRegion<Member extends Pick<OrgMember, "region">>(members: readonly Member[]): [region: string, members: Member[]][] {
@@ -40,7 +40,7 @@ export function membersByRegion<Member extends Pick<OrgMember, "region">>(member
 
 /** "Founding member, since 1945". "Observer". Empty when the record has neither. */
 export function membershipNote({ joinYear, role, status, endYear }: Pick<OrgMember, "joinYear" | "role" | "status" | "endYear">): string {
-  const years = status === "withdrawn" ? `${joinYear ?? "Start not on record"}–${endYear ?? "end not on record"}` : joinYear ? `since ${joinYear}` : "";
+  const years = status === "withdrawn" ? `${joinYear ?? "start unknown"}–${endYear ?? "end unknown"}` : joinYear ? `since ${joinYear}` : "";
   const words = role === "founding" ? "Founding member" : role === "permanent" ? "Permanent member" : role === "observer" ? "Observer" : "";
   const note = [status === "withdrawn" ? "Withdrawn" : words, years].filter(Boolean).join(", ");
   return capital(note);

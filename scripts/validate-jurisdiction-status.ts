@@ -65,7 +65,7 @@ const surfaceContracts: Array<[string, string[]]> = [
     // The map states its scope in reader language, not by contract id.
     [
       "The map shows sovereign states only.",
-      "full reference catalog",
+      "country list</Link>, each with its status",
       "status.label",
     ],
   ],

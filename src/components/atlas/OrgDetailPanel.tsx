@@ -22,9 +22,9 @@ const VIEW: Record<string, "africa" | "asia" | "europe" | "oceania"> = { Africa:
 
 /** One finding a list can support: a complete one says where the members are, a partial one how many it names. */
 function finding(current: readonly OrgMember[], complete: boolean, published: number, noun: string): string {
-  if (!complete) return `${current.length} of ${published} ${noun} are on record here`;
+  if (!complete) return `${current.length} of ${published} ${noun} are listed here`;
   const [[region, largest]] = membersByRegion(current);
-  if (region === NO_REGION) return `All ${current.length} ${noun} are on record here`;
+  if (region === NO_REGION) return `All ${current.length} ${noun} are listed here`;
   return largest.length === current.length
     ? `All ${current.length} ${noun} are in ${region === "Americas" ? "the Americas" : region}`
     : `${largest.length} of the ${current.length} ${noun} are in ${region === "Americas" ? "the Americas" : region}, more than in any other region`;
@@ -56,10 +56,10 @@ export function OrgDetailPanel({ organization, roster, members }: { organization
       headingLevel={complete ? 2 : 3}
       lead={complete}
       arrival={complete ? "on-load" : undefined}
-      title={complete ? finding(currentMembers, complete, memberCount, noun) : `The ${noun} on record`}
+      title={complete ? finding(currentMembers, complete, memberCount, noun) : `Listed ${noun}`}
       description={
         complete
-          ? `The list names every member on ${checkedOn}, so a country that is not colored is not a member. Select a country to read it.`
+          ? `The list was complete on ${checkedOn}, so a country without color is not a member. Select a country to read it.`
           : "Select a country to read it."
       }
       countries={MAP_COUNTRIES}
@@ -104,14 +104,14 @@ export function OrgDetailPanel({ organization, roster, members }: { organization
           <>
             <section className="politics-section politics-section--figure">{map}</section>
             <section className="politics-section">
-              <SectionHeader title={Capital} dek="By region, with the year each joined where the record has it." />
+              <SectionHeader title={Capital} dek="By region, with the year each joined, where known." />
               {list}
             </section>
           </>
         ) : (
           // A map of a partial list is mostly hatching, so the names it does hold come first.
           <section className="politics-section politics-section--lead">
-            <SectionHeader title={finding(currentMembers, complete, memberCount, noun)} dek="A country that is not listed may still be a member, so nothing here is counted as a share." />
+            <SectionHeader title={finding(currentMembers, complete, memberCount, noun)} dek="A country that is not listed may still be a member, so no shares are calculated." />
             {list}
             <p className="politics-source">{sources}</p>
             <Disclosure summary="The same list on a map">{map}</Disclosure>

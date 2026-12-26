@@ -28,7 +28,7 @@ test("the edition of a layer is said in words, and an unknown label as it is sto
   assert.equal(edition("V-Dem v16"), "Version 16");
   assert.equal(edition("WB Country Classifications FY2026"), "Classification for fiscal year 2026");
   assert.equal(edition("Something new"), "Something new");
-  assert.equal(edition(null), "Edition not on record");
+  assert.equal(edition(null), "Edition unknown");
 });
 
 test("a class says which year it describes, and never the stored release date", () => {
