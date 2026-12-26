@@ -2,15 +2,18 @@ import type { CSSProperties, ReactNode } from "react";
 
 import { ChartFigure, Legend, Plot, PlotDot, PlotLabel, type ChartMark, type ChartMarkRow, type FigureText } from "@/components/charts";
 import {
-  CHART_CONTEXT,
+  CHART_DIVERGING,
   CHART_INTERVAL,
   CHART_NEUTRAL,
   CHART_SELECTED,
+  CHART_SEQUENTIAL,
   CHART_TEXT,
+  divergingReach,
   formatChartValue,
   joinWords,
   LAYOUT_WIDTH,
   linearScale,
+  rampColor,
   round2,
   stackLabels,
   type ValueFormat,
@@ -51,7 +54,7 @@ export interface StripDistributionProps extends FigureText {
 /** The figure of the selected country with what belongs to it: "0.95 (0.70 to 1.20)", "2.0% in 2022". */
 const ownText = (value: number, { format, interval, when }: Strip) => `${formatChartValue(value, format)}${interval ? ` (${intervalText(interval, format)})` : ""}${when ? ` in ${when}` : ""}`;
 const beyondOf = ({ values, drawTo = Infinity }: Strip) => values.filter(({ value }) => value > drawTo).sort((a, b) => b.value - a.value);
-/** A rate that can fall below zero needs its zero: a small rise and a small fall stand side by side. */
+/** A percentage rate that falls below zero (such as GDP growth or inflation) takes the diverging ramp and a zero mark. */
 const crossesZero = ({ values, format, domain }: Strip) => format?.unit === "%" && Math.min(...(domain ?? []), ...values.map(({ value }) => value)) < 0;
 
 const LINE = CHART_TEXT.line;
@@ -89,7 +92,7 @@ export function StripDistribution({ selected, strips, population, notes, ...text
         <Legend
           items={[
             { label: selected.name, color: CHART_SELECTED, shape: "line" },
-            { label: `Other ${population.name}`, color: CHART_CONTEXT, shape: "line" },
+            { rampFrom: "Lower", label: `Higher (${population.name})`, ramp: strips.every(crossesZero) ? CHART_DIVERGING : CHART_SEQUENTIAL },
             { label: "Median, calculated by Civica", color: CHART_NEUTRAL, shape: "ring" },
             ...(strips.some(({ interval }) => interval) ? [{ label: "Publisher’s range", color: CHART_INTERVAL, shape: "interval" as const }] : []),
             ...(strips.some(crossesZero) ? [{ label: "Zero", color: "var(--ink-1)", shape: "line" as const }] : []),
@@ -164,9 +167,21 @@ function StripPlot({ strip, selected, population }: { strip: Strip; selected: st
   const height = BELOW + below.lines * LINE;
   const y = (pixels: number) => round2((pixels / height) * 100);
   const middle = y(TICKS.top + TICKS.height / 2);
+  const diverging = crossesZero(strip);
+  const rampDomain: readonly [number, number] = [start, end];
+  const rampReach = diverging ? divergingReach(sorted.map(({ value }) => value), rampDomain, 0) : undefined;
   // Hundreds of these stand on one page, so a tick carries only what is its own: distribution.css has its height and width.
   const tick = ({ key, value }: CountryValue, i: number) => (
-    <rect key={i} x={`${x(value)}%`} data-mark={key} data-enter="fade" style={{ "--at": key === selected ? 1 : round2(Math.abs(x(value) - middleAt) / 100) } as CSSProperties} />
+    <rect
+      key={i}
+      x={`${x(value)}%`}
+      data-mark={key}
+      data-enter="fade"
+      style={{
+        "--at": key === selected ? 1 : round2(Math.abs(x(value) - middleAt) / 100),
+        ...(key === selected ? null : { "--chart-mark": rampColor(Math.min(value, drawTo), { ramp: diverging ? "diverging" : "sequential", domain: rampDomain, center: 0, reach: rampReach }) }),
+      } as CSSProperties}
+    />
   );
   return (
     <Plot

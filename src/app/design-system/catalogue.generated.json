@@ -922,8 +922,35 @@
     {
      "name": "radius",
      "type": "number",
-     "default": "4",
+     "default": "4.5",
      "note": "Dot radius in pixels."
+    },
+    {
+     "name": "ramp",
+     "type": "\"sequential\" | \"diverging\"",
+     "note": "Value color ramp: sequential (one direction) or diverging (around `center`)."
+    },
+    {
+     "name": "center",
+     "type": "number",
+     "note": "Middle value for a diverging ramp, usually 0. Setting this defaults `ramp` to `\"diverging\"`."
+    },
+    {
+     "name": "colorBy",
+     "type": "\"value\" | \"group\"",
+     "default": "\"value\"",
+     "note": "Whether dots take the value ramp (default) or each country's `group` (e.g. continent)."
+    },
+    {
+     "name": "onColorByChange",
+     "type": "(next: BeeswarmColorBy) => void",
+     "note": "When supplied alongside grouped values, shows a small Value / group toggle beside the legend."
+    },
+    {
+     "name": "groupLabel",
+     "type": "string",
+     "default": "\"Continent\"",
+     "note": "Label for the group option in the toggle, such as \"Continent\"."
     }
    ],
    "figure": true
@@ -2131,6 +2158,10 @@
     {
      "name": "title",
      "type": "string"
+    },
+    {
+     "name": "controls",
+     "type": "ReactNode"
     }
    ]
   },
@@ -2874,6 +2905,11 @@
      "type": "number"
     },
     {
+     "name": "selected",
+     "type": "boolean",
+     "note": "The one country or point the figure is about. Stays bright when others quiet down."
+    },
+    {
      "name": "x",
      "type": "number",
      "required": true
@@ -2930,6 +2966,12 @@
      "type": "boolean",
      "default": "false",
      "note": "An outline, for an earlier value or an estimate."
+    },
+    {
+     "name": "selected",
+     "type": "boolean",
+     "default": "false",
+     "note": "The one country or point the figure is about. Stays bright when others quiet down."
     },
     {
      "name": "mark",

@@ -3,6 +3,8 @@ export interface CountryValue {
   key: string;
   name: string;
   value: number;
+  /** Optional grouping such as continent, when the chart lets readers color by region. */
+  group?: string | null;
 }
 
 export interface DistributionSummary {
