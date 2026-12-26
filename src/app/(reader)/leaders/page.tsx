@@ -5,6 +5,7 @@ import { TenureOverview } from "@/components/charts/time";
 import { PageHeader } from "@/components/PageHeader";
 import { SourceDot } from "@/components/SourceDot";
 import { SectionHeader } from "@/components/editorial/SectionHeader";
+import { InfoNote } from "@/components/sources/InfoNote";
 import { WorldLeadersDirectoryClient } from "@/components/leaders/WorldLeadersDirectoryClient";
 import {
   getWorldLeadersDirectory,
@@ -128,7 +129,13 @@ export default async function WorldLeadersDirectoryPage() {
                   lead
                   arrival="on-load"
                   title={`${half.count} of the ${starts.length} leaders with a known start took office in ${half.year} or later`}
-                  description={`Each dot is one leader, placed at the year they took office, and the longest-serving are named. A person with two offices or several countries has a single dot, at the earliest date.${disputed > 0 ? ` ${disputed} more are listed below but not drawn, because the CIA names someone else in their post.` : ""}`}
+                  description="Each dot is one leader, placed at the year they took office."
+                  notes={disputed > 0 ? <p>{disputed} more are listed below but not drawn, because the CIA names someone else in their post.</p> : undefined}
+                  about={
+                    <p>
+                      The longest-serving are named. A person with two offices or several countries has a single dot, at the earliest date.
+                    </p>
+                  }
                   source={
                     <>
                       Source: <a href="https://www.wikidata.org/">Wikidata</a>, CC0. <SourceDot source="wikidata" retrievedAt={readOn} />
@@ -143,20 +150,32 @@ export default async function WorldLeadersDirectoryPage() {
             ) : null}
             <section className="politics-section">
               <SectionHeader
-                title="All leaders"
-                dek={`These entries come from Wikidata, an openly edited database, as read on ${formatPublicDate(readOn, "long")}, so someone who has since left office, or whose entry is out of date, can still appear.${contradicted > 0 ? ` In ${contradicted} countries the CIA, in its World Factbook or a later list of world leaders, names someone else, and the row says who.` : ""}${datedByFactbook ? " Where Wikidata gives only a year or no date, the row uses the CIA World Factbook’s date and says so." : ""}`}
+                title={
+                  <>
+                    All leaders{" "}
+                    <InfoNote label="About this list">
+                      <p>
+                        These entries come from Wikidata, an openly edited database, as read on {formatPublicDate(readOn, "long")}, so someone who has since left office, or whose entry is out of date, can still appear.
+                        {datedByFactbook ? " Where Wikidata gives only a year or no date, the row uses the CIA World Factbook’s date and says so." : null}
+                      </p>
+                      <p>
+                        Names are spelled as in English Wikidata, with the leader&rsquo;s own language below where it differs. A leader of several
+                        countries appears once for each. &ldquo;Acting&rdquo;, &ldquo;interim&rdquo; and &ldquo;caretaker&rdquo; appear only where the
+                        source&rsquo;s title uses them, and shared offices are marked as co-leadership. If the source names several conflicting holders,
+                        the office is left out. A missing name or date does not mean that a country has no leader.
+                      </p>
+                      {listRead ? <p>Dates beside the CIA&rsquo;s list of world leaders are the CIA&rsquo;s own. Source: <a href="https://www.cia.gov/resources/world-leaders/foreign-governments/">CIA World Leaders</a>, public domain. <SourceDot source="cia_world_leaders" retrievedAt={listRead} /></p> : null}
+                    </InfoNote>
+                  </>
+                }
+                dek={`Wikidata, read ${formatPublicDate(readOn, "long")}; entries may lag behind recent changes.${contradicted > 0 ? ` In ${contradicted} countries the CIA names someone else, noted on the row.` : ""}`}
               />
               <WorldLeadersDirectoryClient entries={stripUndefined(entries.map((entry) => ({ ...entry, iso2: iso2Of.get(entry.jurisdictionSlug) ?? undefined })))} />
-              <div className="politics-notes prose-measure">
-                <p>
-                  Names are spelled as in English Wikidata, with the leader&rsquo;s own language below where it differs. A leader of several
-                  countries appears once for each. &ldquo;Acting&rdquo;, &ldquo;interim&rdquo; and &ldquo;caretaker&rdquo; appear only where the
-                  source&rsquo;s title uses them, and shared offices are marked as co-leadership. If the source names several conflicting holders,
-                  the office is left out. A missing name or date does not mean that a country has no leader.
-                </p>
-                {listRead ? <p>Dates beside the CIA&rsquo;s list of world leaders are the CIA&rsquo;s own. Source: <a href="https://www.cia.gov/resources/world-leaders/foreign-governments/">CIA World Leaders</a>, public domain. <SourceDot source="cia_world_leaders" retrievedAt={listRead} /></p> : null}
-                {lapsed.map((place) => <p key={place.id}>{place.name}: no {joinWords(place.lapsed.map(({ type }) => POST_WORDS[type]))} listed. {place.lapsed.map(lapsedInWords).join(" ")} No successor appears in Civica’s data.</p>)}
-              </div>
+              {lapsed.length > 0 ? (
+                <div className="politics-notes prose-measure">
+                  {lapsed.map((place) => <p key={place.id}>{place.name}: no {joinWords(place.lapsed.map(({ type }) => POST_WORDS[type]))} listed. {place.lapsed.map(lapsedInWords).join(" ")} No successor appears in Civica’s data.</p>)}
+                </div>
+              ) : null}
             </section>
           </>
         )}

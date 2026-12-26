@@ -1,6 +1,6 @@
 import { FigureSection } from "@/components/editorial/FigureSection";
 import { NameGroups, type NameGroup } from "@/components/editorial/NameGroups";
-import { InfoTip } from "@/components/editorial/Tooltip";
+import { InfoNote } from "@/components/sources/InfoNote";
 import { SourceDot } from "@/components/SourceDot";
 import { ElectionCalendar, type Contest } from "@/components/charts/world";
 import { passedVotesSummary } from "@/lib/elections/date-status";
@@ -58,11 +58,15 @@ export function VoteCalendar({ model, today }: { model: ElectionsPageModel; toda
       description={
         <>
           Sources give a day or a month for {plural(ahead.length, "upcoming election")}
-          {later > 0 ? `; ${later} more than two years away ${later === 1 ? "is" : "are"} only in the table` : ""}. An indirect election is one
-          in which a parliament or an electoral college votes in place of the public. These dates are not official timetables, so check
-          with the electoral authority before relying on one.
+          {later > 0 ? `; ${later} more than two years away ${later === 1 ? "is" : "are"} only in the table` : ""}.
         </>
       }
+      about={
+        <p>
+          An indirect election is one in which a parliament or an electoral college votes in place of the public. These dates are not official timetables, so check with the electoral authority before relying on one.
+        </p>
+      }
+      aboutLabel="About these dates"
       source={
         <>
           Sources: <a href="https://github.com/factbook/factbook.json">CIA World Factbook</a>, public domain, and{" "}
@@ -116,19 +120,25 @@ export function TermsEnding({ model }: { model: ElectionsPageModel }) {
       headingLevel={2}
       title={`${plural(places, "country has", "countries have")} an election with only a year, not a date`}
       notes={
-        <>
-          <p>The CIA World Factbook gives only the year for {plural(expected.length, "election")}.</p>
-          <p>
-            No source gives a date for {plural(counted.length, "election")}. {ESTIMATE_NOTE}{" "}
-            <InfoTip label="About this estimate" content="Where two chambers have different terms, the year is the lower chamber’s. Early elections and delays are not predicted." />
-          </p>
-        </>
+        <p>
+          The CIA World Factbook gives only the year for {plural(expected.length, "election")}. No source gives a date for {plural(counted.length, "election")}, which Civica estimates from the length of the term.
+        </p>
       }
       source={
-        <>
-          Expected years: <a href="https://github.com/factbook/factbook.json">CIA World Factbook</a>, public domain. Last election and length of term:{" "}
-          <a href="https://data.ipu.org/">IPU Parline</a>, CC BY-NC-SA 4.0{counted.some(({ branch }) => branch === "executive") ? <>, and for presidents <a href="https://www.wikidata.org/">Wikidata</a>, CC0, and the CIA World Factbook</> : null}. An estimated year is a Civica calculation.
-        </>
+        <div className="source-line-bar">
+          <span>
+            <a href="https://github.com/factbook/factbook.json">CIA World Factbook</a>,{" "}
+            <a href="https://data.ipu.org/">IPU Parline</a>
+            {counted.some(({ branch }) => branch === "executive") ? <>, <a href="https://www.wikidata.org/">Wikidata</a></> : null}
+          </span>
+          <InfoNote label="About these estimates">
+            <p>{ESTIMATE_NOTE} Where two chambers have different terms, the year is the lower chamber’s. Early elections and delays are not predicted. An estimated year is a Civica calculation.</p>
+            <p>
+              Expected years: CIA World Factbook, public domain. Last election and length of term: IPU Parline, CC BY-NC-SA 4.0
+              {counted.some(({ branch }) => branch === "executive") ? ", and for presidents Wikidata, CC0, and the CIA World Factbook" : ""}.
+            </p>
+          </InfoNote>
+        </div>
       }
     >
       {over.length > 0 ? (

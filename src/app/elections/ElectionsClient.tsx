@@ -12,6 +12,7 @@ import { Checkbox, Filters, Select } from "@/components/editorial/Field";
 import { EmptyState, Notice, Note } from "@/components/editorial/Notice";
 import { SectionHeader } from "@/components/editorial/SectionHeader";
 import { SegmentedControl } from "@/components/editorial/SegmentedControl";
+import { InfoNote } from "@/components/sources/InfoNote";
 import type { ElectionsPageModel, PastElection } from "@/lib/elections/page-model";
 import { formatPublicNumber } from "@/lib/i18n/presentation";
 import { regionOf, REGIONS } from "@/lib/jurisdictions/regions";
@@ -183,8 +184,15 @@ function PastVotes({ elections: { countries, sources, past } }: { elections: Ele
   return (
     <section id="past" className="politics-section">
       <SectionHeader
-        title="Past elections"
-        dek={`${plural(past.filter(isVote).length, "election")}, newest first. ${formatPublicNumber(seated)} show the seats each party won. For presidents, this list gives the day and the turnout; the country’s page gives the result where the CIA World Factbook has one.`}
+        title={
+          <>
+            Past elections{" "}
+            <InfoNote label="About past elections">
+              <p>For presidents, this list gives the day and the turnout; the country’s page gives the result where the CIA World Factbook has one.</p>
+            </InfoNote>
+          </>
+        }
+        dek={`${plural(past.filter(isVote).length, "election")}, newest first; ${formatPublicNumber(seated)} show the seats each party won.`}
       />
       <Filters label="Filter past elections">
         <Select label="Region" value={region} options={[{ value: ALL, label: "All regions" }, ...REGIONS.map((name) => ({ value: name, label: name }))]} onValueChange={setRegion} />

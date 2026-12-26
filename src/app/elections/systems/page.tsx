@@ -160,12 +160,12 @@ function SystemsMap({ buckets, retrievedAt }: { buckets: Record<SystemKey, Syste
           missingLabel: "Not classified",
           source: (
             <>
-              Source: <a href="https://data.ipu.org/">IPU Parline</a>, CC BY-NC-SA 4.0. <SourceDot source="ipu_parline" retrievedAt={retrievedAt} /> Civica
-              grouped IPU&rsquo;s system types into these six.
+              Source: <a href="https://data.ipu.org/">IPU Parline</a>, CC BY-NC-SA 4.0. <SourceDot source="ipu_parline" retrievedAt={retrievedAt} />
             </>
           ),
         },
       ]}
+      about={<p>Civica grouped IPU&rsquo;s system types into these six.</p>}
     />
   );
 }
