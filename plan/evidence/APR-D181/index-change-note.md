@@ -74,11 +74,17 @@ Factbook contradicts and nothing else supports. No schema and no score changed.
 
 - `ScoresAndRankings.tsx`, `freshness-label.ts`, `GovernanceEvidenceTable.tsx`,
   the Governance Evidence pages, the Index status page, the methodology page,
-  the PCA appendix, the comparison page, the Civica Data tab, and the country
+  the PCA appendix, the comparison page, the Among all states tab, and the country
   header are set with the components and charts of the new design system.
+- The second tab of a country, formerly "Civica Data", is now called "Among all
+  states" in the tab strip, in its page title, and in its suggested citation.
+  Its first section, which places the country on published scales, is titled
+  "On published scales". The address and the section anchors are the same.
+- In `publisher-scores.ts`, the scores API route, and `ScoresAndRankings.tsx`,
+  the new tab name is a change to comments only.
 - The Governance Evidence dashboard shows every state on each publisher's own
   scale, and each country has its own page. The retired embed links there.
-- The Civica Data tab has one subject: how a country compares with all others,
+- The Among all states tab has one subject: how a country compares with all others,
   and what Civica holds on it. It places the country among all states, measure
   by measure, with the publisher's own range as a band. It prints no rank and
   marks the medians as Civica's.
@@ -95,13 +101,18 @@ Factbook contradicts and nothing else supports. No schema and no score changed.
   - The memberships section links to the Factbook's longer list in the Almanac.
 - `GovernanceEvidenceTable.tsx` and `ScoresAndRankings.tsx` can show a numbered
   note that leads to the page's list of sources in place of the source dot. The
-  Civica Data tab uses it. Values, editions, and rights are the same.
+  Among all states tab uses it. Values, editions, and rights are the same.
 - `FactbookHeaderStrip.tsx` prints, beside GDP, the year of the figure and
   whose dollars it counts. The units of area and life expectancy belong to the
   figure, so the mark for several sources stands after both.
+- `FactbookHeaderStrip.tsx` no longer shows the painted picture of a country. Its
+  header is a band drawn from data: the seats of the lower chamber where they are
+  on record, otherwise the country's outline or nothing. A line under the name
+  links to the Legislature section and names the source and date. The licensing
+  page says that country pages show no picture. No Index figure appears there.
 - On the comparison page and on a country's evidence page, a link to a country
   loads its target when a reader points at it, not when it comes into view.
-- `methodology/page.tsx` and the Civica Data tab carry a comment that states the
+- `methodology/page.tsx` and the Among all states tab carry a comment that states the
   page-cache rule. The cache period is the same.
 - `RankingsMatrix.tsx` shows one measure at a time. For a country a reader
   looks up, it prints a place on that publisher's measure, "by Civica's count".
@@ -135,9 +146,15 @@ Factbook contradicts and nothing else supports. No schema and no score changed.
 - **Indicator history** (`src/lib/indicators/borrowed-years.ts`): the V-Dem
   Liberal Democracy Index leaves out the years in which Our World in Data gives
   a country another state's values, such as Sudan's for South Sudan until 2010.
-  This reaches the country page, the Civica Data tab, the comparison page, and
+  This reaches the country page, the Among all states tab, the comparison page, and
   the history download. The stored rows stay, and the Index scores do not read
   this history.
+
+- **Order of the two highest posts** (`src/lib/country/post-order.ts`): answers,
+  lists, and downloads read the head of state before the head of government. No
+  Index source, import, or score reads this order.
+- **Packages:** `node-html-parser` and three packages under it are updated for
+  published security advisories. No Index input was imported again.
 
 ## Words
 
@@ -160,6 +177,7 @@ wording of the evidence release (`governance-evidence-copy.test.ts`). Of the
 validations this record declares, all but one pass.
 
 `validate:governance-evidence-review-packet` fails. The latest review packet,
-2026-10-v7, holds the hashes of six code files that this work changed. It passes
-again once a new edition of the packet is published. Until then
+2026-10-v7, holds the hashes of six code files that this work changed, and of
+`package-lock.json`, which the package update changed. It passes again once a new
+edition of the packet is published. Until then
 `npm run validate:index-change-control:run` stops at that check.

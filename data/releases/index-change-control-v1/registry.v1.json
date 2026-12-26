@@ -47133,7 +47133,7 @@
       "fromVersion": "civica-index-chip-classes-v71",
       "toVersion": "civica-index-swiss-design-v72",
       "parentSnapshotSha256": "3c18aac8f3af380a622ebf287c060a56c21b14765289b32723293b7fb3a5a465",
-      "snapshotSha256": "28b96fe07e976ea6015e718f0bda221399a975d487d3e1a430cb4ff59299fb16",
+      "snapshotSha256": "3e7f0f618a4e986cd1a34e992e7f65b2233e58d1f6b2d4cfdbd870ee11168486",
       "categories": [
         "input",
         "band_or_rank",
@@ -47149,6 +47149,7 @@
         "src/lib/data/production-adapter-registry.ts",
         "src/lib/ci/tiers.ts",
         "src/lib/ci/governance-evidence.ts",
+        "src/lib/ci/publisher-scores.ts",
         "src/lib/ci/dimension-colors.ts",
         "src/components/scores/freshness-label.ts",
         "src/components/scores/ScoresAndRankings.tsx",
@@ -47583,7 +47584,7 @@
         {
           "path": "src/lib/ci/publisher-scores.ts",
           "category": "presentation",
-          "sha256": "1b59d0d0a8047537e31cbc75a27e86005954405aa3a90909f652acc54be03fa0"
+          "sha256": "3c453107560abf5791fc07d5e58b8669131763a9e7d0c51ccbf5d1c49b54b0f9"
         },
         {
           "path": "src/lib/ci/dimension-colors.ts",
@@ -47613,7 +47614,7 @@
         {
           "path": "src/components/scores/ScoresAndRankings.tsx",
           "category": "presentation",
-          "sha256": "e0870db02fb6347794c5f66599228624368b14911de268ae5d4396616237ec83"
+          "sha256": "758b833a5bd68e8ee1a484bd4a58b6739353be6aea07aeca3157c707b5e06a5c"
         },
         {
           "path": "src/components/governance-evidence/GovernanceEvidenceTable.tsx",
@@ -47623,7 +47624,7 @@
         {
           "path": "src/components/factbook/FactbookHeaderStrip.tsx",
           "category": "presentation",
-          "sha256": "83ed52eb16555616e68a35b68caa618a95aef0285736225d76a144f77c0876de"
+          "sha256": "10541ebf452d660891f344d88a9a9d8d198f0cb3c8b608242750b72bac5cf0ae"
         },
         {
           "path": "src/app/governance-evidence/page.tsx",
@@ -47658,7 +47659,7 @@
         {
           "path": "src/app/(reader)/country/[slug]/civica-data/page.tsx",
           "category": "presentation",
-          "sha256": "7e3af1dc365d189d9014b2cafd7c611fdca298df295d36e676f6f8058d7be1d0"
+          "sha256": "39c839e68dd1595c6bc7e0b726c7f8910a1072687999ceee0b37beb6e0c52107"
         },
         {
           "path": "src/app/compare/page.tsx",
@@ -47723,7 +47724,7 @@
         {
           "path": "src/app/api/countries/[slug]/scores/route.ts",
           "category": "presentation",
-          "sha256": "d467cb6e18eca21ed71c6d16acd715b6fb5e712e774e808e21c22b8658c31002"
+          "sha256": "3a3a3d73f399985d7f90c4c52e851be28cd2d79f525ec1aad06f5af6145c8742"
         },
         {
           "path": "src/app/api/v1/index/[country_slug]/history/route.ts",
@@ -47785,25 +47786,25 @@
         "documentation": [
           {
             "path": "plan/evidence/APR-D181/index-change-note.md",
-            "sha256": "38fe0ac1d1ed92839e0735cf2f53357ef52a931ee74c43208e3e68463dbb672a"
+            "sha256": "0557858719b39be485215fdb82534fc08a096c7182a0da4fe642505ab23c8b0c"
           }
         ],
         "registry": [
           {
             "path": "src/lib/provenance/publisher-attribution-registry.ts",
-            "sha256": "3e0b8f249f5d90907142fa8374fcde583ff6ed6bdc51f675ad632423ee73ae08"
+            "sha256": "9816208efee9e75559f62bc4bcb5f251d6d0e2a6a7e5933a5ba5150b2b953028"
           }
         ],
         "release_note": [
           {
             "path": "plan/evidence/APR-D181/index-change-note.md",
-            "sha256": "38fe0ac1d1ed92839e0735cf2f53357ef52a931ee74c43208e3e68463dbb672a"
+            "sha256": "0557858719b39be485215fdb82534fc08a096c7182a0da4fe642505ab23c8b0c"
           }
         ],
         "migration_plan": [
           {
             "path": "plan/evidence/APR-D181/index-change-note.md",
-            "sha256": "38fe0ac1d1ed92839e0735cf2f53357ef52a931ee74c43208e3e68463dbb672a"
+            "sha256": "0557858719b39be485215fdb82534fc08a096c7182a0da4fe642505ab23c8b0c"
           }
         ],
         "golden_test": [
@@ -47834,5 +47835,5 @@
       ]
     }
   ],
-  "currentSnapshotSha256": "28b96fe07e976ea6015e718f0bda221399a975d487d3e1a430cb4ff59299fb16"
+  "currentSnapshotSha256": "3e7f0f618a4e986cd1a34e992e7f65b2233e58d1f6b2d4cfdbd870ee11168486"
 }
