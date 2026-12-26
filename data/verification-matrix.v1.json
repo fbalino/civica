@@ -1,6 +1,6 @@
 {
   "schemaVersion": "civica-verification-matrix/v1",
-  "semanticHash": "e9e54a26ade5e8c1a68df13be701d0b6680234174b233faf8135999ddb5487e4",
+  "semanticHash": "9785822ab178794e8d0db2a85299398be406f077aa627ef704c0062eddcc621e",
   "summary": {
     "route": 194,
     "pipeline": 52,
@@ -2989,7 +2989,7 @@
       "id": "pipeline:factbook.officeholders",
       "kind": "pipeline",
       "title": "factbook.officeholders scheduled production pipeline",
-      "source": "src/lib/factbook/officeholders-sync.ts",
+      "source": "src/lib/factbook/officeholders-sync.ts, src/lib/factbook/party-membership.ts, src/lib/factbook/person-label.ts",
       "critical": true,
       "owner": "Scheduled data operations",
       "fixture": "Registered factbook.officeholders cron adapter and source-input specification",

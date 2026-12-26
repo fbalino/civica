@@ -40,6 +40,10 @@ release, or stored score changed. No methodology rule changed.
 - **CIA World Leaders import** (`src/lib/data/production-adapter-registry.ts`): the cabinet import names a second file,
   `src/lib/factbook/listed-heads.ts`, which reads the heads of state and of
   government from the same pages. No Index source or import changed.
+- **Wikidata officeholder import** (same file): it names two more files.
+  `src/lib/factbook/party-membership.ts` says which of a leader's parties is
+  the one of today, and `src/lib/factbook/person-label.ts` refuses an English
+  label the rest of the item contradicts. No Index source or import changed.
 
 ## Queries
 

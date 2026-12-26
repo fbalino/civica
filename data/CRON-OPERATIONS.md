@@ -239,6 +239,21 @@ existing public method and is not the frozen `atlas-2026-07-11` publication, a
 deployment identifier, or the one-off capital repair. A later revision must be
 named deliberately and documented before the environment value is changed.
 
+### Wikidata officeholders
+
+Each run reads what else a person is called: the title of the English Wikipedia
+article and the labels in six other languages and `mul`. An English label with
+no name in common with any of them is not stored. The run stores the other name,
+writes a line that begins with `!`, and counts it in `labelsRefused`. The label
+itself needs a correction in Wikidata.
+
+The party of a head of state or of government is read anew each time and
+replaces the stored one: the preferred statement, else the one that began last,
+else the only one that holds seats in the country's parliament. Where several
+undated ones remain, the stored party is cleared. The dry run lists every party
+it would replace or clear. Until the next run, pages leave out a party that
+`src/lib/factbook/party-memberships.captured.json` contradicts.
+
 ### CIA World Leaders cabinet roster (DAT-037)
 
 `factbook.cia-cabinets` reconciles each country's stored cabinet with the CIA
@@ -257,8 +272,9 @@ term start or end date.
   terms, which the Wikidata record owns. They are one `listed_heads` statement
   on the executive body, as JSON in the page's own words, dated by the
   `cabinet_roster_last_updated` statement beside it. Reader pages compare it
-  with Wikidata where the list is newer than the archived Factbook
-  (`src/lib/factbook/listed-heads.ts`). Until a country's list is stored, the
+  with Wikidata where the list is newer than the archived Factbook, and a list
+  of any age rules out a name it has somebody else for
+  (`withoutRefuted` in `src/lib/country/leaders.ts`). Until a country's list is stored, the
   capture of 2026-12-25 in `heads-lists.captured.json` stands in for it.
 - `retrieved_at` on these statements records the retrieval that established
   their current content, not the latest check. Per-country verification is the

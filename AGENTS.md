@@ -47,6 +47,14 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
   `topPosts` (`src/lib/country/top-posts.ts`). `lapsedPosts` names those whose
   term is over: they are in no list of people in office. A page or list that
   goes through stored rows takes the first day of each from `startInPost`.
+  A name the CIA's list refutes (`withoutRefuted`) is printed nowhere: a list
+  of stored rows goes through `underGivenNames`.
+- The party of somebody in one of those posts: `withBelievedParties`
+  (`src/lib/country/party-on-record.ts`). It gives none where the Factbook's
+  election result or a later membership says otherwise.
+- How a chamber is elected: `systemOfVote` and `systemLabel`
+  (`src/lib/elections/system-names.ts`). Where IPU's kind does not fit its
+  family, only the family is named.
 - Who controls a legislature: `whoControls` (`src/lib/country/chamber-answer.ts`).
   Seats that no publisher signs are withheld with one sentence, the result of a
   partial or overtaken vote is told in the past with its date, and nobody is
