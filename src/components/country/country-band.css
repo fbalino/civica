@@ -1,0 +1,246 @@
+/*
+ * The band at the top of a country page. It is a dark page of its own in both
+ * themes (data-theme="dark" on it), so party colors take their dark values and
+ * a color too dark to see is lifted (components/charts/charts.css). The
+ * picture starts right of the middle and runs out of the right and lower
+ * edges. Its light falls away toward the lower left, where the name stands.
+ */
+@layer features {
+  .country-band {
+    display: flex;
+    flex-direction: column;
+    height: var(--band-height);
+    overflow: hidden;
+    background: var(--band-ground);
+    color: var(--band-ink);
+  }
+
+  /* On this ground, deeper than any page, a party's deep blue or green still
+     shows as itself. Only what would be lost is lifted (charts.css). */
+  .country-band[data-theme="dark"] {
+    --chart-edge-low: var(--band-dark-mark);
+  }
+
+  .country-band__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--s-2) var(--s-6);
+    width: 100%;
+    max-width: var(--page);
+    margin-inline: auto;
+    padding: var(--s-4) var(--margin) var(--s-3);
+  }
+
+  .country-band__top > .editorial-breadcrumbs {
+    margin: 0;
+  }
+
+  .country-band__note {
+    margin: 0;
+    font-size: var(--text-13);
+    line-height: var(--lead-small);
+    text-align: end;
+  }
+
+  .country-band__note > span {
+    display: block;
+    color: var(--ink-2);
+  }
+
+  .country-band__stage {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: 0;
+    /* The dimming reaches far past the name and must not cover the lines above. */
+    overflow: clip;
+    container-type: size;
+  }
+
+  /* ── The seats ─────────────────────────────────────────────────────── */
+
+  .seat-poster {
+    /* As wide as the band and a little more, unless a small chamber's dots
+       would pass --band-dot-max. */
+    --wide: min(104cqw, var(--band-art-max), var(--across) * var(--band-dot-max));
+    --tall: calc(var(--wide) * var(--high) / var(--across));
+    position: absolute;
+    top: max(0px, 100cqh - var(--tall) * 0.92);
+    left: calc(100cqw - var(--wide) * 0.8);
+    width: var(--wide);
+    height: var(--tall);
+  }
+
+  .seat-poster[data-whole] {
+    --wide: min(72cqw, var(--band-art-max), var(--across) * var(--band-dot-max), (100cqh - var(--s-8)) * var(--across) / var(--high));
+    top: max(0px, 100cqh - var(--tall) - var(--s-4));
+    left: calc(100cqw - var(--wide) - var(--margin) / 2);
+  }
+
+  .seat-poster > svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .seat-poster path {
+    fill: none;
+    stroke: var(--chart-mark);
+    stroke-width: 84;
+    stroke-linecap: round;
+  }
+
+  .seat-poster [data-edge] > path {
+    stroke: var(--chart-edge);
+  }
+
+  .seat-poster [data-gray] > path {
+    stroke: var(--band-nodata);
+  }
+
+  /* ── The outline ───────────────────────────────────────────────────── */
+
+  /* The whole shape, level with the page's right margin. The map is coarse, so
+     a small country is not blown up past --band-outline-unit. */
+  .country-outline {
+    position: absolute;
+    top: calc((100cqh - var(--tall)) / 2);
+    right: max(var(--margin), (100cqw - var(--page)) / 2 + var(--margin));
+    width: min(44cqw, var(--across) * var(--band-outline-unit));
+    height: var(--tall);
+    --tall: min(100cqh - var(--s-12), var(--high) * var(--band-outline-unit));
+    fill: var(--band-nodata);
+  }
+
+  /* ── The name ──────────────────────────────────────────────────────── */
+
+  .country-band__name {
+    container-type: inline-size;
+    position: relative;
+    z-index: var(--z-base);
+    width: 100%;
+    max-width: var(--page);
+    margin-inline: auto;
+    padding: 0 var(--margin) var(--s-4);
+  }
+
+  /* As large as the band allows, whatever the length of the name. The two
+     numbers come from src/lib/text/poster.ts. */
+  .country-band__name > :first-child {
+    position: relative;
+    width: max-content;
+    margin: 0;
+    padding-block: var(--poster-rise) var(--poster-fall);
+    color: var(--band-ink);
+    font-size: min(var(--text-poster), calc(100cqi / var(--name-ems)), calc(var(--poster-block) / var(--name-lines)));
+    font-weight: var(--weight-head);
+    line-height: var(--lead-poster);
+    letter-spacing: var(--track-poster);
+    text-wrap: nowrap;
+    isolation: isolate;
+  }
+
+  .country-band__name > :first-child > span {
+    position: relative;
+    display: block;
+    margin-inline-start: calc(-1 * var(--poster-edge));
+  }
+
+  /* The dimming: the ground again, laid over the picture by --band-dim. It is
+     whole behind the whole box of the name and to its left, and thins out over
+     --band-fade above it and to its right, several dots wide, so that no edge
+     cuts through a seat. The steps ease both ends of the fall. */
+  .country-band__name > :first-child::before {
+    content: "";
+    position: absolute;
+    z-index: calc(-1 * var(--z-base));
+    inset: calc(-1 * var(--band-fade)) calc(-1 * var(--band-fade)) calc(-1 * var(--s-16)) -100vw;
+    background: var(--band-ground);
+    opacity: var(--band-dim);
+    mask-image:
+      linear-gradient(to left, transparent, color-mix(in oklab, black 10%, transparent) calc(var(--band-fade) * 0.18), color-mix(in oklab, black 35%, transparent) calc(var(--band-fade) * 0.38), color-mix(in oklab, black 65%, transparent) calc(var(--band-fade) * 0.62), color-mix(in oklab, black 90%, transparent) calc(var(--band-fade) * 0.82), black var(--band-fade)),
+      linear-gradient(to bottom, transparent, color-mix(in oklab, black 10%, transparent) calc(var(--band-fade) * 0.18), color-mix(in oklab, black 35%, transparent) calc(var(--band-fade) * 0.38), color-mix(in oklab, black 65%, transparent) calc(var(--band-fade) * 0.62), color-mix(in oklab, black 90%, transparent) calc(var(--band-fade) * 0.82), black var(--band-fade));
+    mask-composite: intersect;
+  }
+
+  /* The seats appear along the arc, once. Without scripts they do the same. */
+  @media (prefers-reduced-motion: no-preference) {
+    .seat-poster path {
+      animation: enter-fade var(--duration-slow) var(--ease-out) backwards;
+      animation-delay: calc(var(--at) * var(--duration-draw));
+    }
+  }
+
+  @media (max-width: 640px) {
+    .country-band {
+      --poster-block: 15rem;
+      --band-dot-max: 3.5rem;
+      --band-fade: 8rem;
+      height: var(--band-height-phone);
+    }
+
+    .country-band__note {
+      text-align: start;
+    }
+
+    .seat-poster {
+      --wide: min(160cqw, var(--across) * var(--band-dot-max));
+      top: var(--s-4);
+      left: calc(100cqw - var(--wide) * 0.74);
+    }
+
+    .seat-poster[data-whole] {
+      --wide: min(calc(100cqw - var(--margin)), var(--across) * var(--band-dot-max));
+      top: var(--s-4);
+      left: calc(100cqw - var(--wide) - var(--margin) / 2);
+    }
+
+    .country-outline {
+      top: var(--s-4);
+      width: min(70cqw, var(--across) * var(--band-outline-unit));
+      --tall: min(70cqh, var(--high) * var(--band-outline-unit));
+    }
+  }
+
+  /* Paper has no dark ground: the name in ink, and no picture to explain. */
+  @media print {
+    .country-band {
+      height: auto;
+      overflow: visible;
+      background: none;
+      color: var(--band-print-ink);
+    }
+
+    /* Sized by the band on screen; on paper, by the name. */
+    .country-band__stage {
+      container-type: normal;
+    }
+
+    .country-band :is(a, span, li),
+    .country-band__name > :first-child {
+      color: var(--band-print-ink);
+    }
+
+    .country-band__name > :first-child::before,
+    .country-band__note,
+    .seat-poster,
+    .country-outline {
+      display: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .country-band__name > :first-child {
+      color: CanvasText;
+    }
+
+    .country-band__name > :first-child::before {
+      display: none;
+    }
+  }
+}

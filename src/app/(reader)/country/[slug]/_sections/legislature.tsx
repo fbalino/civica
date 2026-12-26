@@ -11,7 +11,7 @@ import { SourceMark } from "@/components/sources/SourceMark";
 import { SourceLine } from "@/components/sources/SourceNotes";
 import { joinWords } from "@/lib/charts";
 import { leads, whoControls, type ChamberAnswer } from "@/lib/country/chamber-answer";
-import { forEitherChamber, type SizeGap } from "@/lib/country/chambers";
+import { chambersWithParties, forEitherChamber, type SizeGap } from "@/lib/country/chambers";
 import type { ElectionLine } from "@/lib/country/elections";
 import type { FactbookChamber } from "@/lib/country/factbook-government";
 import { womenBeside, womenInWords } from "@/lib/country/members";
@@ -94,7 +94,7 @@ export function legislatureSection({ name, slug, hasBills, chambers, governing, 
   const differ = sizes.length > 0 ? <p>The sources do not count the same seats. {sizes.map((gap) => gapInWords(gap, sizesBy(gap.recorded?.id))).join(" ")}</p> : null;
   if (chambers.length === 0 && factbook.length === 0) return <CountrySection id="legislature" title="Legislature" absent={<>No source on record names a legislature for {name}.</>} />;
   const more = hasBills ? <IntentLink href={`/country/${slug}/civica-data#bills`}>Its latest bills</IntentLink> : undefined;
-  const drawn = chambers.filter((chamber) => readChamber(chamber).problem === null && chamber.parties.some(({ remainder }) => !remainder));
+  const drawn = chambersWithParties(chambers);
   if (drawn.length === 0) {
     // An arc of empty seats says no more than its number.
     const reasonOf = (chamber: Chamber) => readChamber(chamber).problem ?? "The record names no party among its members.";

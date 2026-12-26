@@ -129,13 +129,3 @@ export const DARK_TERRITORY_ENGRAVING_CAPTIONS: Record<string, string> = {
   "west-bank": "Mar Saba monastery and desert cliffs under moonlight",
   "western-sahara": "Dakhla Bay and desert dunes under a night sky",
 };
-
-export function territoryEngravingCaption(slug: string | null | undefined): string | null {
-  if (!slug) return null;
-  return TERRITORY_ENGRAVING_CAPTIONS[slug] ?? null;
-}
-
-export function darkTerritoryEngravingCaption(slug: string | null | undefined): string | null {
-  if (!slug) return null;
-  return DARK_TERRITORY_ENGRAVING_CAPTIONS[slug] ?? null;
-}

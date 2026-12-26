@@ -1,4 +1,4 @@
-import type { Chamber } from "@/components/charts/power/chamber";
+import { readChamber, type Chamber } from "@/components/charts/power/chamber";
 import type { LegislatureData } from "@/lib/factbook/legislature";
 import type { LegislatureChamber } from "@/lib/legislatures/chamber-view";
 import type { FactbookChamber } from "./factbook-government";
@@ -17,6 +17,13 @@ export const standingOf = ({ parties, last, appointed, vacant }: Pick<Legislatur
 
 /** The parties to draw: the ones that hold the seats, or the ones that won them in the last vote on record. */
 export const partiesToDraw = ({ parties, last }: Pick<LegislatureChamber, "parties" | "last">) => (last ? last.parties : parties);
+
+/**
+ * The chambers that have parties to draw. Where there is none, a country page
+ * gives the CIA World Factbook's count of each chamber in place of a drawing.
+ */
+export const chambersWithParties = (chambers: readonly Chamber[]): Chamber[] =>
+  chambers.filter((chamber) => readChamber(chamber).problem === null && chamber.parties.some(({ remainder }) => !remainder));
 
 /** "Broad Front (FA)" as a name and what to print where there is no room. */
 function nameAndShort(name: string): { name: string; short?: string } {

@@ -1,35 +1,16 @@
 import type { ReactNode } from "react";
 
 import { ChartKey, Legend, type ChartMark, type ChartTable, type LegendItem } from "@/components/charts";
-import { CHART_CONTEXT, CHART_NEUTRAL, formatChartValue, LAYOUTS, type Layout } from "@/lib/charts";
-import { chamberColors, isFilled, readChamber, seatShare, smallParties, type Bloc, type Chamber, type ChamberReading } from "./chamber";
+import { CHART_NEUTRAL, formatChartValue, LAYOUTS, type Layout } from "@/lib/charts";
+import { drawnBlocs, isFilled, NOT_SHOWN, readChamber, seatColors, seatShare, smallParties, type Bloc, type Chamber, type ChamberReading } from "./chamber";
+
+export { drawnBlocs, NOT_SHOWN, type DrawnBloc } from "./chamber";
 
 const OPEN = "var(--rule-mid)";
-/** Stands for every seat of a chamber whose parties cannot be shown. */
-export const NOT_SHOWN: Pick<Bloc, "id" | "name" | "kind"> = { id: "no-party-shown", name: "Parties not shown", kind: "unattributed" };
-
-export interface DrawnBloc extends Bloc {
-  /** Seats before this bloc, in drawing order. */
-  from: number;
-}
-
-/** The blocs to draw, with one open block when the parties cannot be shown. */
-export function drawnBlocs({ blocs, problem, total }: ChamberReading): DrawnBloc[] {
-  let from = 0;
-  return (problem ? [{ ...NOT_SHOWN, seats: total }] : blocs).map((bloc) => {
-    const drawn = { ...bloc, from };
-    from += bloc.seats;
-    return drawn;
-  });
-}
-
 export interface SeatFigure {
   readings: ChamberReading[];
-  /**
-   * Undefined for a seat nobody holds or no party is reported for: it is drawn
-   * open. In a chamber, the parties its list counts together share the neutral.
-   */
-  colorOf(bloc: Pick<Bloc, "id" | "kind">, reading?: ChamberReading): string | undefined;
+  /** `seatColors` of these chambers. */
+  colorOf: ReturnType<typeof seatColors>;
   marks: ChartMark[];
   table: ChartTable;
   /** Why a chamber shows no parties, to stand under the drawing. */
@@ -39,10 +20,7 @@ export interface SeatFigure {
 /** Everything a seat figure says besides its drawing, from one reading of the data. */
 export function seatFigure(chambers: readonly Chamber[]): SeatFigure {
   const readings = chambers.map(readChamber);
-  const colors = chamberColors(chambers);
-  const small = new Map(readings.map((reading) => [reading.id, smallParties(reading)]));
-  const colorOf: SeatFigure["colorOf"] = (bloc, reading) =>
-    !isFilled(bloc) ? undefined : bloc.kind === "remainder" ? CHART_CONTEXT : reading && small.get(reading.id)?.has(bloc.id) ? CHART_NEUTRAL : colors(bloc.id);
+  const colorOf = seatColors(chambers);
 
   const all = readings.map((reading) => ({ reading, seats: new Map(drawnBlocs(reading).map((bloc) => [bloc.id, bloc])) }));
   const blocs = [...new Map(all.flatMap(({ seats }) => [...seats]).map(([id, bloc]) => [id, bloc])).values()];

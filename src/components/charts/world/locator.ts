@@ -27,6 +27,8 @@ interface Region {
 }
 
 const BOXES = boxes as unknown as Readonly<Record<string, readonly [number, number, number, number]>>;
+/** Whether the map has a shape to frame. Many territories have none, and one it only places has no size. */
+export const hasReach = (iso3: string) => iso3 in BOXES && BOXES[iso3][2] > BOXES[iso3][0];
 export const reachOf = (iso3: string): Frame => {
   const [left, top, right, bottom] = BOXES[iso3];
   return { x: left, y: top, width: right - left, height: bottom - top };

@@ -10,6 +10,9 @@ test("a one-word name takes one line, and a longer word measures wider", () => {
 
 test("a long name breaks where it can be set largest, and loses no word", () => {
   assert.deepEqual(posterLines("Bosnia and Herzegovina").lines, ["Bosnia and", "Herzegovina"]);
+  // Two words that would fit on one line stand larger on two.
+  assert.deepEqual(posterLines("Saudi Arabia").lines, ["Saudi", "Arabia"]);
+  assert.deepEqual(posterLines("Saint Vincent and the Grenadines").lines, ["Saint Vincent and", "the Grenadines"]);
   for (const name of ["Saint Vincent and the Grenadines", "São Tomé and Príncipe", "Papua New Guinea"]) {
     const { lines, ems } = posterLines(name);
     assert.equal(lines.join(" "), name);

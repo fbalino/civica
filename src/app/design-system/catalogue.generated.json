@@ -337,8 +337,20 @@
    "intro": "The parts of a page about one country, and the ways to find one. The page stays neutral: the one color is the small mark of the class a publisher gives.",
    "parts": [
     {
+     "name": "CountryBand",
+     "purpose": "The band across the top of a country page: its name very large, and its parliament behind it."
+    },
+    {
+     "name": "SeatPoster",
+     "purpose": "Every seat of one chamber as a dot, very large."
+    },
+    {
+     "name": "CountryOutline",
+     "purpose": "One country's shape from the world map, filling its box."
+    },
+    {
      "name": "CountryMasthead",
-     "purpose": "The top of a country page: its name as large as the column allows, its class, where it lies, and its picture."
+     "purpose": "The top of a country page: CountryBand, then its class, figures, and where it lies."
     },
     {
      "name": "AnswerStrip",
@@ -1225,6 +1237,37 @@
     }
    ]
   },
+  "CountryBand": {
+   "props": [
+    {
+     "name": "name",
+     "type": "string",
+     "required": true
+    },
+    {
+     "name": "breadcrumbs",
+     "type": "readonly Crumb[]",
+     "required": true
+    },
+    {
+     "name": "art",
+     "type": "BandArt",
+     "default": "null",
+     "note": "A chamber's seats or the country's outline, behind the name. Null leaves the plain band."
+    },
+    {
+     "name": "note",
+     "type": "ReactNode",
+     "note": "The line that says what the picture is, with its source. Words only: the picture is hidden from screen readers."
+    },
+    {
+     "name": "nameAs",
+     "type": "\"h1\" | \"p\"",
+     "default": "\"h1\"",
+     "note": "Only the design system passes another tag, to show a band that is not a page's top."
+    }
+   ]
+  },
   "CountryDirectory": {
    "props": [
     {
@@ -1282,16 +1325,6 @@
   "CountryMasthead": {
    "props": [
     {
-     "name": "name",
-     "type": "string",
-     "required": true
-    },
-    {
-     "name": "breadcrumbs",
-     "type": "readonly Crumb[]",
-     "required": true
-    },
-    {
      "name": "classed",
      "type": "{ label: ReactNode; color: string; round?: boolean; by?: ReactNode }",
      "note": "The class a publisher gives the country, with the one spot of color on the page. Leave it out where no publisher classes the place."
@@ -1312,15 +1345,38 @@
      "note": "`LocatorMap`, and what opens from it."
     },
     {
-     "name": "plate",
+     "name": "name",
+     "type": "string",
+     "required": true
+    },
+    {
+     "name": "breadcrumbs",
+     "type": "readonly Crumb[]",
+     "required": true
+    },
+    {
+     "name": "art",
+     "type": "BandArt",
+     "note": "A chamber's seats or the country's outline, behind the name. Null leaves the plain band."
+    },
+    {
+     "name": "note",
      "type": "ReactNode",
-     "note": "The country's picture: a `Plate`."
+     "note": "The line that says what the picture is, with its source. Words only: the picture is hidden from screen readers."
     },
     {
      "name": "nameAs",
      "type": "\"h1\" | \"p\"",
-     "default": "\"h1\"",
-     "note": "Only the design system passes another tag, to show a masthead that is not one."
+     "note": "Only the design system passes another tag, to show a band that is not a page's top."
+    }
+   ]
+  },
+  "CountryOutline": {
+   "props": [
+    {
+     "name": "iso3",
+     "type": "string",
+     "required": true
     }
    ]
   },
@@ -3323,6 +3379,19 @@
      "type": "boolean",
      "default": "false",
      "note": "Seats without a party on record could close the gap, so nothing is said of a majority."
+    }
+   ]
+  },
+  "SeatPoster": {
+   "props": [
+    {
+     "name": "blocs",
+     "type": "readonly BandBloc[]",
+     "required": true
+    },
+    {
+     "name": "whole",
+     "type": "true"
     }
    ]
   },

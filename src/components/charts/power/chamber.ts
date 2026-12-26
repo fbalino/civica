@@ -1,4 +1,4 @@
-import { CHART_NEUTRAL, formatChartDate, formatChartValue, partySlotsBeside } from "@/lib/charts";
+import { CHART_CONTEXT, CHART_NEUTRAL, formatChartDate, formatChartValue, partySlotsBeside } from "@/lib/charts";
 import type { VacantSeats } from "@/lib/legislatures/composition";
 import { absoluteMajorityThreshold } from "@/lib/legislatures/majority";
 import { attributeSeats, UNATTRIBUTED_SEAT_LABEL } from "@/lib/legislatures/seat-attribution";
@@ -141,6 +141,36 @@ export function chamberColors(chambers: readonly Chamber[]): (id: string) => str
     worn.set(id, unused ?? slots.find((slot) => !beside.has(slot)) ?? CHART_NEUTRAL);
   }
   return (id) => sourced.get(id) ?? worn.get(id) ?? CHART_NEUTRAL;
+}
+
+/** Stands for every seat of a chamber whose parties cannot be shown. */
+export const NOT_SHOWN: Pick<Bloc, "id" | "name" | "kind"> = { id: "no-party-shown", name: "Parties not shown", kind: "unattributed" };
+
+export interface DrawnBloc extends Bloc {
+  /** Seats before this bloc, in drawing order. */
+  from: number;
+}
+
+/** The blocs to draw, with one open block when the parties cannot be shown. */
+export function drawnBlocs({ blocs, problem, total }: ChamberReading): DrawnBloc[] {
+  let from = 0;
+  return (problem ? [{ ...NOT_SHOWN, seats: total }] : blocs).map((bloc) => {
+    const drawn = { ...bloc, from };
+    from += bloc.seats;
+    return drawn;
+  });
+}
+
+/**
+ * The color of a bloc in every drawing of these chambers. Undefined for a seat
+ * nobody holds or no party is reported for. The parties a chamber's list counts
+ * together share the neutral.
+ */
+export function seatColors(chambers: readonly Chamber[]): (bloc: Pick<Bloc, "id" | "kind">, reading?: ChamberReading) => string | undefined {
+  const colors = chamberColors(chambers);
+  const small = new Map(chambers.map((chamber) => [chamber.id, smallParties(readChamber(chamber))]));
+  return (bloc, reading) =>
+    !isFilled(bloc) ? undefined : bloc.kind === "remainder" ? CHART_CONTEXT : reading && small.get(reading.id)?.has(bloc.id) ? CHART_NEUTRAL : colors(bloc.id);
 }
 
 /** Parties a chamber's list names, each on a line of its own. */

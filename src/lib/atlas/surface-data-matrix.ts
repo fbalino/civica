@@ -880,36 +880,39 @@ const countryRows: AtlasSurfaceMatrixRow[] = [
         symbol: "getCanonicalFactsForJurisdiction",
         file: "src/lib/factbook/reconcile/api.ts",
       },
+      { symbol: "getLegislatureForJurisdiction", file: "src/lib/factbook/legislature.ts" },
     ],
     storage: [
       "jurisdictions",
       "country_facts",
       "data_disputes",
       "sources",
-      "static engraving/gallery/bounds manifests",
+      "government_bodies",
+      "legislature_parties",
+      "static map geometry",
     ],
     fields: [
       "identity/status",
       "government type",
       "population_total",
       "gdp_ppp_usd_billions",
-      "map/gallery/art captions",
+      "seats of the lower or only chamber, by party",
     ],
     provenance: [
-      "Population/GDP resolver panels; government taxonomy; sourced jurisdiction-status/v1 note and links; Wikimedia captions/licenses; AI-assisted illustration captions.",
+      "Population/GDP resolver panels; government taxonomy; sourced jurisdiction-status/v1 note and links; the publisher, vote, and read date of the seats, or the CIA World Factbook for a bare count.",
     ],
     coverage: [
-      "Every valid jurisdiction route; gallery, bounds, engraving, and individual facts are independently optional.",
+      "Every valid jurisdiction route; seats, locator map, and individual facts are independently optional.",
     ],
     states: serverStates({
       empty:
-        "Unknown jurisdiction returns 404; missing facts/art fall back independently.",
+        "Unknown jurisdiction returns 404; missing facts fall back independently; without seats the outline or the plain band.",
       error:
         "The slug lookup currently collapses DB outage and unknown slug to 404.",
     }),
     tests: [
       "src/components/charts/world/locator.test.ts",
-      "src/lib/illustrations/country-engraving-validation.test.ts",
+      "src/lib/country/header-art.test.ts",
       "src/lib/jurisdictions/status-presentation.test.ts",
       "src/lib/seo/__tests__/jurisdiction-jsonld.test.ts",
     ],

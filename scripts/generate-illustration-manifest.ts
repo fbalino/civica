@@ -379,14 +379,15 @@ function descriptiveFields(category: string, key: string, theme: "light" | "dark
   if (category === "country") {
     return {
       entity: { type: "country", idScheme: "iso3-lowercase", id: key },
-      routes: ["/country/{slug}"],
+      // Country pages show no picture; the file is published and no page shows it.
+      routes: [] as string[],
       subject: theme === "dark" ? DARK_ENGRAVING_CAPTIONS[key] ?? ENGRAVING_CAPTIONS[key] : ENGRAVING_CAPTIONS[key],
     };
   }
   if (category === "territory") {
     return {
       entity: { type: "territory-or-special-jurisdiction", idScheme: "country-route-slug", id: key },
-      routes: [`/country/${key}`],
+      routes: [] as string[],
       subject: theme === "dark" ? DARK_TERRITORY_ENGRAVING_CAPTIONS[key] ?? TERRITORY_ENGRAVING_CAPTIONS[key] : TERRITORY_ENGRAVING_CAPTIONS[key],
     };
   }
