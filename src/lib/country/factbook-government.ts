@@ -11,13 +11,17 @@ type Stored = Readonly<Record<string, unknown>>;
 
 const isRecord = (value: unknown): value is Stored => typeof value === "object" && value !== null && !Array.isArray(value);
 
+/** A field filled in to say that there is nothing to give. */
+const NOTHING = /^N\/?A\.?$/;
+
 /** One field of a heading, as display text: `fieldOf(government, "Executive branch", "cabinet")`. */
 export function fieldOf(government: unknown, heading: string, field?: string): string | null {
   const entry = isRecord(government) ? government[heading] : undefined;
   if (!isRecord(entry)) return null;
   const value = field === undefined ? entry : entry[field];
   const text = isRecord(value) ? value.text : value;
-  return typeof text === "string" && text.trim() ? plainText(text) || null : null;
+  const shown = typeof text === "string" ? plainText(text) : "";
+  return shown && !NOTHING.test(shown) ? shown : null;
 }
 
 /** The same field as one line, for reading by pattern. */
@@ -60,10 +64,16 @@ const familyName = (name: string) =>
 
 export const MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
 
+/** "September", or "Sep" as the source now and then writes it, from 0. Below 0 for any other word. */
+const monthAt = (word: string) => {
+  const name = word.toLowerCase();
+  return MONTHS.findIndex((month) => month === name || (/^(?:[a-z]{3}|sept)$/.test(name) && month.startsWith(name)));
+};
+
 /** "1 March 2025" as 2025-03-01. Null for anything less exact. */
 export function isoDateOf(text: string): string | null {
   const [, day, month, year] = text.match(/\b(\d{1,2}) ([A-Z][a-z]+) ((?:19|20)\d\d)\b/) ?? [];
-  const index = MONTHS.indexOf((month ?? "").toLowerCase());
+  const index = monthAt(month ?? "");
   return index < 0 ? null : `${year}-${String(index + 1).padStart(2, "0")}-${day.padStart(2, "0")}`;
 }
 
@@ -123,7 +133,7 @@ function whenIn(text: string): string | null {
   if (day) return day;
   const [, month, year] = text.match(/(?:\b([A-Z][a-z]+) )?\b((?:19|20)\d\d)\b/) ?? [];
   if (!year) return null;
-  const index = MONTHS.indexOf((month ?? "").toLowerCase());
+  const index = monthAt(month ?? "");
   return index < 0 ? year : `${year}-${String(index + 1).padStart(2, "0")}`;
 }
 

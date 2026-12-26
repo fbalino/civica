@@ -42,7 +42,7 @@ test("an upper chamber's estimate never stands for the country, and a term that 
 
 test("a president with a term and no next date is counted as a chamber is, and only where the source knows who came of the vote", () => {
   const counted = SLUGS.flatMap((slug) => outlookOf(slug, TODAY).ahead.filter(({ office, state }) => office === "executive" && state === "estimate").map(({ date, how }) => `${slug} ${date} ${how ?? "by the voters"}`));
-  assert.deepEqual(counted, ["ethiopia 2030 indirect", "guinea 2032 by the voters", "iran 2028 by the voters", "ireland 2032 by the voters", "nepal 2028 indirect", "togo 2031 indirect"]);
+  assert.deepEqual(counted, ["barbados 2029 indirect", "ethiopia 2030 indirect", "guinea 2032 by the voters", "iran 2028 by the voters", "ireland 2032 by the voters", "nepal 2028 indirect", "togo 2031 indirect"]);
   // The day set aside in Nepal was the parliament's. The vote for the president comes before the next one for the House.
   assert.deepEqual(next("nepal"), ["Est. 2028", "Presidential election (indirect)", "estimate"]);
   // "TBD" is the source's own word on it, and Mali's president took the post in another way.

@@ -26,10 +26,12 @@ export async function GET(
 
     const { given: rawLeaders, remarks } = await getGivenLeaders(jurisdiction);
 
-    // Deduplicate: group by person+office, keep the term with the earliest start date
+    // Deduplicate: group by person and post, keep the term with the earliest
+    // start date. One title can stand for both of the two highest posts, each
+    // taken on a day of its own.
     const seen = new Map<string, (typeof rawLeaders)[number]>();
     for (const l of rawLeaders) {
-      const key = `${l.personName}::${l.officeName}`;
+      const key = `${l.personName}::${l.officeType}::${l.officeName}`;
       const existing = seen.get(key);
       if (!existing) {
         seen.set(key, l);

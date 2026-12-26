@@ -175,4 +175,7 @@ test("Kazakhstan: a vote is not listed under a rule the Factbook contradicts for
   };
   // The Factbook gives a mixed system for the vote of that day.
   assert.deepEqual([read("List PR"), read("Parallel (MMM)")], [undefined, "Parallel (MMM)"]);
+  // Nor is an appointed council listed under any rule for voters.
+  const { past } = buildElectionsPageModel(countryRows("mali"), { outlooks: [outlookOf("mali", "2026-12-25")], today: "2026-12-25" });
+  assert.deepEqual(past.filter(({ appointed }) => appointed).flatMap(({ contests = [] }) => contests.map(({ system }) => system)), [undefined]);
 });

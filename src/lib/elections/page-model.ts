@@ -245,8 +245,8 @@ export function buildElectionsPageModel(
   const together = (row: ElectionInput) => [row, ...(relatedByEvent.get(row.election.id) ?? [])];
   const contest = (row: ElectionInput): ChamberContest => {
     const label = systemOfVote(row.election.electoralSystem, systems.get(row.election.bodyId ?? ""));
-    // A rule newer than the vote is not the one that filled these seats.
-    const system = otherSystemAtVote(label, systemThen.get(row.election.id)) ? null : label;
+    // A rule newer than the vote did not fill these seats, nor did any rule for voters fill those of an appointed body.
+    const system = appointed.has(row.election.id) || otherSystemAtVote(label, systemThen.get(row.election.id)) ? null : label;
     return {
       id: row.election.id,
       appointed: appointed.has(row.election.id) || undefined,

@@ -133,6 +133,8 @@ test("two first days for one person are both told, and a later term is called on
   assert.equal(said("thailand", "head_of_state"), "The CIA World Factbook gives December 1, 2016.");
   assert.equal(said("libya", "head_of_state"), "The CIA World Factbook gives February 5, 2021.");
   assert.deepEqual(["niue", "virgin-islands"].map((slug) => postsOf(slug).head_of_government?.holder.since), ["2020-06-10", "2019-01-07"]);
+  // "5 Sep 2025" and "21 Oct 2024", as the source writes these two.
+  assert.deepEqual([postsOf("thailand").head_of_government?.holder.since, postsOf("vietnam").head_of_state?.holder.since], ["2025-09-05", "2024-10-21"]);
 });
 
 test("Kosovo: the day a prime minister resigned and stayed on is no first day, and no change at the top", () => {
@@ -501,4 +503,8 @@ test("the link from the partial membership lists to the Factbook's own list lead
   // The recorded sections leave this heading out, so it is written here as the Factbook writes it.
   const page = renderToStaticMarkup(createElement(Almanac, { place: "sample", sections: { government: { "International organization participation": { text: "FAO, IMF, UN" } } }, facts: {}, retrievedAt: EDITION }));
   assert.match(page, new RegExp(`id="${FACTBOOK_MEMBERSHIPS}"`));
+});
+
+test("a field the source fills in with NA is no words of its own on any page part", () => {
+  none("NA", ({ government }) => Object.entries(government ?? {}).flatMap(([heading, fields]) => Object.keys((fields as object) ?? {}).map((field) => lineOf(government, heading, field))).find((line) => line !== null && /^N\/?A\.?$/.test(line)));
 });
