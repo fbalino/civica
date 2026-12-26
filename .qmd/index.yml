@@ -1,0 +1,52 @@
+global_context: Civica Atlas repository documentation (public reference site on how countries are governed).
+models:
+  embed: hf:ggml-org/embeddinggemma-300M-GGUF/embeddinggemma-300M-Q8_0.gguf
+  generate: hf:tobil/qmd-query-expansion-1.7B-gguf/qmd-query-expansion-1.7B-q4_k_m.gguf
+  rerank: hf:ggml-org/Qwen3-Reranker-0.6B-Q8_0-GGUF/qwen3-reranker-0.6b-q8_0.gguf
+collections:
+  current:
+    path: .
+    pattern: "{AGENTS.md,DESIGN.md,README.md,content/**/*.md,data/*.md,data/migrations/*.md,docs/**/*.md,plan/MODERNIZATION-PLAN.md,plan/current-handoff.md,plan/2026-12-25-overhaul-plan.md,public/engravings/README.md,public/fonts/README.md,scripts/data/README.md,src/lib/factbook/reconcile/SURFACE-INVENTORY.md}"
+    ignore:
+      - docs/agent-context/legacy-memory/**
+      - docs/archive/**
+      - docs/phase-5-10-deployment-plan.md
+      - docs/taxonomy-v2-gap-analysis.md
+      - "**/node_modules/**"
+      - "**/.next/**"
+      - "**/dist/**"
+      - "**/build/**"
+    context:
+      /: Current Civica Atlas guidance, architecture, methodology, operational runbooks, and active plans.
+      /AGENTS.md: Authoritative agent rules, invariants, caching, provenance, and build contracts.
+      /DESIGN.md: Authoritative Swiss design system specification (tokens, components, charts, stylesheets).
+      /README.md: Project overview and public entry point (generated from README.template.md).
+      /content: Current public prose rendered on /about, /methodology*, /policies, and /data-approach.
+      /data: Operational runbooks and system contracts (cron, auth, migrations, backup, privacy, rate limiting).
+      /docs: Developer reference, commands, durable ADRs, and agent context routing.
+      /docs/decisions: Durable architectural decision records (ADRs).
+      /plan: Active modernization roadmap, current handoff, and overhaul plan.
+      /public: Asset and self-hosted font documentation.
+      /scripts: Checked-in ingest source-data documentation.
+      /src: Code-level reconciliation surface inventory.
+  history:
+    path: .
+    includeByDefault: false
+    pattern: "{plan/**/*.md,data/releases/**/*.md,docs/agent-context/legacy-memory/**/*.md,docs/archive/**/*.md,docs/phase-5-10-deployment-plan.md,docs/taxonomy-v2-gap-analysis.md}"
+    ignore:
+      - plan/MODERNIZATION-PLAN.md
+      - plan/current-handoff.md
+      - plan/2026-12-25-overhaul-plan.md
+      - "**/node_modules/**"
+      - "**/.next/**"
+      - "**/dist/**"
+      - "**/build/**"
+    context:
+      /: Historical archive of dated plans, academic-readiness program, evidence, research, release packets, and legacy memory. Not current authority.
+      /plan: Historical academic-readiness checklist, dated plans, decisions log, and progress ledger.
+      /plan/evidence: Task-level evidence records and audit artifacts (including live country-data defects in EXP-001).
+      /plan/research: Background research notes, reviewer drafts, and index design studies.
+      /data/releases: Frozen release-packet documentation and known limitations (historical snapshots).
+      /docs/agent-context/legacy-memory: Archived legacy memory snapshot from 2026-12-13; discovery only.
+      /docs/archive: Archived editorial drafts.
+      /docs: Frozen historical deployment plan and taxonomy v2 derivation record.
