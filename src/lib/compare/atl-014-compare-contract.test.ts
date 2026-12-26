@@ -22,8 +22,8 @@ test("ATL-014 Compare has no score row or winner-style numeric treatment", () =>
   assert.doesNotMatch(overview, /Democracy Index/);
   assert.doesNotMatch(overview, /democracyIndex/);
   assert.doesNotMatch(overview, /maxIdx|numericValues/);
-  assert.match(overview, /No source record/);
-  assert.match(overview, /No value recorded/);
+  assert.match(overview, /No source/);
+  assert.match(overview, /No data/);
 });
 
 test("ATL-014 history exports select one publisher series explicitly", () => {
@@ -42,9 +42,9 @@ test("ATL-014 history exports select one publisher series explicitly", () => {
   const files = [...markup.matchAll(/href="(\/api\/countries\/[^"]+)"/g)].map(([, href]) => href);
   // JSON and CSV for each country, only from the source that allows a copy.
   assert.deepEqual(files, ["france", "japan"].flatMap((slug) => ["json", "csv"].map((format) => `/api/countries/${slug}/indicator-history?format=${format}&indicator=rl.est&source=worldbank_wgi`)));
-  assert.match(markup, /Publisher vintage/);
+  assert.match(markup, /Edition/);
   assert.match(markup, /Release 5/);
-  assert.match(markup, /terms do not yet allow a copy here/);
+  assert.match(markup, /publisher’s terms do not yet allow it/);
   assert.match(route, /series\.sourceId === source/);
   assert.match(route, /\(!source \|\| series\.sourceId === source\)/);
 

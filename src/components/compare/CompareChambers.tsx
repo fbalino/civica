@@ -37,7 +37,7 @@ export function CompareChambers({ countries }: CompareChambersProps) {
     if (!chamber) {
       return (
         <>
-          <p className="compare-absent">The number of seats is not on record.</p>
+          <p className="compare-absent">Number of seats unknown.</p>
           {source}
         </>
       );
@@ -47,11 +47,11 @@ export function CompareChambers({ countries }: CompareChambersProps) {
   return (
     <>
       <FigureSection
-        title="Lower and single chambers"
+        title="Lower or only chambers"
         notes={
           <>
-            <p>One dot is one seat, and a seat has the same size in every chamber on this page. The largest party stands at the left, which says nothing about its politics.</p>
-            <p>Colors tell parties apart inside one country. Shares and majority lines are Civica&rsquo;s arithmetic.</p>
+            <p>One dot is one seat, the same size in every chamber. The largest party is on the left; position says nothing about its politics.</p>
+            <p>Colors only tell parties apart within a country. Civica calculates shares and majority lines.</p>
           </>
         }
       >
@@ -65,14 +65,14 @@ export function CompareChambers({ countries }: CompareChambersProps) {
                   {single ? <p className="compare-aside">The only chamber.</p> : null}
                 </>
               ) : (
-                <p className="compare-absent">No chamber is on record.</p>
+                <p className="compare-absent">No data on a legislature.</p>
               )}
             </div>
           ))}
         </div>
       </FigureSection>
       {legislatures.some(({ upperChamber }) => upperChamber) ? (
-        <FigureSection title="Upper chambers" notes={<p>Drawn to the same scale as the chambers above.</p>}>
+        <FigureSection title="Upper chambers">
           <div className="compare-columns">
             {legislatures.map(({ place, single, upperChamber, seats }) => (
               <div key={place.slug}>
@@ -80,7 +80,7 @@ export function CompareChambers({ countries }: CompareChambersProps) {
                 {upperChamber ? (
                   chart(seats, upperChamber.id, hasSeatRecord(upperChamber) ? <ChamberSource chamber={upperChamber} /> : null)
                 ) : (
-                  <p className="compare-absent">{single ? "It has no upper chamber." : "No upper chamber is on record."}</p>
+                  <p className="compare-absent">{single ? "It has no upper chamber." : "No data on an upper chamber."}</p>
                 )}
               </div>
             ))}

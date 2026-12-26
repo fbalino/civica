@@ -8,7 +8,7 @@ import { compareColumns } from "./CompareColumnHeader";
 
 const ABSENCE_LABEL: Record<ReturnType<typeof absenceFromRoster>, string> = {
   not_a_member: "Not a member",
-  not_recorded: "Not recorded",
+  not_recorded: "Unknown",
 };
 
 interface Membership {
@@ -135,7 +135,7 @@ export function CompareInternational({
 
   if (orgIndex.size === 0) {
     return (
-      <EmptyState title="International membership data not available for the selected countries." />
+      <EmptyState title="No membership data for these countries" />
     );
   }
 
@@ -178,12 +178,12 @@ export function CompareInternational({
         </Disclosure>
       ) : null}
       {unsettled.length > 0 ? (
-        <Disclosure summary="Not enough on record to compare" meta={`${unsettled.length}`} open={parting.length + shared.length === 0}>
+        <Disclosure summary="Incomplete member lists" meta={`${unsettled.length}`} open={parting.length + shared.length === 0}>
           <p className="compare-shared">
-            The list of members that Civica holds is not complete for these. Where it says not recorded, the
-            country may well be a member.
+            Civica&rsquo;s member lists for these are incomplete. &ldquo;Unknown&rdquo; does not mean that the country is not a
+            member.
           </p>
-          {table(unsettled, "Organizations whose list of members is not complete here")}
+          {table(unsettled, "Organizations with incomplete member lists")}
         </Disclosure>
       ) : null}
     </>

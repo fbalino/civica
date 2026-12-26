@@ -37,9 +37,7 @@ export function CompareIndicatorHistory({
   const years = historyYears(panels, span);
   if (!years) {
     return (
-      <EmptyState title="No publisher has figures over time for these countries">
-        <p>Civica holds no series for them. That says nothing about whether they changed.</p>
-      </EmptyState>
+      <EmptyState title="Civica has no figures over time for these countries" />
     );
   }
 
@@ -53,23 +51,23 @@ export function CompareIndicatorHistory({
         description={
           <>
             <p>
-              Each panel is one publisher on its own full scale. A line stops
-              where a year has no published value.
+              Each panel shows one publisher&rsquo;s full scale. A line breaks
+              where a year has no value.
             </p>
             <div className="compare-tool">
               <SegmentedControl ariaLabel="Years shown" value={span} options={HISTORY_SPANS} onChange={setSpan} />
             </div>
           </>
         }
-        notes={change ? <p>The change in the title is Civica&rsquo;s subtraction of two published values, over the years that every country has.</p> : undefined}
-        source="The publisher of each measure stands under its name. All but the World Bank’s are read through Our World in Data."
+        notes={change ? <p>The change in the title is Civica&rsquo;s subtraction of two published values, over the years that all the countries have.</p> : undefined}
+        source="Each publisher is named under its measure. All except the World Bank’s figures come through Our World in Data."
         years={years}
         countries={countries.map(({ place }) => ({ key: place.slug, label: place.name, color: place.color }))}
         panels={panels.map(({ entry, scale, values }) => ({
           id: `${entry.sourceId}:${entry.indicator}`,
           measure: entry.shortLabel,
           publisher: sourceLabel(entry.sourceId),
-          provenance: sourceFreshness ? <SourceDot source={entry.sourceId} retrievedAt={sourceFreshness[entry.sourceId] ?? null} /> : "(date of reading temporarily unavailable)",
+          provenance: sourceFreshness ? <SourceDot source={entry.sourceId} retrievedAt={sourceFreshness[entry.sourceId] ?? null} /> : "(date read unavailable)",
           range: scale.range,
           reading: scale.reading,
           format: { digits: scale.digits },
@@ -77,7 +75,7 @@ export function CompareIndicatorHistory({
           values,
         }))}
       />
-      <Disclosure summary="Definitions, years held, and downloads" meta={`${records.length} series`}>
+      <Disclosure summary="Definitions, years and downloads" meta={`${records.length} series`}>
         <dl className="compare-definitions">
           {panels.map(({ entry, scale }) => (
             <div key={`${entry.sourceId}:${entry.indicator}`}>
@@ -89,14 +87,14 @@ export function CompareIndicatorHistory({
           ))}
         </dl>
         <DataTable
-          caption="Publisher vintages, years, and files"
+          caption="Editions, years and files"
           narrow="stack"
           rows={records}
           rowKey={({ id }) => id}
           columns={[
             { id: "measure", label: "Measure and country", cell: ({ entry, country }) => `${entry.shortLabel}, ${country.name}` },
-            { id: "years", label: "Years held", cell: ({ years: held, breaks }) => <YearsHeld years={held} breaks={breaks} /> },
-            { id: "vintage", label: "Publisher vintage", cell: ({ releases }) => releases.join(", ") },
+            { id: "years", label: "Years", cell: ({ years: held, breaks }) => <YearsHeld years={held} breaks={breaks} /> },
+            { id: "vintage", label: "Edition", cell: ({ releases }) => releases.join(", ") },
             { id: "files", label: "Files", cell: (record) => <Files record={record} allowed={downloadableSourceIds.includes(record.entry.sourceId)} /> },
           ]}
         />
@@ -106,7 +104,7 @@ export function CompareIndicatorHistory({
 }
 
 function YearsHeld({ years, breaks }: Pick<HistoryRecord, "years" | "breaks">) {
-  if (years.length === 0) return <DataValueState status="not_observed" reason="No observation for this country in this source series." />;
+  if (years.length === 0) return <DataValueState status="not_observed" reason="The source has no value for this country." />;
   return (
     <span>
       {Math.min(...years)}–{Math.max(...years)} · {years.length} observations{" "}
@@ -117,7 +115,7 @@ function YearsHeld({ years, breaks }: Pick<HistoryRecord, "years" | "breaks">) {
 
 function Files({ record: { entry, country, years }, allowed }: { record: HistoryRecord; allowed: boolean }) {
   if (years.length === 0) return null;
-  if (!allowed) return "Not offered: the publisher’s terms do not yet allow a copy here.";
+  if (!allowed) return "Not offered: the publisher’s terms do not yet allow it.";
   const href = (format: "json" | "csv") =>
     `/api/countries/${encodeURIComponent(country.slug)}/indicator-history?${new URLSearchParams({ format, indicator: entry.indicator, source: entry.sourceId })}`;
   const about = <span className="sr-only">, {entry.shortLabel}, {country.name}</span>;
