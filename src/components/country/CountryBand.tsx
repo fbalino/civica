@@ -10,7 +10,8 @@ import "./country-band.css";
 
 export interface CountryBandProps {
   name: string;
-  breadcrumbs: readonly Crumb[];
+  /** Leave empty when the band is shown as a preview outside the country page. */
+  breadcrumbs?: readonly Crumb[];
   /** A chamber's seats or the country's outline, behind the name. Null leaves the plain band. */
   art?: BandArt;
   /** The line that says what the picture is, with its source. Words only: the picture is hidden from screen readers. */
@@ -25,14 +26,16 @@ export interface CountryBandProps {
  * dim wherever the name stands, so that the name reads over any color, and
  * grows bright over a long run toward the upper right.
  */
-export function CountryBand({ name, breadcrumbs, art = null, note, nameAs: Name = "h1" }: CountryBandProps) {
+export function CountryBand({ name, breadcrumbs = [], art = null, note, nameAs: Name = "h1" }: CountryBandProps) {
   const { lines, ems } = posterLines(name);
   return (
     <div className="country-band" data-theme="dark">
-      <div className="country-band__top">
-        <Breadcrumbs items={breadcrumbs} />
-        {note ? <p className="country-band__note">{note}</p> : null}
-      </div>
+      {breadcrumbs.length > 0 || note ? (
+        <div className="country-band__top">
+          {breadcrumbs.length > 0 ? <Breadcrumbs items={breadcrumbs} /> : null}
+          {note ? <p className="country-band__note">{note}</p> : null}
+        </div>
+      ) : null}
       <div className="country-band__stage">
         {art?.kind === "seats" ? <SeatPoster blocs={art.blocs} whole={art.whole} /> : null}
         {art?.kind === "outline" ? <CountryOutline iso3={art.iso3} /> : null}

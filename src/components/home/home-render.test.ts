@@ -197,33 +197,39 @@ function fixtureData(): HomeData {
 test("homepage renders signature previews, country showcase, named disagreement headline, clean election headers, and updated voice", () => {
   const html = render(h(HomeSections, { data: fixtureData(), catalogCount: 253 }));
 
-  // 1. Opening
+  // 1. Opening (no em dashes, no "open reference")
   assert.match(html, /How every country is governed/);
+  assert.match(html, /Civica Atlas is a free, independent reference/);
   assert.match(html, /What the classes mean/);
+  assert.doesNotMatch(html, /—/);
+  assert.doesNotMatch(html, /\bopen reference\b/i);
 
-  // 2. Six true previews drawn from the kit
+  // 2. Seven live previews in the grid, including Elections calendar and World leaders
   assert.match(html, /country-band/);
   assert.match(html, /seat-poster/);
   assert.match(html, /Brazil and South Korea, 1980 to 2024/);
   assert.match(html, /world-months/);
-  assert.match(html, /Year enacted/);
-  assert.match(html, /Life expectancy at birth, years/);
+  assert.match(html, /Latest changes in office/);
+  assert.match(html, /Median enactment year is 1949/);
+  assert.match(html, /Median life expectancy at birth is 81\.2 years/);
   assert.match(html, /Three publishers on Brazil/);
+  assert.match(html, /info-note/);
 
-  // 3. Country-page showcase with tabs, six labels, and additional headers
+  // 3. Country-page showcase without "Home / Countries" breadcrumb, plus three additional headers
   assert.match(html, /What is on a country page/);
   assert.match(html, /country-showcase__pages/);
   assert.match(html, /Among all states/);
   assert.match(html, /Open another country page/);
+  assert.doesNotMatch(html, /aria-label="Breadcrumb".*Countries/);
 
-  // 4. Disagreement example names country & fact clearly
+  // 4. Disagreement example names country & fact clearly and defines reconciliation cleanly
   assert.match(html, /Two publishers’ figures for Italy’s population in 2025 are 3\.4% apart/);
+  assert.match(html, /We call this reconciliation\./);
 
-  // 5. Elections uses Date and Vote, not "How sure is the date"
-  assert.match(html, />Date<\/th>/);
-  assert.match(html, />Vote<\/th>/);
+  // 5. Lower duplicate Elections & World leaders sections are gone
+  assert.doesNotMatch(html, /id="home-elections"/);
+  assert.doesNotMatch(html, /id="home-leaders"/);
   assert.doesNotMatch(html, /How sure is the date/);
-  assert.match(html, /Notes on marks, dates, and the Factbook/);
 
   // 6. About & voice cleanup
   assert.match(html, /It covers 253 countries and territories\./);

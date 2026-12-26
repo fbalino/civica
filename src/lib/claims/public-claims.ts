@@ -67,7 +67,7 @@ export const PUBLIC_CLAIMS = [
     surface: "home",
     routeOrArtifact: "/",
     exactClaim:
-      "Civica Atlas is an independent, open reference on how every country is governed, with profiles covering institutions, constitutions, elections, and the published source behind each figure.",
+      "Civica Atlas is a free, independent reference on how every country is governed, with profiles covering institutions, constitutions, elections, and the published source behind each figure.",
     tier: "institutional-posture",
     evidenceSources: [
       "src/app/page.tsx",
@@ -80,7 +80,7 @@ export const PUBLIC_CLAIMS = [
     source: {
       path: "src/app/page.tsx",
       fragment:
-        "Civica Atlas is an independent, open reference on how every country is governed, with profiles covering institutions, constitutions, elections, and the published source behind each figure.",
+        "Civica Atlas is a free, independent reference on how every country is governed, with profiles covering institutions, constitutions, elections, and the published source behind each figure.",
     },
   },
   {

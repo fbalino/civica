@@ -6,7 +6,6 @@ import { incomeLayer, regimeLayer, StateTiles } from "@/components/charts/world"
 import { ClassMark } from "@/components/country/ClassMark";
 import { CountryBand } from "@/components/country/CountryBand";
 import { CountrySearchCombobox } from "@/components/CountrySearchCombobox";
-import { DataTable } from "@/components/editorial/DataTable";
 import { Disclosure } from "@/components/editorial/Disclosure";
 import { Notice } from "@/components/editorial/Notice";
 import { PageSection } from "@/components/editorial/PageSection";
@@ -22,7 +21,6 @@ import { NO_REGIME_CLASS, regimeMark } from "@/lib/country/regime-mark";
 import { CIA_FACTBOOK_RETRIEVED_AT, sourceLabel } from "@/lib/data/sources";
 import { countReferenceJurisdictions } from "@/lib/db/queries-jurisdictions";
 import { calendarDate } from "@/lib/elections/date-status";
-import { type NextVote } from "@/lib/elections/next-votes";
 import { EVIDENCE_MEASURES } from "@/lib/governance-evidence/measures";
 import { withNamedFinding } from "@/lib/home/example-rule";
 import { loadHome, type HomeData, type HomeState } from "@/lib/home/load";
@@ -32,9 +30,7 @@ import { plural } from "@/lib/text/plural";
 import { HomeBeeswarm, HomeElectionCalendar, HomeIndicatorPanels, HomeMeasureRows } from "./HomeCharts";
 import { HomeSourcesFold } from "./HomeSourcesFold";
 
-/** Votes shown before linking to the full calendar. */
-const FIRST_VOTES = 3;
-/** Recent office changes shown before linking to the full directory. */
+/** Recent office changes shown inside the World leaders box. */
 const FIRST_ARRIVALS = 4;
 
 /** The six sections of every country's Factbook page, tied to its anchors. */
@@ -201,7 +197,7 @@ export async function HomeGrid() {
         <section className="home-opening" aria-labelledby="home-title">
           <h1 id="home-title" className="page-header__title">How every country is governed</h1>
           <p className="home-atlas__lede">
-            Civica Atlas is an independent, open reference on government across every country—who holds office, how legislatures are seated, what constitutions establish, and where each figure originates.
+            Civica Atlas is a free, independent reference on how every country is governed: who holds power, how they were chosen, what the constitution says, and where each fact comes from.
           </p>
           <CountrySearchCombobox placeholder="Find a country" ariaLabel="Search countries and areas" />
           {catalogAvailable ? null : (
@@ -245,15 +241,14 @@ export function HomeSections({ data, catalogCount }: { data: HomeData; catalogCo
   };
   const compareNotes = compareLines ? notes.cite("vdem") : [];
   const voteNotes = notes.cite("wikidata", "cia_factbook", ...(votes.yearOnly.length > 0 ? (["terms", "due"] as const) : []));
+  const arrived = notes.cite("leaders");
   const constitutionNotes = constitutionDots.dated.length > 1 ? notes.cite("constitute", "median") : [];
   const rankingNotes = rankingDots.values.length > 1 ? notes.cite(...(rankingDots.sourceId ? (["ranking", "median"] as const) : (["median"] as const))) : [];
   const evidenceNotes = evidencePreview ? notes.cite("vdem", "wgi", "ti") : [];
   const compared = example ? notes.cite(...new Set(example.panel.rows.map(({ sourceId }) => factNoteKey(sourceId))), "gap") : [];
   const gap = notes.cite("gap");
-  const arrived = notes.cite("leaders");
   const listed = notes.list();
 
-  const settled = votes.dated.filter(({ unconfirmed }) => !unconfirmed);
   const classYear = `The mark beside a country is V-Dem’s regime class for ${regimeYearWords(layers.regime)}.`;
   const namedPanel = example ? withNamedFinding(example.panel, example.country.name) : null;
 
@@ -330,20 +325,20 @@ export function HomeSections({ data, catalogCount }: { data: HomeData; catalogCo
         >
           <h1 id="home-title" className="page-header__title">How every country is governed</h1>
           <p className="home-atlas__lede">
-            Civica Atlas is an independent, open reference on government across every country—who holds office, how legislatures are seated, what constitutions establish, and where each figure originates. Select any tile to open a country.
+            Civica Atlas is a free, independent reference on how every country is governed: who holds power, how they were chosen, what the constitution says, and where each fact comes from. Select any tile to open a country.
           </p>
         </StateTiles>
       </section>
 
-      {/* 2. What you can look up: six real previews drawn from the pages they open */}
+      {/* 2. What you can look up: seven live previews across three grid rows */}
       <PageSection
         id="lookup"
         title="What you can look up"
-        lead={<p>Six ways into the atlas. Each preview is drawn from the live data on the page it opens.</p>}
+        lead={<p>Seven ways into the atlas. Each preview is drawn from the live data on the page it opens.</p>}
       >
         <div className="lookup-grid">
+          {/* Row 1: Look up a country + Compare countries */}
           <div className="lookup-row lookup-row--lead">
-            {/* Box 1: Look up a country — black CountryBand with parliament SeatPoster */}
             <article className="lookup-box">
               <div className="lookup-box__body">
                 <div className="lookup-box__head">
@@ -359,13 +354,11 @@ export function HomeSections({ data, catalogCount }: { data: HomeData; catalogCo
                 ) : null}
               </div>
               <div className="lookup-links">
-                <Link href="/country">All countries</Link>
                 <Link href="/atlas">World map</Link>
                 <Link href="/organizations">Organizations</Link>
               </div>
             </article>
 
-            {/* Box 2: Compare countries — stays beside Box 1 on desktop, folded cleanly on phones */}
             <div className="lookup-phone-cell">
               <PhoneFold summary="Compare two countries side by side">
                 <article className="lookup-box">
@@ -381,8 +374,9 @@ export function HomeSections({ data, catalogCount }: { data: HomeData; catalogCo
                         <HomeIndicatorPanels
                           headingLevel={4}
                           title={`${compareLines.countries[0].name} and ${compareLines.countries[1].name}, ${compareLines.years[0]} to ${compareLines.years[1]}`}
-                          description="V-Dem Liberal Democracy Index on its full 0 to 1 scale."
-                          source={<SourceLine notes={compareNotes} />}
+                          description={null}
+                          about={<p>V-Dem Liberal Democracy Index on its full 0 to 1 scale, where higher values mean stronger liberal-democratic institutions.</p>}
+                          source={<SourceLine notes={compareNotes} showCalculations={false} />}
                           countries={compareLines.countries.map(({ slug, name }) => ({ key: slug, label: name }))}
                           years={compareLines.years}
                           panels={[
@@ -400,29 +394,28 @@ export function HomeSections({ data, catalogCount }: { data: HomeData; catalogCo
                       </div>
                     ) : null}
                   </div>
-                  <div className="lookup-links">
-                    <Link href="/compare">Compare tool</Link>
-                    {compareLines ? (
+                  {compareLines ? (
+                    <div className="lookup-links">
                       <Link href={`/compare?c=${compareLines.countries[0].slug}&c=${compareLines.countries[1].slug}`}>
                         {compareLines.countries[0].name} vs. {compareLines.countries[1].name}
                       </Link>
-                    ) : null}
-                  </div>
+                    </div>
+                  ) : null}
                 </article>
               </PhoneFold>
             </div>
           </div>
 
           <div className="lookup-more">
-            <PhoneFold summary="More to look up: elections, constitutions, rankings, and evidence">
+            <PhoneFold summary="More to look up: elections, leaders, constitutions, rankings, and evidence">
+              {/* Row 2: Elections + World leaders */}
               <div className="lookup-row lookup-row--asymmetric">
-                {/* Box 3: Elections and leaders — 3-month ElectionCalendar from /elections */}
                 <article className="lookup-box">
                   <div className="lookup-box__body">
                     <div className="lookup-box__head">
-                      <h3><Link href="/elections" className="lookup-box__lead">Elections and leaders</Link></h3>
+                      <h3><Link href="/elections" className="lookup-box__lead">Elections</Link></h3>
                       <p>
-                        Follow upcoming national elections, compare electoral systems, and check who currently serves as head of state and head of government.
+                        Follow upcoming national elections, see which dates are confirmed or estimated, and compare how different electoral systems turn votes into seats.
                       </p>
                     </div>
                     {calendarPreview ? (
@@ -430,8 +423,14 @@ export function HomeSections({ data, catalogCount }: { data: HomeData; catalogCo
                         <HomeElectionCalendar
                           headingLevel={4}
                           title={`${plural(calendarPreview.contests.length, "national vote")} in the next three months`}
-                          description="Each cell is one month; marks show whether a day or only a month is on record."
-                          source={<SourceLine notes={voteNotes} />}
+                          description={null}
+                          about={
+                            <>
+                              <p>Each cell is one month; marks distinguish contests with a recorded day from those known only by month.</p>
+                              <p>The CIA World Factbook was archived in January 2026, so dates moved since then do not appear in it. Where no publisher sets a date, Civica estimates the year from the previous term length.</p>
+                            </>
+                          }
+                          source={<SourceLine notes={voteNotes} showCalculations={false} />}
                           contests={calendarPreview.contests}
                           from={calendarPreview.from}
                           to={calendarPreview.to}
@@ -441,13 +440,34 @@ export function HomeSections({ data, catalogCount }: { data: HomeData; catalogCo
                     ) : null}
                   </div>
                   <div className="lookup-links">
-                    <Link href="/elections">Elections</Link>
-                    <Link href="/leaders">World leaders</Link>
+                    <Link href="/elections/systems">Electoral systems</Link>
                     <Link href="/parties">Parties</Link>
                   </div>
                 </article>
 
-                {/* Box 4: Constitutions — Beeswarm of constitutions along the years enacted */}
+                <article className="lookup-box">
+                  <div className="lookup-box__body">
+                    <div className="lookup-box__head">
+                      <h3><Link href="/leaders" className="lookup-box__lead">World leaders</Link></h3>
+                      <p>
+                        Check who serves as head of state and head of government across sovereign states, and when they took office.
+                      </p>
+                    </div>
+                    {newInOffice.length > 0 ? (
+                      <div className="lookup-preview">
+                        <p className="lookup-leaders__title">Latest changes in office</p>
+                        <Arrivals people={newInOffice.slice(0, FIRST_ARRIVALS)} />
+                        <div className="lookup-leaders__foot">
+                          <SourceLine notes={arrived} about={<p>{classYear}</p>} aboutLabel="About regime marks" />
+                        </div>
+                      </div>
+                    ) : null}
+                  </div>
+                </article>
+              </div>
+
+              {/* Row 3: Constitutions, Rankings and living conditions, Check the evidence in thirds */}
+              <div className="lookup-row lookup-row--thirds">
                 <article className="lookup-box">
                   <div className="lookup-box__body">
                     <div className="lookup-box__head">
@@ -460,28 +480,30 @@ export function HomeSections({ data, catalogCount }: { data: HomeData; catalogCo
                       <div className="lookup-preview lookup-preview--compact">
                         <HomeBeeswarm
                           headingLevel={4}
-                          title={`Half of recorded constitutions date from ${constitutionMedian} or later`}
-                          description="One mark per constitution at the year enacted."
-                          source={<SourceLine notes={constitutionNotes} />}
+                          title={`Median enactment year is ${constitutionMedian}`}
+                          description={null}
+                          about={
+                            <>
+                              <p>Each mark is one national constitution at the year it was enacted. Height only keeps the marks apart.</p>
+                              <p>Civica calculated the median across dated constitutions; texts without a single enactment year are left out.</p>
+                            </>
+                          }
+                          source={<SourceLine notes={constitutionNotes} showCalculations={false} />}
                           measure="Year enacted"
                           format={{ year: true }}
                           radius={2.5}
                           values={constitutionDots.dated}
                           population={{ count: constitutionDots.total, name: "constitutions" }}
-                          table={{ href: "/constitution", label: "Browse all constitutions" }}
+                          table={{ href: "/constitution", label: "Show as a table" }}
                         />
                       </div>
                     ) : null}
                   </div>
                   <div className="lookup-links">
-                    <Link href="/constitution">Constitutions</Link>
                     <Link href="/constitution/search">Search texts</Link>
                   </div>
                 </article>
-              </div>
 
-              <div className="lookup-row lookup-row--even">
-                {/* Box 5: Rankings and living conditions — untouched Beeswarm dot cloud */}
                 <article className="lookup-box">
                   <div className="lookup-box__body">
                     <div className="lookup-box__head">
@@ -495,25 +517,29 @@ export function HomeSections({ data, catalogCount }: { data: HomeData; catalogCo
                         <HomeBeeswarm
                           headingLevel={4}
                           title={`Median life expectancy at birth is ${formatChartValue(rankingMedian, { maxDigits: 1 })} years`}
-                          description="Each dot is one sovereign state on the publisher’s reported figure."
-                          source={<SourceLine notes={rankingNotes} />}
+                          description={null}
+                          about={
+                            <>
+                              <p>Each mark is one sovereign state on the publisher’s reported figure. Height only keeps the marks apart.</p>
+                              <p>Civica calculated the median across sovereign states with a reported figure.</p>
+                            </>
+                          }
+                          source={<SourceLine notes={rankingNotes} showCalculations={false} />}
                           measure="Life expectancy at birth, years"
                           format={{ maxDigits: 1, unit: "years" }}
                           radius={2.5}
                           values={rankingDots.values}
                           population={{ count: rankingDots.populationCount, name: "sovereign states" }}
-                          table={{ href: "/rankings", label: "Open full rankings table" }}
+                          table={{ href: "/rankings", label: "Show as a table" }}
                         />
                       </div>
                     ) : null}
                   </div>
                   <div className="lookup-links">
-                    <Link href="/rankings">Rankings</Link>
                     <Link href="/civica-conditions">Living conditions</Link>
                   </div>
                 </article>
 
-                {/* Box 6: Check the evidence — MeasureRows of established publishers on native scales */}
                 <article className="lookup-box">
                   <div className="lookup-box__body">
                     <div className="lookup-box__head">
@@ -528,8 +554,9 @@ export function HomeSections({ data, catalogCount }: { data: HomeData; catalogCo
                         <HomeMeasureRows
                           headingLevel={4}
                           title={`Three publishers on ${evidencePreview.country.name}, each on its own scale`}
-                          description={`Estimates and published uncertainty intervals for ${evidencePreview.year}.`}
-                          source={<SourceLine notes={evidenceNotes} />}
+                          description={null}
+                          about={<p>Estimates and published uncertainty intervals for {evidencePreview.year}. Each publisher keeps its own scale and range.</p>}
+                          source={<SourceLine notes={evidenceNotes} showCalculations={false} />}
                           intervalName="Publisher’s interval"
                           measures={evidenceMeasures}
                         />
@@ -537,7 +564,6 @@ export function HomeSections({ data, catalogCount }: { data: HomeData; catalogCo
                     ) : null}
                   </div>
                   <div className="lookup-links">
-                    <Link href="/governance-evidence">Governance evidence</Link>
                     <Link href="/methodology/approach">Methodology</Link>
                   </div>
                 </article>
@@ -547,7 +573,7 @@ export function HomeSections({ data, catalogCount }: { data: HomeData; catalogCo
         </div>
       </PageSection>
 
-      {/* 3. What is on a country page: real header, its three tabs, six short labels, and three more headers */}
+      {/* 3. What is on a country page: real header without breadcrumbs, three tabs, six short labels, and three more headers */}
       <PageSection
         id="inside-a-country"
         title="What is on a country page"
@@ -560,7 +586,7 @@ export function HomeSections({ data, catalogCount }: { data: HomeData; catalogCo
               <CountryBand
                 name={anatomyMain.name}
                 nameAs="p"
-                breadcrumbs={[{ label: "Countries", href: "/country" }]}
+                breadcrumbs={[]}
                 art={anatomyMain.art}
                 note={anatomyMain.note ? `${anatomyMain.note.words}. ${anatomyMain.note.source}` : undefined}
               />
@@ -622,7 +648,7 @@ export function HomeSections({ data, catalogCount }: { data: HomeData; catalogCo
           title="Where the facts come from"
           lead={
             <p>
-              Publishers often report different figures for the same country and year because they rely on different definitions, censuses, or revision cycles. Through reconciliation—our written rule for choosing one displayed value while preserving the rest—we show every collected figure alongside the reason one is selected.
+              Publishers often report different figures for the same country and year, because their definitions, censuses, and revision dates differ. We show every figure we collect, choose one by a written rule, and say why. We call this reconciliation.
             </p>
           }
         >
@@ -634,54 +660,15 @@ export function HomeSections({ data, catalogCount }: { data: HomeData; catalogCo
             size="figure"
             place={example.country.name}
             gapMark={<SourceMark notes={gap} />}
-            source={<SourceLine notes={compared} />}
+            source={<SourceLine notes={compared} showCalculations={false} />}
           />
         </PageSection>
       ) : null}
 
-      {/* 5. Elections & World leaders */}
-      <div className="home-now">
-        <section aria-labelledby="home-elections">
-          <h2 id="home-elections">Elections</h2>
-          <VoteTable caption="Upcoming national elections" votes={settled.slice(0, FIRST_VOTES)} />
-          {settled.length > FIRST_VOTES ? (
-            <Disclosure look="line" summary={`${plural(settled.length - FIRST_VOTES, "more election")} through ${votes.until}`}>
-              <VoteTable caption={`Later national elections through ${votes.until}`} votes={settled.slice(FIRST_VOTES)} />
-            </Disclosure>
-          ) : null}
-          <div className="home-source">
-            <SourceLine notes={voteNotes} />
-            <Disclosure look="line" summary="Notes on marks, dates, and the Factbook">
-              <p>{classYear}</p>
-              <p>
-                The CIA World Factbook was archived in January 2026, so dates moved since then do not appear in it. Where no publisher sets a day or month, Civica estimates the election year from the length of the previous term.
-              </p>
-            </Disclosure>
-            <p><Link href="/elections">Full election calendar</Link></p>
-          </div>
-        </section>
-
-        <section aria-labelledby="home-leaders">
-          <h2 id="home-leaders">World leaders</h2>
-          {newInOffice.length > 0 ? (
-            <PhoneFold summary={`Latest ${Math.min(FIRST_ARRIVALS, newInOffice.length)} changes in office`}>
-              <Arrivals people={newInOffice.slice(0, FIRST_ARRIVALS)} />
-              <div className="home-source">
-                <SourceLine notes={arrived} />
-                <p>{classYear}</p>
-              </div>
-            </PhoneFold>
-          ) : null}
-          <div className="home-source">
-            <p><Link href="/leaders">All world leaders</Link></p>
-          </div>
-        </section>
-      </div>
-
-      {/* 6. Who makes Civica and how to use it */}
+      {/* 5. Who makes Civica and how to use it */}
       <AboutBand catalogCount={catalogCount} posts={recordPosts} />
 
-      {/* Sources: one press away on both desktop and mobile, opened automatically by any footnote mark */}
+      {/* Sources: one press away on both desktop and mobile, opened automatically by any source card or footnote mark */}
       <section id="sources" className="home-sources-section" aria-label="Sources">
         <HomeSourcesFold meta={`${plural(listed.publishers.length, "publisher")}, ${plural(listed.calculations.length, "calculation")}`}>
           <SourceNotes notes={listed} />
@@ -753,41 +740,5 @@ function Arrivals({ people }: { people: HomeData["newInOffice"] }) {
         </li>
       ))}
     </ul>
-  );
-}
-
-function VoteTable({ caption, votes }: { caption: string; votes: readonly NextVote<HomeState>[] }) {
-  return (
-    <DataTable
-      caption={caption}
-      captionHidden
-      narrow="lines"
-      rows={votes}
-      rowKey={({ id }) => id}
-      columns={[
-        {
-          id: "date",
-          label: "Date",
-          cell: ({ when, certainty, recordUrl, country }) => (
-            <span className="vote-date">
-              <span className="nowrap">{when}</span>
-              <span className="vote-date__basis">
-                {certainty}
-                {recordUrl ? (
-                  <>
-                    {" "}
-                    <a href={recordUrl} rel="external noreferrer">
-                      Record<span className="sr-only"> of the vote in {country.name}</span>
-                    </a>
-                  </>
-                ) : null}
-              </span>
-            </span>
-          ),
-        },
-        { id: "country", label: "Country", cell: ({ country }) => <Marked country={country} /> },
-        { id: "vote", label: "Vote", cell: ({ votes: what }) => what },
-      ]}
-    />
   );
 }

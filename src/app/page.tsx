@@ -14,12 +14,12 @@ export const metadata: Metadata = {
   title: { absolute: "Civica Atlas — How Every Country Is Governed" },
   // PUBLIC_CLAIM: home.reference-scope
   description:
-    "Civica Atlas is an independent, open reference on how every country is governed, with profiles covering institutions, constitutions, elections, and the published source behind each figure.",
+    "Civica Atlas is a free, independent reference on how every country is governed, with profiles covering institutions, constitutions, elections, and the published source behind each figure.",
   alternates: { canonical: "https://civicaatlas.org" },
   openGraph: withOg({
-    title: "Civica Atlas — A world atlas of government.",
+    title: "Civica Atlas: How Every Country Is Governed",
     description:
-      "An independent, open reference on how every country is governed, with profiles covering institutions, constitutions, elections, and the published source behind each figure.",
+      "A free, independent reference on how every country is governed, with profiles covering institutions, constitutions, elections, and the published source behind each figure.",
     url: "https://civicaatlas.org",
     type: "website",
   }),

@@ -1,4 +1,4 @@
-/* The home page: opening map, six real previews, country-page showcase, source comparison, elections, leaders, and colophon. */
+/* The home page: opening map, seven live previews, country-page showcase, source comparison, and colophon. */
 @layer routes {
   .home {
     display: grid;
@@ -36,7 +36,7 @@
     text-wrap: pretty;
   }
 
-  /* ── What you can look up: varied-width Swiss hairline grid ──────── */
+  /* ── What you can look up: seven live previews in three rows ─────── */
   .lookup-grid {
     border-top: var(--hair) solid var(--ink-1);
   }
@@ -53,8 +53,8 @@
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
   }
 
-  .lookup-row--even {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .lookup-row--thirds {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .lookup-more,
@@ -117,11 +117,11 @@
     padding-inline-end: 0;
   }
 
-  /* Clicking anywhere in the box body opens its main page; secondary links stay independent below. */
+  /* Clicking anywhere in the box body opens its main page; source links, info buttons, and secondary links stay interactive above it. */
   .lookup-box__body {
     position: relative;
     display: grid;
-    gap: var(--s-4);
+    gap: var(--s-3);
     align-content: start;
     min-width: 0;
   }
@@ -183,7 +183,7 @@
     padding-inline: var(--s-5);
   }
 
-  /* Compact chart previews inside lookup boxes: keep real findings and sources tight. */
+  /* Compact chart previews: keep the drawing and the compact foot row (sources + info button + table), leave out extra legends and notes. */
   .lookup-preview--compact .chart-figure {
     margin: 0;
   }
@@ -193,11 +193,26 @@
     line-height: var(--lead-snug);
   }
 
-  .lookup-preview--compact .chart-figure__description,
-  .lookup-preview--compact .chart-figure__notes,
-  .lookup-preview--compact .chart-figure__source,
-  .lookup-preview--compact .chart-figure__table-link {
+  .lookup-preview--compact .chart-figure > :not(.chart-figure__title, .chart-stage, .chart-figure__foot) {
+    display: none;
+  }
+
+  .lookup-preview--compact .chart-figure__foot,
+  .lookup-leaders__foot {
+    position: relative;
+    z-index: var(--z-rule);
     font-size: var(--text-12);
+  }
+
+  .lookup-leaders__title {
+    margin: 0 0 var(--s-2);
+    font-size: var(--text-14);
+    font-weight: var(--weight-head);
+    line-height: var(--lead-snug);
+  }
+
+  .lookup-leaders__foot {
+    margin-top: var(--s-3);
   }
 
   .lookup-links {
@@ -208,7 +223,53 @@
     font-weight: var(--weight-label);
   }
 
-  /* ── What is on a country page: live CountryBand + tabs + short labels */
+  .marked-country {
+    display: inline-flex;
+    gap: var(--s-2);
+    align-items: baseline;
+  }
+
+  .marked-country > a {
+    position: relative;
+    z-index: var(--z-rule);
+    text-decoration: none;
+  }
+
+  .marked-country > a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .arrivals {
+    margin: 0;
+    padding: 0;
+    border-top: var(--hair) solid var(--ink-1);
+    font-size: var(--text-14);
+    line-height: var(--lead-small);
+    list-style: none;
+  }
+
+  .arrivals > li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--s-half) var(--s-4);
+    padding-block: var(--s-2);
+    border-bottom: var(--hair) solid var(--rule-hair);
+  }
+
+  .arrivals b {
+    font-weight: var(--weight-head);
+  }
+
+  .arrivals :is(time, li > :last-child) {
+    text-align: end;
+  }
+
+  .arrivals > li > span {
+    color: var(--ink-2);
+  }
+
+  /* ── What is on a country page: live CountryBand (without breadcrumbs) + tabs + short labels */
   .country-showcase {
     display: grid;
     gap: 0;
@@ -225,6 +286,10 @@
   .country-showcase__band .country-band__name {
     max-width: none;
     padding-inline: var(--s-6);
+  }
+
+  .country-showcase__band .country-band__note {
+    margin-inline-start: auto;
   }
 
   .country-showcase__pages {
@@ -372,96 +437,6 @@
     line-height: var(--lead-small);
   }
 
-  /* ── Elections and World leaders ─────────────────────────────────── */
-  .home-now {
-    display: grid;
-    grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
-    gap: var(--s-12) var(--s-12);
-  }
-
-  .home-now > section {
-    min-width: 0;
-    padding-top: var(--s-3);
-    border-top: var(--stroke) solid var(--ink-1);
-  }
-
-  .home-now h2 {
-    margin: 0 0 var(--s-5);
-    font-size: var(--text-40);
-    letter-spacing: var(--track-head);
-  }
-
-  .vote-date {
-    display: grid;
-    gap: var(--s-half);
-  }
-
-  .vote-date__basis {
-    color: var(--ink-2);
-    font-size: var(--text-13);
-    line-height: var(--lead-small);
-  }
-
-  .home-source {
-    max-width: var(--width-note);
-    margin: var(--s-4) 0 0;
-    color: var(--ink-3);
-    font-size: var(--text-13);
-    line-height: var(--lead-small);
-  }
-
-  .home-source > p {
-    margin: var(--s-2) 0 0;
-  }
-
-  .home-source > p a {
-    color: var(--ink-1);
-  }
-
-  .marked-country {
-    display: inline-flex;
-    gap: var(--s-2);
-    align-items: baseline;
-  }
-
-  .marked-country > a {
-    text-decoration: none;
-  }
-
-  .marked-country > a:hover {
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
-  }
-
-  .arrivals {
-    margin: 0;
-    padding: 0;
-    border-top: var(--hair) solid var(--ink-1);
-    font-size: var(--text-14);
-    line-height: var(--lead-small);
-    list-style: none;
-  }
-
-  .arrivals > li {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: var(--s-half) var(--s-4);
-    padding-block: var(--s-3);
-    border-bottom: var(--hair) solid var(--rule-hair);
-  }
-
-  .arrivals b {
-    font-weight: var(--weight-head);
-  }
-
-  .arrivals :is(time, li > :last-child) {
-    text-align: end;
-  }
-
-  .arrivals > li > span {
-    color: var(--ink-2);
-  }
-
   /* ── About Civica, Using the data, and The Record ────────────────── */
   .home-about {
     display: grid;
@@ -530,13 +505,9 @@
 
   /* ── Responsive breakpoints (canonical widths only) ──────────────── */
   @media (max-width: 1200px) {
-    .home-now {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
     .lookup-row--lead,
     .lookup-row--asymmetric,
-    .lookup-row--even {
+    .lookup-row--thirds {
       grid-template-columns: minmax(0, 1fr);
     }
 
@@ -557,10 +528,10 @@
   @media (max-width: 960px) {
     .home .page-section__head {
       grid-template-columns: minmax(0, 1fr);
-      padding-bottom: var(--s-6);
+      padding-bottom: var(--s-5);
     }
 
-    .home :is(.page-section__head > h2, .home-now h2) {
+    .home .page-section__head > h2 {
       font-size: var(--text-28);
     }
 
@@ -681,14 +652,6 @@
 
     .country-others__band .country-band__name {
       padding: 0 var(--s-2) var(--s-2);
-    }
-
-    .home-now {
-      row-gap: var(--s-6);
-    }
-
-    .home-now h2 {
-      margin-bottom: var(--s-3);
     }
 
     .home-utility-list {
