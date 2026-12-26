@@ -1,0 +1,264 @@
+[
+  {
+    "id": "direct-01",
+    "category": "direct",
+    "query": "how are public pages cached and revalidated",
+    "expected": "AGENTS.md",
+    "rationale": "Page caching rule: revalidate = 2592000 and nightly operations.refresh-pages."
+  },
+  {
+    "id": "direct-02",
+    "category": "direct",
+    "query": "how does cron delivery handle idempotency and retries",
+    "expected": "data/CRON-OPERATIONS.md",
+    "rationale": "Common cron boundary: bearer auth, job lease, Idempotency-Key, 3 retries."
+  },
+  {
+    "id": "direct-03",
+    "category": "direct",
+    "query": "what is the live database test policy",
+    "expected": "data/LIVE-DB-TEST-POLICY.md",
+    "rationale": "QA-004 live read-only client policy and RUN_DB_TESTS=1 guard."
+  },
+  {
+    "id": "direct-04",
+    "category": "direct",
+    "query": "how does admin session logout revocation work",
+    "expected": "data/ADMIN-AUTHENTICATION.md",
+    "rationale": "admin_session_revocations append-only SHA-256 session digest."
+  },
+  {
+    "id": "direct-05",
+    "category": "direct",
+    "query": "what does validate:design-tokens fail on",
+    "expected": "DESIGN.md",
+    "rationale": "Design-system gate rules table in DESIGN.md."
+  },
+  {
+    "id": "direct-06",
+    "category": "direct",
+    "query": "how does PostHog analytics consent work",
+    "expected": "data/PRIVACY-DATA-HANDLING.md",
+    "rationale": "Opt-in PostHog consent stored in localStorage with ?internal exclusion."
+  },
+  {
+    "id": "direct-07",
+    "category": "direct",
+    "query": "which headers resolve trusted client identity for rate limiting",
+    "expected": "data/RATE-LIMITING.md",
+    "rationale": "x-vercel-forwarded-for, x-forwarded-for, x-real-ip resolution order."
+  },
+  {
+    "id": "direct-08",
+    "category": "direct",
+    "query": "what monthly USD spend caps apply to model operations",
+    "expected": "data/MODEL-OPERATIONS.md",
+    "rationale": "Provider-side monthly caps and alerts table."
+  },
+  {
+    "id": "direct-09",
+    "category": "direct",
+    "query": "how does Civica pick peer sets for material vs governance outcomes",
+    "expected": "content/methodology-peer-grouping.md",
+    "rationale": "World Bank region x income vs V-Dem Regimes of the World."
+  },
+  {
+    "id": "direct-10",
+    "category": "direct",
+    "query": "what does the /api/health endpoint return when the database is down",
+    "expected": "data/HEALTH-STATUS.md",
+    "rationale": "HTTP 503 for unavailable application or database."
+  },
+  {
+    "id": "direct-11",
+    "category": "direct",
+    "query": "which font is Civica Grotesk based on",
+    "expected": "public/fonts/README.md",
+    "rationale": "Overused Grotesk subsetting and license documentation."
+  },
+  {
+    "id": "direct-12",
+    "category": "direct",
+    "query": "what are the five correction dispositions in /policies",
+    "expected": "content/policies.md",
+    "rationale": "Correction, Clarification, No change, Rejected, Retraction/supersession."
+  },
+  {
+    "id": "para-01",
+    "category": "paraphrase",
+    "query": "if I accidentally wreck the database, how do I practice restoring it to an earlier moment without touching live users",
+    "expected": "data/BACKUP-RESTORE-DRILL.md",
+    "rationale": "Paraphrase of local PostgreSQL 17 restore and WAL PITR drill under /tmp."
+  },
+  {
+    "id": "para-02",
+    "category": "paraphrase",
+    "query": "how do we stop someone from hammering our website or guessing passwords over and over",
+    "expected": "data/RATE-LIMITING.md",
+    "rationale": "Paraphrase of Vercel Firewall + PostgreSQL fixed-window counter."
+  },
+  {
+    "id": "para-03",
+    "category": "paraphrase",
+    "query": "what stops a malicious prompt from stealing secrets when a visitor asks questions about a country",
+    "expected": "data/ASK-CIVICA.md",
+    "rationale": "Paraphrase of Ask Civica prompt-injection and tool-free boundary."
+  },
+  {
+    "id": "para-04",
+    "category": "paraphrase",
+    "query": "how do we prove our exported dataset works on a brand new laptop without any passwords",
+    "expected": "data/CLEAN-ROOM-REPRODUCTION.md",
+    "rationale": "Paraphrase of credential-free fresh-checkout clean-room fixture."
+  },
+  {
+    "id": "para-05",
+    "category": "paraphrase",
+    "query": "where do we keep a permanent log before any row gets changed or erased",
+    "expected": "data/RESEARCH-EVIDENCE-RETENTION.md",
+    "rationale": "Paraphrase of append-only research_evidence_history trigger ledger."
+  },
+  {
+    "id": "para-06",
+    "category": "paraphrase",
+    "query": "why do we group countries with similar wealth and geography instead of comparing Nigeria to the US",
+    "expected": "content/methodology-peer-grouping.md",
+    "rationale": "Paraphrase of the Nigeria HDI example and domain-specific cohorts."
+  },
+  {
+    "id": "para-07",
+    "category": "paraphrase",
+    "query": "when two publishers report different numbers for inflation, how do we decide which one to show",
+    "expected": "content/methodology-reconciliation.md",
+    "rationale": "Paraphrase of deterministic reconciliation resolver rules."
+  },
+  {
+    "id": "para-08",
+    "category": "paraphrase",
+    "query": "what if a photographer emails us claiming we used their artwork without permission",
+    "expected": "data/COMPLAINT-HANDLING.md",
+    "rationale": "Paraphrase of copyright/trademark/likeness complaint handling process."
+  },
+  {
+    "id": "para-09",
+    "category": "paraphrase",
+    "query": "why are we allowed to test database changes on a laptop without spinning up Postgres or needing credentials",
+    "expected": "data/TEST-FIXTURE-DATABASE.md",
+    "rationale": "Paraphrase of in-memory PGlite synthetic CC0 fixture database."
+  },
+  {
+    "id": "para-10",
+    "category": "paraphrase",
+    "query": "what happens when a browser request to the database times out or gets turned away before running",
+    "expected": "data/SERVERLESS-DATABASE-OPERATIONS.md",
+    "rationale": "Paraphrase of Neon HTTP timeout and PgBouncer 08P01 retry contract."
+  },
+  {
+    "id": "para-11",
+    "category": "paraphrase",
+    "query": "why don't we store people's raw web errors, stack traces, or email text when something crashes",
+    "expected": "data/ERROR-MONITORING.md",
+    "rationale": "Paraphrase of privacy-bounded error_monitoring_events ledger."
+  },
+  {
+    "id": "para-12",
+    "category": "paraphrase",
+    "query": "if one year of unemployment data is missing while inflation is present, can we average them together",
+    "expected": "content/methodology-conditions.md",
+    "rationale": "Paraphrase of all-components-same-reference-year/v1 and no imputation."
+  },
+  {
+    "id": "para-13",
+    "category": "paraphrase",
+    "query": "what checks must an AI-generated picture pass before we put it on the public site",
+    "expected": "data/EDITORIAL-ILLUSTRATION-RIGHTS.md",
+    "rationale": "Paraphrase of five-domain subject screening before release."
+  },
+  {
+    "id": "para-14",
+    "category": "paraphrase",
+    "query": "why did we drop the checklist paperwork scripts from blocking pull requests",
+    "expected": "docs/decisions/ADR-2026-001-modernization-and-rigor-boundary.md",
+    "rationale": "Paraphrase of separating rigor from compliance theater."
+  },
+  {
+    "id": "trap-01",
+    "category": "history-trap",
+    "query": "should database-backed pages set revalidate = 0",
+    "expected": "AGENTS.md",
+    "historyConflict": "plan/caching-restoration-scope.md",
+    "rationale": "Old doc says 63 files declare revalidate = 0; AGENTS.md now mandates 2592000 and nightly refresh."
+  },
+  {
+    "id": "trap-02",
+    "category": "history-trap",
+    "query": "can we run db:push to apply schema changes to production",
+    "expected": "data/migrations/README.md",
+    "historyConflict": "docs/phase-5-10-deployment-plan.md",
+    "rationale": "Frozen April deployment plan mentions db:push; migrations/README.md explicitly says db:push always refuses."
+  },
+  {
+    "id": "trap-03",
+    "category": "history-trap",
+    "query": "what time UTC does Pulse v2 ingest run every day",
+    "expected": "data/CRON-OPERATIONS.md",
+    "historyConflict": "docs/phase-5-10-deployment-plan.md",
+    "rationale": "Frozen April plan says 07:00 UTC; CRON-OPERATIONS.md says 08:00-09:00 UTC."
+  },
+  {
+    "id": "trap-04",
+    "category": "history-trap",
+    "query": "what typeface does Civica use",
+    "expected": "DESIGN.md",
+    "historyConflict": "plan/DECISIONS.md",
+    "rationale": "Historical decisions mention Newsreader/Archivo; DESIGN.md mandates Civica Grotesk."
+  },
+  {
+    "id": "trap-05",
+    "category": "history-trap",
+    "query": "what visual design direction and corner style did the owner choose",
+    "expected": "DESIGN.md",
+    "historyConflict": "plan/DECISIONS.md",
+    "rationale": "Current Swiss direction with square corners and no shadows in DESIGN.md."
+  },
+  {
+    "id": "trap-06",
+    "category": "history-trap",
+    "query": "are hero illustrations monochrome sepia engravings or painterly watercolor",
+    "expected": "docs/decisions/ADR-2026-001-modernization-and-rigor-boundary.md",
+    "historyConflict": "plan/PROGRESS.md",
+    "rationale": "ADR-2026-001 replaces monochrome sepia locks with watercolor pilot."
+  },
+  {
+    "id": "trap-07",
+    "category": "history-trap",
+    "query": "how are database migrations applied in production",
+    "expected": "data/AUTHORITATIVE-MIGRATIONS.md",
+    "historyConflict": "docs/phase-5-10-deployment-plan.md",
+    "rationale": "drizzle/authoritative/ and npm run db:migrate replace older db:push notes."
+  },
+  {
+    "id": "trap-08",
+    "category": "history-trap",
+    "query": "where should new architectural decisions be stored",
+    "expected": "docs/agent-context/INDEX.md",
+    "historyConflict": "docs/agent-context/legacy-memory/2026-12-13-modernization/memory-decisions.md",
+    "rationale": "INDEX.md routes durable decisions to docs/decisions/."
+  },
+  {
+    "id": "trap-09",
+    "category": "history-trap",
+    "query": "which validator scripts stay in build:core and which moved out",
+    "expected": "docs/decisions/ADR-2026-001-modernization-and-rigor-boundary.md",
+    "historyConflict": "plan/MASTER-CHECKLIST.md",
+    "rationale": "ADR-2026-001 defines the rigor boundary separating build:core gates from weekly checks."
+  },
+  {
+    "id": "trap-10",
+    "category": "history-trap",
+    "query": "what is the current modernization roadmap and wave plan",
+    "expected": "plan/MODERNIZATION-PLAN.md",
+    "historyConflict": "plan/civica-feature-roadmap-2026-06-30.md",
+    "rationale": "MODERNIZATION-PLAN.md supersedes the historical June 2026 feature roadmap."
+  }
+]
