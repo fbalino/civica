@@ -7,7 +7,8 @@ import {
   buildElectionsPageModel,
   electionCoverageByCountry,
 } from "./page-model";
-import { auditedRow, countryRows, outlookOf } from "./__fixtures__/audited-places";
+import { howPresidentIsChosen } from "@/lib/country/factbook-elections";
+import { auditedRow, countryRows, outlookOf, PLACES, SLUGS } from "./__fixtures__/audited-places";
 import { ELECTION_CORPUS_AUDIT } from "./corpus-audit-runtime";
 
 type Rows = Parameters<typeof buildElectionsPageModel>[0];
@@ -92,6 +93,16 @@ test("a date on which every member was appointed is marked by the rule of the co
   assert.ok(read("uruguay").past.every(({ appointed }) => appointed === undefined));
   assert.match(read("ukraine").unsettled[0].text, /martial law/);
   assert.deepEqual(read("uruguay").unsettled, []);
+});
+
+test("a president a parliament or a college chose is marked in every country, and one the voters chose is not", () => {
+  const presidents = (slug: string) => buildElectionsPageModel(countryRows(slug), { outlooks: [outlookOf(slug, "2026-12-25")], today: "2026-12-25" }).past.filter(({ type }) => type === "presidential");
+  for (const slug of SLUGS) {
+    // Samoa's chief of state is chosen by its parliament too, and is no president.
+    if (howPresidentIsChosen(PLACES[slug].government) === "indirect") assert.ok(presidents(slug).every(({ indirect }) => indirect), slug);
+  }
+  assert.ok(["south-africa", "malta", "nepal", "greece", "switzerland", "latvia", "vietnam"].every((slug) => presidents(slug).length > 0 && presidents(slug).every(({ indirect }) => indirect)));
+  assert.ok(["united-states", "uruguay"].every((slug) => presidents(slug).every(({ indirect }) => indirect === undefined)));
 });
 
 test("a future date moves to the passed list once it is behind the render date", () => {

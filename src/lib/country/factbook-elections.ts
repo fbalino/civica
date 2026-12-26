@@ -31,6 +31,8 @@ export interface QuotedVote {
   text: string;
 }
 
+export const THROUGH_ELECTORS = "through electors";
+
 const month = (name: string) => String(MONTHS.indexOf(name.toLowerCase()) + 1).padStart(2, "0");
 const NAMED = "(January|February|March|April|May|June|July|August|September|October|November|December)";
 /** Words before a date that belong to it. */
@@ -96,7 +98,7 @@ function executiveVote(government: unknown, label: string | null, isOwnState: bo
   const office = label === "gubernatorial" ? "governor" : (label ?? (clause ? officeIn(clause) : null));
   const byAnotherBody = /\bindirectly elected\b|\belects\b|\b(?:elected|chosen) (?:for [^,]*? )?by (?:(?:its|the|an?) )?(?:\p{Lu}|\d+-member|electoral college|members|and from)/u;
   const direct = clause === undefined || !byAnotherBody.test(clause);
-  const how = direct ? null : /electors chosen from each state/i.test(clause) ? "through electors" : "indirect";
+  const how = direct ? null : /electors chosen from each state/i.test(clause) ? THROUGH_ELECTORS : "indirect";
   if (office === "president" || office === "presidential" || office === "presidency") return { name: "Presidential election", how };
   return { name: office ? `Vote for ${/^co-|^king/.test(office) ? `the ${office}` : office}` : "Vote for the executive", how };
 }

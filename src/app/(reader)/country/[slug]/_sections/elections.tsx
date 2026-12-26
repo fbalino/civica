@@ -16,7 +16,8 @@ import { partyIdOf } from "@/lib/country/chambers";
 import type { CandidateShare, PresidentialVote } from "@/lib/country/factbook-government";
 import type { Cite } from "./notes";
 import { daysAsHere, datedWords } from "@/lib/country/dates";
-import { APPOINTED, remarkOn, unsettledInWords, voteAfter, votesInWords, type CountryElections, type ElectionLine } from "@/lib/country/elections";
+import { APPOINTED, isPopular, remarkOn, unsettledInWords, voteAfter, votesInWords, type CountryElections, type ElectionLine } from "@/lib/country/elections";
+import { NOT_POPULAR } from "@/lib/elections/turnout";
 import { capital } from "@/lib/text/case";
 import { electionNotes } from "./opening";
 
@@ -50,7 +51,7 @@ function sameDay(lines: readonly ElectionLine[]) {
 const renewed = (lines: readonly ElectionLine[]) => `${joinWords(lines.map(({ name }) => name.replace(/ election$/, "")))}, members appointed`;
 
 /** Why a vote that was held has no turnout here. */
-const noTurnout = (lines: readonly ElectionLine[]) => (lines.every(({ how }) => how !== null) ? <DataValueState status="not_applicable" reason="Voters did not cast this vote themselves." /> : <DataValueState status="missing" label="Not on record" reason="International IDEA’s records, as Civica holds them, give no turnout for this vote." />);
+const noTurnout = (lines: readonly ElectionLine[]) => (lines.every((line) => !isPopular(line)) ? <DataValueState status="not_applicable" reason={NOT_POPULAR} /> : <DataValueState status="missing" label="Not on record" reason="International IDEA’s records, as Civica holds them, give no turnout for this vote." />);
 
 export function electionsSection({ name, appointed, chambers, votes, unread, dates, elections: { held, passed, ahead, lapsed, quoted } }: {
   name: string;

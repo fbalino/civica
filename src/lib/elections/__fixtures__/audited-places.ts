@@ -11,7 +11,7 @@ import { ELECTION_CORPUS_AUDIT, getElectionAuditRow } from "../corpus-audit-runt
 export const EDITION = "2026-01-23";
 
 /** The Government section of every place, as the country tests keep it (public domain and CC0). */
-const PLACES: Record<string, { type: string; government: Record<string, unknown> | null }> = JSON.parse(
+export const PLACES: Record<string, { type: string; government: Record<string, unknown> | null }> = JSON.parse(
   gunzipSync(readFileSync(new URL("../../country/__fixtures__/places-2026-12-25.json.gz", import.meta.url))).toString("utf8"),
 );
 export const SLUGS = Object.keys(PLACES);

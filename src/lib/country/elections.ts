@@ -6,7 +6,7 @@ import { borrowedTurnouts } from "@/lib/elections/turnout";
 import type { QualifiedElection } from "@/lib/db/queries-elections";
 import { datedWords, writtenDate } from "./dates";
 import { chambersOf, postOf, type FactbookChamber } from "./factbook-government";
-import { factbookQuotes, factbookVotes, howPresidentIsChosen, monthsIn, partialDate, type FactbookVote, type Office, type QuotedVote } from "./factbook-elections";
+import { factbookQuotes, factbookVotes, THROUGH_ELECTORS, howPresidentIsChosen, monthsIn, partialDate, type FactbookVote, type Office, type QuotedVote } from "./factbook-elections";
 
 type Row = Pick<QualifiedElection, "election" | "audit"> & Partial<Pick<QualifiedElection, "eventSourceUrl">>;
 
@@ -301,6 +301,9 @@ export const voteAfter = (held: readonly ElectionLine[], year: number): Election
 
 /** Said of a body nobody votes for. */
 export const APPOINTED = "appointed";
+
+/** Whether voters cast this vote. Those of the United States vote for electors, and have a turnout. */
+export const isPopular = ({ how }: Pick<ElectionLine, "how">): boolean => how === null || how === THROUGH_ELECTORS;
 
 /**
  * The votes ahead by the day they fall on, the earliest first, and in each the

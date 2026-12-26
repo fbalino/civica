@@ -80,6 +80,13 @@ test("what is not on record is said for each vote, and a president's winner is n
   assert.match(text, /Zambia Legislature No turnout on record.*?No result by party in the election record/);
 });
 
+test("a vote no voter took part in has no missing turnout, and says how it was held", () => {
+  const text = words(page(model({ past: [past("Kenya", "2022-08-09", { type: "presidential", indirect: true }), past("Zambia", "2021-08-12", { indirect: true, turnoutElsewhere: true, contests: [{ id: "s", chamber: "Senate" }] })] })));
+  assert.match(text, /Kenya President \(indirect\) Not applicable \. Voters did not cast this vote themselves\./);
+  assert.match(text, /Zambia Senate \(indirect\) Not applicable/);
+  assert.doesNotMatch(text, /No turnout on record|No separate turnout/);
+});
+
 test("a chamber whose members were appointed stands in the list and is counted as no vote", () => {
   const council = { id: "c", chamber: "Council", appointed: true as const };
   const text = words(page(model({ past: [past("Kenya", "2024-01-01"), past("Zambia", "2024-09-02", { appointed: true, contests: [council] }), past("Sri Lanka", "2023-06-15", { contests: [{ id: "l", chamber: "Assembly" }, council] })] })));

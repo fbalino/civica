@@ -5,6 +5,9 @@ type Row = Pick<QualifiedElection, "election" | "audit">;
 /** Upper or lower, from the code IPU Parline gives the chamber: "BS-UC01". A single chamber counts as lower there. */
 export const chamberCode = ({ audit }: Pick<Row, "audit">) => /-(LC|UC)\d+/.exec(audit.jurisdictionIdentity?.sourceRecordId ?? "")?.[1];
 
+/** Why a vote inside a parliament or a college has no turnout. */
+export const NOT_POPULAR = "Voters did not cast this vote themselves.";
+
 /**
  * The rows whose stored turnout belongs to another vote. International IDEA
  * counts the voters of a general election. The importer gives that figure to

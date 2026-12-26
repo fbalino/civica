@@ -5,6 +5,7 @@ import { BarCell } from "@/components/charts/distribution";
 import { SeatBarCell } from "@/components/charts/power";
 import { formatPublicDate } from "@/lib/i18n/presentation";
 import type { ChamberContest, ElectionCountry, ElectionResult, ElectionSource, PastElection } from "@/lib/elections/page-model";
+import { NOT_POPULAR } from "@/lib/elections/turnout";
 import "./vote-rows.css";
 
 /** Every dot on the page points at one shared description of its source. */
@@ -43,8 +44,9 @@ const ChamberName = ({ chamber, system }: ChamberContest) => (
   </>
 );
 
-function Turnout({ turnout, turnoutElsewhere, source }: Pick<PastElection, "turnout" | "turnoutElsewhere"> & { source: ElectionSource | null }) {
+function Turnout({ turnout, turnoutElsewhere, indirect, source }: Pick<PastElection, "turnout" | "turnoutElsewhere" | "indirect"> & { source: ElectionSource | null }) {
   if (!turnout) {
+    if (indirect) return <DataValueState status="not_applicable" reason={NOT_POPULAR} />;
     return turnoutElsewhere ? (
       <DataValueState status="not_observed" label="No separate turnout" reason="The recorded turnout belongs to the vote for the other chamber." />
     ) : (
@@ -78,7 +80,7 @@ export function VoteRows({
   const sourceAt = (index: number | null) => (index === null ? null : sources[index]);
   return (
     <ul className="vote-rows">
-      {rows.map(({ id, country: at, type, date, source, turnout, turnoutElsewhere, appointed, contests = [] }) => {
+      {rows.map(({ id, country: at, type, date, source, turnout, turnoutElsewhere, appointed, indirect, contests = [] }) => {
         const country = countries[at];
         const several = contests.length > 1;
         return (
@@ -92,10 +94,10 @@ export function VoteRows({
                 <CountryFlag iso2={country.iso2} size={20} decorative />
                 <a href={`/country/${country.slug}`}>{country.name}</a>
               </span>
-              <span className="vote-rows__kind">{type !== "legislative" ? "President" : several ? "Legislature, two chambers" : contests[0] ? <ChamberName {...contests[0]} /> : "Legislature"}</span>
+              <span className="vote-rows__kind">{type !== "legislative" ? "President" : several ? "Legislature, two chambers" : contests[0] ? <ChamberName {...contests[0]} /> : "Legislature"}{indirect ? " (indirect)" : null}</span>
             </span>
             <span className="vote-rows__turnout">
-              {appointed ? <DataValueState status="not_applicable" label="Members appointed" reason="Nobody voted on this date." /> : <Turnout turnout={turnout} turnoutElsewhere={turnoutElsewhere} source={sourceAt(turnout?.source ?? null)} />}
+              {appointed ? <DataValueState status="not_applicable" label="Members appointed" reason="Nobody voted on this date." /> : <Turnout turnout={turnout} turnoutElsewhere={turnoutElsewhere} indirect={indirect} source={sourceAt(turnout?.source ?? null)} />}
             </span>
             <div className="vote-rows__seats">
               {contests.map((contest) => (
