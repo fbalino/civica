@@ -416,8 +416,10 @@ export async function GET(request: Request) {
         .from(jurisdictions)
         .where(where),
     ]);
-    const classificationMap = await buildGovernmentClassificationMap(countries);
-    const display = await resolveListDisplayFacts(countries, selection);
+    const [classificationMap, display] = await Promise.all([
+      buildGovernmentClassificationMap(countries),
+      resolveListDisplayFacts(countries, selection),
+    ]);
     const displayFacts = display.values;
 
     const total = countResult[0]?.count ?? 0;

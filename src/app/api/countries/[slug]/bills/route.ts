@@ -60,65 +60,67 @@ async function handleBills(
   }
   if (!result) return apiProblem("NOT_FOUND");
 
-  // Look up sources.last_sync_at once for the distinct sources in
-  // the result so each bill row carries its own provenance dot.
+  // Run the three independent metadata lookups together (<= 4 concurrent reads).
   const sourceIds = Array.from(new Set(result.rows.map((b) => b.sourceId)));
-  const sourceMap = new Map<string, string | null>();
-  if (sourceIds.length > 0) {
-    try {
-      const rows = await db
-        .select({ id: sources.id, lastSyncAt: sources.lastSyncAt })
-        .from(sources)
-        .where(inArray(sources.id, sourceIds));
-      for (const r of rows) {
-        sourceMap.set(r.id, r.lastSyncAt ? r.lastSyncAt.toISOString() : null);
-      }
-    } catch {
-      await reportDegradedRead("api/countries/[slug]/bills.sources");
-    }
-  }
-
-  // Chamber — `bodyId` FK into `government_bodies`, populated for the
-  // DE/FR/BR/CA adapters only (see coverage.ts / ATL-013 evidence doc).
   const bodyIds = Array.from(
     new Set(
       result.rows.map((b) => b.bodyId).filter((id): id is string => !!id),
     ),
   );
+  const sourceMap = new Map<string, string | null>();
   const bodyMap = new Map<
     string,
     { name: string; chamberType: string | null }
   >();
-  if (bodyIds.length > 0) {
-    try {
-      const bodyRows = await db
-        .select({
-          id: governmentBodies.id,
-          name: governmentBodies.name,
-          chamberType: governmentBodies.chamberType,
-        })
-        .from(governmentBodies)
-        .where(inArray(governmentBodies.id, bodyIds));
-      for (const r of bodyRows) {
-        bodyMap.set(r.id, { name: r.name, chamberType: r.chamberType });
-      }
-    } catch {
-      await reportDegradedRead("api/countries/[slug]/bills.chambers");
-    }
-  }
-
-  // Total row count for this jurisdiction, so a caller can tell "10 of 10"
-  // from "10 of 3,974" (pagination honesty for the fixed 10-row page size).
   let totalCount: number | null = null;
-  try {
-    const countRows = await db
+
+  await Promise.all([
+    sourceIds.length > 0
+      ? db
+          .select({ id: sources.id, lastSyncAt: sources.lastSyncAt })
+          .from(sources)
+          .where(inArray(sources.id, sourceIds))
+          .then((rows) => {
+            for (const r of rows) {
+              sourceMap.set(
+                r.id,
+                r.lastSyncAt ? r.lastSyncAt.toISOString() : null,
+              );
+            }
+          })
+          .catch(async () => {
+            await reportDegradedRead("api/countries/[slug]/bills.sources");
+          })
+      : Promise.resolve(),
+    bodyIds.length > 0
+      ? db
+          .select({
+            id: governmentBodies.id,
+            name: governmentBodies.name,
+            chamberType: governmentBodies.chamberType,
+          })
+          .from(governmentBodies)
+          .where(inArray(governmentBodies.id, bodyIds))
+          .then((bodyRows) => {
+            for (const r of bodyRows) {
+              bodyMap.set(r.id, { name: r.name, chamberType: r.chamberType });
+            }
+          })
+          .catch(async () => {
+            await reportDegradedRead("api/countries/[slug]/bills.chambers");
+          })
+      : Promise.resolve(),
+    db
       .select({ count: sql<number>`count(*)` })
       .from(billsTable)
-      .where(eq(billsTable.jurisdictionId, result.jurisdiction.id));
-    totalCount = countRows[0] ? Number(countRows[0].count) : null;
-  } catch {
-    await reportDegradedRead("api/countries/[slug]/bills.count");
-  }
+      .where(eq(billsTable.jurisdictionId, result.jurisdiction.id))
+      .then((countRows) => {
+        totalCount = countRows[0] ? Number(countRows[0].count) : null;
+      })
+      .catch(async () => {
+        await reportDegradedRead("api/countries/[slug]/bills.count");
+      }),
+  ]);
 
   const bills = result.rows.map((b) => {
     const chamber = b.bodyId ? bodyMap.get(b.bodyId) : undefined;

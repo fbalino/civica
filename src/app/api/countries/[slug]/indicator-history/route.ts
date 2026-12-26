@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 
 import { enforceRequestRateLimit } from "@/lib/api/rate-limit-request";
 import { getRequestRateLimitPolicy } from "@/lib/api/rate-limit-runtime-policy";
-import { getIndicatorHistoryForCountry } from "@/lib/db/queries-indicators";
+import { getIndicatorHistoryForJurisdiction } from "@/lib/db/queries-indicators";
 import { getJurisdictionBySlug } from "@/lib/db/queries-jurisdictions";
 import { getAllSources } from "@/lib/db/queries-sources";
 import {
@@ -82,15 +82,13 @@ export async function GET(
         );
       }
 
-      const [allSeries, sourceRows] = await Promise.all([
-        getIndicatorHistoryForCountry(slug),
+      const [selectedSeries, sourceRows] = await Promise.all([
+        getIndicatorHistoryForJurisdiction(jurisdiction.id, jurisdiction.iso3, {
+          indicator,
+          sourceId: source,
+        }),
         getAllSources(),
       ]);
-      const selectedSeries = allSeries.filter(
-        (series) =>
-          (!indicator || series.indicator === indicator) &&
-          (!source || series.sourceId === source),
-      );
       if ((indicator || source) && selectedSeries.length === 0) {
         return NextResponse.json(
           {
