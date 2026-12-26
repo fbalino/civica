@@ -95,8 +95,18 @@ export function namesIt(source: LeaderSource, { list, datedBy }: Pick<PostToday,
 export const contestedInWords = ({ holder, contested }: Pick<PostToday, "holder" | "contested">, role: string): string | null => contested ? `Wikidata has ${holder.person} as ${role} since ${writtenDate(contested.since)}, but in January 2026 the CIA World Factbook still named ${contested.named.person}.` : null;
 
 /** Why another day stands in another source: "The CIA World Factbook gives January 25, 2023." `of` says for which of two posts. */
-export const alsoInWords = ({ since, isLaterTerm }: NonNullable<PostToday["also"]>, of = ""): string =>
-  `The CIA World Factbook ${isLaterTerm ? `counts${of} from the term that began on ${writtenDate(since)}` : `gives ${writtenDate(since)}${of}`}.`;
+export function alsoInWords({ since, isLaterTerm, as }: NonNullable<PostToday["also"]>, of = ""): string {
+  if (as) return `The CIA World Factbook lists the same person as ${as} since ${writtenDate(since)}.`;
+  return `The CIA World Factbook ${isLaterTerm ? `counts${of} from the term that began on ${writtenDate(since)}` : `gives ${writtenDate(since)}${of}`}.`;
+}
+
+/** The same for one of the two highest posts. Where one person holds both, and the Factbook's day is not the same for each, it says for which. */
+export function alsoOf(posts: TopPosts, type: TopPost): string | null {
+  const { [type]: post, [type === "head_of_state" ? "head_of_government" : "head_of_state"]: other } = posts;
+  if (!post?.also) return null;
+  const isAlike = post.holder.person !== other?.holder.person || (post.also.since === other.also?.since && post.holder.since === other.holder.since);
+  return alsoInWords(post.also, isAlike ? "" : ` for the ${POST_WORDS[type]}`);
+}
 
 /** What Wikidata has in a post where the CIA names a person: a council is no one's name. */
 export const bodyInWords = (body: string): string => `Wikidata names no person, but the ${body} as a whole.`;

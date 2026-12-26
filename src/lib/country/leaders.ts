@@ -109,6 +109,8 @@ const DAY = 86_400_000;
 const LONGEST_STAY = 12;
 
 const REGNAL = / [IVX]+$/;
+/** The title of somebody who stays in a post until the next one takes it. */
+const STAND_IN = /^(?:acting|caretaker|interim) /i;
 /** Posts several people hold together: each source names whichever it likes. */
 const SHARED_POST = /^(?:co-|captains|chairperson of the presidency)/i;
 
@@ -154,8 +156,11 @@ export interface PostToday {
   list?: Pick<HeadsList, "listedOn" | "readOn">;
   /** The first day Wikidata gives, where the Factbook had somebody else in office since. The page prints no day then. */
   contested?: { since: string; named: Holder };
-  /** Another first day the Factbook gives the same person, and whether that is only a later term: a vote for the post lies between the two days. */
-  also?: { since: string; isLaterTerm: boolean };
+  /**
+   * Another first day the Factbook gives the same person, and whether that is only a later term: a vote for the post lies between the two days.
+   * `as` is set where it counts from the day somebody resigned and stayed on: "acting prime minister". That is no other first day in the post.
+   */
+  also?: { since: string; isLaterTerm: boolean; as?: string };
   /** The body Wikidata records in the post, where the Factbook names a person: "Swiss Federal Council". */
   body?: string;
   /** Wikidata's holder, whose name a list of the CIA refutes: it has somebody else in that post after the record's first day. No page prints the name. */
@@ -248,13 +253,14 @@ export function postToday(rows: readonly LeaderRow[], post: Post, factbook: Fact
   // The Factbook's day stands where the record has none, or gives no more than its year or month.
   const dated = printed?.since && !SHARED_POST.test(printed.post) && (record.since === null || (isSame && record.since.length < printed.since.length && printed.since.startsWith(record.since))) ? printed.since : null;
   const holder = dated ? { ...record, since: dated } : record;
-  const also = isSame && !SHARED_POST.test(printed.post) ? anotherDay(holder.since, printed.since, hasVotedBetween) : null;
+  const also = isSame && !SHARED_POST.test(printed.post) ? anotherDay(holder, printed, hasVotedBetween) : null;
   return { holder, source: "wikidata", datedBy: dated ? "cia" : "wikidata", other: null, before: before && { ...before, since: startAsKnown(before.since) }, ...(also ? { also } : null) };
 }
 
 /** The Factbook's first day of the same person, where it is another than the record's and not the same change of hands. */
-function anotherDay(since: string | null, printed: string | null, hasVotedBetween: (from: string, to: string) => boolean): PostToday["also"] | null {
+function anotherDay({ since, post }: Holder, { since: printed, post: title }: Holder, hasVotedBetween: (from: string, to: string) => boolean): PostToday["also"] | null {
   if (since === null || printed === null || since.startsWith(printed) || printed.startsWith(since) || sameDays(since, printed)) return null;
+  if (since < printed && STAND_IN.test(title) && !STAND_IN.test(post)) return { since: printed, isLaterTerm: false, as: title.toLowerCase() };
   return { since: printed, isLaterTerm: since < printed && hasVotedBetween(since, printed) };
 }
 
@@ -345,7 +351,7 @@ export function lastChange(posts: readonly (PostToday | null)[]): PostToday | nu
   const last = latest.holder.since!;
   // A post known to have changed hands only in the same year may have done so after.
   const isVague = (since: string) => since.length < last.length && last.startsWith(since);
-  const mayBeLater = ({ holder, other, also }: PostToday) => [holder.since, ...(other ? [other.holder.since] : []), ...(also && !also.isLaterTerm ? [also.since] : [])].some((since) => since === null || isVague(since) || (since > last && !sameDays(since, last)));
+  const mayBeLater = ({ holder, other, also }: PostToday) => [holder.since, ...(other ? [other.holder.since] : []), ...(also && !also.isLaterTerm && !also.as ? [also.since] : [])].some((since) => since === null || isVague(since) || (since > last && !sameDays(since, last)));
   return known.some((post) => post !== latest && mayBeLater(post)) ? null : latest;
 }
 

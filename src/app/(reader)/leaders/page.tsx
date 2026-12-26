@@ -17,7 +17,7 @@ import {
   type LeaderDirectoryRow,
 } from "@/lib/leaders/directory";
 import { getHeadsLists } from "@/lib/factbook/heads-lists";
-import { alsoInWords, ciaNames, contestedInWords, lapsedInWords, lapsedPosts, outdatedInWords, POST_WORDS, startInPost, topPosts, underGivenNames } from "@/lib/country/top-posts";
+import { alsoOf, ciaNames, contestedInWords, lapsedInWords, lapsedPosts, outdatedInWords, POST_WORDS, startInPost, topPosts, underGivenNames } from "@/lib/country/top-posts";
 import { getFactbookGovernmentTexts } from "@/lib/db/queries-factbook-government";
 import { calendarDate } from "@/lib/elections/date-status";
 import { joinWords } from "@/lib/charts/words";
@@ -79,7 +79,8 @@ export default async function WorldLeadersDirectoryPage() {
       const post = postOf({ jurisdictionId, officeType: type });
       const contested = post && contestedInWords(post, POST_WORDS[type]);
       if (contested) otherwise.push(contested);
-      if (post?.also) otherwise.push(alsoInWords(post.also));
+      const also = alsoOf(postsOf.get(jurisdictionId)!, type);
+      if (also) otherwise.push(also);
     }
     const outdated = entry.offices.some(({ type }) => type === "head_of_state") ? older.get(jurisdictionId) : undefined;
     if (outdated) otherwise.push(outdatedInWords(outdated));

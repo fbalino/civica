@@ -127,12 +127,17 @@ function whenIn(text: string): string | null {
   return index < 0 ? year : `${year}-${String(index + 1).padStart(2, "0")}`;
 }
 
+/** What can stand between a name and its first day: "; also spelled Sample", or ", Jr.". */
+const ASIDE = /; also (?:spelled|known as|called|referred to as) [^;(]*?(?=\s*\(since\b)|, (?:Jr|Sr)\.(?=\s*\(since\b)/;
+/** "President, Presidential Council, Ana Sample": the body follows the post, and the name comes last. */
+const BODY_AFTER = /^(\p{Lu}\p{L}+), ((?:\p{Lu}\p{L}+ )+Council), (?=\p{Lu})/u;
+
 /** Null when the source names nobody, says the post is vacant, or gives a deputy in its place. */
 export function postOf(government: unknown, field: "chief of state" | "head of government"): FactbookPost | null {
   const text = lineOf(government, "Executive branch", field);
   if (!text || /\bvacant\b/i.test(text)) return null;
   const until = text.match(/\(for the period [^)]*?[-–] ?(\d{1,2} [A-Z][a-z]+ \d{4})\)/)?.[1];
-  const line = text.replace(/\s*\((?!since\b)[^)]*\)/g, "").trim().split(/\s*[;,]/)[0];
+  const line = text.replace(/\s*\((?!since\b)[^)]*\)/g, "").replace(ASIDE, "").replace(BODY_AFTER, "$1 of the $2 ").trim().split(/\s*[;,]/)[0];
   const [who, since = ""] = line.split(/\s*\(since /);
   const read = titleAndName(who.replace(/^co-chiefs of state /, ""));
   if (!read || /^(?:Vice|Deputy)\b/.test(read.title) || !isName(read.name)) return null;

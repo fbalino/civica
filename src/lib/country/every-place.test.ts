@@ -26,7 +26,7 @@ import { remarksOn } from "./remarks";
 import { latestLists } from "@/lib/factbook/heads-lists";
 import { headKind } from "@/lib/factbook/listed-heads";
 import { tenureFinding } from "./data-findings";
-import { alsoInWords, chairInWords, ciaNames, postsFinding, topPosts } from "./top-posts";
+import { alsoInWords, alsoOf, chairInWords, ciaNames, postsFinding, topPosts } from "./top-posts";
 
 /**
  * What the first page of a country may never say, checked over all 253 places
@@ -129,6 +129,25 @@ test("two first days for one person are both told, and a later term is called on
   assert.equal(said("greece", "head_of_government"), "The CIA World Factbook counts from the term that began on June 26, 2023.");
   // Two days of one inauguration are no difference.
   assert.equal(postsOf("mexico").head_of_government?.also, undefined);
+  // The line on one is broken by another spelling, and on the other by the name of the council.
+  assert.equal(said("thailand", "head_of_state"), "The CIA World Factbook gives December 1, 2016.");
+  assert.equal(said("libya", "head_of_state"), "The CIA World Factbook gives February 5, 2021.");
+  assert.deepEqual(["niue", "virgin-islands"].map((slug) => postsOf(slug).head_of_government?.holder.since), ["2020-06-10", "2019-01-07"]);
+});
+
+test("Kosovo: the day a prime minister resigned and stayed on is no first day, and no change at the top", () => {
+  const { head_of_government: head, head_of_state: state } = postsOf("kosovo");
+  assert.equal(alsoInWords(head!.also!), "The CIA World Factbook lists the same person as acting prime minister since April 15, 2025.");
+  assert.equal(lastChange([head, state])?.holder.since, state?.holder.since);
+  none("a stand-in's first day", ({ head: one, state: other, government }) => ([["head of government", one], ["chief of state", other]] as const).some(([field, post]) => post?.also && /^(?:Acting|Caretaker|Interim) /.test(postOf(government, field)?.title ?? "") && !post.also.as));
+});
+
+test("of one person in both posts, the Factbook's other day says which post it is about", () => {
+  assert.equal(alsoOf(postsOf("turkey"), "head_of_government"), "The CIA World Factbook gives July 9, 2018 for the head of government.");
+  assert.equal(alsoOf(postsOf("turkey"), "head_of_state"), null);
+  // The same day for both posts needs no such word.
+  assert.equal(alsoOf(postsOf("south-africa"), "head_of_state"), "The CIA World Factbook counts from the term that began on June 19, 2024.");
+  assert.equal(alsoOf(postsOf("greece"), "head_of_government"), "The CIA World Factbook counts from the term that began on June 26, 2023.");
 });
 
 test("everybody the record has in one of the two highest posts today is named, unless the page says why not", () => {

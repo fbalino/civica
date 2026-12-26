@@ -5,7 +5,7 @@ import { titleCaseTitle } from "@/lib/text/title-case";
 import { officeTitle, roleInWords, rosterName, sameName, samePerson } from "./leaders";
 import { joinWords } from "@/lib/charts/words";
 import { resultInWords } from "./party-on-record";
-import { alsoInWords, isTopPost, lapsedPosts, POST_WORDS, type TopPost, type TopPosts } from "./top-posts";
+import { alsoOf, isTopPost, lapsedPosts, POST_WORDS, type TopPost, type TopPosts } from "./top-posts";
 
 type OfficeRow = Awaited<ReturnType<typeof getLeaderTimeline>>[number];
 
@@ -79,7 +79,7 @@ export function principalsOf({ given, posts, government, today }: {
       const [disputed, settled] = [true, false].map((isDisputed) => offices.filter(({ officeType }) => Boolean(posts[officeType as TopPost]?.other) === isDisputed));
       const shown = settled.length > 0 ? settled : disputed;
       const since = shown.flatMap(({ startDate }) => (startDate ? [startDate.slice(0, 10)] : [])).sort()[0] ?? null;
-      const also = shown.flatMap(({ officeType, startDate }) => (startDate?.slice(0, 10) === since ? (posts[officeType as TopPost]?.also ?? []) : []))[0];
+      const also = shown.flatMap(({ officeType, startDate }) => (startDate?.slice(0, 10) === since ? (alsoOf(posts, officeType as TopPost) ?? []) : []))[0];
       const party = shown.find(({ partyName }) => partyName)?.partyName ?? null;
       const result = party ? null : resultInWords({ personName, partyName: null, officeType: shown[0].officeType, startDate: since, isCurrent: true }, government);
       return {
@@ -91,7 +91,7 @@ export function principalsOf({ given, posts, government, today }: {
         party,
         ...(result ? { result } : null),
         since,
-        ...(also ? { also: alsoInWords(also) } : null),
+        ...(also ? { also } : null),
         media,
       };
     });
