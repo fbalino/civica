@@ -8,11 +8,13 @@
  * dispute persistence, aggregate-success `sources.last_sync_at` stamping via
  * `markSourcesSynced`, and timing/summary assembly).
  */
+import { isDeepStrictEqual } from "node:util";
 import { eq, sql } from "drizzle-orm";
 
 import { db as defaultDb } from "@/lib/db";
 import { markSourcesSynced } from "@/lib/db/source-freshness";
-import { factSnapshots, jurisdictions } from "@/lib/db/schema";
+import { countryFacts, factSnapshots, jurisdictions } from "@/lib/db/schema";
+import { resultRows } from "@/lib/db/rows";
 import {
   resolveAtlasReleaseId,
   routineCountryFactHistory,
@@ -20,6 +22,7 @@ import {
   type CountryFactHistoryWriter,
 } from "@/lib/factbook/country-fact-history-writer";
 import { checkFactEnvelope } from "@/lib/factbook/numeric-validation";
+import { shouldRenewRetrievedAt } from "@/lib/factbook/retrieval-freshness";
 import { buildJurisdictionIso3Lookup } from "@/lib/jurisdictions/aliases";
 import { followUpCutoffAtMs } from "@/lib/net/publisher-fetch";
 import {
@@ -54,6 +57,8 @@ export interface NumericSyncBaseOptions {
   markSynced?: typeof markSourcesSynced;
   atlasReleaseId?: string;
   writeFact?: CountryFactHistoryWriter;
+  /** Clock override for deterministic retrieval-renewal tests. */
+  now?: () => Date;
 }
 
 export interface NumericSyncResultBase {
@@ -200,6 +205,183 @@ export interface RunFactbookSyncParams<TExtra extends object> {
   ) => Promise<TExtra>;
 }
 
+interface ExistingFactRecord {
+  jurisdictionId: string;
+  factKey: string;
+  factGroup: string;
+  category: string;
+  sourceUrl: string | null;
+  references: unknown;
+  sourceHash: string | null;
+  factValue: string | null;
+  factValueNumeric: number | null;
+  factUnit: string | null;
+  factYear: number | null;
+  valueJson: unknown;
+  valueStatus: string;
+  valueStatusReason: string | null;
+  asOf: string | Date | null;
+  dataVintageYear: number | null;
+  retrievedAt: Date | string | null;
+  upstreamVintageLabel: string | null;
+  methodologyVersion: string;
+  snapshotId: string | null;
+  sourceNote: string | null;
+  valueType: string;
+  growthMethodology: string | null;
+}
+
+function normalizeDateString(value: string | Date | null | undefined): string | null {
+  if (value == null) return null;
+  if (value instanceof Date) return value.toISOString().slice(0, 10);
+  return String(value).slice(0, 10);
+}
+
+function numericMatchesReal(
+  stored: number | string | null | undefined,
+  incoming: number | null | undefined,
+): boolean {
+  if (stored == null && incoming == null) return true;
+  if (stored == null || incoming == null) return false;
+  const storedNum = typeof stored === "number" ? stored : Number(stored);
+  if (!Number.isFinite(storedNum) || !Number.isFinite(incoming)) return false;
+  return Math.fround(storedNum) === Math.fround(incoming);
+}
+
+function observationMatchesExisting(
+  existing: ExistingFactRecord,
+  input: FactbookObservationWriteInput,
+): boolean {
+  const incomingValue = input.factValue ?? String(input.numericValue ?? "");
+  const incomingValueType = input.valueType ?? "measured";
+  const incomingGrowthMethodology = input.growthMethodology ?? null;
+  return (
+    existing.sourceHash === input.hash &&
+    existing.factGroup === input.factKeyDef.group &&
+    existing.category === input.factKeyDef.category &&
+    (existing.sourceUrl ?? null) === (input.sourceUrl ?? null) &&
+    existing.factValue === incomingValue &&
+    numericMatchesReal(existing.factValueNumeric, input.numericValue) &&
+    (existing.factUnit ?? null) === (input.factKeyDef.unit ?? null) &&
+    (existing.factYear ?? null) === (input.factYear ?? null) &&
+    existing.valueStatus === "observed" &&
+    existing.valueStatusReason === null &&
+    normalizeDateString(existing.asOf) === normalizeDateString(input.asOf) &&
+    existing.dataVintageYear === null &&
+    (existing.upstreamVintageLabel ?? null) === (input.upstreamVintageLabel ?? null) &&
+    existing.methodologyVersion === "v0.1-beta" &&
+    (existing.sourceNote ?? null) === (input.sourceNote ?? null) &&
+    existing.valueType === incomingValueType &&
+    (existing.growthMethodology ?? null) === incomingGrowthMethodology &&
+    isDeepStrictEqual(existing.references ?? null, input.referencesPayload ?? null) &&
+    isDeepStrictEqual(existing.valueJson ?? null, input.valueJson ?? null)
+  );
+}
+
+async function preloadExistingFactsForSource(
+  db: Db,
+  sourceId: string,
+): Promise<Map<string, ExistingFactRecord>> {
+  const map = new Map<string, ExistingFactRecord>();
+  const query = db
+    .select({
+      jurisdictionId: countryFacts.jurisdictionId,
+      factKey: countryFacts.factKey,
+      factGroup: countryFacts.factGroup,
+      category: countryFacts.category,
+      sourceUrl: countryFacts.sourceUrl,
+      references: countryFacts.references,
+      sourceHash: countryFacts.sourceHash,
+      factValue: countryFacts.factValue,
+      factValueNumeric: countryFacts.factValueNumeric,
+      factUnit: countryFacts.factUnit,
+      factYear: countryFacts.factYear,
+      valueJson: countryFacts.valueJson,
+      valueStatus: countryFacts.valueStatus,
+      valueStatusReason: countryFacts.valueStatusReason,
+      asOf: countryFacts.asOf,
+      dataVintageYear: countryFacts.dataVintageYear,
+      retrievedAt: countryFacts.retrievedAt,
+      upstreamVintageLabel: countryFacts.upstreamVintageLabel,
+      methodologyVersion: countryFacts.methodologyVersion,
+      snapshotId: countryFacts.snapshotId,
+      sourceNote: countryFacts.sourceNote,
+      valueType: countryFacts.valueType,
+      growthMethodology: countryFacts.growthMethodology,
+    })
+    .from(countryFacts)
+    .where(eq(countryFacts.sourceId, sourceId));
+
+  // Minimal unit-test DB mocks return `{ limit }` rather than a thenable query.
+  if (!query || typeof (query as PromiseLike<unknown>).then !== "function") {
+    return map;
+  }
+  const rows = (await query) as ExistingFactRecord[];
+  for (const row of rows) {
+    map.set(`${row.jurisdictionId}|${row.factKey}`, row);
+  }
+  return map;
+}
+
+async function upsertFactSnapshotId(
+  db: Db,
+  primarySourceId: string,
+  input: FactbookObservationWriteInput,
+): Promise<string | null> {
+  if (typeof (db as { execute?: unknown }).execute === "function") {
+    const result = await db.execute(sql`
+      WITH inserted AS (
+        INSERT INTO fact_snapshots (
+          source_id,
+          upstream_ref,
+          payload_hash,
+          payload,
+          upstream_vintage_label
+        )
+        VALUES (
+          ${primarySourceId},
+          ${input.upstreamRef},
+          ${input.hash},
+          ${JSON.stringify(input.upstreamPayload)}::jsonb,
+          ${input.upstreamVintageLabel}
+        )
+        ON CONFLICT (source_id, payload_hash) DO NOTHING
+        RETURNING id
+      )
+      SELECT id FROM inserted
+      UNION ALL
+      SELECT id FROM fact_snapshots
+      WHERE source_id = ${primarySourceId}
+        AND payload_hash = ${input.hash}
+      LIMIT 1
+    `);
+    const rows = resultRows(result) as Array<{ id?: string | null }>;
+    return rows[0]?.id ?? null;
+  }
+
+  await db
+    .insert(factSnapshots)
+    .values({
+      sourceId: primarySourceId,
+      upstreamRef: input.upstreamRef,
+      payloadHash: input.hash,
+      payload: input.upstreamPayload as object,
+      upstreamVintageLabel: input.upstreamVintageLabel,
+    })
+    .onConflictDoNothing({
+      target: [factSnapshots.sourceId, factSnapshots.payloadHash],
+    });
+
+  const snapshotIdRow = await db
+    .select({ id: factSnapshots.id })
+    .from(factSnapshots)
+    .where(
+      sql`${factSnapshots.sourceId} = ${primarySourceId} AND ${factSnapshots.payloadHash} = ${input.hash}`,
+    )
+    .limit(1);
+  return snapshotIdRow[0]?.id ?? null;
+}
+
 export async function runFactbookSync<TExtra extends object>(
   params: RunFactbookSyncParams<TExtra>,
 ): Promise<NumericSyncResultBase & TExtra> {
@@ -207,6 +389,7 @@ export async function runFactbookSync<TExtra extends object>(
   const primarySourceId =
     params.snapshotSourceId ??
     (Array.isArray(sourceId) ? sourceId[0]! : sourceId);
+  const nowFn = options.now ?? (() => new Date());
   const startedAtMs = Date.now();
   const startedAt = new Date(startedAtMs).toISOString();
   const log = options.onProgress ?? (() => {});
@@ -217,7 +400,12 @@ export async function runFactbookSync<TExtra extends object>(
     : resolveAtlasReleaseId(options.atlasReleaseId);
   const writeFact = options.writeFact ?? upsertCountryFactWithHistory;
   const touchedPairs = new Set<string>();
+  const existingFacts = dryRun
+    ? new Map<string, ExistingFactRecord>()
+    : await preloadExistingFactsForSource(db, primarySourceId);
+  const snapshotIdCache = new Map<string, string | null>();
   let totalWritten = 0;
+  let rowsMutated = 0;
 
   const ctx: FactbookSyncContext & { earlyExit: (extra: TExtra) => never } = {
     db,
@@ -241,7 +429,10 @@ export async function runFactbookSync<TExtra extends object>(
     isWithinEnvelope: isWithinFactEnvelope,
     markTouched(jurisdictionId, factKey, written = true) {
       touchedPairs.add(`${jurisdictionId}|${factKey}`);
-      if (written) totalWritten += 1;
+      if (written) {
+        totalWritten += 1;
+        rowsMutated += 1;
+      }
     },
     recordSubfeed(source, target, rowsWritten) {
       return recordRequiredSubfeedOutcome({ errors, source, target, rowsWritten });
@@ -257,28 +448,27 @@ export async function runFactbookSync<TExtra extends object>(
         return true;
       }
 
-      try {
-        await db
-          .insert(factSnapshots)
-          .values({
-            sourceId: primarySourceId,
-            upstreamRef: input.upstreamRef,
-            payloadHash: input.hash,
-            payload: input.upstreamPayload as object,
-            upstreamVintageLabel: input.upstreamVintageLabel,
-          })
-          .onConflictDoNothing({
-            target: [factSnapshots.sourceId, factSnapshots.payloadHash],
-          });
+      const pairKey = `${input.jurisdictionId}|${input.factKey}`;
+      const existing = existingFacts.get(pairKey);
+      const now = nowFn();
+      const unchanged =
+        existing !== undefined && observationMatchesExisting(existing, input);
 
-        const snapshotIdRow = await db
-          .select({ id: factSnapshots.id })
-          .from(factSnapshots)
-          .where(
-            sql`${factSnapshots.sourceId} = ${primarySourceId} AND ${factSnapshots.payloadHash} = ${input.hash}`,
-          )
-          .limit(1);
-        const snapshotId = snapshotIdRow[0]?.id ?? null;
+      if (unchanged && !shouldRenewRetrievedAt(existing.retrievedAt, now)) {
+        totalWritten += 1;
+        return true;
+      }
+
+      try {
+        let snapshotId: string | null;
+        if (existing && existing.sourceHash === input.hash && existing.snapshotId != null) {
+          snapshotId = existing.snapshotId;
+        } else if (snapshotIdCache.has(input.hash)) {
+          snapshotId = snapshotIdCache.get(input.hash) ?? null;
+        } else {
+          snapshotId = await upsertFactSnapshotId(db, primarySourceId, input);
+          snapshotIdCache.set(input.hash, snapshotId);
+        }
 
         const values = {
           jurisdictionId: input.jurisdictionId,
@@ -295,7 +485,7 @@ export async function runFactbookSync<TExtra extends object>(
           factYear: input.factYear,
           valueJson: input.valueJson ?? null,
           asOf: input.asOf,
-          retrievedAt: new Date(),
+          retrievedAt: now,
           upstreamVintageLabel: input.upstreamVintageLabel,
           methodologyVersion: "v0.1-beta",
           status: "active",
@@ -313,8 +503,36 @@ export async function runFactbookSync<TExtra extends object>(
           values,
           history: routineCountryFactHistory(values, atlasReleaseId!),
         });
+        existingFacts.set(pairKey, {
+          jurisdictionId: input.jurisdictionId,
+          factKey: input.factKey,
+          factGroup: input.factKeyDef.group,
+          category: input.factKeyDef.category,
+          sourceUrl: input.sourceUrl,
+          references: input.referencesPayload,
+          sourceHash: input.hash,
+          factValue: values.factValue,
+          factValueNumeric: values.factValueNumeric,
+          factUnit: values.factUnit,
+          factYear: values.factYear,
+          valueJson: values.valueJson,
+          valueStatus: "observed",
+          valueStatusReason: null,
+          asOf: values.asOf,
+          dataVintageYear: null,
+          retrievedAt: now,
+          upstreamVintageLabel: values.upstreamVintageLabel,
+          methodologyVersion: values.methodologyVersion,
+          snapshotId,
+          sourceNote: values.sourceNote,
+          valueType: input.valueType ?? "measured",
+          growthMethodology: input.growthMethodology ?? null,
+        });
         totalWritten += 1;
-        touchedPairs.add(`${input.jurisdictionId}|${input.factKey}`);
+        rowsMutated += 1;
+        if (!unchanged) {
+          touchedPairs.add(pairKey);
+        }
         return true;
       } catch (err) {
         errors.push(
@@ -384,7 +602,7 @@ export async function runFactbookSync<TExtra extends object>(
 
   await markExternalSourceSyncedAfterAggregateSuccess({
     sourceIds: sourceId,
-    rowsWritten: totalWritten,
+    rowsWritten: rowsMutated,
     dryRun: options.dryRun,
     executor: db,
     errors,

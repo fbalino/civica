@@ -473,3 +473,31 @@ test("an apply can clear a stored party, and a dry run writes nothing", async ()
   await syncFactbookOfficeholders({ ...options, enrichmentPlan: plan, db: state.db, entityWriters: state.entityWriters });
   assert.deepEqual([state.rows.get(terms)?.[0].partyName, state.rows.get(terms)?.[0].partyColor], [null, null]);
 });
+
+test("unchanged officeholder statement skips rewrite within 30 days and renews after 30 days", async () => {
+  const state = harness();
+  await syncFactbookOfficeholders({ ...options, db: state.db, entityWriters: state.entityWriters });
+  const stmt = state.rows.get(statements)![0];
+  const initialRetrievedAt = new Date("2026-07-01T00:00:00.000Z");
+  stmt.retrievedAt = initialRetrievedAt;
+
+  // Rerun 10 days later: statement is unchanged and <= 30 days old -> retrievedAt stays untouched.
+  const realDateNow = Date.now;
+  try {
+    const writesBeforeFresh = state.writes();
+    // Simulate a fresh stored date (10 days ago relative to now)
+    stmt.retrievedAt = new Date(Date.now() - 10 * 24 * 60 * 60 * 1000);
+    const freshStamp = (stmt.retrievedAt as Date).getTime();
+    await syncFactbookOfficeholders({ ...options, db: state.db, entityWriters: state.entityWriters });
+    assert.equal((state.rows.get(statements)![0].retrievedAt as Date).getTime(), freshStamp);
+
+    // Simulate a stale stored date (31 days ago relative to now) -> retrievedAt is renewed.
+    stmt.retrievedAt = new Date(Date.now() - 31 * 24 * 60 * 60 * 1000);
+    const staleStamp = (stmt.retrievedAt as Date).getTime();
+    await syncFactbookOfficeholders({ ...options, db: state.db, entityWriters: state.entityWriters });
+    assert.ok((state.rows.get(statements)![0].retrievedAt as Date).getTime() > staleStamp);
+    assert.ok(state.writes() > writesBeforeFresh);
+  } finally {
+    Date.now = realDateNow;
+  }
+});
