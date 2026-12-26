@@ -1,34 +1,26 @@
 # Searching the documentation
 
-Use this when you do not already know which Markdown file holds a rule, contract, or decision. If you already know an exact symbol or phrase, plain `rg` is faster (~8 ms).
+Use this when you do not know which Markdown file holds a rule or contract. If you know an exact symbol, plain `rg` is faster (~9 ms).
 
 ## Commands
 
-- Current docs (default): `npm run docs:search -- "how are pages cached"`
+- Current docs (default, ~2.3 s): `npm run docs:search -- "how are pages cached"`
+- Faster hybrid (~0.65 s, no rerank): `npm run docs:search -- --fast "where are restricted downloads cached"`
+- Keyword-only BM25 (~10 ms): `npm run docs:search -- --lex "sync script database"`
 - Include the historical archive: `npm run docs:search -- --history "revalidate = 0"`
-- Force fast keyword search (~130 ms): `npm run docs:search -- --lex "revalidatePath"`
-- Force vector-only search (~2 s): `npm run docs:search -- --vec "restore database drill"`
 - Build optional local embeddings (~44 s once): `npm run docs:embed` (add `-- --current-only` for ~6 s)
-- Structured output for tools: add `--json`; cap results with `-n <1-50>` (default 5).
+- Structured output: add `--json`; cap results with `-n <1-50>` (default 5).
 
 ## Scope and isolation
 
-This checkout keeps its own index in `.qmd/index.yml` (tracked) and `.qmd/index.sqlite` (gitignored), so every Git worktree searches its own files and never reads any global or private QMD index. The script refuses `--index` and fails if `.qmd/index.yml` is missing.
+Each worktree uses its own `.qmd/index.yml` (tracked) and `.qmd/index.sqlite` (gitignored), never a global or private QMD index.
 
-- `current` (55 files, default): `AGENTS.md`, `DESIGN.md`, `README.md`, `content/`, `data/*.md`, `data/migrations/`, `docs/` (excluding archive and legacy memory), and the three active plan files (`MODERNIZATION-PLAN.md`, `current-handoff.md`, `2026-12-25-overhaul-plan.md`).
-- `history` (788 files, `--history` only): `plan/evidence/`, `plan/research/`, dated plans, `data/releases/`, `docs/archive/`, `docs/agent-context/legacy-memory/`, `docs/phase-5-10-deployment-plan.md`, and `docs/taxonomy-v2-gap-analysis.md`.
+- `current` (54 files, default): `AGENTS.md`, `DESIGN.md`, `README.md`, `content/`, `data/*.md`, `data/migrations/README.md`, active `docs/`, `plan/current-handoff.md`, `plan/2026-12-25-overhaul-plan.md`, and asset/source READMEs. Excludes `search.md`, proposals, `data/migrations/CHANGELOG.md`, and finished plans (`plan/MODERNIZATION-PLAN.md`).
+- `history` (792 files, `--history` only): `plan/`, `data/releases/`, `data/migrations/CHANGELOG.md`, `docs/archive/`, `docs/agent-context/legacy-memory/`, proposals, `phase-5-10-deployment-plan.md`, and `taxonomy-v2-gap-analysis.md`.
 
-## Reading results
+## Refreshing, reading, and measured accuracy
 
-Each result prints `path:line`, a `[history]` tag when from the archive, a score percentage, the folder's short context, and a short excerpt. Always open the cited file before relying on a claim — excerpts are only leads, and `[history]` entries are not current authority.
+Every search runs `qmd update` (~0.2 s) and refreshes `current` embeddings only when `current` files changed (~1.7 s for 18 docs; pass `--no-refresh` to skip). Always open the cited file — excerpts are leads, and `[history]` results are not current authority.
 
-## Refreshing and modes
-
-Every search refreshes `.qmd/index.sqlite` first (~0.2 s when files are unchanged; pass `--no-refresh` to skip). When embeddings exist, `auto` runs `qmd query` (hybrid + rerank: 81% Hit@3, 89% Hit@5, ~3.8 s). Without embeddings, it runs BM25 keyword search (with an automatic `OR` retry when a full question returns nothing).
-
-## Limits
-
-- If QMD is not installed (`npm install -g @tobilu/qmd`), `docs:search` prints install guidance and falls back to `rg` over the same collection scope.
-- Embeddings are optional and local-only; CI and fresh clones run without them.
-- In our 36-question benchmark (`npm run docs:search:benchmark`), plain `rg` beat `qmd query` at Hit@1 on exact direct queries (75% vs 58%, 8 ms vs 3.8 s), while `qmd query` won heavily on paraphrases (86% vs 36% Hit@5) and overall Hit@3/Hit@5.
-- Mixing `history` into searches drops Hit@1 sharply on superseded topics, so keep `--history` off unless you are specifically checking past records.
+- **With embeddings (default `auto`):** reciprocal-rank fusion of local BM25 + `qmd query` — 53% Hit@1 / 75% Hit@3 / 89% Hit@5 (tuned, n=36) and 40% / 100% / 100% (untouched, n=10), ~2.3 s median.
+- **Without embeddings or QMD:** local Okapi BM25 (~10 ms) — 47% / 61% / 67% (tuned) and 80% / 90% / 90% (untouched). Install QMD with `npm install -g @tobilu/qmd` and run `npm run docs:embed` for paraphrase recall.
