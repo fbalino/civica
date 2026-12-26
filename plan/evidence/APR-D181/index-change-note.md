@@ -107,7 +107,7 @@ Factbook contradicts and nothing else supports. No schema and no score changed.
   figure, so the mark for several sources stands after both.
 - `FactbookHeaderStrip.tsx` no longer shows the painted picture of a country. Its
   header is a band drawn from data: the seats of the lower chamber where they are
-  on record, otherwise the country's outline or nothing. A line under the name
+  on record, otherwise the country's outline or nothing. A line on the band
   links to the Legislature section and names the source and date. The licensing
   page says that country pages show no picture. No Index figure appears there.
 - On the comparison page and on a country's evidence page, a link to a country

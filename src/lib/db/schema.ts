@@ -1888,7 +1888,7 @@ export const ciDimensionScores = pgTable(
 /**
  * Long-run source-indicator history — one row per
  * (jurisdiction, indicator, year). Backs the multi-series historical
- * trend charts on the country page's Civica Data tab (audit
+ * trend charts on the country page’s Among all states tab (audit
  * Recommendation 4: "trend evidence is what governance scholars
  * actually cite").
  *
