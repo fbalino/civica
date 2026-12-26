@@ -4,7 +4,8 @@ import AdmZip from "adm-zip";
 import type { NeonHttpDatabase } from "drizzle-orm/neon-http";
 import type * as schema from "@/lib/db/schema";
 import type { BillIngestDraft } from "../types";
-import { runBillsSync } from "../sync";
+import { BillSourceAggregateError, runBillsSync } from "../sync";
+import { billsCronResponse } from "../cron-response";
 import { billIngestErrors } from "../upsert";
 import { fetchUSBillsForSync } from "./us-congress";
 import { fetchUKBillsForSync } from "./uk-parliament";
@@ -589,6 +590,223 @@ test(
       );
     } finally {
       globalThis.fetch = originalFetch;
+    }
+  },
+);
+
+test(
+  "US and UK adapters classify publisher HTTP, timeout, and schema failures for cron responses",
+  { concurrency: false },
+  async () => {
+    const originalFetch = globalThis.fetch;
+    const db = bodyDb();
+    const runnerSeams = {
+      jurisdictionId,
+      readSummaries: async () => [],
+      writeRows: async () => {
+        throw new Error("write must remain unreachable");
+      },
+    };
+
+    try {
+      // US 429 -> upstream_rate_limited (HTTP 429)
+      globalThis.fetch = async () => new Response("rate limited", { status: 429 });
+      const usRateLimited = await billsCronResponse("bills.us", () =>
+        runBillsSync(db, {
+          ...runnerSeams,
+          jurisdictionSlug: "united-states",
+          iso2: "US",
+          fetchDrafts: ({ jurisdictionId: id }) =>
+            fetchUSBillsForSync({ jurisdictionId: id, limit: 1 }),
+        }),
+      );
+      assert.equal(usRateLimited.status, 429);
+      const usBody = (await usRateLimited.json()) as { outcome: string; sourceFailures: Array<{ sourceId: string; code: string }> };
+      assert.equal(usBody.outcome, "upstream_rate_limited");
+      assert.deepEqual(usBody.sourceFailures, [
+        { sourceId: "congress_gov", code: "upstream_rate_limited" },
+      ]);
+
+      // UK 503 -> upstream_unavailable (HTTP 503)
+      globalThis.fetch = async () => new Response("unavailable", { status: 503 });
+      const ukUnavailable = await billsCronResponse("bills.uk", () =>
+        runBillsSync(db, {
+          ...runnerSeams,
+          jurisdictionSlug: "united-kingdom",
+          iso2: "GB",
+          fetchDrafts: ({ jurisdictionId: id }) =>
+            fetchUKBillsForSync({ jurisdictionId: id, limit: 1 }),
+        }),
+      );
+      assert.equal(ukUnavailable.status, 503);
+      const ukBody = (await ukUnavailable.json()) as { outcome: string; sourceFailures: Array<{ sourceId: string; code: string }> };
+      assert.equal(ukBody.outcome, "upstream_unavailable");
+      assert.deepEqual(ukBody.sourceFailures, [
+        { sourceId: "uk_parliament", code: "upstream_unavailable" },
+      ]);
+
+      // UK timeout -> upstream_timeout (HTTP 504)
+      globalThis.fetch = async () => {
+        throw new DOMException("aborted", "TimeoutError");
+      };
+      await assert.rejects(
+        runBillsSync(db, {
+          ...runnerSeams,
+          jurisdictionSlug: "united-kingdom",
+          iso2: "GB",
+          fetchDrafts: ({ jurisdictionId: id }) =>
+            fetchUKBillsForSync({ jurisdictionId: id, limit: 1 }),
+        }),
+        (err: unknown) =>
+          err instanceof BillSourceAggregateError &&
+          err.outcome === "upstream_timeout" &&
+          err.status === 504,
+      );
+
+      // US schema drift ({} instead of { bills: [...] }) -> source_schema_invalid (HTTP 502)
+      globalThis.fetch = async () => json({});
+      await assert.rejects(
+        runBillsSync(db, {
+          ...runnerSeams,
+          jurisdictionSlug: "united-states",
+          iso2: "US",
+          fetchDrafts: ({ jurisdictionId: id }) =>
+            fetchUSBillsForSync({ jurisdictionId: id, limit: 1 }),
+        }),
+        (err: unknown) =>
+          err instanceof BillSourceAggregateError &&
+          err.outcome === "source_sync_failed" &&
+          err.status === 502 &&
+          err.outcomes[0]?.status === "failed" &&
+          err.outcomes[0].code === "source_schema_invalid",
+      );
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+  },
+);
+
+test(
+  "undated bills never receive today's date in any of the six adapters",
+  { concurrency: false },
+  async () => {
+    const originalFetch = globalThis.fetch;
+    const originalBundestagKey = process.env.BUNDESTAG_API_KEY;
+    process.env.BUNDESTAG_API_KEY = "fixture-key";
+    const today = new Date().toISOString().slice(0, 10);
+    const db = bodyDb();
+
+    try {
+      // 1. US: one undated bill + one with only introducedDate
+      globalThis.fetch = async () =>
+        json({
+          bills: [
+            { congress: 119, type: "HR", number: 10, title: "Undated US Bill" },
+            { congress: 119, type: "HR", number: 11, title: "Introduced Only", introducedDate: "2025-03-14" },
+          ],
+        });
+      const us = await fetchUSBillsForSync({ jurisdictionId, limit: 2 });
+      const usDrafts = Array.isArray(us) ? us : us.drafts;
+      assert.equal(usDrafts.length, 1);
+      assert.equal(usDrafts[0]?.externalId, "119-hr-11");
+      assert.equal(usDrafts[0]?.lastActionDate, "2025-03-14");
+      assert.notEqual(usDrafts[0]?.lastActionDate, today);
+
+      // 2. UK: one undated bill + one with only introducedSittingDate
+      globalThis.fetch = async () =>
+        json({
+          items: [
+            { billId: 500, shortTitle: "Undated UK Bill" },
+            { billId: 501, shortTitle: "Introduced UK Bill", introducedSittingDate: "2025-04-02T00:00:00Z" },
+          ],
+        });
+      const uk = await fetchUKBillsForSync({ jurisdictionId, limit: 2 });
+      const ukDrafts = Array.isArray(uk) ? uk : uk.drafts;
+      assert.equal(ukDrafts.length, 1);
+      assert.equal(ukDrafts[0]?.externalId, "501");
+      assert.equal(ukDrafts[0]?.lastActionDate, "2025-04-02");
+      assert.notEqual(ukDrafts[0]?.lastActionDate, today);
+
+      // 3. Canada: undated bill skipped
+      globalThis.fetch = async () =>
+        json([
+          {
+            Id: 600,
+            NumberCode: "C-99",
+            LongTitleEn: "Undated Canadian Bill",
+            OriginatingChamberOrganizationId: 1,
+            ParliamentNumber: 45,
+            SessionNumber: 1,
+            IsSessionOngoing: true,
+          },
+        ]);
+      const ca = await fetchCABillsForSync({ jurisdictionId, db, limit: 1 });
+      assert.equal(ca.drafts.length, 0);
+
+      // 4. Germany: undated DIP document never gets today's date
+      globalThis.fetch = async () =>
+        json({
+          cursor: "done",
+          documents: [
+            { id: "700", titel: "Undated German Bill", vorgangstyp: "Gesetzgebung" },
+          ],
+        });
+      const de = await fetchDEBillsForSync({ jurisdictionId, db, limit: 1 });
+      assert.equal(de.drafts.length, 0);
+
+      // 5. France: undated AN dossier + undated Sénat row never get today's date
+      const undatedAnArchive = anFixtureArchive({
+        uid: "DLR5L17N99999",
+        legislature: "17",
+        "@xsi:type": "DossierLegislatif_Type",
+        titreDossier: { titre: "Dossier sans date", titreChemin: "sans_date" },
+        procedureParlementaire: { libelle: "Projet de loi" },
+      });
+      globalThis.fetch = async (input) => {
+        const url = String(input);
+        if (url.includes("assemblee-nationale")) return new Response(undatedAnArchive, { status: 200 });
+        return new Response(
+          'titre;type;date;url;etat;decision;dateDecision;datePromulgation;numeroLoi;themes\n"Sans date";"Projet";"";"https://www.senat.fr/dossier-legislatif/ppl26-99.html";"Déposée";"";"";"";"";"Institutions"',
+          { status: 200 },
+        );
+      };
+      const fr = await fetchFRBillsForSync({ jurisdictionId, db, limit: 1 });
+      assert.equal(fr.drafts.length, 0);
+
+      // 6. Brazil: Câmara never gets today's date (uses published ano -> YYYY-01-01 when day absent; skips when no ano/date); Senado undated skipped
+      globalThis.fetch = async (input) => {
+        const url = String(input);
+        if (url.includes("dadosabertos.camara")) {
+          return json({
+            dados: [
+              { id: 800, siglaTipo: "PL", numero: 10, ementa: "Sem ano nem data" },
+              { id: 801, siglaTipo: "PL", numero: 11, ano: 2025, ementa: "Com ano" },
+            ],
+          });
+        }
+        return json({
+          ListaMateriasAtualizadas: {
+            Materias: {
+              Materia: {
+                IdentificacaoMateria: { CodigoMateria: "802", SiglaSubtipoMateria: "PL", NumeroMateria: "12", AnoMateria: "2025" },
+                DadosBasicosMateria: { EmentaMateria: "Senado sem data" },
+              },
+            },
+          },
+        });
+      };
+      const br = await fetchBRBillsForSync({ jurisdictionId, db, limit: 2 });
+      const camaraDrafts = br.drafts.filter((d) => d.sourceId === "camara_br");
+      const senadoDrafts = br.drafts.filter((d) => d.sourceId === "senado_br");
+      assert.equal(camaraDrafts.length, 1);
+      assert.equal(camaraDrafts[0]?.externalId, "cd-801");
+      assert.equal(camaraDrafts[0]?.lastActionDate, "2025-01-01");
+      assert.notEqual(camaraDrafts[0]?.lastActionDate, today);
+      assert.equal(senadoDrafts.length, 0);
+    } finally {
+      globalThis.fetch = originalFetch;
+      if (originalBundestagKey === undefined) delete process.env.BUNDESTAG_API_KEY;
+      else process.env.BUNDESTAG_API_KEY = originalBundestagKey;
     }
   },
 );

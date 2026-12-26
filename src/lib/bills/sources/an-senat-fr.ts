@@ -234,7 +234,8 @@ function anDraft(
   const titre = d.titreDossier?.titre?.trim() || "Untitled";
   const procedure = d.procedureParlementaire?.libelle?.trim() || "Dossier";
   const latest = walkLatestAct(d.actesLegislatifs);
-  const lastAction = latest?.date ?? new Date().toISOString().slice(0, 10);
+  const lastAction = latest?.date?.match(/^(\d{4}-\d{2}-\d{2})/)?.[1] ?? null;
+  if (!lastAction) return null;
   const lastText = latest?.libelle ?? null;
   // Build a friendly identifier from the procedure code + legislative
   // dossier number (last numeric chunk of the uid, e.g. DLR5L17N54085 → 54085).
@@ -390,8 +391,8 @@ function senatDraft(
   const lastAction =
     ddmmyyyyToIso(r.datePromulgation) ??
     ddmmyyyyToIso(r.dateDecision) ??
-    introduced ??
-    new Date().toISOString().slice(0, 10);
+    introduced;
+  if (!lastAction) return null;
   // Status precedence: promulgué > état > "Première lecture (Sénat)"
   const status = r.datePromulgation ? "Promulgué" : r.etat || "Déposée";
   return {

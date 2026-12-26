@@ -83,6 +83,7 @@ interface CamaraRaw {
   numero?: number;
   ano?: number;
   ementa?: string;
+  dataApresentacao?: string;
 }
 interface CamaraResponse {
   dados?: CamaraRaw[];
@@ -210,18 +211,34 @@ async function fetchSenado(): Promise<ChamberFetchResult<SenadoMateria>> {
 
 /* ---------- shape helpers ---------- */
 
+function isoDate(value: string | null | undefined): string | null {
+  if (!value) return null;
+  const match = value.match(/^(\d{4}-\d{2}-\d{2})/);
+  return match ? match[1] : null;
+}
+
 function camaraDraft(
   b: CamaraRaw,
   jurisdictionId: string,
   bodyId: string | null,
 ): BillIngestDraft | null {
   if (!b.id) return null;
+  const presentationDate = isoDate(b.dataApresentacao);
+  // Câmara's /proposicoes list endpoint only exposes `ano` (legislative year)
+  // rather than a day-level update timestamp; `bills.last_action_date` is NOT NULL.
+  // Use `dataApresentacao` when present, otherwise anchor stably to Jan 1 of the
+  // published legislative year (never today's date), and skip rows without either.
+  const yearAnchor =
+    typeof b.ano === "number" && Number.isInteger(b.ano) && b.ano >= 1900 && b.ano <= 2200
+      ? `${b.ano}-01-01`
+      : null;
+  const lastAction = presentationDate ?? yearAnchor;
+  if (!lastAction) return null;
   const identifier =
     b.siglaTipo && b.numero != null && b.ano != null
       ? `${b.siglaTipo} ${b.numero}/${b.ano}`
       : `Proposição ${b.id}`;
   const formal = b.ementa?.trim() || identifier;
-  const today = new Date().toISOString().slice(0, 10);
   return {
     jurisdictionId,
     bodyId,
@@ -231,10 +248,8 @@ function camaraDraft(
     longTitle: formal !== identifier ? formal : null,
     stage: statusToStage(null),
     rawStatus: null,
-    introducedDate: null,
-    // Câmara list endpoint doesn't expose a "last update" field; use
-    // today as a conservative ceiling so the row sorts to the top.
-    lastActionDate: today,
+    introducedDate: presentationDate,
+    lastActionDate: lastAction,
     lastActionText: null,
     sponsorName: null,
     sponsorParty: null,
@@ -269,10 +284,9 @@ function senadoDraft(
     .filter(Boolean)
     .sort()
     .pop();
-  const lastAction =
-    (lastUpdate ?? "").slice(0, 10) ||
-    m.DadosBasicosMateria?.DataApresentacao?.slice(0, 10) ||
-    new Date().toISOString().slice(0, 10);
+  const introduced = isoDate(m.DadosBasicosMateria?.DataApresentacao);
+  const lastAction = isoDate(lastUpdate) ?? introduced;
+  if (!lastAction) return null;
 
   return {
     jurisdictionId,
@@ -283,8 +297,7 @@ function senadoDraft(
     longTitle: formal !== identifier ? formal : null,
     stage: statusToStage(null),
     rawStatus: null,
-    introducedDate:
-      m.DadosBasicosMateria?.DataApresentacao?.slice(0, 10) ?? null,
+    introducedDate: introduced,
     lastActionDate: lastAction,
     lastActionText: null,
     sponsorName: null,
