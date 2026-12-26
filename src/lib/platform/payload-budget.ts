@@ -40,7 +40,8 @@ export const PAYLOAD_BUDGETS: readonly PayloadBudget[] = [
   { route: "/design-system/distribution", html: 950_000, rsc: 540_000 },
   // Eleven forms of who holds power, two of them for lists and comparisons.
   { route: "/design-system/power", html: 665_000, rsc: 370_000 },
-  { route: "/design-system/sources", html: 325_000, rsc: 180_000 },
+  // Every state of a source card, a source mark, and an information note.
+  { route: "/design-system/sources", html: 332_000, rsc: 184_000 },
   // Every sovereign state as a tile and a link, every head of government as a
   // dot with its table, and a year of votes, all of it in the page.
   { route: "/", html: 490_000, rsc: 180_000 },

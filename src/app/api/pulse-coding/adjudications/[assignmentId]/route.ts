@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
-import { guardAdminMutationRequest } from "@/lib/api/admin-mutation-request-guard";
+import { codingParticipantFor } from "@/lib/api/pulse-coding-access";
 import { getPulseCodingSession } from "@/lib/pulse/v2/coding-session";
 import { recordPulseCodingAdjudication } from "@/lib/pulse/v2/coding-store";
 import {
@@ -15,7 +15,7 @@ import {
   requestUuidSchema,
   type PulseCodingAdjudicationBody,
 } from "@/lib/api/request-body-schemas";
-import { apiProblem, withPrivateSafeJsonErrors } from "@/lib/api/problem-response";
+import { withPrivateSafeJsonErrors } from "@/lib/api/problem-response";
 import { pulseCodingProblem } from "@/lib/api/pulse-coding-problem";
 
 export async function POST(
@@ -25,15 +25,9 @@ export async function POST(
   return withPrivateSafeJsonErrors(
     "api/pulse-coding/adjudications/[assignmentId]",
     async () => {
-      const session = await getPulseCodingSession();
-      if (
-        !session ||
-        session.kind !== "participant" ||
-        session.role !== "adjudicator"
-      )
-        return apiProblem("UNAUTHORIZED");
-      const mutationGuard = guardAdminMutationRequest(request);
-      if (!mutationGuard.ok) return mutationGuard.response;
+      const access = codingParticipantFor(await getPulseCodingSession(), request, "adjudicator");
+      if (!access.ok) return access.response;
+      const { session } = access;
       const routeParams = await params;
       const parsedAssignmentId = requestUuidSchema.safeParse(
         routeParams.assignmentId,
