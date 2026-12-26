@@ -25,12 +25,15 @@ export function SourceLine({
   notes,
   about,
   aboutLabel = "About these figures",
+  showCalculations = true,
 }: {
   notes: readonly SourceNote[];
   /** Extra explanation or definitions held one press away beside the publishers. */
   about?: ReactNode;
   /** Accessible name and heading for the info popover when `about` is shown. */
   aboutLabel?: string;
+  /** Set to `false` when the enclosing `ChartFigure` already prints the calculation in `about`. */
+  showCalculations?: boolean;
 }) {
   const publishers = notes.filter((note): note is PublisherNote => note.kind === "publisher");
   const calculations = notes.filter((note): note is CalculationNote => note.kind === "calculation");
@@ -59,7 +62,7 @@ export function SourceLine({
       </ul>
     ) : null;
 
-  const extraCalculations = publishers.length > 0 ? calculations : [];
+  const extraCalculations = showCalculations && publishers.length > 0 ? calculations : [];
   if (!about && extraCalculations.length === 0) return list;
 
   return (
@@ -134,7 +137,7 @@ function Publisher({ note: { id, mark, name, edition, url, readOn, disclosure } 
         {edition ?? "Edition not stated"}. {readOn ? `Read ${readOn}.` : "The day it was read is not on record."}
       </span>
       <span>
-        <a className="source-notes__terms" href={disclosure.rights.termsUrl}>
+        <a data-note-part="terms" href={disclosure.rights.termsUrl}>
           {sourceTermsInWords(disclosure.rights)}
         </a>
       </span>
@@ -142,7 +145,7 @@ function Publisher({ note: { id, mark, name, edition, url, readOn, disclosure } 
         <i className={`source-dot source-dot--${disclosure.state}`} aria-hidden="true" /> {STATES[disclosure.state]}
       </span>
       {url ? (
-        <a className="source-notes__link" href={url} rel="external noreferrer">
+        <a data-note-part="link" href={url} rel="external noreferrer">
           Publisher’s page<span className="sr-only">: {name}</span>
         </a>
       ) : null}
@@ -154,7 +157,7 @@ function Calculation({ note: { id, mark, name } }: { note: CalculationNote }) {
   return (
     <li id={id} data-note-kind="calculation">
       <Mark>{mark}</Mark>
-      <span className="source-notes__text">{name}</span>
+      <span data-note-part="text">{name}</span>
     </li>
   );
 }

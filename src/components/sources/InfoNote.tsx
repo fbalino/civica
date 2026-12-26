@@ -1,6 +1,5 @@
 "use client";
 
-import { Info } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { Disclosure } from "@/components/editorial/Disclosure";
@@ -26,7 +25,11 @@ export function InfoNote({ label, children }: InfoNoteProps) {
         label={label}
         triggerLabel={label}
         triggerClassName="info-note__trigger"
-        trigger={<Info aria-hidden="true" focusable="false" />}
+        trigger={
+          <span className="info-note__glyph" aria-hidden="true">
+            i
+          </span>
+        }
       >
         <div className="info-note__body">{children}</div>
       </Popover>

@@ -11,6 +11,7 @@ import {
   PopoverSurface,
   type PopoverMode,
 } from "@/components/editorial/Popover";
+import { floatingRoot } from "@/components/editorial/useAnchored";
 
 const TRIGGER = '.source-mark a[href^="#"], .source-line a[href^="#"]';
 
@@ -38,6 +39,7 @@ type ParsedNote = ParsedPublisher | ParsedCalculation;
 
 interface ActiveCard {
   anchor: HTMLAnchorElement;
+  root: HTMLElement;
   mode: Exclude<PopoverMode, "closed">;
   note: ParsedNote;
   focusCard: boolean;
@@ -58,7 +60,7 @@ function readNoteFromDom(id: string): ParsedNote | null {
   const mark = entry.querySelector(".source-notes__mark")?.textContent?.trim() ?? "";
   if (entry.dataset.noteKind === "calculation" || entry.closest(".source-notes__calculations")) {
     const text =
-      entry.querySelector(".source-notes__text")?.textContent?.trim() ??
+      entry.querySelector('[data-note-part="text"]')?.textContent?.trim() ??
       entry.querySelector("span:not(.source-notes__mark)")?.textContent?.trim() ??
       "";
     if (!text) return null;
@@ -67,9 +69,9 @@ function readNoteFromDom(id: string): ParsedNote | null {
   const name = entry.querySelector("b")?.textContent?.trim() ?? "";
   if (!name) return null;
   const edition = entry.querySelector(".source-notes__edition")?.textContent?.trim() ?? "";
-  const terms = entry.querySelector<HTMLAnchorElement>(".source-notes__terms");
+  const terms = entry.querySelector<HTMLAnchorElement>('[data-note-part="terms"]');
   const state = entry.querySelector(".source-notes__state");
-  const publisherLink = entry.querySelector<HTMLAnchorElement>(".source-notes__link");
+  const publisherLink = entry.querySelector<HTMLAnchorElement>('[data-note-part="link"]');
   return {
     kind: "publisher",
     id,
@@ -106,10 +108,17 @@ export function SourceNoteCards() {
   const [returnPoint, setReturnPoint] = useState<ReturnPoint | null>(null);
   const cardId = useId();
   const activeRef = useRef<ActiveCard | null>(null);
+  const anchorRef = useRef<HTMLElement | null>(null);
   const hoverTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const lingerTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const armedLink = useRef<HTMLAnchorElement | null>(null);
-  activeRef.current = active;
+
+  const openCard = useCallback((next: Omit<ActiveCard, "root">) => {
+    anchorRef.current = next.anchor;
+    const card: ActiveCard = { ...next, root: floatingRoot(next.anchor) };
+    activeRef.current = card;
+    setActive(card);
+  }, []);
 
   const clearTimers = useCallback(() => {
     clearTimeout(hoverTimer.current);
@@ -122,6 +131,8 @@ export function SourceNoteCards() {
       armedLink.current = null;
       const previous = activeRef.current;
       if (!previous) return;
+      activeRef.current = null;
+      anchorRef.current = null;
       setActive(null);
       markPopoverClosed();
       if (returnFocus) previous.anchor.focus({ preventScroll: true });
@@ -131,11 +142,21 @@ export function SourceNoteCards() {
 
   const pin = useCallback(() => {
     clearTimers();
-    setActive((current) => (current && current.mode === "hovered" ? { ...current, mode: "pinned" } : current));
+    setActive((current) => {
+      if (!current || current.mode !== "hovered") return current;
+      const next: ActiveCard = { ...current, mode: "pinned" };
+      activeRef.current = next;
+      return next;
+    });
   }, [clearTimers]);
 
   const clearFocusCard = useCallback(() => {
-    setActive((current) => (current && current.focusCard ? { ...current, focusCard: false } : current));
+    setActive((current) => {
+      if (!current || !current.focusCard) return current;
+      const next: ActiveCard = { ...current, focusCard: false };
+      activeRef.current = next;
+      return next;
+    });
   }, []);
 
   const linger = useCallback(() => {
@@ -204,10 +225,10 @@ export function SourceNoteCards() {
         return;
       }
       if (matchMedia(POPOVER_TIMING.PHONE).matches) {
-        setActive({ anchor: link, mode: "sheet", note, focusCard: false });
+        openCard({ anchor: link, mode: "sheet", note, focusCard: false });
         return;
       }
-      setActive({ anchor: link, mode: "pinned", note, focusCard: event.detail === 0 });
+      openCard({ anchor: link, mode: "pinned", note, focusCard: event.detail === 0 });
     };
 
     const onKeyDown = (event: globalThis.KeyboardEvent) => {
@@ -222,7 +243,7 @@ export function SourceNoteCards() {
         if (current?.anchor === link && (current.mode === "hovered" || current.mode === "pinned")) {
           event.preventDefault();
           clearTimers();
-          setActive({ ...current, mode: "pinned", focusCard: true });
+          openCard({ anchor: current.anchor, mode: "pinned", note: current.note, focusCard: true });
         }
       }
     };
@@ -246,7 +267,7 @@ export function SourceNoteCards() {
       const delay = current?.mode === "hovered" ? POPOVER_TIMING.WARM_MS : popoverRestTime();
       hoverTimer.current = setTimeout(() => {
         armedLink.current = null;
-        setActive({ anchor: link, mode: "hovered", note, focusCard: false });
+        openCard({ anchor: link, mode: "hovered", note, focusCard: false });
       }, delay);
     };
 
@@ -277,7 +298,7 @@ export function SourceNoteCards() {
       document.removeEventListener("pointerout", onPointerOut);
       if (activeOwner === token) activeOwner = null;
     };
-  }, [clearTimers, close, linger]);
+  }, [clearTimers, close, linger, openCard]);
 
   const goToAllSources = (event: MouseEvent<HTMLAnchorElement>) => {
     const current = activeRef.current;
@@ -315,7 +336,8 @@ export function SourceNoteCards() {
     <>
       <PopoverSurface
         label={active ? (active.note.kind === "publisher" ? active.note.name : "Worked out by Civica") : ""}
-        anchor={active?.anchor ?? null}
+        anchorRef={anchorRef}
+        root={active?.root ?? null}
         mode={active?.mode ?? "closed"}
         cardId={cardId}
         focusCard={active?.focusCard ?? false}

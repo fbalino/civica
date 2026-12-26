@@ -3129,10 +3129,16 @@
      "note": "Names the card, at its top and for a screen reader."
     },
     {
-     "name": "anchor",
+     "name": "anchorRef",
+     "type": "RefObject<HTMLElement | null>",
+     "required": true,
+     "note": "Ref to the trigger element the card anchors beside."
+    },
+    {
+     "name": "root",
      "type": "HTMLElement | null",
      "required": true,
-     "note": "The trigger element the card anchors beside."
+     "note": "Portal mount root, resolved when opening so a card inside a modal stays inside it."
     },
     {
      "name": "mode",
@@ -3892,6 +3898,12 @@
      "type": "string",
      "default": "\"About these figures\"",
      "note": "Accessible name and heading for the info popover when `about` is shown."
+    },
+    {
+     "name": "showCalculations",
+     "type": "boolean",
+     "default": "true",
+     "note": "Set to `false` when the enclosing `ChartFigure` already prints the calculation in `about`."
     }
    ]
   },

@@ -11,6 +11,7 @@ import {
   type MouseEvent,
   type PointerEvent,
   type ReactNode,
+  type RefObject,
 } from "react";
 import { createPortal } from "react-dom";
 
@@ -42,8 +43,10 @@ export type PopoverMode = "closed" | "hovered" | "pinned" | "sheet";
 export interface PopoverSurfaceProps {
   /** Names the card, at its top and for a screen reader. */
   label: string;
-  /** The trigger element the card anchors beside. */
-  anchor: HTMLElement | null;
+  /** Ref to the trigger element the card anchors beside. */
+  anchorRef: RefObject<HTMLElement | null>;
+  /** Portal mount root, resolved when opening so a card inside a modal stays inside it. */
+  root: HTMLElement | null;
   mode: PopoverMode;
   cardId: string;
   sides?: readonly Side[];
@@ -59,12 +62,13 @@ export interface PopoverSurfaceProps {
 
 /**
  * The floating card and mobile Sheet shared by `Popover` and delegated source
- * triggers. Anchors beside `anchor`, closes on Escape, outside press, and
+ * triggers. Anchors beside `anchorRef`, closes on Escape, outside press, and
  * tabbing past its end.
  */
 export function PopoverSurface({
   label,
-  anchor,
+  anchorRef,
+  root,
   mode,
   cardId,
   sides = DEFAULT_SIDES,
@@ -78,10 +82,6 @@ export function PopoverSurface({
 }: PopoverSurfaceProps) {
   const floating = mode === "hovered" || mode === "pinned";
   const cardRef = useRef<HTMLDivElement>(null);
-  const anchorRef = useRef<HTMLElement | null>(anchor);
-  // Keep the ref current before useAnchored's layout effect reads it.
-  anchorRef.current = anchor;
-  const root = anchor && mode !== "closed" ? floatingRoot(anchor) : null;
   useAnchored(anchorRef, cardRef, { open: floating, sides, align: "start" });
 
   useEffect(() => {
@@ -107,7 +107,7 @@ export function PopoverSurface({
       document.removeEventListener("keydown", onKeyDown, true);
       document.removeEventListener("pointerdown", onPointerDown);
     };
-  }, [floating, mode, focusCard, onFocusHandled, onClose]);
+  }, [floating, mode, focusCard, onFocusHandled, onClose, anchorRef]);
 
   /** The card sits at the end of the page; Tab passes through it as if it came after the trigger. */
   const onCardKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -207,6 +207,7 @@ export function Popover({
 }: PopoverProps) {
   const [mode, setMode] = useState<PopoverMode>("closed");
   const [focusCard, setFocusCard] = useState(false);
+  const [root, setRoot] = useState<HTMLElement | null>(null);
   const floating = mode === "hovered" || mode === "pinned";
   const triggerRef = useRef<HTMLButtonElement & HTMLAnchorElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -217,6 +218,7 @@ export function Popover({
     (next: PopoverMode) => {
       clearTimeout(timer.current);
       setMode(next);
+      if (next !== "closed") setRoot(floatingRoot(triggerRef.current));
       if ((next === "closed") !== (mode === "closed")) onOpenChange?.(next !== "closed");
       if (next === "closed") markPopoverClosed();
     },
@@ -292,7 +294,8 @@ export function Popover({
       </Trigger>
       <PopoverSurface
         label={label}
-        anchor={triggerRef.current}
+        anchorRef={triggerRef}
+        root={root}
         mode={mode}
         cardId={cardId}
         sides={sides}
