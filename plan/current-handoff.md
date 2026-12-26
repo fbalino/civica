@@ -1,21 +1,40 @@
-# Current handoff — Civica
+# Current handoff
 
-**Updated:** 2026-12-13
-**Current objective:** execute Wave 1 modernization (host hygiene, shared memory, CI/test rationalization, Factbook waterfall consolidation, and country map/crash fixes), then hand back for Wave 2 (`/atlas` cartographic rebuild, editorial UI/motion redesign, and 15-country + Home/About painterly watercolor hero pilot).
+**Updated:** 2026-12-26
 
-## Verified production & operations state (2026-12-13)
+## Where things stand
 
-- Production is live (`civicaatlas.org`) and core nightly jobs (bills, cabinets, caches, page refresh) succeeded in the latest December 12–13 window; Codex daily reliability and incident.io automations remain active.
-- `org.civicaatlas.pulse-daily` Mac LaunchAgent was paused (`plist.disabled`) and 4 stale Civica Claude scheduled tasks were archived until Pulse is revisited.
-- Open operational items requiring later owner input: US Census API key + legacy selector repair (PR #59), South Sudan November 23 cabinet shrinkage guard decision, and October 15 `snapshot-vintage` fix deployment.
+- The Swiss redesign (decision APR-D181) is finished on the branch
+  `feat/swiss-redesign`. It is not merged and not published.
+- `main` and the public site still show the earlier design.
+- On country pages, photographs of real parliament buildings replaced the painted
+  pictures.
+- A round of changes the owner asked for is under way on branches that start from
+  `feat/swiss-redesign`.
 
-## Wave 1 scope in progress
+## Waiting for the owner's yes
 
-1. `chore/modernize-foundation-and-ci`: memory migration, ESLint ignore fix + zero baseline, dead code removal, unlocking sepia engraving SHA-256 lock (`validate:hero-assets`), decoupling static paperwork validators from `build:core`, and deduplicating CI `npm test` + wiring `qa-005-route-authorization.spec.ts`.
-2. `fix/factbook-waterfall-and-country-maps`: Factbook resolver fixes (`CD-13`, unified `FactRow` hydrator, `jurisdictionIso3` restoration, `XKX -> XKS` alias lookup, build-time `adapter-versions.generated.json` for `snapshot-vintage`), shared typed ETL runner across numeric adapters, data-accuracy fixes (`CD-02`–`CD-05`, `CD-09`–`CD-11`), and CountryMap v6 worker + `oklch` sRGB normalization + DOM isolation (`CD-18`, `CD-19`, `client.route_boundary`).
+1. Publishing the redesign, after the owner has seen the real pages.
+2. Raising the database size for launch day.
+3. Correcting wrong records in the database. Each is proposed with its sources,
+   and nothing is written to production without approval. This includes loading
+   the Bjornskov-Rode six-way government class in place of Civica's
+   reconstruction.
 
-## Next actions (Wave 2 after Wave 1 review)
+## Also open
 
-- Rebuild `/atlas` cartography, palettes, hover pill, and docked inspector.
-- Redesign reader UI and motion on the Uruguay country + Swiss homepage direction.
-- Pilot painterly watercolor hero pairs (Home, About, 15 countries) via Codex `$imagegen`.
+- May green pull requests that only change behavior be merged? A merge deploys.
+- The implementation amendment to APR-D179 (`plan/DECISIONS.md`) is marked as
+  awaiting sign-off.
+- What to do with the Index and outcomes research components that no page reaches.
+- The Pulse runner on the owner's Mac was paused on December 13 (ADR-2026-001).
+- A decision about the South Sudan cabinet shrinkage guard was open on December
+  13. Nobody has checked it since.
+- Wave 5 of `plan/2026-12-25-overhaul-plan.md`: a fixture database for the browser
+  checks, Linux visual baselines and a final blind audit. The specs waiting for
+  these are listed in `src/lib/qa/browser-suites.ts`.
+
+## Before you work
+
+Until the redesign is merged, start from `feat/swiss-redesign`, not `main`. Check
+`git log` to see whether this page still matches.

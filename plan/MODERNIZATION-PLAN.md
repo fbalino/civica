@@ -1,5 +1,10 @@
 # Civica Modernization Plan (2026-12)
 
+> **Finished or replaced (checked 2026-12-26). Do not work from this page.**
+> Wave 1 is in `main`. Wave 2 was replaced by the Swiss redesign (APR-D181 and
+> `plan/2026-12-25-overhaul-plan.md`), which dropped the painted watercolor
+> pictures. The current state is in `plan/current-handoff.md`.
+
 Authoritative roadmap for modernizing Civica from the December 2026 baseline.
 
 ## Wave 1 — Foundation, Ops Hygiene, CI Rationalization & Core Factbook/Map Fixes
