@@ -241,22 +241,24 @@
   --system-ranked: oklch(0.64 0.12 85);
   --system-other: oklch(0.32 0.01 260);
 
-  /* How much, least to most. The two tints are for cells that print their
-     number and have a line around them; alone they are too faint to see. */
-  --seq-tint-1: oklch(0.93 0.028 228);
-  --seq-tint-2: oklch(0.86 0.06 229);
-  --seq-1: oklch(0.74 0.095 230);
-  --seq-2: oklch(0.64 0.115 234);
-  --seq-3: oklch(0.54 0.115 238);
-  --seq-4: oklch(0.44 0.1 243);
-  --seq-5: oklch(0.33 0.075 248);
+  /* How much, least to most: teal to deep indigo. Every step clears 3:1 against
+     the page. The two tints are for cells that print their number and have a
+     line around them; alone they are too faint to see. */
+  --seq-tint-1: oklch(0.93 0.025 196);
+  --seq-tint-2: oklch(0.85 0.055 196);
+  --seq-1: oklch(0.62 0.098 196);
+  --seq-2: oklch(0.54 0.088 214);
+  --seq-3: oklch(0.46 0.092 232);
+  --seq-4: oklch(0.38 0.102 250);
+  --seq-5: oklch(0.3 0.105 268);
 
-  /* Below and above a named value. Neither side is the good one. */
-  --below-2: oklch(0.46 0.095 62);
-  --below-1: oklch(0.67 0.09 68);
-  --reference: oklch(0.84 0.004 260);
-  --above-1: oklch(0.66 0.09 292);
-  --above-2: oklch(0.45 0.12 292);
+  /* Below and above a named value (warm ochre <-> neutral slate <-> deep violet).
+     Neither side is the good one, and every step clears 3:1 against the page. */
+  --below-2: oklch(0.42 0.092 58);
+  --below-1: oklch(0.53 0.098 66);
+  --reference: oklch(0.62 0.008 260);
+  --above-1: oklch(0.53 0.115 290);
+  --above-2: oklch(0.42 0.13 288);
 }
 
 /* @theme-independent The band behind a country's name is a dark ground in both
@@ -352,19 +354,19 @@
     --system-ranked: oklch(0.76 0.12 60);
     --system-other: oklch(0.88 0.01 260);
 
-    --seq-tint-1: oklch(0.28 0.03 240);
-    --seq-tint-2: oklch(0.36 0.06 240);
-    --seq-1: oklch(0.45 0.09 242);
-    --seq-2: oklch(0.54 0.11 239);
-    --seq-3: oklch(0.66 0.115 234);
-    --seq-4: oklch(0.78 0.09 231);
-    --seq-5: oklch(0.9 0.05 228);
+    --seq-tint-1: oklch(0.28 0.03 260);
+    --seq-tint-2: oklch(0.36 0.06 260);
+    --seq-1: oklch(0.55 0.12 262);
+    --seq-2: oklch(0.63 0.12 244);
+    --seq-3: oklch(0.71 0.115 224);
+    --seq-4: oklch(0.79 0.11 206);
+    --seq-5: oklch(0.87 0.09 192);
 
-    --below-2: oklch(0.76 0.105 72);
-    --below-1: oklch(0.56 0.085 66);
-    --reference: oklch(0.38 0.006 260);
-    --above-1: oklch(0.56 0.1 292);
-    --above-2: oklch(0.76 0.09 292);
+    --below-2: oklch(0.78 0.115 72);
+    --below-1: oklch(0.66 0.1 66);
+    --reference: oklch(0.55 0.008 260);
+    --above-1: oklch(0.66 0.115 290);
+    --above-2: oklch(0.78 0.1 292);
 
     /* An alias is resolved where it is declared. Said again here, so that a dark
        part of a light page (data-theme on it) gets the dark colors too. */

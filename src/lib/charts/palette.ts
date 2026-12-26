@@ -66,7 +66,7 @@ export const needsEdge = (color: string | undefined): boolean => {
   return PALE.has(color) || (lightness !== undefined && (lightness > 0.63 || lightness < 0.55));
 };
 
-/** How much of something, least to most. One hue. */
+/** How much of something, least to most. Moves in both hue and lightness. */
 export const CHART_SEQUENTIAL = [
   "var(--seq-1)",
   "var(--seq-2)",
@@ -91,6 +91,85 @@ export const CHART_DIVERGING = [
   "var(--above-1)",
   "var(--above-2)",
 ] as const;
+
+/** Which kind of value ramp a measure takes: one direction, or two sides around a middle. */
+export type ChartRamp = "sequential" | "diverging";
+
+/** Maps a normalized axis position in [0, 1] to its step on the sequential ramp. */
+export function sequentialColor(position: number): string {
+  const t = Number.isFinite(position) ? Math.max(0, Math.min(1, position)) : 0.5;
+  const index = Math.min(CHART_SEQUENTIAL.length - 1, Math.floor(t * CHART_SEQUENTIAL.length));
+  return CHART_SEQUENTIAL[index];
+}
+
+/**
+ * Maps a value around a meaningful middle (usually zero) to its step on the
+ * diverging ramp. Neither side is good or bad; values right at the middle take
+ * the neutral reference step, and each side scales to its own reach so an
+ * asymmetric range like inflation still shows both sides clearly.
+ */
+export function divergingColor(value: number, domain: readonly [number, number], center = 0): string {
+  if (!Number.isFinite(value)) return CHART_DIVERGING[2];
+  const [low, high] = domain[0] <= domain[1] ? domain : [domain[1], domain[0]];
+  const span = Math.max(high - low, 1e-9);
+  const delta = value - center;
+  const deadband = span * 0.03;
+  if (Math.abs(delta) <= deadband) return CHART_DIVERGING[2];
+  if (delta < 0) {
+    const reach = Math.max(center - low, span * 0.25);
+    return Math.abs(delta) >= reach * 0.45 ? CHART_DIVERGING[0] : CHART_DIVERGING[1];
+  }
+  const reach = Math.max(high - center, span * 0.25);
+  return delta >= reach * 0.45 ? CHART_DIVERGING[4] : CHART_DIVERGING[3];
+}
+
+/**
+ * The color a value takes on its chart and in the table under it, so dots,
+ * bars, ticks, and legend always agree. On a powers-of-ten axis (`powers`),
+ * position follows `log10(value)` just like the axis itself.
+ */
+export function rampColor(
+  value: number,
+  options: { ramp: ChartRamp; domain: readonly [number, number]; powers?: boolean; center?: number },
+): string {
+  const { ramp, domain, powers = false, center = 0 } = options;
+  if (ramp === "diverging") return divergingColor(value, domain, center);
+  const [low, high] = domain[0] <= domain[1] ? domain : [domain[1], domain[0]];
+  if (powers) {
+    if (value <= 0 || low <= 0 || high <= low) return CHART_SEQUENTIAL[0];
+    const position = (Math.log10(value) - Math.log10(low)) / (Math.log10(high) - Math.log10(low));
+    return sequentialColor(position);
+  }
+  const span = high - low;
+  const position = span > 0 ? (value - low) / span : 0.5;
+  return sequentialColor(position);
+}
+
+/** Canonical continent order, so every continent keeps the same color on every chart. */
+export const CONTINENT_ORDER = [
+  "Africa",
+  "Asia",
+  "Europe",
+  "North America",
+  "Oceania",
+  "South America",
+] as const;
+
+/** Fixed categorical slot per continent. Skips pale yellow so every dot stands out cleanly. */
+export const CONTINENT_COLORS: Readonly<Record<string, string>> = {
+  Africa: "var(--series-1)",
+  Asia: "var(--series-3)",
+  Europe: "var(--series-4)",
+  "North America": "var(--series-5)",
+  Oceania: "var(--series-6)",
+  "South America": "var(--series-8)",
+};
+
+/** The color a continent keeps across rankings and conditions charts. */
+export function continentColor(continent: string | null | undefined): string {
+  if (!continent) return CHART_CONTEXT;
+  return CONTINENT_COLORS[continent] ?? CHART_CONTEXT;
+}
 
 /** Any mark that is not a series, a party, a class or the selection. */
 export const CHART_NEUTRAL = "var(--mark)";

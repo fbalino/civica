@@ -14,12 +14,17 @@ import {
   CHART_SEQUENTIAL,
   BRANCH_COLORS,
   CHART_TINTS,
+  CONTINENT_COLORS,
+  continentColor,
+  divergingColor,
   ELECTORAL_SYSTEM_COLORS,
   needsEdge,
   partySlotsBeside,
   PUBLISHER_COLORS,
   publisherColor,
+  rampColor,
   REGIME_CLASSES,
+  sequentialColor,
 } from "./palette";
 import { colorBlindDifference, contrast, difference, inGamut, oklab, readColor, readTokens, toHex, withLightness, type Theme } from "./palette-audit";
 import validation from "./palette-validation.json";
@@ -113,14 +118,18 @@ for (const theme of ["light", "dark"] as const) {
     }
   });
 
-  test(`${theme}: ramps change lightness steadily in one direction and clear the page`, () => {
+  test(`${theme}: ramps change lightness steadily in one direction and every step clears 3:1 off the page`, () => {
     const ramps = [CHART_SEQUENTIAL, CHART_DIVERGING.slice(0, 3), CHART_DIVERGING.slice(2)];
     for (const ramp of ramps) {
       const steps = neighboursOf(ramp.map((reference) => oklab(color(reference))[0])).map(([a, b]) => b - a);
       assert.ok(steps.every((step) => Math.abs(step) >= 0.06 && Math.sign(step) === Math.sign(steps[0])));
     }
-    for (const reference of [CHART_SEQUENTIAL[0], CHART_DIVERGING[1], CHART_DIVERGING[3]]) {
-      assert.ok(contrast(color(reference), surfaces[0]) >= 2, reference);
+    for (const reference of [...CHART_SEQUENTIAL, ...CHART_DIVERGING]) {
+      assert.ok(inGamut(color(reference)), `${reference} is outside sRGB`);
+      for (const surface of surfaces) {
+        const ratio = contrast(color(reference), surface);
+        assert.ok(ratio >= 3, `${reference} has ${ratio.toFixed(2)}:1`);
+      }
     }
   });
 
@@ -225,4 +234,17 @@ test("the UN and its development programme are two publishers, however they sign
   assert.equal(publisherColor("United Nations Development Programme"), publisherColor("UNDP"));
   assert.notEqual(publisherColor("UNDP"), publisherColor("United Nations"));
   assert.equal(publisherColor("UNESCO UIS"), CHART_CONTEXT);
+});
+
+test("rampColor maps sequential linear, log, and diverging values to consistent tokens", () => {
+  assert.equal(sequentialColor(0), CHART_SEQUENTIAL[0]);
+  assert.equal(sequentialColor(1), CHART_SEQUENTIAL[4]);
+  assert.equal(rampColor(1_000, { ramp: "sequential", domain: [1_000, 1_000_000_000], powers: true }), CHART_SEQUENTIAL[0]);
+  assert.equal(rampColor(1_000_000, { ramp: "sequential", domain: [1_000, 1_000_000_000], powers: true }), CHART_SEQUENTIAL[2]);
+  assert.equal(rampColor(1_000_000_000, { ramp: "sequential", domain: [1_000, 1_000_000_000], powers: true }), CHART_SEQUENTIAL[4]);
+  assert.equal(divergingColor(0, [-10, 40], 0), CHART_DIVERGING[2]);
+  assert.equal(divergingColor(-8, [-10, 40], 0), CHART_DIVERGING[0]);
+  assert.equal(divergingColor(30, [-10, 40], 0), CHART_DIVERGING[4]);
+  assert.equal(continentColor("Africa"), CONTINENT_COLORS.Africa);
+  assert.equal(continentColor(null), CHART_CONTEXT);
 });

@@ -19,8 +19,8 @@ export const COLOR_FAMILIES: readonly TokenFamily[] = [
   { title: "Publishers", use: "Each keeps its color on every page. publisherColor() finds it.", match: /^--publisher/ },
   { title: "Series", use: "Compared countries and other named things, in this order only. A ninth joins “Other”.", match: /^--series/ },
   { title: "Parties", use: "Largest party first, when the record gives no color.", match: /^--party/ },
-  { title: "Amounts", use: "Least to most, in one hue.", match: /^--seq/ },
-  { title: "Around a reference", use: "Below and above a named value. Neither side is the good one.", match: /^--(?:below|reference|above)/ },
+  { title: "Amounts", use: "Least to most, from teal to deep indigo. Every step clears 3:1 against the page.", match: /^--seq/ },
+  { title: "Around a reference", use: "Below and above a named value, meeting in a neutral at zero. Neither side is the good one.", match: /^--(?:below|reference|above)/ },
   { title: "State", use: "Of a system, a form, or a source. Never of a country.", match: /^--(?:status|source)/ },
 ];
 

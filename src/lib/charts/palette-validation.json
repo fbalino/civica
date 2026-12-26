@@ -1,6 +1,6 @@
 {
   "validator": "dataviz validate_palette.js",
-  "validatedOn": "2026-12-25",
+  "validatedOn": "2026-12-26",
   "command": "node validate_palette.js <colors> --mode <theme> --surface <surface> <arguments>",
   "runs": [
     {
@@ -144,42 +144,21 @@
       ]
     },
     {
-      "set": "sequential",
-      "theme": "light",
-      "surfaceRole": "--surface-page",
-      "surface": "#f9fafb",
-      "arguments": "--ordinal",
-      "colors": [
-        "#66b6db",
-        "#3397c7",
-        "#1177a9",
-        "#0e5785",
-        "#0f385a"
-      ],
-      "passed": true,
-      "report": [
-        "[PASS] Lightness monotone steps read light→dark",
-        "[PASS] Adjacent ΔL all gaps >= 0.06",
-        "[PASS] Light-end contrast #66b6db at 2.17:1 vs surface",
-        "[PASS] Single hue hue spread 18°"
-      ]
-    },
-    {
       "set": "below",
       "theme": "light",
       "surfaceRole": "--surface-page",
       "surface": "#f9fafb",
       "arguments": "--ordinal",
       "colors": [
-        "#ba8b56",
-        "#7d4a14"
+        "#925f25",
+        "#713e0e"
       ],
       "passed": true,
       "report": [
         "[PASS] Lightness monotone steps read light→dark",
         "[PASS] Adjacent ΔL all gaps >= 0.06",
-        "[PASS] Light-end contrast #ba8b56 at 2.91:1 vs surface",
-        "[PASS] Single hue hue spread 7°"
+        "[PASS] Light-end contrast #925f25 at 5.17:1 vs surface",
+        "[PASS] Single hue hue spread 8°"
       ]
     },
     {
@@ -189,15 +168,15 @@
       "surface": "#f9fafb",
       "arguments": "--ordinal",
       "colors": [
-        "#9388c5",
-        "#584691"
+        "#6c5ea9",
+        "#4c3d8f"
       ],
       "passed": true,
       "report": [
         "[PASS] Lightness monotone steps read light→dark",
         "[PASS] Adjacent ΔL all gaps >= 0.06",
-        "[PASS] Light-end contrast #9388c5 at 3.06:1 vs surface",
-        "[PASS] Single hue hue spread 0°"
+        "[PASS] Light-end contrast #6c5ea9 at 5.27:1 vs surface",
+        "[PASS] Single hue hue spread 3°"
       ]
     },
     {
@@ -341,42 +320,21 @@
       ]
     },
     {
-      "set": "sequential",
-      "theme": "light",
-      "surfaceRole": "--surface-raised",
-      "surface": "#ffffff",
-      "arguments": "--ordinal",
-      "colors": [
-        "#66b6db",
-        "#3397c7",
-        "#1177a9",
-        "#0e5785",
-        "#0f385a"
-      ],
-      "passed": true,
-      "report": [
-        "[PASS] Lightness monotone steps read light→dark",
-        "[PASS] Adjacent ΔL all gaps >= 0.06",
-        "[PASS] Light-end contrast #66b6db at 2.26:1 vs surface",
-        "[PASS] Single hue hue spread 18°"
-      ]
-    },
-    {
       "set": "below",
       "theme": "light",
       "surfaceRole": "--surface-raised",
       "surface": "#ffffff",
       "arguments": "--ordinal",
       "colors": [
-        "#ba8b56",
-        "#7d4a14"
+        "#925f25",
+        "#713e0e"
       ],
       "passed": true,
       "report": [
         "[PASS] Lightness monotone steps read light→dark",
         "[PASS] Adjacent ΔL all gaps >= 0.06",
-        "[PASS] Light-end contrast #ba8b56 at 3.04:1 vs surface",
-        "[PASS] Single hue hue spread 7°"
+        "[PASS] Light-end contrast #925f25 at 5.40:1 vs surface",
+        "[PASS] Single hue hue spread 8°"
       ]
     },
     {
@@ -386,15 +344,15 @@
       "surface": "#ffffff",
       "arguments": "--ordinal",
       "colors": [
-        "#9388c5",
-        "#584691"
+        "#6c5ea9",
+        "#4c3d8f"
       ],
       "passed": true,
       "report": [
         "[PASS] Lightness monotone steps read light→dark",
         "[PASS] Adjacent ΔL all gaps >= 0.06",
-        "[PASS] Light-end contrast #9388c5 at 3.20:1 vs surface",
-        "[PASS] Single hue hue spread 0°"
+        "[PASS] Light-end contrast #6c5ea9 at 5.51:1 vs surface",
+        "[PASS] Single hue hue spread 3°"
       ]
     },
     {
@@ -538,41 +496,20 @@
       ]
     },
     {
-      "set": "sequential",
-      "theme": "dark",
-      "surfaceRole": "--surface-page",
-      "surface": "#141619",
-      "arguments": "--ordinal",
-      "colors": [
-        "#1d5a83",
-        "#1e76a7",
-        "#3b9dce",
-        "#79c2e7",
-        "#bce5f8"
-      ],
-      "passed": true,
-      "report": [
-        "[PASS] Lightness monotone steps read dark→light",
-        "[PASS] Adjacent ΔL all gaps >= 0.06",
-        "[PASS] Light-end contrast #1d5a83 at 2.45:1 vs surface",
-        "[PASS] Single hue hue spread 15°"
-      ]
-    },
-    {
       "set": "below",
       "theme": "dark",
       "surfaceRole": "--surface-page",
       "surface": "#141619",
       "arguments": "--ordinal",
       "colors": [
-        "#966a3b",
-        "#daa663"
+        "#bc854c",
+        "#e5ab60"
       ],
       "passed": true,
       "report": [
         "[PASS] Lightness monotone steps read dark→light",
         "[PASS] Adjacent ΔL all gaps >= 0.06",
-        "[PASS] Light-end contrast #966a3b at 3.82:1 vs surface",
+        "[PASS] Light-end contrast #bc854c at 5.69:1 vs surface",
         "[PASS] Single hue hue spread 6°"
       ]
     },
@@ -583,15 +520,15 @@
       "surface": "#141619",
       "arguments": "--ordinal",
       "colors": [
-        "#7669aa",
-        "#b2a7e6"
+        "#9185d4",
+        "#b8acf2"
       ],
       "passed": true,
       "report": [
         "[PASS] Lightness monotone steps read dark→light",
         "[PASS] Adjacent ΔL all gaps >= 0.06",
-        "[PASS] Light-end contrast #7669aa at 3.77:1 vs surface",
-        "[PASS] Single hue hue spread 0°"
+        "[PASS] Light-end contrast #9185d4 at 5.62:1 vs surface",
+        "[PASS] Single hue hue spread 2°"
       ]
     },
     {
@@ -735,41 +672,20 @@
       ]
     },
     {
-      "set": "sequential",
-      "theme": "dark",
-      "surfaceRole": "--surface-raised",
-      "surface": "#1c1e21",
-      "arguments": "--ordinal",
-      "colors": [
-        "#1d5a83",
-        "#1e76a7",
-        "#3b9dce",
-        "#79c2e7",
-        "#bce5f8"
-      ],
-      "passed": true,
-      "report": [
-        "[PASS] Lightness monotone steps read dark→light",
-        "[PASS] Adjacent ΔL all gaps >= 0.06",
-        "[PASS] Light-end contrast #1d5a83 at 2.26:1 vs surface",
-        "[PASS] Single hue hue spread 15°"
-      ]
-    },
-    {
       "set": "below",
       "theme": "dark",
       "surfaceRole": "--surface-raised",
       "surface": "#1c1e21",
       "arguments": "--ordinal",
       "colors": [
-        "#966a3b",
-        "#daa663"
+        "#bc854c",
+        "#e5ab60"
       ],
       "passed": true,
       "report": [
         "[PASS] Lightness monotone steps read dark→light",
         "[PASS] Adjacent ΔL all gaps >= 0.06",
-        "[PASS] Light-end contrast #966a3b at 3.52:1 vs surface",
+        "[PASS] Light-end contrast #bc854c at 5.25:1 vs surface",
         "[PASS] Single hue hue spread 6°"
       ]
     },
@@ -780,15 +696,15 @@
       "surface": "#1c1e21",
       "arguments": "--ordinal",
       "colors": [
-        "#7669aa",
-        "#b2a7e6"
+        "#9185d4",
+        "#b8acf2"
       ],
       "passed": true,
       "report": [
         "[PASS] Lightness monotone steps read dark→light",
         "[PASS] Adjacent ΔL all gaps >= 0.06",
-        "[PASS] Light-end contrast #7669aa at 3.48:1 vs surface",
-        "[PASS] Single hue hue spread 0°"
+        "[PASS] Light-end contrast #9185d4 at 5.18:1 vs surface",
+        "[PASS] Single hue hue spread 2°"
       ]
     }
   ]
