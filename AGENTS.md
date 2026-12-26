@@ -14,7 +14,7 @@ Civica Atlas (`civicaatlas.org`) is a provenance-first comparative reference to 
 - The look is Swiss (owner decision, 2026-12-25, APR-D181): one typeface (Civica Grotesk), a neutral page, square corners, thin lines, no shadows, no capitals by CSS, no label above a page title. Color belongs to data and is never a verdict. Reserve `--font-code` strictly for literal code/API snippets.
 - Shared components live in `src/components/editorial/`, `src/components/sources/`, `src/components/country/`, `src/components/almanac/`, and beside them in `src/components/`; every chart comes from the kit in `src/components/charts/`. Compose them rather than writing a `<style>` block, a class, or an element that repeats one.
 - Maintain `html { scrollbar-gutter: stable; }` in `src/app/styles/base.css`.
-- Footer invariants: preserve links to Blog, API Docs, Design System, Status Page (`https://statuspage.incident.io/civica-atlas`), Licensing, Contact, and GitHub.
+- Footer invariants: preserve links to The Record, API Docs, Design System, Status Page (`https://statuspage.incident.io/civica-atlas`), Licensing, Contact, and GitHub.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
