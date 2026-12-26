@@ -53,12 +53,8 @@ export interface StripDistributionProps extends FigureText {
 /** The figure of the selected country with what belongs to it: "0.95 (0.70 to 1.20)", "2.0% in 2022". */
 const ownText = (value: number, { format, interval, when }: Strip) => `${formatChartValue(value, format)}${interval ? ` (${intervalText(interval, format)})` : ""}${when ? ` in ${when}` : ""}`;
 const beyondOf = ({ values, drawTo = Infinity }: Strip) => values.filter(({ value }) => value > drawTo).sort((a, b) => b.value - a.value);
-/** A scale that spans both sides of zero (such as growth, inflation, or -2.5 to +2.5) takes the diverging ramp. */
-const crossesZero = ({ values, domain }: Strip) => {
-  const low = Math.min(...(domain ?? []), ...values.map(({ value }) => value));
-  const high = Math.max(...(domain ?? []), ...values.map(({ value }) => value));
-  return low < 0 && high > 0;
-};
+/** A percentage rate that falls below zero (such as GDP growth or inflation) takes the diverging ramp and a zero mark. */
+const crossesZero = ({ values, format, domain }: Strip) => format?.unit === "%" && Math.min(...(domain ?? []), ...values.map(({ value }) => value)) < 0;
 
 const LINE = CHART_TEXT.line;
 /** `--strip-top` and `--strip-height` in distribution.css are the same two. */
@@ -95,7 +91,7 @@ export function StripDistribution({ selected, strips, population, notes, ...text
         <Legend
           items={[
             { label: selected.name, color: CHART_SELECTED, shape: "line" },
-            { label: `Other ${population.name} (low to high)`, ramp: strips.every(crossesZero) ? CHART_DIVERGING : CHART_SEQUENTIAL },
+            { rampFrom: "Lower", label: `Higher (${population.name})`, ramp: strips.every(crossesZero) ? CHART_DIVERGING : CHART_SEQUENTIAL },
             { label: "Median, calculated by Civica", color: CHART_NEUTRAL, shape: "ring" },
             ...(strips.some(({ interval }) => interval) ? [{ label: "Publisher’s range", color: CHART_INTERVAL, shape: "interval" as const }] : []),
             ...(strips.some(crossesZero) ? [{ label: "Zero", color: "var(--ink-1)", shape: "line" as const }] : []),

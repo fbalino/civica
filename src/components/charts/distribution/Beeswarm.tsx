@@ -161,7 +161,8 @@ export function Beeswarm({
       ]
     : [];
 
-  const centerLabel = rampCenter === 0 ? `0${format?.unit ?? ""}` : print(rampCenter);
+  const lowDataLabel = print(lowest[0].value);
+  const highDataLabel = beyond.length > 0 ? `${print(drawTo)}+` : print(highest[0].value);
 
   const legendItems: LegendItem[] = [
     ...(chosen ? [{ label: chosen.name, color: CHART_SELECTED, shape: "dot" as const }] : []),
@@ -169,9 +170,11 @@ export function Beeswarm({
     ...(activeColorBy === "group"
       ? presentGroups.map((name) => ({ label: name, color: continentColor(name), shape: "dot" as const }))
       : [
-          activeRamp === "diverging"
-            ? { label: `Below ${centerLabel} to above ${centerLabel}`, ramp: CHART_DIVERGING }
-            : { label: `${print(rampDomain[0])} to ${print(rampDomain[1])}`, ramp: CHART_SEQUENTIAL },
+          {
+            rampFrom: lowDataLabel,
+            label: highDataLabel,
+            ramp: activeRamp === "diverging" ? CHART_DIVERGING : CHART_SEQUENTIAL,
+          },
         ]),
     ...(beyond.length > 0 ? [{ label: `Above ${print(drawTo)}`, color: activeRamp === "diverging" ? CHART_DIVERGING[4] : CHART_SEQUENTIAL[4], shape: "ring" as const }] : []),
   ];

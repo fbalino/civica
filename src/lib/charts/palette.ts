@@ -95,17 +95,28 @@ export const CHART_DIVERGING = [
 /** Which kind of value ramp a measure takes: one direction, or two sides around a middle. */
 export type ChartRamp = "sequential" | "diverging";
 
-/** Maps a normalized axis position in [0, 1] to its step on the sequential ramp. */
-export function sequentialColor(position: number): string {
+/** Smoothly interpolates in OKLCH between adjacent design-token stops. */
+function interpolateStops(stops: readonly string[], position: number): string {
   const t = Number.isFinite(position) ? Math.max(0, Math.min(1, position)) : 0.5;
-  const index = Math.min(CHART_SEQUENTIAL.length - 1, Math.floor(t * CHART_SEQUENTIAL.length));
-  return CHART_SEQUENTIAL[index];
+  const last = stops.length - 1;
+  const scaled = t * last;
+  const index = Math.min(last - 1, Math.floor(scaled));
+  const frac = scaled - index;
+  if (frac <= 0.005) return stops[index];
+  if (frac >= 0.995) return stops[index + 1];
+  const weight = Math.round((1 - frac) * 100);
+  return `color-mix(in oklab, ${stops[index]} ${weight}%, ${stops[index + 1]})`;
+}
+
+/** Maps a normalized axis position in [0, 1] smoothly along the sequential ramp in OKLCH. */
+export function sequentialColor(position: number): string {
+  return interpolateStops(CHART_SEQUENTIAL, position);
 }
 
 /**
- * Maps a value around a meaningful middle (usually zero) to its step on the
- * diverging ramp. Neither side is good or bad; values right at the middle take
- * the neutral reference step, and each side scales to its own reach so an
+ * Maps a value around a meaningful middle (usually zero) smoothly along the
+ * diverging ramp in OKLCH. Neither side is good or bad; values at the middle
+ * take the neutral reference token, and each arm scales to its own reach so an
  * asymmetric range like inflation still shows both sides clearly.
  */
 export function divergingColor(value: number, domain: readonly [number, number], center = 0): string {
@@ -113,14 +124,13 @@ export function divergingColor(value: number, domain: readonly [number, number],
   const [low, high] = domain[0] <= domain[1] ? domain : [domain[1], domain[0]];
   const span = Math.max(high - low, 1e-9);
   const delta = value - center;
-  const deadband = span * 0.03;
-  if (Math.abs(delta) <= deadband) return CHART_DIVERGING[2];
+  if (Math.abs(delta) <= span * 0.005) return CHART_DIVERGING[2];
   if (delta < 0) {
     const reach = Math.max(center - low, span * 0.25);
-    return Math.abs(delta) >= reach * 0.45 ? CHART_DIVERGING[0] : CHART_DIVERGING[1];
+    return interpolateStops([CHART_DIVERGING[2], CHART_DIVERGING[1], CHART_DIVERGING[0]], Math.min(1, Math.abs(delta) / reach));
   }
   const reach = Math.max(high - center, span * 0.25);
-  return delta >= reach * 0.45 ? CHART_DIVERGING[4] : CHART_DIVERGING[3];
+  return interpolateStops([CHART_DIVERGING[2], CHART_DIVERGING[3], CHART_DIVERGING[4]], Math.min(1, delta / reach));
 }
 
 /**
@@ -155,14 +165,14 @@ export const CONTINENT_ORDER = [
   "South America",
 ] as const;
 
-/** Fixed categorical slot per continent. Skips pale yellow so every dot stands out cleanly. */
+/** Fixed balanced role per continent; all six clear 3:1 on their own so every dot keeps the same size. */
 export const CONTINENT_COLORS: Readonly<Record<string, string>> = {
-  Africa: "var(--series-1)",
-  Asia: "var(--series-3)",
-  Europe: "var(--series-4)",
-  "North America": "var(--series-5)",
-  Oceania: "var(--series-6)",
-  "South America": "var(--series-8)",
+  Africa: "var(--region-africa)",
+  Asia: "var(--region-asia)",
+  Europe: "var(--region-europe)",
+  "North America": "var(--region-namerica)",
+  Oceania: "var(--region-oceania)",
+  "South America": "var(--region-samerica)",
 };
 
 /** The color a continent keeps across rankings and conditions charts. */

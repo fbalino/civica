@@ -6,8 +6,10 @@ import { LAYOUTS, layoutsAttribute, type Layout } from "@/lib/charts/labels";
 export interface LegendItem {
   label: ReactNode;
   color?: string;
-  /** A sequence of ramp tokens shown side by side as one key. */
+  /** A smooth OKLCH gradient strip built from the ramp tokens. */
   ramp?: readonly string[];
+  /** Label printed to the left of a ramp strip (the low end). */
+  rampFrom?: ReactNode;
   /**
    * Mirror the mark: a box for bars and areas, a line for lines. `band` runs under a whole name, `outlined` is
    * land without a value, and `gap` is the diamond of a country without a class. Default box.
@@ -44,14 +46,17 @@ export function Legend({ items, title, controls }: { items: readonly LegendItem[
       {title ? <span className="chart-legend__title">{title}</span> : null}
       {used.length > 0 ? (
         <ul>
-          {items.map(({ label, color, ramp, shape = "box", value, layouts = LAYOUTS }, i) => layouts.length === 0 ? null : (
+          {items.map(({ label, color, ramp, rampFrom, shape = "box", value, layouts = LAYOUTS }, i) => layouts.length === 0 ? null : (
             <li key={i} data-layouts={layoutsAttribute(layouts)}>
               {ramp && ramp.length > 0 ? (
-                <span className="chart-ramp" aria-hidden="true">
-                  {ramp.map((step, index) => (
-                    <span key={index} className="chart-ramp__step" style={{ "--chart-mark": step } as CSSProperties} />
-                  ))}
-                </span>
+                <>
+                  {rampFrom ? <span className="chart-legend__name">{rampFrom}</span> : null}
+                  <span
+                    className="chart-ramp"
+                    aria-hidden="true"
+                    style={{ "--chart-ramp": `linear-gradient(in oklab to right, ${ramp.join(", ")})` } as CSSProperties}
+                  />
+                </>
               ) : (
                 <ChartKey shape={shape} color={color} />
               )}

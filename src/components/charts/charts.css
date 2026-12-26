@@ -58,7 +58,7 @@
     --chart-wash: 0.16;
     --chart-dimmed: 0.25;
     --chart-quiet: 0.42;
-    --chart-ramp-step: 12px;
+    --chart-ramp-width: 72px;
     --chart-ramp-height: 10px;
   }
 
@@ -238,16 +238,12 @@
   }
 
   .chart-ramp {
-    display: inline-flex;
+    display: inline-block;
     flex: none;
     align-self: center;
-    gap: var(--hair);
-  }
-
-  .chart-ramp__step {
-    width: var(--chart-ramp-step);
+    width: var(--chart-ramp-width);
     height: var(--chart-ramp-height);
-    background: var(--chart-mark);
+    background: var(--chart-ramp);
     forced-color-adjust: none;
   }
 
