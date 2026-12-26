@@ -1038,7 +1038,7 @@ export const PUBLIC_NUMERIC_CLAIMS: readonly PublicNumericClaimRegistration[] =
       "parties.recorded-government-coverage",
       "src/components/parties/PartyExplorer.tsx",
       "component:parties/PartyExplorer",
-      "A governing party is recorded in {formatPublicNumber(facets.chambersWithGovernment)} of {formatPublicNumber(facets.chambers)} chambers",
+      "Civica knows which parties govern in {formatPublicNumber(facets.chambersWithGovernment)} of {formatPublicNumber(facets.chambers)} chambers",
       "partyBrowserFacets over the listed rows; rendered only with the party browser",
     ),
     runtimeClaim(
@@ -1066,7 +1066,7 @@ export const PUBLIC_NUMERIC_CLAIMS: readonly PublicNumericClaimRegistration[] =
       "elections.source-coverage",
       "src/app/elections/AboutElections.tsx",
       "/elections/AboutElections.tsx",
-      "the {coverage.baselineRows} -row baseline",
+      "Civica checked {coverage.baselineRows} rows of source data",
       "checked election qualification artifact with generic outage copy",
     ),
     runtimeClaim(
@@ -1192,14 +1192,14 @@ export const PUBLIC_NUMERIC_CLAIMS: readonly PublicNumericClaimRegistration[] =
       "leaders.live-directory-counts",
       "src/app/(reader)/leaders/page.tsx",
       "/leaders",
-      'on record for ${counts.jurisdictions.toLocaleString("en")} countries and areas',
+      'in ${counts.jurisdictions.toLocaleString("en")} countries and areas',
       "release-bound verified leader-directory jurisdiction count; page remains publication-blocked while its checked release is blocked",
     ),
     runtimeClaim(
       "governance-change.exact-window-coverage",
       "src/components/governance-change/GovernanceChangeExplorer.tsx",
       "component:governance-change/GovernanceChangeExplorer",
-      "{result.comparableJurisdictions} of {result.eligibleJurisdictions} sovereign-state records",
+      "{result.comparableJurisdictions} of {result.eligibleJurisdictions} sovereign countries",
       "live source-native indicator-history query with exact selected endpoints and explicit source-unavailable state",
     ),
   ];

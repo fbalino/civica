@@ -19,7 +19,7 @@ test.describe("elections (QA-010)", () => {
     await expect(
       page.getByRole("heading", {
         level: 1,
-        name: "National elections, past and next",
+        name: "Elections",
       }),
     ).toBeVisible();
 
