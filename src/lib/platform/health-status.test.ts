@@ -139,3 +139,83 @@ test("status-page decisions reject an invalid persistence count", async () => {
   const report = await checkHealthStatus(healthyDependencies());
   assert.throws(() => statusPageDecision(report, 0), /positive integer/);
 });
+
+test("manual-only pulse.v2.cluster and pulse.v2.classify failures do not degrade health while scheduled job failures still alert", async () => {
+  const now = new Date("2026-07-16T12:00:00.000Z");
+  const slot = new Date("2026-07-16T08:00:00.000Z");
+  const manualOnlyRows = [
+    {
+      pipelineId: "pulse.v2.cluster",
+      triggerKind: "manual" as const,
+      scheduleSlot: null,
+      status: "failed" as const,
+      startedAt: new Date("2026-07-16T08:20:00.000Z"),
+      completedAt: new Date("2026-07-16T08:20:05.000Z"),
+      rowsRead: 10,
+      rowsWritten: 0,
+      rowsRejected: 0,
+    },
+    {
+      pipelineId: "pulse.v2.classify",
+      triggerKind: "manual" as const,
+      scheduleSlot: null,
+      status: "failed" as const,
+      startedAt: new Date("2026-07-16T08:40:00.000Z"),
+      completedAt: new Date("2026-07-16T08:40:05.000Z"),
+      rowsRead: 0,
+      rowsWritten: 0,
+      rowsRejected: 0,
+    },
+    {
+      pipelineId: "pulse.v2.ingest",
+      triggerKind: "scheduled" as const,
+      scheduleSlot: slot,
+      status: "succeeded" as const,
+      startedAt: new Date("2026-07-16T08:00:01.000Z"),
+      completedAt: new Date("2026-07-16T08:00:30.000Z"),
+      rowsRead: 50,
+      rowsWritten: 50,
+      rowsRejected: 0,
+    },
+  ];
+
+  const healthy = await checkHealthStatus(
+    healthyDependencies({
+      now: () => now,
+      expectedPipelineSlots: () => new Map([["pulse.v2.ingest", slot]]),
+      loadPipelineRows: async () => manualOnlyRows,
+    }),
+  );
+  assert.equal(healthy.overall, "operational");
+  assert.equal(
+    healthy.components.find((c) => c.id === "scheduled_data_freshness")?.state,
+    "operational",
+  );
+
+  const degraded = await checkHealthStatus(
+    healthyDependencies({
+      now: () => now,
+      expectedPipelineSlots: () => new Map([["pulse.v2.ingest", slot]]),
+      loadPipelineRows: async () => [
+        ...manualOnlyRows.slice(0, 2),
+        {
+          pipelineId: "pulse.v2.ingest",
+          triggerKind: "scheduled" as const,
+          scheduleSlot: slot,
+          status: "failed" as const,
+          startedAt: new Date("2026-07-16T08:00:01.000Z"),
+          completedAt: new Date("2026-07-16T08:00:30.000Z"),
+          rowsRead: 0,
+          rowsWritten: 0,
+          rowsRejected: 0,
+        },
+      ],
+    }),
+  );
+  assert.equal(degraded.overall, "degraded");
+  assert.equal(
+    degraded.components.find((c) => c.id === "scheduled_data_freshness")?.state,
+    "degraded",
+  );
+  assert.deepEqual(statusPageDecision(degraded, 2).components, ["atlas_data"]);
+});

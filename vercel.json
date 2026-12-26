@@ -93,8 +93,6 @@
     },
 
     { "path": "/api/cron/pulse/v2/ingest", "schedule": "0 8 * * *" },
-    { "path": "/api/cron/pulse/v2/cluster", "schedule": "20 8 * * *" },
-    { "path": "/api/cron/pulse/v2/classify", "schedule": "40 8 * * *" },
     { "path": "/api/cron/pulse/v2/score", "schedule": "0 9 * * *" },
     { "path": "/api/cron/pulse/v2/review-sla", "schedule": "15 9 * * *" },
     {

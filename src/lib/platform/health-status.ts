@@ -268,8 +268,9 @@ export async function checkHealthStatus(
             expectedSlots: slotsFor(now),
             rows,
             ignoredPipelineIds: new Set(
-              CRON_JOB_DEFINITIONS.filter(({ id }) =>
-                id.startsWith("operations."),
+              CRON_JOB_DEFINITIONS.filter(
+                ({ id, schedule }) =>
+                  id.startsWith("operations.") || schedule === null,
               ).map(({ id }) => id),
             ),
           }),
