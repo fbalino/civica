@@ -8,7 +8,7 @@
     "scripts/generate-ci-jurisdiction-spine.ts": "Generates a frozen Index release file that reproduce:ci-current reads",
     "scripts/generate-civica-logo-mask.mjs": "Regenerates the logo mask (DESIGN.md)",
     "scripts/generate-country-bounds.ts": "Generates country-bounds.generated.json",
-    "scripts/pulse-export-clusters.ts": "Run by the local pulse-daily skill, outside the repository",
+    "scripts/pulse-export-clusters.ts": "Run by the pulse-daily skill (.claude/skills/pulse-daily/SKILL.md)",
     "scripts/repair-pulse-agreement.ts": "Registered data repair; the migration registry requires the file to stay",
     "scripts/sync-cia-cabinets.ts": "Manual run of the scheduled CIA cabinet sync (plan/evidence/DAT-037)",
     "scripts/sync-country-galleries.ts": "Generates the country photo data the masthead uses",
