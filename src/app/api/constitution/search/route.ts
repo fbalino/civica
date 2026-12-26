@@ -60,7 +60,7 @@ async function handleSearch(request: Request) {
         error.code === "rate_limited" ? { "Retry-After": "60" } : undefined,
       );
     }
-    console.error("[/api/constitution/search]", error);
+    console.error("[/api/constitution/search] unhandled_route_failure");
     return errorResponse("data_unavailable");
   }
 }

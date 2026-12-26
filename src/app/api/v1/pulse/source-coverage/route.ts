@@ -14,8 +14,8 @@ export async function GET(request: Request) {
     // PUBLIC_CLAIM: pulse.source-coverage-runtime
     const report = await loadPulseSourceCoverageReport();
     return apiResponse({ data: zPulseSourceCoverageReport.parse(report) });
-  } catch (error) {
-    console.error("Pulse source coverage failed", error);
+  } catch {
+    console.error("[api/v1/pulse/source-coverage] unhandled_route_failure");
     return apiError("Pulse source coverage is temporarily unavailable", 500);
   }
 }

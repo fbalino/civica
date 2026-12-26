@@ -22,6 +22,7 @@
  */
 
 import { NextResponse } from "next/server";
+import { CORS_HEADERS } from "@/lib/api/cors";
 
 /**
  * Sunset date in HTTP-date format (RFC 5322). 23:59:59 UTC on
@@ -155,7 +156,13 @@ export function retiredIndexApiResponse(
         successor: INDEX_DISPOSITION_SUCCESSOR_HREF,
         disposition: "source_native_dashboard_only",
       },
-      { status: 410 },
+      {
+        status: 410,
+        headers: {
+          ...CORS_HEADERS,
+          "Cache-Control": "no-store",
+        },
+      },
     ),
   );
 }

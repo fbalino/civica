@@ -17,12 +17,19 @@ import {
   CRON_JOB_LEASE_MS,
 } from "../src/lib/api/cron-job-registry";
 import { latestCronScheduleSlot } from "../src/lib/api/cron-schedule";
-import { SCHEDULED_PRODUCTION_ADAPTERS } from "../src/lib/data/production-adapter-registry";
+import {
+  MANUAL_CRON_PRODUCTION_ADAPTERS,
+  SCHEDULED_PRODUCTION_ADAPTERS,
+} from "../src/lib/data/production-adapter-registry";
 
 const ROOT = process.cwd();
 const APP_DIR = path.join(ROOT, "src/app");
 const CRON_DIR = path.join(APP_DIR, "api/cron");
-const EXPECTED_SCHEDULED_COUNT = 40;
+const EXPECTED_SCHEDULED_COUNT = 38;
+const EXPECTED_MANUAL_CRON = [
+  { id: "pulse.v2.cluster", route: "/api/cron/pulse/v2/cluster" },
+  { id: "pulse.v2.classify", route: "/api/cron/pulse/v2/classify" },
+] as const;
 const EXPECTED_RETIRED = [
   { id: "pulse.v1.ingest", route: "/api/cron/pulse/ingest" },
   { id: "pulse.v1.classify", route: "/api/cron/pulse/classify" },
@@ -319,7 +326,10 @@ async function main(): Promise<void> {
   const problems: Problem[] = [];
   const scheduledManifest = vercelConfig.crons;
   const scheduledDefinitions = CRON_JOB_DEFINITIONS.filter(
-    (definition) => !definition.retired,
+    (definition) => !definition.retired && definition.schedule !== null,
+  );
+  const manualCronDefinitions = CRON_JOB_DEFINITIONS.filter(
+    (definition) => !definition.retired && definition.schedule === null,
   );
   const retiredDefinitions = CRON_JOB_DEFINITIONS.filter(
     (definition) => definition.retired,
@@ -341,6 +351,18 @@ async function main(): Promise<void> {
     problems.push({
       id: "scheduled-definition-count",
       detail: `cron registry has ${scheduledDefinitions.length} scheduled definitions; expected ${EXPECTED_SCHEDULED_COUNT}`,
+    });
+  }
+  if (MANUAL_CRON_PRODUCTION_ADAPTERS.length !== EXPECTED_MANUAL_CRON.length) {
+    problems.push({
+      id: "manual-cron-adapter-count",
+      detail: `production adapter registry has ${MANUAL_CRON_PRODUCTION_ADAPTERS.length} manual cron adapters; expected ${EXPECTED_MANUAL_CRON.length}`,
+    });
+  }
+  if (manualCronDefinitions.length !== EXPECTED_MANUAL_CRON.length) {
+    problems.push({
+      id: "manual-cron-definition-count",
+      detail: `cron registry has ${manualCronDefinitions.length} manual-only definitions; expected ${EXPECTED_MANUAL_CRON.length}`,
     });
   }
   if (retiredDefinitions.length !== EXPECTED_RETIRED.length) {
@@ -458,6 +480,38 @@ async function main(): Promise<void> {
     }
   }
 
+  const expectedManualCronByRoute = new Map<string, string>(
+    EXPECTED_MANUAL_CRON.map((entry) => [entry.route, entry.id]),
+  );
+  for (const definition of manualCronDefinitions) {
+    if (expectedManualCronByRoute.get(definition.route) !== definition.id) {
+      problems.push({
+        id: "unexpected-manual-cron-job",
+        detail: `${definition.id} at ${definition.route}`,
+      });
+    }
+    if (definition.schedule !== null || manifestByRoute.has(definition.route)) {
+      problems.push({
+        id: "manual-cron-job-scheduled",
+        detail: `${definition.id} at ${definition.route}`,
+      });
+    }
+  }
+  for (const expected of EXPECTED_MANUAL_CRON) {
+    const definition = definitionByRoute.get(expected.route);
+    if (
+      !definition ||
+      definition.retired ||
+      definition.schedule !== null ||
+      definition.id !== expected.id
+    ) {
+      problems.push({
+        id: "missing-manual-cron-job",
+        detail: `${expected.id} at ${expected.route}`,
+      });
+    }
+  }
+
   const expectedRetiredByRoute = new Map<string, string>(
     EXPECTED_RETIRED.map((entry) => [entry.route, entry.id]),
   );
@@ -489,11 +543,13 @@ async function main(): Promise<void> {
   const diskRoutes = routeFiles.map(routeFromFile);
   if (
     routeFiles.length !==
-    EXPECTED_SCHEDULED_COUNT + EXPECTED_RETIRED.length
+    EXPECTED_SCHEDULED_COUNT +
+      EXPECTED_MANUAL_CRON.length +
+      EXPECTED_RETIRED.length
   ) {
     problems.push({
       id: "route-file-count",
-      detail: `found ${routeFiles.length}; expected ${EXPECTED_SCHEDULED_COUNT + EXPECTED_RETIRED.length}`,
+      detail: `found ${routeFiles.length}; expected ${EXPECTED_SCHEDULED_COUNT + EXPECTED_MANUAL_CRON.length + EXPECTED_RETIRED.length}`,
     });
   }
   for (const route of diskRoutes) {

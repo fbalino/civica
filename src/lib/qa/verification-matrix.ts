@@ -6,6 +6,7 @@ import {
   ATLAS_SURFACE_STATE_KEYS,
 } from "@/lib/atlas/surface-data-matrix";
 import {
+  MANUAL_CRON_PRODUCTION_ADAPTERS,
   MANUAL_PRODUCTION_ADAPTERS,
   SCHEDULED_PRODUCTION_ADAPTERS,
 } from "@/lib/data/production-adapter-registry";
@@ -195,6 +196,10 @@ function pipelineEntries(): VerificationMatrixEntry[] {
       pipeline,
       trigger: "scheduled" as const,
     })),
+    ...MANUAL_CRON_PRODUCTION_ADAPTERS.map((pipeline) => ({
+      pipeline,
+      trigger: "manual-cron" as const,
+    })),
     ...MANUAL_PRODUCTION_ADAPTERS.map((pipeline) => ({
       pipeline,
       trigger: "manual" as const,
@@ -208,17 +213,18 @@ function pipelineEntries(): VerificationMatrixEntry[] {
       "npm run validate:production-adapters",
     ];
     if (external) integrationEvidence.push("npm run validate:ingestion-contract-fixtures");
+    const isCron = trigger === "scheduled" || trigger === "manual-cron";
     return {
       id: `pipeline:${pipeline.id}`,
       kind: "pipeline" as const,
-      title: `${pipeline.id} ${trigger} production pipeline`,
+      title: `${pipeline.id} ${trigger === "manual-cron" ? "manual cron" : trigger} production pipeline`,
       source: pipeline.implementationPaths.join(", "),
       critical: true as const,
       owner: trigger === "scheduled" ? "Scheduled data operations" : "Data ingestion and release operations",
-      fixture: trigger === "scheduled"
+      fixture: isCron
         ? `Registered ${pipeline.id} cron adapter and source-input specification`
         : `Registered ${pipeline.id} manual adapter and canonical command`,
-      command: trigger === "scheduled"
+      command: isCron
         ? "npm run validate:pipeline-observability && npm run validate:production-adapters"
         : `npm run ${pipeline.canonicalNpmScript}`,
       coverage: coverage({
@@ -414,6 +420,7 @@ function expectedIds(input: VerificationMatrixInputs): string[] {
   return [
     ...input.productionRoutes.map(({ sourcePath }) => `route:${sourcePath}`),
     ...SCHEDULED_PRODUCTION_ADAPTERS.map(({ id }) => `pipeline:${id}`),
+    ...MANUAL_CRON_PRODUCTION_ADAPTERS.map(({ id }) => `pipeline:${id}`),
     ...MANUAL_PRODUCTION_ADAPTERS.map(({ id }) => `pipeline:${id}`),
     ...GOLDEN_TESTS_REGISTRY.map(({ subtopic }) => `calculation:${subtopic}`),
     ...DOMAIN_IDS.map((id) => `data-domain:${id}`),

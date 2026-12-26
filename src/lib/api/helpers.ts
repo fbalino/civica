@@ -7,15 +7,9 @@ import { getRequestRateLimitPolicy } from "@/lib/api/rate-limit-runtime-policy";
 import { CURRENT_CI_UNCERTAINTY_POLICY } from "@/lib/ci/uncertainty-policy";
 import { CURRENT_CI_RANK_POLICY } from "@/lib/ci/rank-policy";
 import { cacheControlFor } from "@/lib/platform/cache-consistency";
+import { CORS_HEADERS } from "@/lib/api/cors";
 
-// CLM-012: exported so contract/registry.ts documents the real header
-// values instead of retyping them.
-export const CORS_HEADERS = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "GET, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type",
-  "Access-Control-Max-Age": "86400",
-};
+export { CORS_HEADERS };
 
 /**
  * Methodology status metadata for CI + Pulse API endpoints.

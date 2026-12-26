@@ -7,6 +7,7 @@ import path from "node:path";
 import { sha256File } from "./lib/script-utils";
 
 import {
+  MANUAL_CRON_PRODUCTION_ADAPTERS,
   MANUAL_PRODUCTION_ADAPTERS,
   SCHEDULED_PRODUCTION_ADAPTERS,
 } from "../src/lib/data/production-adapter-registry";
@@ -59,6 +60,10 @@ const registeredFiles = new Set(
 );
 for (const route of scheduledRoutes) registeredFiles.add(route.file);
 for (const adapter of SCHEDULED_PRODUCTION_ADAPTERS) {
+  for (const file of adapter.implementationPaths) registeredFiles.add(file);
+}
+for (const adapter of MANUAL_CRON_PRODUCTION_ADAPTERS) {
+  registeredFiles.add(`src/app${adapter.route}/route.ts`);
   for (const file of adapter.implementationPaths) registeredFiles.add(file);
 }
 

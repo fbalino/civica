@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { resultRows } from "@/lib/db/rows";
 import { productionPipelineRuns, sources } from "@/lib/db/schema";
 import {
+  MANUAL_CRON_PRODUCTION_ADAPTERS,
   MANUAL_PRODUCTION_ADAPTERS,
   SCHEDULED_PRODUCTION_ADAPTERS,
 } from "@/lib/data/production-adapter-registry";
@@ -120,7 +121,10 @@ type RegisteredPipeline = {
 };
 
 const registeredPipelines = new Map<string, RegisteredPipeline>([
-  ...SCHEDULED_PRODUCTION_ADAPTERS.map((pipeline) => [
+  ...[
+    ...SCHEDULED_PRODUCTION_ADAPTERS,
+    ...MANUAL_CRON_PRODUCTION_ADAPTERS,
+  ].map((pipeline) => [
     pipeline.id,
     {
       id: pipeline.id,

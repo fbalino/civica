@@ -77,8 +77,8 @@ export async function GET(request: Request) {
         versionSet: result.versionSet,
       },
     });
-  } catch (e) {
-    console.error("API /v1/pulse/changelog/v2 error:", e);
+  } catch {
+    console.error("[api/v1/pulse/changelog/v2] unhandled_route_failure");
     return apiError("Internal server error", 500);
   }
 }

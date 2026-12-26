@@ -12,6 +12,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 
 import {
+  MANUAL_CRON_PRODUCTION_ADAPTERS,
   MANUAL_PRODUCTION_ADAPTERS,
   SCHEDULED_PRODUCTION_ADAPTERS,
 } from "./production-adapter-registry";
@@ -560,7 +561,10 @@ export function productionPipelineContracts(): readonly PipelineInputContract[] 
     implementationPaths: pipeline.implementationPaths,
     derivedInput: null,
   }));
-  const scheduled = SCHEDULED_PRODUCTION_ADAPTERS.map((pipeline) => ({
+  const scheduled = [
+    ...SCHEDULED_PRODUCTION_ADAPTERS,
+    ...MANUAL_CRON_PRODUCTION_ADAPTERS,
+  ].map((pipeline) => ({
     pipelineId: pipeline.id,
     entrypoint: `src/app${pipeline.route}/route.ts`,
     inputKind: pipeline.inputKind,

@@ -19,6 +19,8 @@ import {
  * provider names, environment-variable names, or credentials.
  */
 export const HEALTH_STATUS_VERSION = "civica-health-status/v1" as const;
+export const PUBLIC_HEALTH_CACHE_TTL_MS = 15_000;
+export const PUBLIC_HEALTH_UNHEALTHY_CACHE_TTL_MS = 5_000;
 export const HEALTH_ASSET_PROBE_TIMEOUT_MS = 5_000;
 
 export type HealthState = "operational" | "degraded" | "unavailable";
@@ -268,8 +270,9 @@ export async function checkHealthStatus(
             expectedSlots: slotsFor(now),
             rows,
             ignoredPipelineIds: new Set(
-              CRON_JOB_DEFINITIONS.filter(({ id }) =>
-                id.startsWith("operations."),
+              CRON_JOB_DEFINITIONS.filter(
+                ({ id, schedule }) =>
+                  id.startsWith("operations.") || schedule === null,
               ).map(({ id }) => id),
             ),
           }),
@@ -313,6 +316,67 @@ export function healthHttpStatus(report: HealthStatusReport): 200 | 503 {
     componentById(report, "database").state === "unavailable"
     ? 503
     : 200;
+}
+
+export interface CoalescedHealthChecker {
+  check(run?: () => Promise<HealthStatusReport>): Promise<HealthStatusReport>;
+  reset(): void;
+}
+
+/**
+ * Share one in-flight health probe and cache its result briefly in process so
+ * burst traffic to `/api/health` does not amplify into repeated Postgres and
+ * outbound asset probes, while monitors still observe a real outage within
+ * seconds.
+ */
+export function createCoalescedHealthChecker(
+  options: {
+    healthyTtlMs?: number;
+    unhealthyTtlMs?: number;
+    now?: () => number;
+  } = {},
+): CoalescedHealthChecker {
+  const healthyTtlMs = options.healthyTtlMs ?? PUBLIC_HEALTH_CACHE_TTL_MS;
+  const unhealthyTtlMs =
+    options.unhealthyTtlMs ?? PUBLIC_HEALTH_UNHEALTHY_CACHE_TTL_MS;
+  const now = options.now ?? (() => Date.now());
+
+  let cached: { report: HealthStatusReport; expiresAt: number } | null = null;
+  let inFlight: Promise<HealthStatusReport> | null = null;
+
+  return {
+    async check(run: () => Promise<HealthStatusReport> = checkHealthStatus) {
+      const observedAt = now();
+      if (cached && observedAt < cached.expiresAt) {
+        return cached.report;
+      }
+      if (!inFlight) {
+        inFlight = run()
+          .then((report) => {
+            const ttl =
+              report.overall === "operational" ? healthyTtlMs : unhealthyTtlMs;
+            cached = { report, expiresAt: now() + ttl };
+            return report;
+          })
+          .finally(() => {
+            inFlight = null;
+          });
+      }
+      return inFlight;
+    },
+    reset() {
+      cached = null;
+      inFlight = null;
+    },
+  };
+}
+
+const publicHealthChecker = createCoalescedHealthChecker();
+
+export function checkPublicHealthStatus(
+  run: () => Promise<HealthStatusReport> = checkHealthStatus,
+): Promise<HealthStatusReport> {
+  return publicHealthChecker.check(run);
 }
 
 /**

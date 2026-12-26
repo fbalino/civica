@@ -1,4 +1,4 @@
-import { eq, asc, sql } from "drizzle-orm";
+import { and, eq, asc, sql } from "drizzle-orm";
 import { z } from "zod";
 import { GOVERNANCE_EVIDENCE_YEAR } from "@/lib/ci/governance-evidence";
 import { parseDataValueStatus } from "@/lib/data/value-state";
@@ -142,11 +142,18 @@ export function buildIndicatorHistorySeries(
     );
 }
 
-export async function getIndicatorHistoryForCountry(
-  slug: string,
+export async function getIndicatorHistoryForJurisdiction(
+  jurisdictionId: string,
+  iso3: string | null,
+  filters?: { indicator?: string | null; sourceId?: string | null },
 ): Promise<IndicatorHistorySeries[]> {
-  const jurisdiction = await getJurisdictionRow(slug);
-  if (!jurisdiction) return [];
+  const conditions = [eq(indicatorHistory.jurisdictionId, jurisdictionId)];
+  if (filters?.indicator) {
+    conditions.push(eq(indicatorHistory.indicator, filters.indicator));
+  }
+  if (filters?.sourceId) {
+    conditions.push(eq(indicatorHistory.sourceId, filters.sourceId));
+  }
 
   const rows = await db
     .select({
@@ -170,10 +177,18 @@ export async function getIndicatorHistoryForCountry(
       methodVersion: indicatorHistory.methodVersion,
     })
     .from(indicatorHistory)
-    .where(eq(indicatorHistory.jurisdictionId, jurisdiction.id))
+    .where(conditions.length === 1 ? conditions[0] : and(...conditions))
     .orderBy(asc(indicatorHistory.indicator), asc(indicatorHistory.year));
 
-  return buildIndicatorHistorySeries(rows, jurisdiction.iso3);
+  return buildIndicatorHistorySeries(rows, iso3);
+}
+
+export async function getIndicatorHistoryForCountry(
+  slug: string,
+): Promise<IndicatorHistorySeries[]> {
+  const jurisdiction = await getJurisdictionRow(slug);
+  if (!jurisdiction) return [];
+  return getIndicatorHistoryForJurisdiction(jurisdiction.id, jurisdiction.iso3);
 }
 
 const worldRow = z.object({ measure: z.string(), key: z.string(), name: z.string(), year: z.number(), value: z.number() });

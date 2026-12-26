@@ -108,12 +108,10 @@ for (const cron of vercel.crons ?? []) {
 const rankings = read("src/app/api/v1/index/rankings/route.ts");
 const requestContracts = read("src/lib/api/request-contract.ts");
 if (
-  !rankings.includes('query.data.sort === "cp"') ||
-  !rankings.includes("retiredPulseScalarResponse") ||
-  !rankings.includes('"v1-index-rankings-query/v1"') ||
+  !rankings.includes("handleRetiredIndexGet") ||
   !requestContracts.includes('.pipe(z.enum(["ci", "cp"]))')
 ) {
-  fail("rankings does not distinguish retired CP from unknown sort values");
+  fail("rankings must be retired via handleRetiredIndexGet and keep the CP query contract");
 }
 
 const embed = read("src/app/embed/[slug]/route.ts");

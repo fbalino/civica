@@ -324,20 +324,6 @@ export const SCHEDULED_PRODUCTION_ADAPTERS: readonly ScheduledProductionAdapter[
       implementationPaths: ["src/lib/pulse/v2/ingest.ts"],
     },
     {
-      id: "pulse.v2.cluster",
-      route: "/api/cron/pulse/v2/cluster",
-      inputKind: "derived",
-      sources: [],
-      implementationPaths: ["src/lib/pulse/v2/cluster.ts"],
-    },
-    {
-      id: "pulse.v2.classify",
-      route: "/api/cron/pulse/v2/classify",
-      inputKind: "derived",
-      sources: [],
-      implementationPaths: ["src/lib/pulse/v2/classify.ts"],
-    },
-    {
       id: "pulse.v2.score",
       route: "/api/cron/pulse/v2/score",
       inputKind: "derived",
@@ -393,6 +379,30 @@ export const SCHEDULED_PRODUCTION_ADAPTERS: readonly ScheduledProductionAdapter[
         "src/app/api/cron/operations/health-alerts/route.ts",
         "src/lib/platform/health-status.ts",
       ],
+    },
+  ] as const;
+
+/**
+ * Operator-triggered cron routes that remain deployed for manual invocation
+ * with an Idempotency-Key but are intentionally absent from `vercel.json`
+ * because they cannot succeed in Vercel's serverless runtime (e.g. local ONNX
+ * embeddings or owner-Mac subscription-CLI classification).
+ */
+export const MANUAL_CRON_PRODUCTION_ADAPTERS: readonly ScheduledProductionAdapter[] =
+  [
+    {
+      id: "pulse.v2.cluster",
+      route: "/api/cron/pulse/v2/cluster",
+      inputKind: "derived",
+      sources: [],
+      implementationPaths: ["src/lib/pulse/v2/cluster.ts"],
+    },
+    {
+      id: "pulse.v2.classify",
+      route: "/api/cron/pulse/v2/classify",
+      inputKind: "derived",
+      sources: [],
+      implementationPaths: ["src/lib/pulse/v2/classify.ts"],
     },
   ] as const;
 

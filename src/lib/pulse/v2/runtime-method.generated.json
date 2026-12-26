@@ -12,7 +12,7 @@
         "stage": "ingest"
       },
       {
-        "cron": "20 8 * * *",
+        "cron": null,
         "operations": [
           "cluster"
         ],
@@ -20,7 +20,7 @@
         "stage": "cluster"
       },
       {
-        "cron": "40 8 * * *",
+        "cron": null,
         "operations": [
           "classify",
           "verify",
@@ -69,7 +69,7 @@
     },
     "strategy": "stable_incident_resolution"
   },
-  "contractHash": "b16b33430a076f15b3d8c078df8efa319c74cb7a30177467307ff4a77cfdf150",
+  "contractHash": "5b068f9ff4f5fc9718464fd10ffc145db2d40155f882f1d00d6e30dc024cc1e5",
   "corroboration": {
     "countingUnit": "independent_evidence_group",
     "informationEnvironment": {
