@@ -6,7 +6,7 @@ models:
 collections:
   current:
     path: .
-    pattern: "{AGENTS.md,DESIGN.md,README.md,content/**/*.md,data/*.md,data/migrations/*.md,docs/**/*.md,plan/MODERNIZATION-PLAN.md,plan/current-handoff.md,plan/2026-12-25-overhaul-plan.md,public/engravings/README.md,public/fonts/README.md,scripts/data/README.md,src/lib/factbook/reconcile/SURFACE-INVENTORY.md}"
+    pattern: "{AGENTS.md,DESIGN.md,README.md,content/**/*.md,data/*.md,data/migrations/*.md,docs/**/*.md,plan/MODERNIZATION-PLAN.md,plan/current-handoff.md,plan/2026-12-25-overhaul-plan.md,public/engravings/README.md,public/fonts/README.md,scripts/data/README.md}"
     ignore:
       - docs/agent-context/legacy-memory/**
       - docs/archive/**
@@ -28,7 +28,6 @@ collections:
       /plan: Active modernization roadmap, current handoff, and overhaul plan.
       /public: Asset and self-hosted font documentation.
       /scripts: Checked-in ingest source-data documentation.
-      /src: Code-level reconciliation surface inventory.
   history:
     path: .
     includeByDefault: false

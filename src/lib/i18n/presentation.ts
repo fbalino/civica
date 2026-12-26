@@ -30,12 +30,9 @@ function getCachedFormatter<T>(
 ): T {
   const cached = cache.get(key);
   if (cached !== undefined) return cached;
-  if (cache.size >= MAX_FORMATTER_CACHE) {
-    const oldest = cache.keys().next().value;
-    if (oldest !== undefined) cache.delete(oldest);
-  }
   const created = create();
-  cache.set(key, created);
+  // The site has a handful of styles. A store that fills up keeps those it has.
+  if (cache.size < MAX_FORMATTER_CACHE) cache.set(key, created);
   return created;
 }
 

@@ -86,7 +86,9 @@ writing a second reading. `docs/agent-context/statements.md` lists them.
 | need to find where something lives | `docs/agent-context/INDEX.md` |
 | need a past decision | `docs/decisions/` and `plan/DECISIONS.md` |
 
-<!-- Two lines about the document search command go here. -->
+`npm run docs:search -- "<question>"` searches the project's current documents.
+`docs/agent-context/search.md` says how to read the results and how to include old
+plans and evidence.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

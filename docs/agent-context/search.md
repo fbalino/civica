@@ -6,7 +6,7 @@ Use this when you do not already know which Markdown file holds a rule, contract
 
 - Current docs (default): `npm run docs:search -- "how are pages cached"`
 - Include the historical archive: `npm run docs:search -- --history "revalidate = 0"`
-- Force fast keyword search (~130 ms): `npm run docs:search -- --lex "CRON_SECRET"`
+- Force fast keyword search (~130 ms): `npm run docs:search -- --lex "revalidatePath"`
 - Force vector-only search (~2 s): `npm run docs:search -- --vec "restore database drill"`
 - Build optional local embeddings (~44 s once): `npm run docs:embed` (add `-- --current-only` for ~6 s)
 - Structured output for tools: add `--json`; cap results with `-n <1-50>` (default 5).

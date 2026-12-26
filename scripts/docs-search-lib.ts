@@ -53,7 +53,6 @@ const CURRENT_EXACT_FILES = new Set([
   "public/engravings/README.md",
   "public/fonts/README.md",
   "scripts/data/README.md",
-  "src/lib/factbook/reconcile/SURFACE-INVENTORY.md",
 ]);
 
 const HISTORY_EXACT_FILES = new Set([
