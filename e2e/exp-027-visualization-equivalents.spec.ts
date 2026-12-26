@@ -93,7 +93,10 @@ test.describe("EXP-027 — research visualization equivalents", () => {
     await expect(legislature.locator("figcaption")).toContainText(/IPU Parline/);
     // The Senate's seats by party have no publisher on record, so nobody is credited and none is shown.
     await expect(legislature).toContainText("names no publisher for this chamber’s seats by party");
-    await expect(legislature.getByRole("link", { name: "terms" })).toHaveAttribute("href", "/licensing#rights-manifest");
+    await legislature.getByRole("button", { name: "About this chart" }).click();
+    const aboutLegislature = page.getByRole("dialog", { name: "About this chart" });
+    await expect(aboutLegislature.getByRole("link", { name: "terms" })).toHaveAttribute("href", "/licensing#rights-manifest");
+    await page.keyboard.press("Escape");
     await legislature.locator("summary", { hasText: "Show this chart as a table" }).press("Enter");
     await expect(legislature.getByRole("table")).toBeVisible();
 

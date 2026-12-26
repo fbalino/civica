@@ -178,3 +178,76 @@ test("a failed request keeps the figure and can be tried again", async ({ page }
   await expect(dialog.getByText("CIA World Factbook").first()).toBeVisible();
   expect(answered).toBe(1);
 });
+
+test("source marks open a card in place, keep 24px targets, and offer a way back from all sources", async ({ page }) => {
+  await page.goto(partPath("SourceMark"));
+  const marks = page.locator("#SourceMark .source-mark a");
+  await expect(marks).toHaveCount(4);
+  // Wait for SourceNoteCards hydration to enhance the marks.
+  await expect(marks.first()).toHaveAttribute("aria-haspopup", "dialog");
+  // Neighbouring marks ("1 2 a") each keep at least a 24px hit target without overlapping.
+  const boxes = await page.locator("#SourceMark .source-mark").nth(1).locator("a").evaluateAll((links) =>
+    links.map((link) => {
+      const { left, right, width, height } = link.getBoundingClientRect();
+      return { left, right, width, height };
+    }),
+  );
+  expect(boxes.length).toBe(3);
+  for (let i = 0; i < boxes.length; i += 1) {
+    expect(boxes[i].width).toBeGreaterThanOrEqual(24);
+    expect(boxes[i].height).toBeGreaterThanOrEqual(24);
+    if (i > 0) expect(boxes[i].left).toBeGreaterThanOrEqual(boxes[i - 1].right - 0.5);
+  }
+
+  // Clicking a publisher mark opens its card without moving the page.
+  await marks.first().scrollIntoViewIfNeeded();
+  const scrollBefore = await page.evaluate(() => Math.round(window.scrollY));
+  await marks.first().click();
+  const dialog = page.getByRole("dialog", { name: /World Bank/ });
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toContainText(/Edition of the third quarter of 2026/);
+  await expect(dialog).toContainText(/Read October 2, 2026/);
+  await expect(dialog.getByRole("link", { name: /CC BY 4\.0/ })).toBeVisible();
+  await expect(dialog.getByRole("link", { name: "Publisher’s page" })).toHaveAttribute("href", "https://data.worldbank.org/");
+  expect(Math.abs((await page.evaluate(() => Math.round(window.scrollY))) - scrollBefore)).toBeLessThanOrEqual(2);
+
+  // "See all sources" jumps to the full list and offers a way back.
+  await dialog.getByRole("link", { name: "See all sources" }).click();
+  await expect(dialog).toHaveCount(0);
+  const back = page.getByRole("button", { name: "Back to where you were" });
+  await expect(back).toBeVisible();
+  await back.click();
+  await expect(marks.first()).toBeFocused();
+
+  // Keyboard opens a lettered calculation note too.
+  const calc = marks.last();
+  await calc.focus();
+  await page.keyboard.press("Enter");
+  const calcDialog = page.getByRole("dialog", { name: "Worked out by Civica" });
+  await expect(calcDialog).toBeVisible();
+  await expect(calcDialog).toContainText(/widest difference/);
+  await page.keyboard.press("Escape");
+  await expect(calcDialog).toHaveCount(0);
+  await expect(calc).toBeFocused();
+});
+
+test("InfoNote opens a popover with scripts and works as a disclosure without scripts", async ({ page, browser, baseURL }) => {
+  await page.goto(partPath("InfoNote"));
+  const trigger = page.locator("#InfoNote").getByRole("button", { name: "About this chart" });
+  await trigger.click();
+  const dialog = page.getByRole("dialog", { name: "About this chart" });
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toContainText(/publisher’s interval for 2024/);
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  await expect(trigger).toBeFocused();
+
+  const noJs = await browser.newContext({ javaScriptEnabled: false, baseURL });
+  const staticPage = await noJs.newPage();
+  await staticPage.goto(partPath("InfoNote"));
+  const summary = staticPage.locator("#InfoNote details.info-note__static summary");
+  await expect(summary).toBeVisible();
+  await summary.click();
+  await expect(staticPage.locator("#InfoNote details.info-note__static")).toContainText(/publisher’s interval for 2024/);
+  await noJs.close();
+});

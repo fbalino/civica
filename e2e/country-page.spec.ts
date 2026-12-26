@@ -226,3 +226,44 @@ test("the parliament photograph stands close under its figure, in the drawing's 
   await open(page, "pakistan");
   expect(Math.abs((await below()) - under)).toBeLessThanOrEqual(2);
 });
+
+test("source marks open cards without moving the page, and Evidence stays compact", async ({ page }) => {
+  for (const slug of ["uruguay", "pakistan", "france"]) {
+    await open(page, slug);
+    const evidence = page.locator("#evidence figure");
+    // At most two short visible note paragraphs plus the one compact footer row.
+    const noteCount = await evidence.locator(".chart-figure__notes > p").count();
+    expect(noteCount, slug).toBeLessThanOrEqual(2);
+    await expect(evidence.locator(".chart-figure__foot .source-line a").first()).toBeVisible();
+    await expect(evidence.locator('.chart-figure__foot button[aria-label="About this chart"]')).toBeVisible();
+    await expect(evidence.locator(".chart-figure__table > summary")).toContainText("as a table");
+  }
+
+  // On France (already open): clicking a source mark never moves the page.
+  const mark = page.locator("#evidence .source-mark a").first();
+  await mark.scrollIntoViewIfNeeded();
+  await expect(mark).toHaveAttribute("aria-haspopup", "dialog");
+  const scrollBefore = await page.evaluate(() => Math.round(window.scrollY));
+  await mark.click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  expect(Math.abs((await page.evaluate(() => Math.round(window.scrollY))) - scrollBefore)).toBeLessThanOrEqual(2);
+  await dialog.getByRole("link", { name: "See all sources" }).click();
+  await expect(page.getByRole("button", { name: "Back to where you were" })).toBeVisible();
+  await page.getByRole("button", { name: "Back to where you were" }).click();
+  await expect(mark).toBeFocused();
+
+  // Clicking a short publisher name in the chart footer opens its source card too.
+  const publisher = page.locator("#evidence .chart-figure__foot .source-line a").first();
+  await publisher.click();
+  await expect(page.getByRole("dialog", { name: /V-Dem/ })).toBeVisible();
+  await page.keyboard.press("Escape");
+
+  // "About this chart" holds the interval note, calculation, and series link.
+  await page.locator('#evidence button[aria-label="About this chart"]').click();
+  const about = page.getByRole("dialog", { name: "About this chart" });
+  await expect(about).toBeVisible();
+  await expect(about).toContainText(/interval the publisher gives/);
+  await expect(about.getByRole("link", { name: /What each series covers/ })).toBeVisible();
+  await page.keyboard.press("Escape");
+});
