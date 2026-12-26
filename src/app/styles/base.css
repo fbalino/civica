@@ -139,10 +139,18 @@ pre {
   white-space: nowrap;
 }
 
-/* Words or pictures that belong to one theme. */
-[data-theme="dark"] .theme-light-only,
-:root:not([data-theme="dark"]) .theme-dark-only {
-  display: none !important;
+/* Words or pictures that belong to one theme. Paper takes the light ones. */
+@media screen {
+  [data-theme="dark"] .theme-light-only,
+  :root:not([data-theme="dark"]) .theme-dark-only {
+    display: none !important;
+  }
+}
+
+@media print {
+  .theme-dark-only {
+    display: none !important;
+  }
 }
 
 /* Decorative light/dark siblings are both eligible for transfer even when one
@@ -156,8 +164,10 @@ pre {
   background-size: cover;
 }
 
-[data-theme="dark"] .civica-themed-image {
-  background-image: var(--civica-themed-image-dark);
+@media screen {
+  [data-theme="dark"] .civica-themed-image {
+    background-image: var(--civica-themed-image-dark);
+  }
 }
 
 *,

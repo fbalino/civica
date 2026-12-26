@@ -342,4 +342,15 @@ test.describe("Print", () => {
     expect(dark).toEqual(light);
     expect(light.name).not.toBe(light.ground);
   });
+
+  test("a picture and caption with a dark version print the light one", async ({ page }) => {
+    const card = await open(page, "Plate");
+    await waitForReactHydration(page.getByRole("button", { name: /Switch to (dark|light) mode/ }));
+    await setTheme(page, "dark");
+    await page.emulateMedia({ media: "print", colorScheme: "dark" });
+    const picture = card.locator(".civica-themed-image").first();
+    expect(await picture.evaluate((element) => getComputedStyle(element).backgroundImage)).not.toContain("-dark");
+    await expect(card.locator(".theme-dark-only").first()).toBeHidden();
+    await expect(card.locator(".theme-light-only").first()).toBeVisible();
+  });
 });
