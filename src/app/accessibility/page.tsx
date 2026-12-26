@@ -1,18 +1,26 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { MethodologyLayout } from "@/components/editorial/MethodologyLayout";
+import { withOg } from "@/lib/og";
 
 export const metadata: Metadata = {
   title: "Accessibility & Security",
   description:
     "Civica Atlas's accessibility commitment, known limitations, and how to report an accessibility or security issue.",
+  alternates: { canonical: "https://civicaatlas.org/accessibility" },
+  openGraph: withOg({
+    title: "Accessibility & Security · Civica Atlas",
+    description:
+      "Civica Atlas's accessibility commitment, known limitations, and how to report an accessibility or security issue.",
+    url: "https://civicaatlas.org/accessibility",
+  }),
 };
 
 export default function AccessibilityPage() {
   return (
     <MethodologyLayout
       header={{
-        title: "Access, and reporting a problem",
+        title: "Accessibility and security",
         breadcrumbs: [{ label: "Accessibility" }],
         description: (
           <>
@@ -51,7 +59,8 @@ export default function AccessibilityPage() {
               data) for every research visualization.
             </li>
             <li>
-              Reduced-motion coverage for all decorative entrances and parallax.
+              Ongoing verification of reduced-motion behavior whenever new
+              transitions or chart animations are added.
             </li>
           </ul>
           <p>

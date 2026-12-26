@@ -15,7 +15,7 @@ import "@/app/styles/routes/glossary.css";
 
 const TITLE = "Glossary of Governance Terms";
 const DESCRIPTION =
-  "The vocabulary of governance, plainly defined — every term Civica uses across the Index, the Pulse, and the Factbook, with concise definitions and links to the methodology behind each.";
+  "Plain-language definitions for the governance and research terms Civica Atlas uses across country profiles, Governance Evidence, Conditions, the archived Index, and Pulse.";
 const CANONICAL = "https://civicaatlas.org/glossary";
 
 export const metadata: Metadata = {
@@ -106,10 +106,10 @@ export default function GlossaryPage() {
         title="Glossary"
         description={
           <>
-            The vocabulary of governance, plainly defined. Every term Civica uses
-            across the Index, the Pulse, and the Factbook — with a concise
-            definition and, where relevant, a link to the methodology that puts
-            it to work.
+            Plain-language definitions for the governance and research terms
+            Civica Atlas uses across country profiles, Governance Evidence,
+            Conditions, the archived Index, and Pulse — each with its reference
+            and methodology link where relevant.
           </>
         }
       />

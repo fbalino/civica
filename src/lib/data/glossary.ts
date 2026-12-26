@@ -275,7 +275,7 @@ const CURATED_GLOSSARY_TERMS: GlossaryTerm[] = [
     term: "Corruption (control of)",
     tag: "CI dimension",
     definition:
-      "The degree to which the use of public power for private gain is constrained. In the Civica Index it draws primarily on Transparency International's Corruption Perceptions Index — which scores perceived public-sector corruption from 0 (highly corrupt) to 100 (very clean) — and the World Bank's governance indicators, measured against a quarterly reference period.",
+      "The degree to which the use of public power for private gain is constrained. In the archived Civica Index it draws on Transparency International's Corruption Perceptions Index, which scores perceived public-sector corruption from 0 (highly corrupt) to 100 (very clean).",
     source: {
       name: "Transparency International (Corruption Perceptions Index)",
       url: "https://www.transparency.org/en/cpi",
@@ -624,7 +624,7 @@ const CURATED_GLOSSARY_TERMS: GlossaryTerm[] = [
     id: "peer-group",
     term: "Peer Group",
     definition:
-      "The set of comparable countries against which Civica frames a country's scores, so that figures are read in context rather than in isolation. Material outcomes are compared within World Bank region and income groupings, while governance outcomes are compared within Regimes of the World tiers.",
+      "The set of comparable countries against which Civica frames a country's indicators and comparisons, so that figures are read in context rather than in isolation. Material outcomes are compared within World Bank region and income groupings, while governance outcomes are compared within Regimes of the World tiers.",
     source: {
       name: "Civica Index methodology",
       url: "/civica-index/methodology/peer-grouping",
@@ -705,7 +705,7 @@ const CURATED_GLOSSARY_TERMS: GlossaryTerm[] = [
       url: "/methodology",
     },
     seeAlso: [
-      { label: "How we approach data →", href: "/methodology" },
+      { label: "How we approach data →", href: "/methodology/approach" },
     ],
   },
   {

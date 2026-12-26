@@ -98,10 +98,13 @@ version change are frequently conflated. Civica fixes exact meanings for each:
 For a frozen, versioned release, Civica's rule is that retraction creates a
 visible tombstone rather than deletion, while supersession links the old and
 new versions in both directions. Civica has **no frozen public release package
-yet**, so historical UI/API values are not currently guaranteed to remain
-addressable. That limitation is stated again under [Data & API
-corrections](#data-api-corrections); the release-package gate must make this
-policy mechanically true before a frozen release is published.
+yet** for these archived research artifacts, so historical UI/API values are
+not currently guaranteed to remain addressable (the downloadable Atlas export
+on [API Docs](/api-docs#bulk-data) is a rights-filtered reference snapshot,
+not a DOI-archived historical retraction archive). That limitation is stated
+again under [Data & API corrections](#data-api-corrections); the
+release-package gate must make this policy mechanically true before a frozen
+research release is published.
 
 ## Authority and emergency action {#authority}
 

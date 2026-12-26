@@ -24,6 +24,7 @@ export const metadata: Metadata = {
 const SECTIONS = [
   { id: "corrections", label: "Corrections" },
   { id: "retractions", label: "Retractions" },
+  { id: "authority", label: "Authority and emergency action" },
   { id: "versioning", label: "Versioning" },
   { id: "known-limitations", label: "Known limitations" },
   { id: "data-api-corrections", label: "Data & API corrections" },

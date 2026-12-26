@@ -268,7 +268,7 @@ export default function ContactClient() {
         </p>
         <h2>Developers</h2>
         <p>
-          Use the open <Link href="/api-docs">public API</Link> &mdash; no auth required.
+          Use the free <Link href="/api-docs">public API</Link> &mdash; no account required.
         </p>
         <h2>Bugs</h2>
         <p>

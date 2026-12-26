@@ -183,8 +183,8 @@ export default function TermsPage() {
             The Ask Civica assistant generates answers with an AI model and can
             be incomplete or wrong. Treat its replies as a starting point, and
             verify anything important against the source-backed data and
-            citations shown on the country and index pages. Do not rely on it as
-            legal, financial, or professional advice.
+            citations shown on the country and Governance Evidence pages. Do
+            not rely on it as legal, financial, or professional advice.
           </p>
         </section>
 
@@ -215,12 +215,14 @@ export default function TermsPage() {
           />
 
           <p>
-            The Civica Index is a research-beta composite and Civica Pulse is an
-            experimental event-classification system. Neither has completed
-            independent review. Their{" "}
+            The Civica Index composite is preserved as versioned research-beta
+            material rather than shown as a country ranking (Civica&rsquo;s
+            public comparison surface is the source-native{" "}
+            <Link href="/governance-evidence">Governance Evidence Dashboard</Link>
+            ), and Civica Pulse is an experimental event-classification system.
+            Neither has completed independent review. Their{" "}
             <Link href="/civica-index/methodology">methodology</Link> is
-            published for scrutiny. Use them as one lens among the externally
-            attested sources on each country, not as a settled verdict.
+            published for scrutiny; do not treat either as a settled verdict.
           </p>
         </section>
 
