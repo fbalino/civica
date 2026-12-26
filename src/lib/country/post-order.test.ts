@@ -30,6 +30,13 @@ test("the opening of a country page names the head of state first", () => {
   stateFirst(renderToStaticMarkup(openingAnswers({ head: posts.head_of_government, state: posts.head_of_state, lapsed: null, authority: null, chambers: [], seatSources: [], legislature: null, allAppointed: false, partyList: null, seatsInWords: null, elections: NO_ELECTIONS }, cite)));
 });
 
+test("where both took office on one day, the last change at the top is told of the head of state", () => {
+  const rows = ROWS.map((each) => ({ ...each, startDate: "2025-03-19" }));
+  const { posts } = readOfficeholders({ rows, government: null, list: null, rosterDay: null, today: TODAY });
+  const html = renderToStaticMarkup(openingAnswers({ head: posts.head_of_government, state: posts.head_of_state, lapsed: null, authority: null, chambers: [], seatSources: [], legislature: null, allAppointed: false, partyList: null, seatsInWords: null, elections: NO_ELECTIONS }, cite));
+  assert.match(html.slice(html.indexOf("Last change at the top")), /Queen: Ana Sovereign\./);
+});
+
 test("the chart of the two leaders keeps the head of state on the first row, though the other has been in office longer", () => {
   const reading = read();
   const { principals } = principalsOf({ ...reading, government: null, today: TODAY });
